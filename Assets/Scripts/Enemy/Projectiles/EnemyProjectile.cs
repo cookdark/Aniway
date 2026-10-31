@@ -1,0 +1,83 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>적 투사체 하나. Kinematic Rigidbody2D + 트리거 콜라이더로 움직이고, 플레이어 층에 닿으면 피해, 벽 층에 닿으면 사라진다.
+    /// Instantiate/Destroy를 반복하지 않고 ProjectilePool에서 꺼내 쓰고 돌려준다(오브젝트 풀링).</summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    public class EnemyProjectile : MonoBehaviour
+    {
+        ProjectileAttackData _data;
+        EnemyBrain _owner;
+        GameObject _source;          // 쏜 적. 적이 먼저 죽어도 투사체는 끝까지 날아가야 해서 따로 기억한다
+        LayerMask _targetLayers, _wallLayers;
+        Rigidbody2D _rb;
+        Vector2 _dir;
+        float _traveled;
+
+        void Awake()
+        {
+            _rb = GetComponent<Rigidbody2D>();
+        }
+
+        /// <summary>풀에서 꺼낸 직후 호출. 어떤 공격의 투사체인지와 출발점·방향을 받는다.</summary>
+        public void Launch(ProjectileAttackData data, EnemyBrain owner, Vector2 start, Vector2 dir)
+        {
+            _data = data;
+            _owner = owner;
+            _source = owner.gameObject;
+            _targetLayers = owner.TargetLayers;
+            _wallLayers = owner.WallLayers;
+            _dir = dir.normalized;
+            _traveled = 0f;
+            _rb.position = start;
+            transform.position = start;
+            transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
+        }
+
+        void FixedUpdate()
+        {
+            if (_data == null) return;
+
+            // 유도: 대상 쪽으로 가고 싶은 각도를 재서, 이번 프레임에 허용된 각도만큼만 튼다
+            if (_data.HomingDegreesPerSecond > 0f && _owner != null && _owner.Target != null)
+            {
+                Vector2 want = (Vector2)_owner.Target.position - _rb.position;
+                float maxStep = _data.HomingDegreesPerSecond * Time.fixedDeltaTime;
+                float turn = Mathf.Clamp(Vector2.SignedAngle(_dir, want), -maxStep, maxStep);
+                _dir = MathUtil.Rotate(_dir, turn);
+                transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
+            }
+
+            Vector2 step = _dir * (_data.Speed * Time.fixedDeltaTime);
+            _rb.MovePosition(_rb.position + step);
+            _traveled += step.magnitude;
+            if (_traveled >= _data.MaxDistance) Finish();
+        }
+
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if (_data == null) return;
+            int bit = 1 << other.gameObject.layer;                 // 층 번호 → 비트. LayerMask와 &로 포함 여부를 본다
+            if ((_wallLayers.value & bit) != 0) { Finish(); return; }
+            if ((_targetLayers.value & bit) == 0) return;
+
+            var target = other.GetComponentInParent<IDamageable>();
+            if (target == null || !target.IsAlive) return;
+            target.TakeDamage(new DamageInfo
+            {
+                Amount = _data.Damage,
+                Element = _data.Element,
+                AttackName = _data.AttackName,
+                Source = _source,
+            });
+            Finish();
+        }
+
+        void Finish()
+        {
+            _data = null;
+            ProjectilePool.Release(this);
+        }
+    }
+}
