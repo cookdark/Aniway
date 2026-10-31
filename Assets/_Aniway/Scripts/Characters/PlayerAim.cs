@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(PlayerInputReader))]
+    public sealed class PlayerAim : MonoBehaviour
+    {
+        [SerializeField] private Camera _aimCamera;
+        [SerializeField] private Transform _aimPivot;
+
+        private PlayerInputReader _input;
+
+        public Vector2 AimDirection { get; private set; } = Vector2.right;
+
+        private void Awake()
+        {
+            _input = GetComponent<PlayerInputReader>();
+            if (_aimCamera == null)
+            {
+                _aimCamera = Camera.main;
+            }
+
+            if (_aimCamera == null || _aimPivot == null)
+            {
+                Debug.LogError("PlayerAim: 조준 카메라와 AimPivot을 연결해 주세요.", this);
+                enabled = false;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!_input.isActiveAndEnabled || !_input.HasAimInput)
+            {
+                return;
+            }
+
+            // 화면 좌표에서 광선을 쏘고, 플레이어가 서 있는 XY 평면과 만나는 점을 찾습니다.
+            Ray ray = _aimCamera.ScreenPointToRay(_input.AimScreenPosition);
+            Plane playerPlane = new Plane(Vector3.forward, transform.position);
+            if (!playerPlane.Raycast(ray, out float distance))
+            {
+                return;
+            }
+
+            Vector2 direction = ray.GetPoint(distance) - transform.position;
+            if (direction.sqrMagnitude < 0.000001f)
+            {
+                return;
+            }
+
+            AimDirection = direction.normalized;
+            float angle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
+
+            // 물리 몸체는 돌리지 않고, 표시용 자식만 회전시킵니다.
+            _aimPivot.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+    }
+}
