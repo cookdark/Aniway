@@ -1,4 +1,4 @@
-# 여우 기본 조작: 이동·조준·공격 범위 표시
+# 여우 기본 조작: 이동·조준·공격 범위 표시·일반 대시
 
 ## 이번에 만든 것
 
@@ -9,7 +9,8 @@
 - 주황색 도형은 여우 임시 표시물이며 정식 그림·애니메이션이 아니다.
 - 청록색 표시물이 조준 방향을 나타낸다. 물리 몸체와 여우 도형은 회전하지 않는다.
 - 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일은 develop 병합으로 들어왔지만 아직 호출하지 않는다.
-- 대시·스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다.
+- Space 일반 대시를 구현했다. 거리 3·지속 0.2초는 사용자 선택 시험값, 재사용 대기 3초는 명세서 초기값이다.
+- 여우불 도약 스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다. 대시 무적은 상태만 제공하며 실제 피해 수신과의 연결은 남아 있다.
 - 관련 요구사항은 SFR-004의 이동·기본 공격 입력, SFR-045의 여우 기본 공격 표시, QUR-002의 데이터 분리 부분이다. 해당 요구사항 전체를 구현 완료한 것은 아니다.
 
 ## 바로 실행하기
@@ -95,6 +96,55 @@
 
 제공한 시험 씬과 프리팹에는 위 연결이 이미 들어 있다. PlayerBase 루트(물리 몸체)는 공용 `Player` Layer, 시험 씬의 TestWall 4개는 `Wall` Layer를 사용한다. 직접 벽을 만들 때도 BoxCollider2D와 `Wall` Layer를 설정한다. 표시용 자식에는 콜라이더가 없으며 Default Layer를 유지한다. 부채꼴은 선 표시이므로 투사체용 PlayerAttack Layer를 붙이지 않는다. 공용 TagManager·Physics 2D 설정 자체는 수정하지 않았다.
 
+## 일반 대시 사용과 구조 (2026-11-01)
+
+### 바로 확인하기
+
+1. 위 개인 시험 씬을 연다. 프리팹 연결은 이미 완료되어 새 컴포넌트를 직접 붙일 필요가 없다.
+2. D를 누르며 Space를 한 번 누르면 오른쪽으로 대시한다. 마우스가 왼쪽이어도 이동 입력이 우선이다. 대각선도 같은 거리다.
+3. 이동 키를 놓고 마우스를 위로 옮긴 뒤 Space를 누르면 위로 대시한다. 대시 시작 방향을 끝까지 유지하며 키 해제·마우스 이동으로 꺾이지 않는다.
+4. 벽이 없으면 3단위를 0.2초에 이동한다. 벽 앞에서는 물리 충돌로 이동 거리가 짧아진다. 몸체를 순간이동시키거나 벽의 충돌을 끄지 않는다.
+5. 대시 중 Body 도형이 하늘색으로 표시된다. 종료·취소 후 원래 색으로 돌아온다. 정식 애니메이션이나 피해 차단 검증 결과는 아니다.
+6. 시작 후 3초가 지나야 다시 쓸 수 있다. Space는 누르는 순간만 사용하며 꾹 눌러 자동 반복하지 않는다. 재사용 대기 중 누른 입력도 예약하지 않는다.
+7. 대시 중에는 새 기본 공격을 시작하지 않고 이전 부채꼴도 숨긴다. 좌클릭을 계속 누르고 있으면 대시 종료 후 기존 공격 간격에 따라 반복 공격을 재개한다. 같은 프레임에 Space와 좌클릭을 누르면 대시가 우선한다.
+
+### 파일별 역할과 연결
+
+모든 새 스크립트는 `Assets/_Aniway/Scripts/Characters/`에 있다.
+
+| 파일 | 역할·인스펙터 연결 |
+| --- | --- |
+| PlayerDashData.cs | 거리·지속시간·재사용 대기의 기본값 형식이다. |
+| PlayerDash.cs | Space 입력을 받아 방향을 정하고 공통 이동에 대시를 요청한다. Dash Data에 PlayerDash_Test를 연결한다. |
+| PlayerStatCalculator.cs | 기본 수치와 실행 중 배율로 실제 걷기 속도·대시 거리·대기시간을 계산한다. 인스펙터 연결은 없다. |
+| PlayerDashPreview.cs | Body SpriteRenderer의 색으로 대시 상태를 표시한다. Body Renderer에 FoxPlaceholder 아래 Body를 연결한다. |
+| PlayerMovement.cs | 걷기와 요청받은 이동을 같은 Rigidbody2D로 실행한다. 기존 Movement Data 연결을 유지한다. |
+| PlayerInputReader.cs | 전용 입력 에셋에 추가한 Dash(Space)의 누른 순간을 한 곳에서 읽는다. 기존 이동·조준·공격 입력도 그대로 읽는다. |
+| PlayerAttackController.cs | 공통 이동이 대시·도약 같은 동작을 수행 중이면 기본 공격 시작을 막는다. |
+| PlayerAttackPreview.cs | 공통 이동 시작 알림을 받으면 기존 부채꼴을 숨긴다. |
+
+데이터 에셋은 `Assets/_Aniway/ScriptableObjects/Player/PlayerDash_Test.asset`이다. 인스펙터 Distance 3, Duration 0.2, Cooldown 3을 바꾸면 코드를 수정하지 않고 시험할 수 있다. 새 에셋은 Create → AniWay → Player → Dash Data에서 만든다. 재구성할 때는 PlayerBase에 PlayerStatCalculator·PlayerDash·PlayerDashPreview를 추가하고 위 참조를 연결한다. Player 태그·Layer와 기존 Rigidbody2D·Collider2D는 유지한다.
+
+### 함수 호출 흐름
+
+1. InputReader.Update가 Space의 `WasPressedThisFrame()`을 DashPressedThisFrame에 저장한다.
+2. Aim.LateUpdate(기본 실행 순서)가 같은 프레임의 마우스 조준을 갱신한다.
+3. Dash.LateUpdate(순서 50) → TryDash가 재사용 대기·입력 활성 여부를 검사하고, 이동 방향 우선으로 방향을 정한다. StatCalculator에서 이번 거리·대기를 계산한다.
+4. Movement.TryStartMotion이 현재 동작이 없는지 검사하고 요청자·방향·거리/시간으로 계산한 속도를 저장한다. 성공한 경우에만 Dash가 다음 가능 시각을 기록하고 DashStarted를 알린다.
+5. AttackController.LateUpdate(순서 100)는 동작 중 공격을 막고, DashPreview.LateUpdate(순서 150)는 표시 색을 갱신한다.
+6. Movement.FixedUpdate만 Rigidbody2D.linearVelocity를 설정한다. 지정 시간이 끝나기 전까지 저장한 방향·속도를 사용한다. 마지막 물리 간격이 남은 시간보다 길면 속도를 줄여 과하게 이동하지 않는다. 무적 상태는 마지막 이동 물리 갱신까지 유지한다.
+7. 시간이 끝나면 Movement가 상태·속도를 정리하고 MotionEnded를 알린다. Dash는 자기 동작의 종료일 때만 DashEnded를 알린다. 종료를 처리한 물리 갱신에서 현재 입력에 따른 걷기로 이어진다.
+8. 입력·대시·이동·몸체를 끄면 진행 중 이동을 취소하고 무적 상태를 정리한다. 재사용 대기는 유지하며 재활성화해도 초기화하지 않는다. Space를 누른 채 다시 켜도 새 누르기 전까지 대시를 시작하지 않는다. 종료 알림 구독은 껐다 켤 때 해제·재등록한다.
+
+### 이후 버프·작별·스킬과 연결할 지점
+
+- 데이터 에셋에는 기본값만 저장한다. 남은 대기·진행 중 방향·배율은 컴포넌트의 실행 중 상태다. 에셋에 기록하지 않는다.
+- `PlayerStatCalculator.SetMovementMultipliers(moveSpeed, dashDistance, dashCooldown)`는 상위 시스템이 계산한 최종 배율을 받는 연결 지점이다. 예를 들어 거리 배율 1.4를 넣으면 기본 거리의 1.4배를 적용한다. 중복 계산 규칙·버프 목록·획득·만료 관리는 아직 구현하지 않는다. 모두 1로 설정하면 기본값으로 돌아오며 같은 값을 다시 넣어도 누적되지 않는다.
+- 대시는 시작 시 거리·시간·대기를 확정해 이번 동작 동안 유지한다. 진행 중 배율 변경은 다음 대시부터 적용된다. 이미 진행 중인 대기시간을 바꾸는 버프 정책은 별도 결정·구현 대상이다.
+- DashStarted·DashEnded로 일반 대시 효과를 연결할 수 있다. Movement의 MotionStarted·MotionEnded는 이후 이동 스킬도 쓸 수 있는 공통 알림이다. 칼바람 걸음처럼 일반 대시에만 붙는 효과는 Dash 쪽 알림을 사용하여 여우불 도약에 적용하지 않는다.
+- 이후 여우불 도약도 Movement.TryStartMotion을 통해 몸체를 움직인다. 이미 동작 중이면 두 번째 요청을 거절하므로 대시와 도약이 서로 덮어쓰지 않는다. 실제 스킬 입력·착지 효과·스킬별 재사용 관리·포식·귀향·예비 대시의 2회 충전은 다음 개발 대상이다.
+- `PlayerMovement.IsInvulnerable`는 미래의 피해 수신 코드가 확인할 상태다. 현재 몸체에는 HP·IDamageable 구현이 없어 적 피해를 실제로 막는 연결은 아직 없다. 스킬 단계에서는 다른 무적 원인과의 결합도 필요에 따라 정리한다.
+
 ## 공통 코드와 폴더 연결 (2026-11-01)
 
 - 공통 코드: `Assets/Scripts/Common/IDamageable.cs`, `DamageInfo.cs`, `Element.cs`. 모두 같은 `AniWay` namespace이고 asmdef 경계가 없어 플레이어 코드와 함께 컴파일된다. using으로 경로를 연결하거나 파일을 복제할 필요가 없다.
@@ -132,8 +182,8 @@
 현재 작업 브랜치는 `feature/player-base-controls`다. 자동 스테이징·커밋·푸시는 하지 않았다.
 
 1. Unity에서 개인 시험 씬을 저장하고 Console 오류가 없는지 확인한다.
-2. GitHub Desktop에서 변경 목록에 플레이어 프리팹·개인 시험 씬·관련 문서만 있는지 확인한다.
+2. GitHub Desktop에서 변경 목록에 플레이어 스크립트·전용 입력·대시 데이터·프리팹·해당 .meta·관련 문서만 있는지 확인한다.
 3. 구현 원리를 설명할 수 있는 상태에서 해당 파일을 선택한다.
-4. 커밋 메시지 예: `fix: 플레이어 몸체·시험 벽에 공용 레이어 연결`
+4. 커밋 메시지 예: `feat: 일반 대시와 공통 이동·수치 계산 분리 (SFR-004, QUR-002)`
 5. Commit 후 처음 올리는 브랜치는 Publish branch, 이후에는 Push origin을 사용한다.
 6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이 작업에서는 Git 병합·스테이징·커밋·푸시를 수행하지 않았다.

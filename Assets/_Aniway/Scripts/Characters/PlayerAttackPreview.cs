@@ -3,18 +3,20 @@ using UnityEngine;
 namespace AniWay
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(PlayerMeleeAttack))]
+    [RequireComponent(typeof(PlayerMeleeAttack), typeof(PlayerMovement))]
     public sealed class PlayerAttackPreview : MonoBehaviour
     {
         [SerializeField] private LineRenderer _outline;
 
         private const int ArcSegments = 24;
         private PlayerMeleeAttack _attack;
+        private PlayerMovement _movement;
         private float _hideTime;
 
         private void Awake()
         {
             _attack = GetComponent<PlayerMeleeAttack>();
+            _movement = GetComponent<PlayerMovement>();
             if (_outline == null)
             {
                 Debug.LogError("PlayerAttackPreview: 범위를 표시할 LineRenderer를 연결해 주세요.", this);
@@ -30,6 +32,12 @@ namespace AniWay
         {
             // 끌 때 구독을 해제하므로 다시 켜도 중복 표시되지 않습니다.
             _attack.AttackPerformed += Show;
+            _movement.MotionStarted += HideForMotion;
+            _outline.enabled = false;
+        }
+
+        private void HideForMotion(MonoBehaviour owner)
+        {
             _outline.enabled = false;
         }
 
@@ -74,6 +82,7 @@ namespace AniWay
             {
                 _attack.AttackPerformed -= Show;
             }
+            if (_movement != null) _movement.MotionStarted -= HideForMotion;
             if (_outline != null)
             {
                 _outline.enabled = false;

@@ -430,6 +430,9 @@ GameObject:
   - component: {fileID: 6260791957404223024}
   - component: {fileID: 4338066218264481352}
   - component: {fileID: 2019659530202678723}
+  - component: {fileID: 5778303383049646227}
+  - component: {fileID: 4183256812285611841}
+  - component: {fileID: 5622239808230950325}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -607,6 +610,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerAttackController
   _attackBehaviour: {fileID: 6260791957404223024}
+--- !u!114 &5778303383049646227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b01e8b6dcfdfe549a8a88c01097febd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerStatCalculator
+--- !u!114 &4183256812285611841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3e209b3ad2c794294e70f719d78367, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDash
+  _dashData: {fileID: 11400000, guid: 58baf54ca1ba45946b5d825cdd13cb37, type: 2}
+--- !u!114 &5622239808230950325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a994a867236d9f4285efc80c568e8bd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDashPreview
+  _bodyRenderer: {fileID: 2740115142758329092}
+  _dashColor: {r: 0.4, g: 0.9, b: 1, a: 1}
 --- !u!1 &3990826880923861800
 GameObject:
   m_ObjectHideFlags: 0
