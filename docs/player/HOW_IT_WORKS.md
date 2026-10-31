@@ -1,11 +1,15 @@
-# 여우 기본 조작 1단계
+# 여우 기본 조작: 이동·조준·공격 범위 표시
 
 ## 이번에 만든 것
 
 - 공통 플레이어 몸체 하나, WASD 이동, 마우스 조준 방향 표시.
+- 좌클릭을 누르고 있는 동안 공격 간격마다 조준 방향에 공격 부채꼴의 테두리를 잠깐 표시한다. 버튼을 놓으면 반복을 멈춘다. 공격 간격 0.4초·반지름 1.5 단위·전체 각도 90도는 사용자가 선택한 시험값이다.
+- 버튼 유지와 반복 처리는 모든 동물의 공통 규칙이다. 현재 연결한 실제 공격은 여우용 근접 표시뿐이며, 다른 동물의 투사체·산탄·최종타는 아직 구현하지 않았다.
+- 부채꼴은 표시되는 동안 몸체의 이동을 따라온다. 한 번 표시된 공격의 방향은 시작 순간의 방향을 유지하고, 다음 공격은 최신 조준 방향을 사용한다.
 - 주황색 도형은 여우 임시 표시물이며 정식 그림·애니메이션이 아니다.
 - 청록색 표시물이 조준 방향을 나타낸다. 물리 몸체와 여우 도형은 회전하지 않는다.
-- 공격·대시·스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다.
+- 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일도 가져오지 않았다.
+- 대시·스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다.
 - 관련 요구사항은 SFR-004의 이동 부분과 QUR-002의 데이터 분리 부분이다. 두 요구사항 전체를 구현 완료한 것은 아니다.
 
 ## 바로 실행하기
@@ -14,6 +18,7 @@
 2. Project 창에서 `Assets/_Aniway/Scenes/Test/Player/Test_PlayerBase.unity`를 두 번 클릭한다.
 3. Game 창을 16:9로 설정하고 Play를 누른 뒤 Game 창을 클릭한다.
 4. WASD로 주황색 도형을 움직인다. 마우스를 옮겨 청록색 조준 표시를 확인한다.
+   좌클릭을 누르고 있으면 0.4초 간격으로 노란 부채꼴 테두리가 반복된다. 각 표시는 0.12초 동안 보인다. 버튼을 놓으면 다음 공격을 예약하지 않는다. 다시 누를 때 이전 공격 간격이 남았다면 그 시간이 끝난 뒤 공격한다.
 5. Play를 종료한 후 수정한 씬이나 에셋을 저장한다. Play 중 변경한 값은 종료 시 되돌아갈 수 있다.
 
 시험 씬은 고정 카메라·격자·테두리 벽으로 구성했다. 격자 간격은 1 Unity 단위다. 카메라 추적은 이번 범위에 포함하지 않는다.
@@ -26,8 +31,14 @@
 | `Assets/_Aniway/Scripts/Characters/PlayerMovement.cs` | 입력 방향과 이동 속도로 Rigidbody2D의 속도를 정한다. |
 | `Assets/_Aniway/Scripts/Characters/PlayerAim.cs` | 화면 좌표를 게임 공간으로 바꾸고 AimPivot을 회전한다. |
 | `Assets/_Aniway/Scripts/Characters/PlayerMovementData.cs` | 코드 수정 없이 바꿀 이동 속도 데이터의 형식이다. |
-| `Assets/_Aniway/Scripts/Characters/Input/PlayerControls.inputactions` | WASD와 `<Mouse>/position`만 정의한 전용 입력 에셋이다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerAttackController.cs` | 모든 동물의 유지 입력·공격 간격을 공통 처리하고 연결된 공격 컴포넌트를 실행한다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerAttackBehaviour.cs` | 개별 공격이 제공해야 하는 간격과 공격 한 번 실행의 약속이다. 직접 붙이는 컴포넌트가 아닌 추상 부모 클래스다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerMeleeAttack.cs` | 여우용 근접 공격 한 번을 시작하고 위치·방향을 기록한다. 입력·반복 처리는 하지 않는다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerMeleeAttackData.cs` | 공격 간격·범위·표시 시간 데이터의 형식이다. 피해 값은 아직 없다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerAttackPreview.cs` | 공격 시작 알림을 받아 LineRenderer로 부채꼴 테두리를 표시한다. |
+| `Assets/_Aniway/Scripts/Characters/Input/PlayerControls.inputactions` | WASD·마우스 절대 위치·좌클릭만 정의한 전용 입력 에셋이다. |
 | `Assets/_Aniway/ScriptableObjects/Player/FoxMovement_Test.asset` | 사용자가 선택한 이동 속도 시험값 **5 단위/초**를 저장한다. |
+| `Assets/_Aniway/ScriptableObjects/Player/FoxMelee_Test.asset` | 공격 간격 **0.4초**, 반지름 **1.5**, 전체 각도 **90도**와 표시 시간 0.12초를 저장한다. |
 | `Assets/_Aniway/Prefabs/Player/PlayerBase.prefab` | 몸체·물리 컴포넌트·입력·이동·조준·표시물을 묶는다. |
 | `Assets/_Aniway/Scenes/Test/Player/Test_PlayerBase.unity` | 원래 SampleScene과 분리한 개인 시험 씬이다. |
 | `Assets/_Aniway/Scenes/Test/Player/PlayerTestSquare.png` | 시험용 도형에 사용하는 흰색 사각형이다. |
@@ -41,6 +52,25 @@
 5. `PlayerAim.LateUpdate`: 마우스에서 나온 카메라 광선과 플레이어 XY 평면의 교점을 구한다. 플레이어에서 교점으로 향하는 방향으로 표시용 자식을 회전한다.
 6. `OnDisable`: 입력 맵과 입력값을 끄고, 이동 컴포넌트가 꺼지면 물리 속도도 0으로 만든다.
 7. 다시 켜면 같은 런타임 입력 복사본을 재사용한다. 이벤트 구독을 누적하지 않는 읽기 방식이다. 오브젝트가 파괴되면 복사본도 정리한다.
+
+공격 흐름은 다음과 같다.
+
+1. InputReader의 Update가 `Attack.IsPressed()`로 현재 좌클릭을 누르고 있는지 읽어 `AttackHeld`에 저장한다. 누른 순간만 나타내는 `AttackPressedThisFrame`도 남아 있지만, 연속 공격에는 유지 상태를 사용한다.
+2. PlayerAim의 LateUpdate가 현재 마우스 위치로 조준 방향을 갱신한다.
+3. PlayerAttackController는 실행 순서 100의 LateUpdate에서 최신 방향을 사용한다. 좌클릭을 누르고 있고 공격 간격이 끝났으면, Attack Behaviour에 연결된 컴포넌트의 `TryAttack(direction)`을 호출한다. 성공한 경우 그 공격 컴포넌트의 간격으로 다음 가능 시각을 기록한다. 반복 호출이나 코루틴을 따로 시작하지 않는다.
+4. 현재 연결한 PlayerMeleeAttack이 한 번의 시작 위치·방향을 기록하고 `AttackPerformed` 알림을 보낸다. PlayerAttackPreview는 플레이어 자식 LineRenderer의 좌표로 부채꼴 선을 그린다. 그래서 표시 중 이동하면 선 전체가 몸체를 따라온다. 방향은 그 공격이 시작된 순간의 방향을 유지한다.
+5. 표시 시간이 지나면 선만 숨긴다. 표시 시간은 공격 간격과 별개다.
+6. Preview를 끌 때 알림 구독을 해제하고 선을 숨긴다. 재활성화해도 구독이 중복되지 않는다. 공격 간격은 컴포넌트를 껐다 켜서 초기화하지 않는다.
+
+입력 또는 몸체가 비활성화된 동안에는 공격하지 않는다. 다시 켰을 때 버튼을 여전히 누르고 있으면 유지 상태를 다시 검사하고 남아 있는 공격 간격에 맞춰 이어간다. 이를 위해 플레이어 전용 런타임 공격 액션에서 `wantsInitialStateCheck`를 켠다. 공용 입력 에셋·프로젝트 설정은 변경하지 않는다.
+
+모든 동물이 누르고 반복한다는 규칙만 공통이다. 공격 간격은 개별 공격 컴포넌트가 제공하므로 동물마다 다른 값을 사용할 수 있다. 지금의 0.4초를 모든 동물에게 확정한 것은 아니다.
+
+추후 다른 공격을 만들 때는 PlayerAttackBehaviour를 상속한 컴포넌트에 `AttackInterval`과 `TryAttack(direction)`을 구현하고, 컨트롤러의 Attack Behaviour에 연결한다. 투사체 발사·산탄·연속 타수 같은 개별 동작은 그 컴포넌트가 맡는다. 비슷한 근접 공격은 데이터로 재사용할 수 있다. 파티·동물 교대 시 연결을 바꾸는 기능 자체는 아직 구현하지 않았다.
+
+공격의 `LastAttackPosition`은 시작 순간의 기록으로 남긴다. 이동을 따라오는 것은 표시물이다. 실제 적중 검사와 피해는 계속 보류 중이므로, 이 연출 변경으로 지속 피해 판정을 추가한 것은 아니다.
+
+`AttackPerformed?.Invoke()`의 `?.`는 일반 C# 알림(델리게이트)에 사용한다. UnityEngine.Object의 null 검사와는 다르다.
 
 `Update`와 `FixedUpdate`는 호출 간격이 다르다. 매 프레임 입력을 저장하고, 물리 갱신 시점에는 저장된 값을 사용한다. `linearVelocity`는 이미 초당 속도이므로 여기에 `deltaTime`을 다시 곱하지 않는다.
 
@@ -60,6 +90,8 @@
 8. AimPivot 아래 SpriteRenderer 도형을 만들고 오른쪽(+X)에 배치한다. PlayerAim의 Aim Pivot에 이 부모를 연결한다.
 9. Main Camera 태그의 직교 카메라를 `(0, 0, -10)`에 둔다. PlayerAim의 Aim Camera에 직접 연결하거나, 비워 두어 실행 시 Main Camera를 찾게 한다.
 10. PlayerBase를 `Prefabs/Player/`에 끌어 프리팹으로 저장한다. 씬에 따라 바뀌는 카메라는 프리팹에 저장하지 않고 씬 인스턴스에서 연결한다.
+11. PlayerBase에 PlayerAttackController, PlayerMeleeAttack과 PlayerAttackPreview를 추가한다. PlayerMeleeAttack의 Attack Data에 `FoxMelee_Test`를 연결하고, PlayerAttackController의 Attack Behaviour에 이 PlayerMeleeAttack 컴포넌트를 연결한다. PlayerAttackBehaviour 추상 부모는 직접 추가하지 않는다.
+12. 자식 `AttackPreview`에 LineRenderer를 추가한다. Use World Space를 끄고 `AttackPreview.mat`을 연결한다. Width는 0.04, Sorting Order는 15, Loop는 끈다. 이 LineRenderer를 PlayerAttackPreview의 Outline에 연결한다. 선의 좌표·활성 상태는 실행 중 코드가 관리한다.
 
 제공한 시험 씬과 프리팹에는 위 연결이 이미 들어 있다. 본 프로젝트에는 아직 공용 Player/Wall 레이어가 없어 이번 시험은 Default 레이어로 구성했다. 공용 태그·레이어·충돌 표는 변경하지 않았다. 팀 설정을 받은 후 별도로 연결해야 한다.
 
@@ -75,8 +107,15 @@
 - PlayerInputReader 컴포넌트만 꺼도 이동이 멈춘다. 다시 켜면 정상 동작한다.
 - 이동 데이터의 Move Speed를 바꾸면 코드 수정 없이 속도가 바뀐다. 시험 후 5로 되돌린다.
 - Console에 빨간 오류가 없어야 한다.
+- 좌클릭을 1초 이상 누르면 노란 부채꼴이 0.4초 간격으로 반복되고, 버튼을 놓으면 멈춘다. 우클릭만 누르면 공격하지 않는다.
+- 빠르게 놓았다가 다시 눌러도 이전 공격 간격이 끝나기 전에는 공격하지 않는다. 공격 간격 중 놓은 버튼의 입력이 나중에 혼자 실행되지 않는다.
+- 마우스를 옮기면서 클릭해도 새 방향에 표시된다. 중심에서 가장자리까지 1.5 단위, 전체 각도는 90도다.
+- 좌클릭을 누르며 이동하면 부채꼴이 표시되는 동안에도 원점이 몸체와 함께 이동한다. 이전 자리에 선이 남아 있지 않아야 한다.
+- 입력 컴포넌트·몸체를 끄면 반복이 멈춘다. 다시 켰을 때 좌클릭을 여전히 누르고 있으면 반복이 정상적으로 이어지고, 버튼을 놓은 상태라면 공격하지 않는다.
+- `FoxMelee_Test`의 범위·각도·공격 간격을 바꾸면 코드 수정 없이 표시와 입력 제한이 달라진다. 시험 후 1.5·90·0.4로 되돌린다.
+- 지금은 범위 안에 다른 물체가 있어도 HP 변화나 피해 로그가 발생하지 않는다. 아직 적중·피해 연결 전이다.
 
-자동 확인 결과와 직접 플레이 결과는 구분한다. 자동 검사는 `VALIDATION.md`를 참고하고, 사용자 직접 확인 결과는 아직 미기록이다.
+자동 확인 결과와 직접 플레이 결과는 구분한다. 자동 검사는 `VALIDATION.md`를 참고한다. 사용자는 이동·조준의 정상 동작을 확인했다. 이번 좌클릭 유지 반복 동작의 직접 확인은 아직 남아 있다.
 
 ## GitHub Desktop으로 마무리하기
 

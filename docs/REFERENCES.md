@@ -1,5 +1,21 @@
 # 레퍼런스
 
+## 이동을 따라오는 공격 표시·동물별 공격 분리 (2026-10-31)
+
+- 생성형 AI: OpenAI Codex. 사용자와 구조를 선택한 뒤 공통 공격 컨트롤러·개별 공격 부모 클래스·여우 근접 동작을 분리하고 부채꼴을 몸체 자식 좌표로 표시하도록 수정했다. 기존 연속 입력·이동과 별도 공격 컴포넌트의 사용을 Unity 복사본에서 자동 확인했다. 검증용 대체 공격은 복사본에만 있으며 실제 다른 동물 기능이 아니다.
+- Unity 6.3 LineRenderer.useWorldSpace: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/LineRenderer-useWorldSpace.html
+
+## 좌클릭 유지 연속 공격 (2026-10-31)
+
+- 생성형 AI: OpenAI Codex. 사용자의 요청으로 좌클릭 유지 상태를 읽도록 수정하고 기존 공격 간격을 재사용해 연속 공격을 구현했다. 두 런타임 스크립트와 관련 설명·결정·검증 기록을 갱신했다. Unity 복사본에서 버튼 유지·해제·재활성화와 기존 이동을 자동 확인했다.
+
+## 플레이어 좌클릭 공격 범위 표시 (2026-10-31)
+
+- 생성형 AI: OpenAI Codex. 기존 입력 읽기에 좌클릭을 추가하고 공격 간격·조준 방향 기록·부채꼴 선 표시를 작성했다. 관련 데이터·프리팹·개인 시험 씬과 문서를 수정했다. 피해·상태 효과·공통 코드 연동은 사용자 지시로 보류했다.
+- Unity Input System 1.20.1 InputAction: https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/api/UnityEngine.InputSystem.InputAction.html
+- Unity 6.3 LineRenderer: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/LineRenderer.html
+- 외부 이미지·애니메이션은 추가하지 않았다. 기존 임시 도형과 선으로 표시한다.
+
 ## 플레이어 기본 조작 1단계 (2026-10-31)
 
 - 생성형 AI: OpenAI Codex. 사용자와 함께 구조를 정리하고 입력·이동·조준 C# 스크립트, 전용 입력 에셋, 개인 시험 씬·프리팹과 설명 문서를 작성했다. Unity 6000.3.27f1에서 검증용 복사본을 이용해 컴파일·자동 조작 확인을 진행했다. 사용자의 직접 플레이와 이해 확인은 별도다.
