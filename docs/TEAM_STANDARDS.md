@@ -8,7 +8,7 @@
 > - **[제안]** 이 문서에서 처음 제안하는 것. 팀이 합의하면 **[합의]**로 고친다.
 > - **[질문]** 담당자가 답해서 채워야 하는 것.
 >
-> **10/31 현황:** 플레이어 담당이 5.3(플레이어 구조)을 제안해 반영했고, 나머지는 이대로 진행하기로 했다. 같은 날 명세서 검토로 '넉백은 바람 상태 효과'(SFR-008)에 맞춰 5.1·5.4를 고쳤다. 회의에서 팀 전체가 확인하면 [제안]을 [합의]로 바꾼다.
+> **10/31 현황:** 플레이어 담당이 5.3(플레이어 구조)을 제안해 반영했고, 나머지는 이대로 진행하기로 했다. 같은 날 명세서 검토로 '넉백은 바람 상태 효과'(SFR-008)에 맞춰 5.1·5.4를 고쳤고, 저장소에 이미 있던 `Assets/_Aniway` 구조에 맞춰 3장의 폴더를 고쳤다. 기능 PR은 `develop`으로 보낸다. 회의에서 팀 전체가 확인하면 [제안]을 [합의]로 바꾼다.
 
 ---
 
@@ -27,28 +27,30 @@
 - 화면 16:9, 기본 1920×1080, 1280×720·1600×900 지원, 전체 화면 (INR-002). Windows PC 빌드. [명세서]
 - 입력은 **Input System 패키지**로만 읽는다. 레거시 `Input.GetKey`·`Input.mousePosition`은 쓰지 않는다. 프로젝트가 Input System 전용으로 설정되어 있으면 레거시 입력은 실행 중 오류가 난다. [제안]
 
-## 3. 폴더와 담당 [제안]
-저장소에 이미 구조가 있으면 그것을 따르고 이 표를 그에 맞게 고친다.
+## 3. 폴더와 담당 [저장소 구조를 따름 — 10/31]
+저장소에 이미 있던 구조(`Assets/_Aniway/`)를 따른다. 팀의 파일은 모두 `_Aniway` 안에 둔다.
 
 ```
 Assets/
-  Scripts/
-    Common/    팀 공용 약속 (IDamageable·DamageInfo·Element 등) — 바꿀 때 팀에 먼저 말한다
-    Player/    플레이어 동물: 이동·기본 공격·대시·교대·스킬·습성
-    Enemy/     잡몹
-    Boss/      보스
-    UI/        HUD·창
-    Systems/   스테이지 진행·포만감·음식·버프·이벤트
-    Dev/       개발자 모드 (TER-002)
-  Data/<영역>/      ScriptableObject 수치 에셋
-  Prefabs/<영역>/
-  Scenes/           공용 씬 (담당 1명)
-  Scenes/Test/<영역>/   개인 시험 씬
+  _Aniway/                      팀 프로젝트 폴더 (저장소에 이미 있던 구조)
+    Scripts/                    (팀원이 만든 폴더 — 각 폴더의 쓰임은 만든 팀원의 설명을 따른다)
+      Characters/  플레이어 동물: 이동·기본 공격·대시·교대·스킬·습성
+      Combat/      전투
+      Core/        게임 전체의 기본
+      Enemies/     잡몹 (보스를 여기 둘지는 팀이 정한다)
+      Map/         맵·방
+      UI/          HUD·창
+      Common/      팀 공용 약속 (IDamageable·DamageInfo·Element) — 10/31 더함. 바꿀 때 팀에 먼저 말한다
+    ScriptableObjects/<영역>/   수치 에셋 (ScriptableObject) — 예: ScriptableObjects/Enemies/
+    Prefabs/<영역>/
+    Scenes/                     공용 씬 (담당 1명)
+    Scenes/Test/<영역>/         개인 시험 씬 — 예: Scenes/Test/Enemies/
+    Art/  Animation/  Audio/  UI/
 docs/
   TEAM_STANDARDS.md   이 문서
   <영역>/             영역별 문서 (HOW_IT_WORKS.md · DECISIONS.md)
-  Art/  Audio/
 ```
+- 영역 폴더 이름은 `Scripts` 안의 이름(복수형: `Characters`·`Enemies`)에 맞춘다. 영역 폴더는 필요할 때 만든다. 빈 폴더는 Git에 올라가지 않으므로, 폴더는 그 안의 파일과 같이 커밋한다.
 - 남의 폴더 파일을 고쳐야 하면 먼저 말하고, 커밋 메시지에 이유를 쓴다.
 - 영역별 담당자 이름은 팀이 채운다.
 
@@ -74,7 +76,7 @@ docs/
 
 ## 5. 공통 약속 — 서로의 코드가 만나는 곳
 ### 5.1 피해 주고받기 [제안 — 적 코드가 이미 이 방식을 쓴다]
-`Scripts/Common/`에 둔다.
+`_Aniway/Scripts/Common/`에 둔다.
 ```csharp
 public interface IDamageable
 {
@@ -116,7 +118,7 @@ Physics 2D 충돌 표(Project Settings → Physics 2D → Layer Collision Matrix
 - 몸이 닿기만 해서는 피해가 없다. [제안 — 팀 확인]
 - `PlayerAttack`은 `Enemy`·`Wall`과만, `EnemyProjectile`은 `Player`·`Wall`과만 닿는다.
 - 공격 범위 검사(Overlap)는 충돌 표와 상관없이 LayerMask로 대상 층만 고른다.
-- 층·태그·충돌 표는 프로젝트 설정(공용 파일)이다. **한 사람이 정해서 설정하고** 나머지는 Update from main으로 받는다.
+- 층·태그·충돌 표는 프로젝트 설정(공용 파일)이다. **한 사람이 정해서 설정하고** 나머지는 develop을 받아 와서 맞춘다.
 
 ### 5.3 플레이어 구조 [합의 — 플레이어 담당 제안, 10/31]
 - **교대 구조:** 공통 플레이어 몸체 하나를 유지하고, 교대할 때 동물의 외형·능력을 바꾼다. HP·포만감 등 현재 상태는 동물별로 따로 보관한다. 적과 카메라는 같은 플레이어 오브젝트를 계속 추적한다.
@@ -125,7 +127,7 @@ Physics 2D 충돌 표(Project Settings → Physics 2D → Layer Collision Matrix
 - **교대 공격·상태 효과:** 피해와 상태 효과를 따로 전달한다. 플레이어가 효과를 요청하면, 받는 적·보스가 면역·중첩·경직 전환을 처리한다. 공격 속성만으로 상태 효과를 자동 부여하지 않는다. 약속 모양은 5.4.
 
 ### 5.4 상태 효과 주고받기 [제안 — 5.3 합의를 코드 모양으로 옮긴 것, 플레이어 담당 확인 필요]
-`Scripts/Common/`에 둔다.
+`_Aniway/Scripts/Common/`에 둔다.
 ```csharp
 // 상태 효과 종류 (SFR-008 표의 순서: 불·물·땅·바람·전기·독)
 public enum StatusEffect { Burn, Wet, Root, Knockback, Paralyze, Poison }
@@ -173,15 +175,16 @@ public interface IStatusReceiver
 
 ## 8. 씬과 프리팹 [제안]
 - 공용 씬은 담당 1명만 고친다. 씬·프리팹 파일은 두 사람이 동시에 고치면 합치기가 거의 불가능하다.
-- 각자 `Scenes/Test/<영역>/`에 시험 씬을 만든다.
+- 각자 `_Aniway/Scenes/Test/<영역>/`에 시험 씬을 만든다.
 - 프리팹은 자기 영역 폴더에 둔다. 남의 프리팹은 말하고 고친다.
 
 ## 9. Git
 - 브랜치: `feature/<영역>-<기능>` (예: `feature/player-dash`). **main에 직접 커밋하지 않는다.** [제안]
 - PR → 다른 팀원 1명이 확인 → 머지. [제안]
+- **기능 PR은 `develop`으로 보낸다**(base: develop). develop의 새 작업은 내 브랜치로 받아 와서(GitHub Desktop: Branch → Merge into current branch… → develop) 맞춘다. [합의 — 10/31]
 - 커밋 메시지: 한국어 한 줄로 '무엇을·왜' + 관련 요구사항 번호. 예: `플레이어: 대시 재사용 대기 3초 (SFR-004)`. [제안]
 - `.meta` 파일은 반드시 같이 커밋한다. `Library/`·`Temp/`는 커밋하지 않는다(Unity용 `.gitignore`). [제안]
-- 하루 한 번 이상 **Update from main**. [제안]
+- 하루 한 번 이상 develop을 내 브랜치로 받아 온다(**Merge into current branch… → develop**). [제안]
 - 커밋 전: 씬 저장(Ctrl+S), 콘솔 빨간 오류 0, 바꾼 기억이 없는 파일이 Changes에 없는지 확인. [제안]
 - PR 설명에 쓸 것: 무엇을 만들었나 · Unity에서 무엇을 확인했나 · 임시값과 미정 사항. [제안]
 
@@ -213,8 +216,9 @@ docs/TEAM_STANDARDS.md(팀 개발 기준)와 요구사항 명세서 v1.1의 [관
 
 ## 12. 지금 바로 맞출 것 (체크리스트)
 - [ ] 모두 Unity 6000.3.27f1로 저장소를 열 수 있다.
-- [ ] 폴더 구조와 `namespace AniWay`를 합의했다.
-- [ ] `Scripts/Common/`에 약속 파일 3개(`IDamageable`·`DamageInfo`·`Element`)를 올렸다.
+- [x] 폴더 구조: 저장소의 `_Aniway` 구조를 따른다. (10/31)
+- [ ] `namespace AniWay`를 합의했다.
+- [ ] `_Aniway/Scripts/Common/`에 약속 파일 3개(`IDamageable`·`DamageInfo`·`Element`)를 올렸다.
 - [ ] 태그·층 이름과 충돌 표를 합의하고, 한 사람이 프로젝트 설정에 반영했다.
 - [x] 플레이어 담당이 5.3(플레이어 구조)을 정했다. (10/31)
 - [ ] 플레이어 담당이 5.4(상태 효과 약속 모양)를 확인했다.
