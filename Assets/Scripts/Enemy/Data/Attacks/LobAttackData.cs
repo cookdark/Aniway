@@ -20,6 +20,9 @@ namespace AniWay
 
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
+        /// <summary>포물선은 벽을 넘어간다 — 벽이 가려도 쓸 수 있고, 떨어진 원 안이면 벽 뒤에서도 맞는다.</summary>
+        public override bool IgnoresWalls => true;
+
         Vector2 LandingPoint(Vector2 from, Vector2 aimPoint)
         {
             Vector2 to = aimPoint - from;

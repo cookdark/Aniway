@@ -37,6 +37,10 @@ namespace AniWay
 
         public bool InRange(float distance) => distance >= MinRange && distance <= MaxRange;
 
+        /// <summary>벽 너머의 대상에게도 쓰는 공격인가. 기본은 아니다: 벽이 가리면 시작하지 않고, 벽 뒤의 대상은 맞지 않는다.
+        /// 포물선 포격처럼 벽을 넘어가는 공격만 자식 클래스에서 true로 바꾼다.</summary>
+        public virtual bool IgnoresWalls => false;
+
         /// <summary>예고를 그린다. aimDir·aimPoint는 예고가 시작될 때 고정한 조준(플레이어가 피할 수 있게 그 뒤로는 바뀌지 않는다).</summary>
         public abstract void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint);
 
@@ -46,6 +50,7 @@ namespace AniWay
         /// <summary>대상 하나에게 이 공격의 피해를 준다(공통). 적 공격은 피해만 준다 — 넉백 같은 상태 효과는 걸지 않는다.</summary>
         protected void Hit(IDamageable target, EnemyBrain owner)
         {
+            if (!IgnoresWalls && owner.WallBetween(target.Position)) return;   // 벽 뒤에 숨은 대상은 맞지 않는다
             target.TakeDamage(new DamageInfo
             {
                 Amount = Damage,
