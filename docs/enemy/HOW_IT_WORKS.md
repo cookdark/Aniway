@@ -118,7 +118,7 @@ Recover:   Recovery초 기다림
 - `IDamageable` 구현. 피해 → HP 감소 → `OnDamaged`(UnityEvent, HP 바 연결용) → 0이면 `OnDied` + `EnemyBrain.OnDied()`(모든 행동 정지). 0이 아니면 아무것도 바꾸지 않는다 — 맞아도 밀리지도 끊기지도 않는다.
 - `IsWeakened` = HP < 최대 × 0.35 → 정화 담당이 이 값을 본다.
 
-## 7. 공통 약속 — `IDamageable`·`DamageInfo` (`Assets/Scripts/Common/`)
+## 7. 공통 약속 — `IDamageable`·`DamageInfo` (`Assets/_Aniway/Scripts/Common/`)
 
 - 플레이어 동물과 적이 **같은 인터페이스**로 맞는다. 공격 코드가 상대가 누구인지 몰라도 된다.
 - `DamageInfo`는 피해량·속성·공격 이름·때린 오브젝트를 묶어 넘긴다. 받는 쪽이 무적·쓰러짐 원인 기록을 처리한다. 상태 효과(넉백 포함)는 넣지 않고 따로 요청한다(팀 기준 5.4).
@@ -132,20 +132,20 @@ Recover:   Recovery초 기다림
 
 > 층 5개(Player 6 · Enemy 7 · PlayerAttack 8 · EnemyProjectile 9 · Wall 10)와 Physics 2D 충돌 표는 공용 PR에서 설정했다. 메뉴 이름은 Mac 기준(Windows도 같다), 단축키는 Mac(⌘) 기준.
 
-1. **폴더**: `Assets/Data/Enemy` · `Assets/Prefabs/Enemy` · `Assets/Scenes/Test/Enemy` (Project 창 오른쪽 클릭 → Create → Folder).
-2. **시험 씬** `Test_Enemy`: File → New Scene → `Lit 2D (URP)`(없으면 `Basic 2D`) → File → Save As… → `Assets/Scenes/Test/Enemy/Test_Enemy`.
+1. **폴더**: 팀 폴더 `Assets/_Aniway` 안에 `ScriptableObjects/Enemies` · `Prefabs/Enemies` · `Scenes/Test/Enemies` (코드는 팀원이 만든 `_Aniway/Scripts/Enemies`, 이름은 팀원의 복수형 규칙을 따른다) — `/`는 '폴더 안의 폴더'라는 뜻이다(이름에는 `/`를 쓸 수 없다). 새 폴더는 Project 창에서 오른쪽 클릭한 폴더 안에 생긴다(Create → Folder).
+2. **시험 씬** `Test_Enemy`: File → New Scene → `Lit 2D (URP)`(없으면 `Basic 2D`) → File → Save As… → `Assets/_Aniway/Scenes/Test/Enemies/Test_Enemy`.
    - Main Camera: Orthographic, Size 6.
    - 도형이 까맣게 보이면 + → Light → Global Light 2D를 추가한다(URP 2D).
 3. **시험용 플레이어** `TestPlayer`: + → 2D Object → Sprites → Square · 위치 X −4 · **Tag = Player, Layer = Player** · Rigidbody 2D(Gravity Scale 0, Freeze Rotation Z) · Circle Collider 2D · `TestPlayerDummy`.
 4. **벽** `Wall`: + → 2D Object → Sprites → Square · 위치 X 0 · Scale (1, 6) · **Layer = Wall** · Box Collider 2D.
    - **길찾기 격자** `NavGrid`: + → Create Empty · 위치 (0, 0) · `NavGrid`(Size 24 × 14 · Cell Size 1 · Wall Layers = Wall). 방(시험 씬)마다 하나, 크기는 방에 맞춘다.
-5. **적 데이터** `Enemy_Temp`: `Assets/Data/Enemy`에서 Create → AniWay → 적 → 적 데이터. 1단계는 Attacks를 비워 둔다.
+5. **적 데이터** `Enemy_Temp`: `Assets/_Aniway/ScriptableObjects/Enemies`에서 Create → AniWay → 적 → 적 데이터. 1단계는 Attacks를 비워 둔다.
 6. **적 프리팹** `Enemy_Temp`
    - 루트(Create Empty): **Layer = Enemy** · Rigidbody 2D(Dynamic, Gravity Scale 0, Freeze Rotation Z, Interpolate) · Circle Collider 2D(Radius 0.35) · `EnemyBrain` · `EnemyHealth`
    - 자식 `Body`: 2D Object → Sprites → Circle · Scale 0.7 · 색 아무거나 (도약 때 위로 뜨는 연출을 이 자식이 맡는다)
    - 자식 `Telegraph`: Sprite Renderer(스프라이트 비움, Order in Layer −1) · `AttackTelegraph`(Shape = 이 Sprite Renderer, Circle Sprite·Square Sprite = 스프라이트 선택 창에서 "Circle"·"Square" 검색)
    - `EnemyBrain`: Data = 5의 에셋, Telegraph = 자식 `Telegraph`, Sprite = 자식 `Body`, Target Layers = Player, Wall Layers = Wall
-   - Hierarchy의 `Enemy_Temp`를 `Assets/Prefabs/Enemy`로 끌어다 놓아 프리팹으로 만들고, 씬에 있는 것은 지운다.
+   - Hierarchy의 `Enemy_Temp`를 `Assets/_Aniway/Prefabs/Enemies`로 끌어다 놓아 프리팹으로 만들고, 씬에 있는 것은 지운다.
 7. **생성기** `EnemySpawner`: Create Empty · `EnemyTestSpawner`(Enemy Prefab = 6의 프리팹) · ⌘S로 씬 저장.
 8. **돌려 보기**: ▶ → Game 창을 한 번 클릭 → 마우스 자리에 F1(Mac은 fn+F1)로 적 생성 · F2 모두 마비 1초 · F3 모두 삭제 · WASD 이동 · R 시험용 플레이어 되살리기.
    - 벽을 사이에 두면 적이 벽 끝으로 돌아온다. 플레이 중 Hierarchy에서 `NavGrid`를 고르면 씬 창에 걸음 수가 보인다(Game 탭을 끌어 Scene 옆에 두면 둘을 같이 본다).
