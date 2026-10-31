@@ -8,6 +8,8 @@ namespace AniWay
         public float MoveSpeedMultiplier { get; private set; } = 1f;
         public float DashDistanceMultiplier { get; private set; } = 1f;
         public float DashCooldownMultiplier { get; private set; } = 1f;
+        public float SkillCooldownMultiplier { get; private set; } = 1f;
+        public float SkillSatietyCostMultiplier { get; private set; } = 1f;
 
         public float CalculateMoveSpeed(float baseValue)
         {
@@ -22,6 +24,22 @@ namespace AniWay
         public float CalculateDashCooldown(float baseValue)
         {
             return Mathf.Max(0f, baseValue * DashCooldownMultiplier);
+        }
+
+        public float CalculateSkillCooldown(float baseValue)
+        {
+            return Mathf.Max(0f, baseValue * SkillCooldownMultiplier);
+        }
+
+        public float CalculateSkillSatietyCost(float baseValue)
+        {
+            return Mathf.Max(0f, baseValue * SkillSatietyCostMultiplier);
+        }
+
+        public void SetSkillMultipliers(float cooldown, float satietyCost)
+        {
+            SkillCooldownMultiplier = Mathf.Max(0f, cooldown);
+            SkillSatietyCostMultiplier = Mathf.Max(0f, satietyCost);
         }
 
         // 이후 버프 담당 코드가 계산한 최종 배율을 받습니다. 중첩 규칙을 여기서 정하지 않습니다.

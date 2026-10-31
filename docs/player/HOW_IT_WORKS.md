@@ -1,4 +1,4 @@
-# 여우 기본 조작: 이동·조준·공격 범위 표시·일반 대시
+# 여우 기본 조작: 이동·공격 표시·대시·여우불 도약
 
 ## 이번에 만든 것
 
@@ -10,7 +10,9 @@
 - 청록색 표시물이 조준 방향을 나타낸다. 물리 몸체와 여우 도형은 회전하지 않는다.
 - 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일은 develop 병합으로 들어왔지만 아직 호출하지 않는다.
 - Space 일반 대시를 구현했다. 거리 3·지속 0.2초는 사용자 선택 시험값, 재사용 대기 3초는 명세서 초기값이다.
-- 여우불 도약 스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다. 대시 무적은 상태만 제공하며 실제 피해 수신과의 연결은 남아 있다.
+- 우클릭 1회로 여우불 도약을 사용한다. 조준 위치까지 최대 5단위를 0.4초에 이동하며, 재사용 대기는 6초, 비용은 포만감 15다. 벽 앞 실제 착지 위치에 반경 2의 원을 잠깐 표시한다.
+- 여우 한 마리의 시험용 포만감 검사·소모를 구현했다. 100에서 시작하며 현재 값은 컴포넌트에만 저장한다.
+- 습성·파티·교대·HP·피해·상태 효과·포만감 시간 감소/음식/고갈 약화는 아직 없다. 대시·도약 무적은 상태만 제공하며 실제 피해 수신과의 연결은 남아 있다.
 - 관련 요구사항은 SFR-004의 이동·기본 공격 입력, SFR-045의 여우 기본 공격 표시, QUR-002의 데이터 분리 부분이다. 해당 요구사항 전체를 구현 완료한 것은 아니다.
 
 ## 바로 실행하기
@@ -142,8 +144,57 @@
 - `PlayerStatCalculator.SetMovementMultipliers(moveSpeed, dashDistance, dashCooldown)`는 상위 시스템이 계산한 최종 배율을 받는 연결 지점이다. 예를 들어 거리 배율 1.4를 넣으면 기본 거리의 1.4배를 적용한다. 중복 계산 규칙·버프 목록·획득·만료 관리는 아직 구현하지 않는다. 모두 1로 설정하면 기본값으로 돌아오며 같은 값을 다시 넣어도 누적되지 않는다.
 - 대시는 시작 시 거리·시간·대기를 확정해 이번 동작 동안 유지한다. 진행 중 배율 변경은 다음 대시부터 적용된다. 이미 진행 중인 대기시간을 바꾸는 버프 정책은 별도 결정·구현 대상이다.
 - DashStarted·DashEnded로 일반 대시 효과를 연결할 수 있다. Movement의 MotionStarted·MotionEnded는 이후 이동 스킬도 쓸 수 있는 공통 알림이다. 칼바람 걸음처럼 일반 대시에만 붙는 효과는 Dash 쪽 알림을 사용하여 여우불 도약에 적용하지 않는다.
-- 이후 여우불 도약도 Movement.TryStartMotion을 통해 몸체를 움직인다. 이미 동작 중이면 두 번째 요청을 거절하므로 대시와 도약이 서로 덮어쓰지 않는다. 실제 스킬 입력·착지 효과·스킬별 재사용 관리·포식·귀향·예비 대시의 2회 충전은 다음 개발 대상이다.
+- 이후 여우불 도약도 Movement.TryStartMotion을 통해 몸체를 움직인다. 이미 동작 중이면 두 번째 요청을 거절하므로 대시와 도약이 서로 덮어쓰지 않는다. 스킬 입력·여우 착지 표시·스킬별 재사용 관리는 아래 단계에서 추가했다. 포식·귀향·예비 대시의 2회 충전은 아직 구현하지 않았다.
 - `PlayerMovement.IsInvulnerable`는 미래의 피해 수신 코드가 확인할 상태다. 현재 몸체에는 HP·IDamageable 구현이 없어 적 피해를 실제로 막는 연결은 아직 없다. 스킬 단계에서는 다른 무적 원인과의 결합도 필요에 따라 정리한다.
+
+## 여우불 도약과 시험용 포만감 (2026-11-01)
+
+### Unity에서 확인하는 순서
+
+1. `Assets/_Aniway/Scenes/Test/Player/Test_PlayerBase.unity`를 열고 Play한다. 기존 PlayerBase 프리팹에 아래 컴포넌트와 참조를 연결해 두었다. 공용 SampleScene은 수정하지 않았다.
+2. Hierarchy에서 PlayerBase를 선택해 PlayerSatiety의 Current Satiety가 100인지 본다. 이는 현재 여우의 시험용 값이다. 스킬 성공 시 85, 70처럼 15씩 감소하며 가만히 있어도 자동 감소하지 않는다.
+3. 마우스로 가까운 빈 지점을 가리키고 우클릭을 한 번 누른다. 그 지점으로 0.4초 동안 도약한다. 먼 지점을 가리켜도 시작 위치에서 최대 5단위까지만 이동한다.
+4. 도약 중 마우스나 WASD를 바꾸어도 목표가 바뀌지 않는다. 그림만 잠시 위로 올라갔다 내려오고, 물리 몸체와 조준 기준은 바닥에 남는다. 벽을 통과하지 않으며 실제 멈춘 위치에 반경 2의 착지 원을 표시한다.
+5. 우클릭을 누르고 있어도 6초 뒤 자동 반복하지 않는다. 놓고 다시 눌러야 한다. 비용·재사용 대기·다른 이동 동작 때문에 실패한 입력은 예약하지 않는다. 자기 발밑의 같은 위치도 이동할 수 없어 비용과 대기를 소비하지 않는다.
+6. Space와 우클릭을 같은 프레임에 누르면 대시가 우선한다. 대시 중 도약, 도약 중 대시를 차단한다. 도약 중 새 기본 공격은 막으며 착지 후 좌클릭을 계속 누르고 있으면 기본 공격 간격에 맞춰 재개한다.
+7. 6회 사용 후 포만감 10에서는 비용 15가 부족해 도약할 수 없다. 빠르게 시험하려면 Play 중 PlayerSatiety의 현재 값을 14와 15로 각각 바꿔 확인한다. 15에서는 한 번 사용해 0이 되고, 14에서는 실패한다. 시험용 현재 값은 Play 종료 후 게임 상태로 남기지 않는다.
+8. 스킬 진행 중 입력·FoxLeapSkill·PlayerSkillController·PlayerMovement·PlayerBase를 각각 껐다 켜 본다. 취소 시 무적·그림 높이·속도를 정리하고 착지 원은 새로 만들지 않는다. 이미 시작한 스킬의 비용과 재사용 대기는 되돌리지 않는다. 재활성화로 자원을 채우거나 대기를 초기화하지 않는다.
+
+현재는 착지 범위를 표시하는 단계이며, 명세서의 250% 피해·화상·포식 추가 속성을 실제 대상에 전달하지 않는다. HP 수신 기능도 없어 도약 무적의 실제 피해 차단은 아직 확인할 수 없다. 스킬 전체나 SFR-014 전체가 완성된 상태는 아니다.
+
+### 새 파일과 인스펙터 연결
+
+스크립트는 기존 `Assets/_Aniway/Scripts/Characters/` 아래에 둔다.
+
+| 파일 | 역할·연결 |
+| --- | --- |
+| PlayerSkillBehaviour.cs | 개별 스킬의 ID·비용·재사용 대기·시작 가능 검사·한 번 실행을 정의하는 추상 부모다. 직접 붙이지 않는다. |
+| PlayerSkillController.cs | 우클릭 입력·행동 제한·포만감·스킬 ID별 재사용을 공통 처리한다. Skill Behaviour에 FoxLeapSkill을 연결한다. |
+| FoxLeapData.cs | 여우불 도약의 기본 수치와 시험 연출 수치를 정의한다. |
+| FoxLeapSkill.cs | 목표 위치를 최대 거리로 제한하고 공통 이동에 요청한다. Leap Data에 FoxLeap_Test를 연결한다. 정상 완료 때 실제 착지 위치를 알린다. |
+| FoxLeapPreview.cs | 그림 높이와 착지 원만 처리한다. Visual Root는 FoxPlaceholder, Landing Outline은 새 자식 LeapLandingPreview의 LineRenderer다. |
+| PlayerSatietyData.cs | 최대값·시작값을 담는다. 현재 값은 담지 않는다. |
+| PlayerSatiety.cs | 이번 여우의 현재 포만감·비용 검사·차감·반환을 맡는다. Satiety Data에 FoxSatiety_Test를 연결한다. |
+
+- 새 데이터는 `Assets/_Aniway/ScriptableObjects/Player/FoxLeap_Test.asset`과 `FoxSatiety_Test.asset`이다. Create → AniWay → Player → Fox Leap Data / Satiety Data에서 만들 수 있다.
+- LeapLandingPreview는 월드 좌표 LineRenderer, Loop 켬, Width 0.04, Sorting Order 16, 기존 AttackPreview.mat을 사용한다. 콜라이더나 PlayerAttack Layer를 붙이지 않는다.
+- 기존 PlayerInputReader는 전용 PlayerControls 입력 에셋의 Skill(`<Mouse>/rightButton`)을 읽는다. 공용 InputSystem_Actions는 그대로다.
+- PlayerAim은 AimWorldPosition·HasAimTarget을 제공한다. 몸체 중심에서는 방향 표시를 마지막 방향으로 유지하되, 스킬 목표는 중심 위치 그대로 전달한다.
+- PlayerMovement는 실제 Rigidbody2D Position과 정상 완료 MotionCompleted를 제공한다. MotionEnded는 정상·취소 모두의 정리 알림이므로 대시의 기존 동작도 유지한다.
+
+SO의 값을 Play 중 바꾸면 에셋 변경이 남을 수 있다. 시험 후 FoxLeap_Test를 거리 5·시간 0.4·대기 6·비용 15·착지 반경 2로, FoxSatiety_Test를 최대/시작 100으로 되돌린다. Visual Height 0.6과 Landing Preview Duration 0.2는 임시 표시 수치이며 피해 판정 시간이 아니다.
+
+### 호출 흐름과 확장 지점
+
+1. InputReader.Update가 우클릭의 누른 순간을 읽고, Aim.LateUpdate가 화면 위치를 게임 공간의 목표 위치로 바꾼다.
+2. Dash.LateUpdate(50) 뒤 SkillController.LateUpdate(75)가 실행된다. 유효한 목표·선택 스킬·재사용 대기·다른 동작·포만감·스킬 시작 가능 여부를 검사한다. AttackController는 그 뒤(100)에 실행되어 도약 중 공격을 차단한다.
+3. StatCalculator에서 이번 비용·대기를 계산한다. 자원을 확보하고 FoxLeapSkill.TryUse를 부른다. 시작에 실패하면 자원을 반환하며 대기와 SkillUsed 알림을 만들지 않는다. 성공하면 시작 시각 기준으로 해당 스킬 ID의 다음 사용 시각을 저장하고 SkillUsed를 한 번 알린다.
+4. FoxLeapSkill은 시작 순간의 목표와 지속시간·착지 반경을 기록한다. Movement.FixedUpdate만 물리 속도를 설정하며, FoxLeapPreview는 표시용 자식만 들어 올린다.
+5. 정상 종료는 Movement.MotionCompleted → FoxLeapSkill.Landed → 착지 원 표시, 이어 MotionEnded → LeapEnded → 그림 원위치 정리 순서다. 취소는 MotionEnded만 보내므로 착지 효과를 만들지 않는다. 착지 원은 실제 착지한 월드 위치에 잠시 남는다.
+6. 비용과 재사용 대기는 데이터 원본과 분리한다. SetSkillMultipliers(cooldown, satietyCost)에 상위 시스템의 최종 배율을 넣으면 다음 사용부터 적용하며, 대시 배율은 도약에 적용하지 않는다. 버프 중복 계산·획득/만료는 아직 구현하지 않는다.
+7. 재사용 시각은 공통 몸체의 컨트롤러가 스킬 ID별로 보관한다. SelectSkill로 연결을 바꿔도 이전 대기는 유지한다. 현재는 여우 1종만 연결하며 Q 순환·파티 교대·포식 목록은 아직 없다. 나중에 다른 동물에서 같은 스킬 ID를 사용해도 이 기록을 이어 쓸 수 있다.
+8. SkillUsed는 실제 성공한 사용만 알리므로 이후 스킬 사용 후 버프를 연결할 지점이다. 일반 대시 전용 DashStarted 알림과 분리되어 칼바람 걸음이 도약에 붙지 않는다.
+9. PlayerSatiety는 현재 여우의 단일 자원 연결이다. 이후 파티 담당 코드가 동물별 상태를 제공할 때 이 연결을 교체해야 한다. 현재 값을 모든 동물이 공유하도록 구현한 것은 아니다. 음식·자동 감소·고갈 약화·공용 자원 시스템은 별도 담당 영역과 연결할 때 구현한다.
 
 ## 공통 코드와 폴더 연결 (2026-11-01)
 
@@ -184,6 +235,6 @@
 1. Unity에서 개인 시험 씬을 저장하고 Console 오류가 없는지 확인한다.
 2. GitHub Desktop에서 변경 목록에 플레이어 스크립트·전용 입력·대시 데이터·프리팹·해당 .meta·관련 문서만 있는지 확인한다.
 3. 구현 원리를 설명할 수 있는 상태에서 해당 파일을 선택한다.
-4. 커밋 메시지 예: `feat: 일반 대시와 공통 이동·수치 계산 분리 (SFR-004, QUR-002)`
+4. 커밋 메시지 예: `feat: 여우불 도약과 스킬 비용·재사용 처리 추가 (SFR-006, QUR-002)`
 5. Commit 후 처음 올리는 브랜치는 Publish branch, 이후에는 Push origin을 사용한다.
 6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이 작업에서는 Git 병합·스테이징·커밋·푸시를 수행하지 않았다.

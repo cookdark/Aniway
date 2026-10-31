@@ -14,6 +14,7 @@ namespace AniWay
         private InputAction _aimAction;
         private InputAction _attackAction;
         private InputAction _dashAction;
+        private InputAction _skillAction;
 
         public Vector2 MoveInput { get; private set; }
         public Vector2 AimScreenPosition { get; private set; }
@@ -21,6 +22,7 @@ namespace AniWay
         public bool AttackPressedThisFrame { get; private set; }
         public bool AttackHeld { get; private set; }
         public bool DashPressedThisFrame { get; private set; }
+        public bool SkillPressedThisFrame { get; private set; }
 
         private void OnEnable()
         {
@@ -39,9 +41,10 @@ namespace AniWay
                 _inputActions.FindAction("Player/Move") == null ||
                 _inputActions.FindAction("Player/AimPosition") == null ||
                 _inputActions.FindAction("Player/Attack") == null ||
-                _inputActions.FindAction("Player/Dash") == null)
+                _inputActions.FindAction("Player/Dash") == null ||
+                _inputActions.FindAction("Player/Skill") == null)
             {
-                Debug.LogError("PlayerInputReader: Player/Move, AimPosition, Attack, Dash가 있는 입력 에셋을 연결해 주세요.", this);
+                Debug.LogError("PlayerInputReader: Player/Move, AimPosition, Attack, Dash, Skill이 있는 입력 에셋을 연결해 주세요.", this);
                 return false;
             }
 
@@ -51,6 +54,7 @@ namespace AniWay
             _aimAction = _runtimeActions.FindAction("Player/AimPosition", true);
             _attackAction = _runtimeActions.FindAction("Player/Attack", true);
             _dashAction = _runtimeActions.FindAction("Player/Dash", true);
+            _skillAction = _runtimeActions.FindAction("Player/Skill", true);
             // 다시 켤 때도 버튼을 누르고 있으면 연속 공격을 이어갈 수 있게 합니다.
             _attackAction.wantsInitialStateCheck = true;
             return true;
@@ -64,6 +68,7 @@ namespace AniWay
             AttackPressedThisFrame = _attackAction.WasPressedThisFrame();
             AttackHeld = _attackAction.IsPressed();
             DashPressedThisFrame = _dashAction.WasPressedThisFrame();
+            SkillPressedThisFrame = _skillAction.WasPressedThisFrame();
         }
 
         private void OnDisable()
@@ -80,6 +85,7 @@ namespace AniWay
             AttackPressedThisFrame = false;
             AttackHeld = false;
             DashPressedThisFrame = false;
+            SkillPressedThisFrame = false;
         }
 
         private void OnDestroy()

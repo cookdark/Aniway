@@ -1,5 +1,11 @@
 # 레퍼런스
 
+## 여우불 도약과 시험용 자원 (2026-11-01)
+
+- 생성형 AI: OpenAI Codex. 사용자가 벽 처리·시험용 포만감·입력 규칙을 선택한 뒤 공통 스킬 조건/자원/재사용 처리, 여우 도약·착지 표시, 목표 좌표와 정상/취소 구분을 구현했다. 플레이어 검증 복사본에서 실제 입력·물리 갱신·자원 부족·취소·개별 대기와 기존 기능 214항목을 확인했다. 피해·상태 효과·파티·작별은 아직 연결하지 않았다.
+- Unity 6.3 Rigidbody2D.position: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/position
+- Unity Input System 1.20.1 InputAction: https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/api/UnityEngine.InputSystem.InputAction.html
+
 ## 일반 대시와 공통 이동·수치 계산 (2026-11-01)
 
 - 생성형 AI: OpenAI Codex. 사용자가 구조·시험값·방향/제한 규칙을 선택한 뒤 Space 입력, 공통 물리 이동 요청, 대시·재사용 대기·무적 상태, 기본 공격 차단, 임시 색상 표시와 배율 계산 지점을 구현했다. 분리된 Unity 복사본에서 실제 입력과 물리 갱신으로 검증했다. 버프·작별·여우불 도약·피해 연동은 아직 구현하지 않았다.

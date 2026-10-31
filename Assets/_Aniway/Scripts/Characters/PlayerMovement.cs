@@ -18,10 +18,12 @@ namespace AniWay
         private float _remainingTime;
         private bool _motionInvulnerable;
 
+        public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public bool IsPerformingAction => _motionOwner != null;
         public bool IsInvulnerable => IsPerformingAction && _motionInvulnerable;
         public event Action<MonoBehaviour> MotionStarted;
         public event Action<MonoBehaviour> MotionEnded;
+        public event Action<MonoBehaviour> MotionCompleted;
 
         private void Awake()
         {
@@ -63,17 +65,20 @@ namespace AniWay
 
         public void CancelMotion(MonoBehaviour owner)
         {
-            if (IsMotionOwnedBy(owner)) EndMotion();
+            if (IsMotionOwnedBy(owner)) EndMotion(false);
         }
 
         private void FixedUpdate()
         {
             if (IsPerformingAction)
             {
-                if (!_motionOwner.isActiveAndEnabled || !_input.isActiveAndEnabled ||
-                    _remainingTime <= 0.000001f)
+                if (!_motionOwner.isActiveAndEnabled || !_input.isActiveAndEnabled)
                 {
-                    EndMotion();
+                    EndMotion(false);
+                }
+                else if (_remainingTime <= 0.000001f)
+                {
+                    EndMotion(true);
                 }
                 else
                 {
@@ -89,19 +94,24 @@ namespace AniWay
             _body.linearVelocity = direction * _stats.CalculateMoveSpeed(_movementData.MoveSpeed);
         }
 
-        private void EndMotion()
+        private void EndMotion(bool completed)
         {
             MonoBehaviour owner = _motionOwner;
             _motionOwner = null;
             _remainingTime = 0f;
             _motionInvulnerable = false;
             if (_body != null) _body.linearVelocity = Vector2.zero;
-            if (owner != null) MotionEnded?.Invoke(owner);
+            if (owner != null)
+            {
+                // 정상 종료만 착지 효과를 만들고, 취소 시에는 정리 알림만 보냅니다.
+                if (completed) MotionCompleted?.Invoke(owner);
+                MotionEnded?.Invoke(owner);
+            }
         }
 
         private void OnDisable()
         {
-            EndMotion();
+            EndMotion(false);
         }
     }
 }

@@ -12,6 +12,8 @@ namespace AniWay
         private PlayerInputReader _input;
 
         public Vector2 AimDirection { get; private set; } = Vector2.right;
+        public Vector2 AimWorldPosition { get; private set; }
+        public bool HasAimTarget { get; private set; }
 
         private void Awake()
         {
@@ -28,8 +30,14 @@ namespace AniWay
             }
         }
 
+        private void OnDisable()
+        {
+            HasAimTarget = false;
+        }
+
         private void LateUpdate()
         {
+            HasAimTarget = false;
             if (!_input.isActiveAndEnabled || !_input.HasAimInput)
             {
                 return;
@@ -43,7 +51,9 @@ namespace AniWay
                 return;
             }
 
-            Vector2 direction = ray.GetPoint(distance) - transform.position;
+            AimWorldPosition = ray.GetPoint(distance);
+            HasAimTarget = true;
+            Vector2 direction = AimWorldPosition - (Vector2)transform.position;
             if (direction.sqrMagnitude < 0.000001f)
             {
                 return;
