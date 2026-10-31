@@ -8,9 +8,9 @@
 - 부채꼴은 표시되는 동안 몸체의 이동을 따라온다. 한 번 표시된 공격의 방향은 시작 순간의 방향을 유지하고, 다음 공격은 최신 조준 방향을 사용한다.
 - 주황색 도형은 여우 임시 표시물이며 정식 그림·애니메이션이 아니다.
 - 청록색 표시물이 조준 방향을 나타낸다. 물리 몸체와 여우 도형은 회전하지 않는다.
-- 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일도 가져오지 않았다.
+- 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일은 develop 병합으로 들어왔지만 아직 호출하지 않는다.
 - 대시·스킬·습성·파티·교대·HP·포만감·피해·상태 효과는 아직 없다.
-- 관련 요구사항은 SFR-004의 이동 부분과 QUR-002의 데이터 분리 부분이다. 두 요구사항 전체를 구현 완료한 것은 아니다.
+- 관련 요구사항은 SFR-004의 이동·기본 공격 입력, SFR-045의 여우 기본 공격 표시, QUR-002의 데이터 분리 부분이다. 해당 요구사항 전체를 구현 완료한 것은 아니다.
 
 ## 바로 실행하기
 
@@ -80,8 +80,8 @@
 
 ## 씬을 직접 다시 구성하는 순서
 
-1. 기존 공용 씬은 덮어쓰지 말고, 기본 2D 씬을 `Scenes/Test/Player/` 아래 새 이름으로 저장한다.
-2. 빈 오브젝트 `PlayerBase`를 만들고 위치를 `(0, 0, 0)`, 태그를 기본 제공 `Player`로 설정한다.
+1. 기존 공용 씬은 덮어쓰지 말고, 기본 2D 씬을 `Assets/_Aniway/Scenes/Test/Player/` 아래 새 이름으로 저장한다.
+2. 빈 오브젝트 `PlayerBase`를 만들고 위치를 `(0, 0, 0)`, 태그를 기본 제공 `Player`, Layer를 공용 `Player`로 설정한다. 태그와 Layer는 서로 다른 설정이다.
 3. `Rigidbody2D`를 추가한다. Body Type은 Dynamic, Gravity Scale과 Linear Damping은 0, Constraints는 Freeze Rotation Z로 설정한다. Interpolate와 Continuous 충돌 검출을 사용한다.
 4. `BoxCollider2D`를 추가하고 Size를 `(0.8, 0.8)`로 설정한다. Is Trigger는 끈다. 이 크기는 시험 도형 기준이며 정식 동물 충돌 크기가 아니다.
 5. `PlayerInputReader`, `PlayerMovement`, `PlayerAim`을 추가한다.
@@ -89,11 +89,21 @@
 7. PlayerBase의 자식으로 SpriteRenderer가 있는 `FoxPlaceholder`와 빈 `AimPivot`을 만든다.
 8. AimPivot 아래 SpriteRenderer 도형을 만들고 오른쪽(+X)에 배치한다. PlayerAim의 Aim Pivot에 이 부모를 연결한다.
 9. Main Camera 태그의 직교 카메라를 `(0, 0, -10)`에 둔다. PlayerAim의 Aim Camera에 직접 연결하거나, 비워 두어 실행 시 Main Camera를 찾게 한다.
-10. PlayerBase를 `Prefabs/Player/`에 끌어 프리팹으로 저장한다. 씬에 따라 바뀌는 카메라는 프리팹에 저장하지 않고 씬 인스턴스에서 연결한다.
+10. PlayerBase를 `Assets/_Aniway/Prefabs/Player/`에 끌어 프리팹으로 저장한다. 씬에 따라 바뀌는 카메라는 프리팹에 저장하지 않고 씬 인스턴스에서 연결한다.
 11. PlayerBase에 PlayerAttackController, PlayerMeleeAttack과 PlayerAttackPreview를 추가한다. PlayerMeleeAttack의 Attack Data에 `FoxMelee_Test`를 연결하고, PlayerAttackController의 Attack Behaviour에 이 PlayerMeleeAttack 컴포넌트를 연결한다. PlayerAttackBehaviour 추상 부모는 직접 추가하지 않는다.
 12. 자식 `AttackPreview`에 LineRenderer를 추가한다. Use World Space를 끄고 `AttackPreview.mat`을 연결한다. Width는 0.04, Sorting Order는 15, Loop는 끈다. 이 LineRenderer를 PlayerAttackPreview의 Outline에 연결한다. 선의 좌표·활성 상태는 실행 중 코드가 관리한다.
 
-제공한 시험 씬과 프리팹에는 위 연결이 이미 들어 있다. 본 프로젝트에는 아직 공용 Player/Wall 레이어가 없어 이번 시험은 Default 레이어로 구성했다. 공용 태그·레이어·충돌 표는 변경하지 않았다. 팀 설정을 받은 후 별도로 연결해야 한다.
+제공한 시험 씬과 프리팹에는 위 연결이 이미 들어 있다. PlayerBase 루트(물리 몸체)는 공용 `Player` Layer, 시험 씬의 TestWall 4개는 `Wall` Layer를 사용한다. 직접 벽을 만들 때도 BoxCollider2D와 `Wall` Layer를 설정한다. 표시용 자식에는 콜라이더가 없으며 Default Layer를 유지한다. 부채꼴은 선 표시이므로 투사체용 PlayerAttack Layer를 붙이지 않는다. 공용 TagManager·Physics 2D 설정 자체는 수정하지 않았다.
+
+## 공통 코드와 폴더 연결 (2026-11-01)
+
+- 공통 코드: `Assets/Scripts/Common/IDamageable.cs`, `DamageInfo.cs`, `Element.cs`. 모두 같은 `AniWay` namespace이고 asmdef 경계가 없어 플레이어 코드와 함께 컴파일된다. using으로 경로를 연결하거나 파일을 복제할 필요가 없다.
+- 플레이어 코드는 기존 `Assets/_Aniway/Scripts/Characters/`, 수치는 `Assets/_Aniway/ScriptableObjects/Player/`, 프리팹·시험 씬도 기존 `_Aniway` 경로를 유지한다. 팀 기준 3절도 기존 구조를 우선하도록 정했다. 폴더 이동은 기능 연동에 필요하지 않다.
+- EnemyProjectile은 공용 충돌 표에서 Player·Wall과만 닿는다. 따라서 몸체의 Layer를 Player로 맞춰야 한다. 태그만 Player여서는 이 조건을 만족하지 않는다.
+- `IDamageable`은 피해를 받는 약속이고 `PlayerAttackBehaviour`는 동물별 공격을 실행하는 약속이다. 역할이 달라 둘 다 유지한다.
+- 지금 몸체에는 HP가 없고 근접 공격은 부채꼴 표시까지만 있다. IDamageable 구현·적중 검사·TakeDamage 호출·피해 10 데이터는 사용자 지시대로 계속 보류한다. 적과 함께 놓아도 플레이어가 피해를 주고받는 완성 상태가 아니다.
+- 나중에 피해를 연결할 때 공통 몸체의 IDamageable 구현과 현재 동물별 HP를 연결하고, 공격 쪽은 대상마다 한 번씩 TakeDamage(DamageInfo)를 호출한다. 상태 효과는 피해와 별도로 연결한다. 아직 없는 상태 효과 인터페이스를 이번에 만들지 않는다.
+- 웹 기준 페이지는 이번 웹 도구로 다시 열리지 않아 병합된 `docs/TEAM_STANDARDS.md`와 명세서 v1.1, 사용자의 최신 결정을 기준으로 검토했다. 새 웹 개정 여부는 확인하지 못했다.
 
 ## 직접 확인할 항목
 
@@ -102,7 +112,7 @@
 - 방향키·게임패드로는 움직이지 않는다.
 - 마우스를 상하좌우로 옮기면 표시물이 그 방향을 가리킨다. 마우스를 멈춘 채 플레이어만 움직여도 조준 방향이 다시 계산된다.
 - 마우스를 플레이어 중심에 놓아도 표시가 불안정하게 회전하지 않는다.
-- 시험 벽을 통과하지 않고 몸체가 물리 충돌로 회전하지 않는다.
+- Play 전 PlayerBase 루트의 태그와 Layer가 각각 Player인지, TestWall 4개의 Layer가 Wall인지 확인한다. 시험 벽을 통과하지 않고 몸체가 물리 충돌로 회전하지 않아야 한다.
 - Play 중 Hierarchy에서 PlayerBase의 활성 체크를 껐다 켠다. 이동 키를 누른 상태와 놓은 상태에서 각각 반복해도 멈춤·이동이 정상이어야 한다.
 - PlayerInputReader 컴포넌트만 꺼도 이동이 멈춘다. 다시 켜면 정상 동작한다.
 - 이동 데이터의 Move Speed를 바꾸면 코드 수정 없이 속도가 바뀐다. 시험 후 5로 되돌린다.
@@ -122,8 +132,8 @@
 현재 작업 브랜치는 `feature/player-base-controls`다. 자동 스테이징·커밋·푸시는 하지 않았다.
 
 1. Unity에서 개인 시험 씬을 저장하고 Console 오류가 없는지 확인한다.
-2. GitHub Desktop에서 변경 목록에 플레이어 신규 파일·해당 `.meta`·문서만 있는지 확인한다.
+2. GitHub Desktop에서 변경 목록에 플레이어 프리팹·개인 시험 씬·관련 문서만 있는지 확인한다.
 3. 구현 원리를 설명할 수 있는 상태에서 해당 파일을 선택한다.
-4. 커밋 메시지 예: `플레이어: 여우 이동·조준 기초 분리 (SFR-004, QUR-002)`
+4. 커밋 메시지 예: `fix: 플레이어 몸체·시험 벽에 공용 레이어 연결`
 5. Commit 후 처음 올리는 브랜치는 Publish branch, 이후에는 Push origin을 사용한다.
-6. PR 대상과 병합은 팀 규칙에 맞춰 진행한다. 현재 문서만으로 develop과 main 사이의 PR 경로를 임의 확정하지 않는다.
+6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이 작업에서는 Git 병합·스테이징·커밋·푸시를 수행하지 않았다.

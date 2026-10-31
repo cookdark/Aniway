@@ -1443,7 +1443,7 @@ GameObject:
   - component: {fileID: 933244826}
   - component: {fileID: 933244828}
   - component: {fileID: 933244827}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: TestWall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2281,7 +2281,7 @@ GameObject:
   - component: {fileID: 1303174533}
   - component: {fileID: 1303174535}
   - component: {fileID: 1303174534}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: TestWall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2783,7 +2783,7 @@ GameObject:
   - component: {fileID: 1615099086}
   - component: {fileID: 1615099088}
   - component: {fileID: 1615099087}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: TestWall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3437,7 +3437,7 @@ GameObject:
   - component: {fileID: 2036187361}
   - component: {fileID: 2036187363}
   - component: {fileID: 2036187362}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: TestWall
   m_TagString: Untagged
   m_Icon: {fileID: 0}

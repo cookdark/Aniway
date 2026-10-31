@@ -1,5 +1,18 @@
 # 플레이어 기본 조작 검증 기록
 
+## 2026-11-01: develop 공통 코드 수신 후 연결 검증
+
+- 시작 상태: feature/player-base-controls의 b729d7f(develop 병합 완료), 로컬 변경 없음. 원본의 Assets·Packages·ProjectSettings·docs 파일 111개의 SHA-256을 기준선으로 기록했다.
+- 공통 IDamageable·DamageInfo·Element와 공용 레이어·Physics 2D 설정을 포함한 별도 복사본에서 Unity 6000.3.27f1 컴파일과 Play Mode 자동 확인 **62항목**이 통과했다. Unity 종료 코드는 0이며 C# 컴파일 오류·경고는 기록되지 않았다.
+- 확인: 공용 레이어 5개 존재, PlayerBase 루트의 Player 태그·Layer, 몸체 콜라이더의 Player Layer, 시험 벽 4개의 Wall Layer, 기존 입력·이동 데이터·공격 데이터·조준·표시 연결 보존.
+- 공용 충돌 표 확인: Player↔Enemy·Wall, EnemyProjectile↔Player·Wall, PlayerAttack↔Enemy·Wall. EnemyProjectile↔Default·Enemy와 PlayerAttack↔Player·Default는 제외됨을 확인했다. 실제 적·투사체 기능을 구현하거나 그 피해를 시험한 것은 아니다.
+- 실제 물리 갱신에서 Player Layer 몸체를 오른쪽 시험 벽 쪽으로 WASD 입력으로 이동시켰다. Wall Layer 벽과 접촉하고 통과하지 않았으며, 키 해제 후 속도 0을 확인했다.
+- 기존 유지 공격 간격·버튼 해제·마우스 방향·몸체 추적 부채꼴·입력/공격/몸체 재활성화·중복 실행 방지·대각선 속도·키 해제와 교체 가능한 시험용 공격 동작도 다시 확인했다. 임시 대체 공격과 검사 스크립트는 복사본에만 둔다.
+- 검증 복사본에서 기존 UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase 검색 인덱스 예외가 다시 발생해 별도로 기록했다. 이 알려진 편집기 내부 예외 외의 실행 오류는 검사 실패로 처리했다. 편집기 전체 오류가 0이라고 주장하지 않는다.
+- 반영 범위: PlayerBase 프리팹 루트 Layer 1곳, 개인 시험 씬 벽 Layer 4곳, 플레이어 문서 3개와 REFERENCES. 공통 C#·기존 플레이어 C#·공용 프로젝트 설정·SampleScene·입력 에셋·수치·GUID는 보존한다.
+- 사용자가 실제 프로젝트의 Game View에서 레이어와 벽 충돌·이동·조준·좌클릭 유지 동작을 직접 확인하는 과정은 남아 있다. 피해 수신·공격 적중 검사·피해 전달은 계속 보류한다.
+- 이번 작업에서 Git 병합·스테이징·커밋·푸시·브랜치 전환은 하지 않는다. 아래 과거 기록은 해당 날짜의 구현·검증 이력이다.
+
 ## 2026-10-31: 몸체 추적 표시와 공통 공격 컨트롤러
 
 - 사용자 선택: 공통 반복 처리와 교체 가능한 공격 컴포넌트를 분리한다. 좌클릭 유지 반복은 모든 동물의 공통 규칙이며 실제 구현은 여우 근접 표시만 유지한다.
