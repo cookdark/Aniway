@@ -24,9 +24,9 @@ namespace AniWay
         bool _flying;
 
         /// <summary>던진다. 이 순간의 값을 복사해 두고, 그 뒤로는 쏜 적도 공격 데이터도 다시 보지 않는다.</summary>
-        public void Launch(LobAttackData data, LayerMask targetLayers, Vector2 start, Vector2 land)
+        public void Launch(LobAttackData data, float damageMultiplier, LayerMask targetLayers, Vector2 start, Vector2 land)
         {
-            _damage = data.Damage;
+            _damage = Mathf.RoundToInt(data.Damage * damageMultiplier);   // 난이도 피해 배율까지 던질 때 계산해 둔다
             _element = data.Element;
             _attackName = data.AttackName;
             _landRadius = data.LandRadius;
@@ -37,7 +37,7 @@ namespace AniWay
             _land = land;
             _thrownAt = Time.time;
             _flying = true;
-            _landMark.ShowCircle(land, _landRadius);
+            _landMark.ShowCircle(land, _landRadius, followBody: false);
             _drop.position = start;
         }
 

@@ -15,9 +15,9 @@ MonoBehaviour:
   AttackName: "\uBC29\uC804 \uD30C\uB3D9"
   Damage: 5
   Element: 5
-  Telegraph: 0.8
-  Recovery: 0.6
-  Cooldown: 5
-  MaxRange: 2.2
+  Telegraph: 1
+  Recovery: 1
+  Cooldown: 3.5
+  MaxRange: 1.8
   MinRange: 0
-  Radius: 2
+  Radius: 1.8

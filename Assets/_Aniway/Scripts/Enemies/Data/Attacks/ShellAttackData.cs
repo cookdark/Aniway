@@ -26,16 +26,16 @@ namespace AniWay
             telegraph.ShowCircle(owner.Position, WaveRadius);
         }
 
+        // 껍질 파동은 몸에 붙은 공격: 원은 몸을 따라가고(넉백으로 밀려도), 파동도 끝날 때의 몸 자리에서 나간다 → 보여 준 원 = 맞는 원
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            Vector2 center = owner.Position;                    // 보여 준 원 = 맞는 원이 되게, 자리를 여기서 고정한다
             var health = owner.GetComponent<EnemyHealth>();
             if (health != null) health.Guard(DamageMultiplier, Duration);
-            owner.Telegraph.ShowCircle(center, WaveRadius);     // 껍질 동안 끝 파동이 닿을 자리를 계속 보여 준다(파동의 예고)
+            owner.Telegraph.ShowCircle(owner.Position, WaveRadius);   // 껍질 동안 끝 파동이 닿을 자리를 계속 보여 준다(파동의 예고)
             yield return new WaitForSeconds(Duration);
             owner.Telegraph.Hide();
 
-            HitScan.Circle(center, WaveRadius, owner.TargetLayers, _hits);
+            HitScan.Circle(owner.Position, WaveRadius, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
             yield return new WaitForSeconds(0.1f);              // 터지는 순간 잠깐 멈춘다(타격 연출 자리)
         }

@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>도약: 예고한 착지점(최대 MaxDistance)으로 Duration초 동안 뛰어가 착지 원 안을 때린다. 공중에서는 몸 충돌을 끈다. (예: 여우 적의 덮치기)</summary>
+    /// <summary>도약: 예고한 착지점(최대 MaxDistance)으로 Duration초 동안 뛰어가 착지 원 안을 때린다. 공중에서는 몸 충돌을 끈다. (예: 여우 적의 덮치기)
+    /// 착지점은 바닥 지점이라, 예고 중에 넉백으로 밀려도 예고를 시작한 자리(AttackOrigin) 기준 그대로다.</summary>
     [CreateAssetMenu(menuName = "AniWay/적/공격 - 도약", fileName = "Attack_Leap")]
     public class LeapAttackData : EnemyAttackData
     {
@@ -17,7 +18,10 @@ namespace AniWay
 
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
-        // 착지점: 조준점이 너무 멀면 MaxDistance까지만. 예고와 실행이 같은 점을 써야 하므로 한 함수로 계산한다
+        /// <summary>몸이 움직이는 공격 — 속박 중엔 고르지 않고, 뛰는 동안은 넉백을 받지 않는다(D14).</summary>
+        public override bool MovesBody => true;
+
+        // 착지점: 조준점이 너무 멀면 MaxDistance까지만. 예고와 실행이 같은 점을 써야 하므로 한 함수로, 같은 기준점(AttackOrigin)으로 계산한다
         Vector2 LandingPoint(Vector2 from, Vector2 aimPoint)
         {
             Vector2 to = aimPoint - from;
@@ -27,13 +31,13 @@ namespace AniWay
 
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            telegraph.ShowCircle(LandingPoint(owner.Position, aimPoint), LandRadius);
+            telegraph.ShowCircle(LandingPoint(owner.AttackOrigin, aimPoint), LandRadius, followBody: false);   // 바닥 지점 — 몸을 따라가지 않는다
         }
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            Vector2 start = owner.Position;
-            Vector2 land = LandingPoint(start, aimPoint);
+            Vector2 start = owner.Position;                          // 밀렸으면 밀린 자리에서 뛴다
+            Vector2 land = LandingPoint(owner.AttackOrigin, aimPoint);
             float t0 = Time.time;
 
             owner.SetBodySolid(false);                      // 공중: 몸이 다른 몸을 밀지 않는다

@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Attack_TurtleWaterLob
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.LobAttackData
   AttackName: "\uBB3C\uBC29\uC6B8 \uD3EC\uACA9"
-  Damage: 5
+  Damage: 4
   Element: 2
   Telegraph: 0.8
   Recovery: 0.4
-  Cooldown: 3.5
+  Cooldown: 3.2
   MaxRange: 8
   MinRange: 2.5
-  VisualPrefab: {fileID: 3056776689974951855, guid: e5fea37c9508844bd8fdcd56c78301de, type: 3}
-  FlightTime: 0.8
+  Prefab: {fileID: 3056776689974951855, guid: e5fea37c9508844bd8fdcd56c78301de, type: 3}
+  FlightTime: 0.7
   MaxDistance: 8
   LandRadius: 1.2
   Height: 2.2

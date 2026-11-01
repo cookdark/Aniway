@@ -19,6 +19,9 @@ namespace AniWay
 
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
+        /// <summary>몸이 움직이는 공격 — 속박 중엔 고르지 않고, 달리는 동안은 넉백을 받지 않는다(D14).</summary>
+        public override bool MovesBody => true;
+
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
             telegraph.ShowLine(owner.Position, aimDir, Speed * Duration, HitRadius * 2f);

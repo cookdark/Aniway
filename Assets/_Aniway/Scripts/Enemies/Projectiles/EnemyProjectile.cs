@@ -14,6 +14,7 @@ namespace AniWay
         Rigidbody2D _rb;
         Vector2 _dir;
         float _traveled;
+        int _damage;                 // 쏠 때 계산한 피해(난이도 배율 포함)
 
         void Awake()
         {
@@ -28,6 +29,7 @@ namespace AniWay
             _source = owner.gameObject;
             _targetLayers = owner.TargetLayers;
             _wallLayers = owner.WallLayers;
+            _damage = Mathf.RoundToInt(data.Damage * owner.DamageMultiplier);
             _dir = dir.normalized;
             _traveled = 0f;
             _rb.position = start;
@@ -66,7 +68,7 @@ namespace AniWay
             if (target == null || !target.IsAlive) return;
             target.TakeDamage(new DamageInfo
             {
-                Amount = _data.Damage,
+                Amount = _damage,
                 Element = _data.Element,
                 AttackName = _data.AttackName,
                 Source = _source,

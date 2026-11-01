@@ -3,13 +3,15 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>시험용 프리팹을 만든다: 적 3종 · 산탄 한 발 · 물방울 포격의 탄. 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
+    /// <summary>시험용 프리팹을 만든다: 적 3종 + 시험 보스 · 산탄 한 발 · 물방울 포격의 탄. 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
     /// 같은 경로에 덮어쓴다(지우고 새로 만들지 않는다) → .meta의 GUID가 그대로라서 데이터·씬의 연결이 끊기지 않는다.
     /// Unity는 덮어쓸 때 오브젝트 이름으로 옛 프리팹의 부분과 짝을 지어 안쪽 연결도 지킨다 → 오브젝트 이름을 바꾸지 않는다.</summary>
     static class EnemyTestPrefabBuilder
     {
         const string EnemyFolder = "Assets/_Aniway/Prefabs/Enemies";
         const string ProjectileFolder = EnemyFolder + "/Projectiles";
+        public const string PelletPath = ProjectileFolder + "/Projectile_Pellet.prefab";
+        public const string WaterDropPath = ProjectileFolder + "/Projectile_WaterDrop.prefab";
 
         /// <summary>층 이름 → 번호. 없으면 멈춘다.</summary>
         public static int Layer(string name)
@@ -53,7 +55,7 @@ namespace AniWay
             col.radius = circle.bounds.extents.x;                       // 그림 크기와 같게(크기는 Scale이 맡는다)
             go.AddComponent<EnemyProjectile>();
             EnsureFolder(ProjectileFolder);
-            return Save(go, ProjectileFolder + "/Projectile_Pellet.prefab").GetComponent<EnemyProjectile>();
+            return Save(go, PelletPath).GetComponent<EnemyProjectile>();
         }
 
         /// <summary>거북이 물방울 포격의 탄. 구조: 루트(LobProjectile + 착탄 원용 AttackTelegraph — 움직이지 않는다) / Shape(착탄 원) / Drop(날아가는 물방울).
@@ -61,7 +63,7 @@ namespace AniWay
         public static GameObject BuildWaterDrop(Sprite circle, Sprite square)
         {
             EnsureFolder(ProjectileFolder);
-            string path = ProjectileFolder + "/Projectile_WaterDrop.prefab";
+            string path = WaterDropPath;
             string oldPath = ProjectileFolder + "/LobVisual_WaterDrop.prefab";
             if (AssetDatabase.LoadAssetAtPath<GameObject>(oldPath) != null && AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
             {
@@ -82,8 +84,9 @@ namespace AniWay
             return Save(root, path);
         }
 
-        /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
-        public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, float radius, Sprite circle, Sprite square)
+        /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
+        public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, float radius, Sprite circle, Sprite square,
+            StatusRules rules)
         {
             int layer = Layer("Enemy");
             var root = new GameObject(fileName);
@@ -114,6 +117,12 @@ namespace AniWay
             b.FindProperty("_targetLayers").intValue = LayerMask.GetMask("Player");
             b.FindProperty("_wallLayers").intValue = LayerMask.GetMask("Wall");
             b.ApplyModifiedPropertiesWithoutUndo();
+
+            // 상태 효과를 받는 곳(팀 기준 5.4): 규칙 에셋 하나를 모든 적이 같이 쓰고, 몸 그림에 상태 색을 섞는다
+            var status = new SerializedObject(root.AddComponent<EnemyStatus>());
+            status.FindProperty("_rules").objectReferenceValue = rules;
+            status.FindProperty("_body").objectReferenceValue = bodySprite;
+            status.ApplyModifiedPropertiesWithoutUndo();
 
             return Save(root, EnemyFolder + "/" + fileName + ".prefab").GetComponent<EnemyBrain>();
         }

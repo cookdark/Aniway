@@ -1,0 +1,238 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>적이 상태 효과를 받는 곳(팀 기준 5.4 IStatusReceiver · 명세서 SFR-008). 거는 쪽(스킬·습성·교대 공격)은 ApplyStatus만 부른다.
+    /// 면역·중첩·시간 갱신·약한 효과·보스 경직 게이지 전환을 모두 여기서 정한다. 수치는 StatusRules 에셋 한곳에 있다.
+    /// 지속 피해(화상·중독)와 넉백 벽 충돌 피해는 HP에서 직접 빼므로 껍질로 줄지 않는다. 넉백은 하던 공격을 끊지 않는다(끊는 것은 마비뿐).</summary>
+    [RequireComponent(typeof(EnemyBrain), typeof(EnemyHealth))]
+    public class EnemyStatus : MonoBehaviour, IStatusReceiver
+    {
+        static readonly string[] Names = { "화상", "젖음", "속박", "넉백", "마비", "중독" };   // StatusEffect 순서
+
+        [SerializeField] StatusRules _rules;
+        [Tooltip("상태 색을 섞어 보여 줄 몸 그림")]
+        [SerializeField] SpriteRenderer _body;
+
+        /// <summary>시험 씬에서만 켠다(EnemyTestSpawner): 걸림·면역·지속 피해·경직 게이지를 Console에 적는다.</summary>
+        public static bool LogToConsole;
+
+        EnemyBrain _brain;
+        EnemyHealth _health;
+        Rigidbody2D _rb;
+        Collider2D _collider;
+        Color _baseColor;
+
+        // 효과마다 끝나는 시각. 속박은 '풀린 지 얼마나 됐나'를 보므로 아주 옛날 시각으로 시작한다
+        float _burnUntil, _wetUntil, _paralyzeUntil, _poisonUntil, _paralyzeImmuneUntil;
+        float _rootUntil = -1000f;
+        int _poisonStacks;
+        float _burnCarry, _poisonCarry, _nextDot;      // 지속 피해를 소수점까지 모아 두는 칸과 다음에 줄 시각
+        float _gauge, _gaugeNeed;                       // 보스 경직 게이지와 다음 경직에 필요한 양
+        readonly float[] _appliedAt = new float[6];     // 효과마다 마지막으로 걸린 시각(몸 색은 가장 최근 것)
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => LogToConsole = false;
+
+        /// <summary>속박 중이면 걷지 못한다(공격은 된다).</summary>
+        public bool IsRooted => Time.time < _rootUntil;
+        /// <summary>걷는 속도에 곱하는 값(젖음이면 0.75). 돌진 속도에는 곱하지 않는다(초기값).</summary>
+        public float MoveSpeedMultiplier => Time.time < _wetUntil ? _rules.WetMoveMultiplier : 1f;
+
+        void Awake()
+        {
+            _brain = GetComponent<EnemyBrain>();
+            _health = GetComponent<EnemyHealth>();
+            _rb = GetComponent<Rigidbody2D>();
+            _collider = GetComponent<Collider2D>();
+            if (_body != null) _baseColor = _body.color;
+            if (_rules == null)
+            {
+                Debug.LogError($"{name}: EnemyStatus의 Rules(상태 효과 규칙)를 인스펙터에서 연결해야 한다", this);
+                enabled = false;
+                return;
+            }
+            _gaugeNeed = _rules.GaugeToStagger;
+            for (int i = 0; i < _appliedAt.Length; i++) _appliedAt[i] = -1f;
+        }
+
+        public bool ApplyStatus(StatusRequest request)
+        {
+            if (!enabled || !_health.IsAlive) return false;
+            if (_brain.Data.IsBoss && IsOwnElement(request.Effect)) return Report(request, "면역(자기 속성)", false);
+            float now = Time.time;
+            float weak = request.Weak ? _rules.WeakMultiplier : 1f;
+            switch (request.Effect)
+            {
+                case StatusEffect.Burn:
+                    float burn = Seconds(request, _rules.BurnSeconds);
+                    _burnUntil = Mathf.Max(_burnUntil, now + burn);                    // 중첩 없이 시간 갱신(줄이지는 않는다)
+                    return Applied(request, $"{burn:0.##}초");
+                case StatusEffect.Wet:
+                    float wet = Seconds(request, _rules.WetSeconds);
+                    _wetUntil = Mathf.Max(_wetUntil, now + wet);
+                    return Applied(request, $"{wet:0.##}초 · 걷기 ×{_rules.WetMoveMultiplier}");
+                case StatusEffect.Root:
+                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.RootGauge * weak);
+                    return Root(request, now);
+                case StatusEffect.Knockback:
+                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.KnockbackGauge * weak);
+                    if (_brain.IsSuperArmor) return Report(request, "안 밀림(돌진·도약 중 — D14)", false);
+                    return Push(request, _rules.KnockbackDistance * weak);
+                case StatusEffect.Paralyze:
+                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.ParalyzeGauge * weak);
+                    if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
+                    float para = Seconds(request, _rules.ParalyzeSeconds);
+                    _brain.Stun(para);                                                    // 마비는 하던 예고·공격을 끊는다
+                    _paralyzeUntil = now + para;
+                    _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;
+                    return Applied(request, $"{para:0.##}초");
+                case StatusEffect.Poison:
+                    if (now >= _poisonUntil) _poisonStacks = 0;
+                    int add = request.Weak ? _rules.WeakPoisonStacks : Mathf.Max(1, request.PoisonStacks);
+                    _poisonStacks = Mathf.Min(_rules.PoisonMaxStacks, _poisonStacks + add);
+                    _poisonUntil = Mathf.Max(_poisonUntil, now + Seconds(request, _rules.PoisonSeconds));   // 쌓일 때 시간 갱신
+                    return Applied(request, $"{_poisonStacks}중첩");
+            }
+            return false;
+        }
+
+        // 지속 피해: 초당 피해를 프레임마다 소수점까지 모아 두었다가, 0.5초마다(효과가 끝날 때도) 정수 부분만 HP에서 뺀다
+        void Update()
+        {
+            if (!_health.IsAlive) return;
+            float now = Time.time;
+            bool burning = now < _burnUntil, poisoned = now < _poisonUntil;
+            if (burning) _burnCarry += _rules.BaseDamage * _rules.BurnDamageRatio * Time.deltaTime;
+            if (poisoned) _poisonCarry += _rules.BaseDamage * _rules.PoisonDamageRatio * _poisonStacks * Time.deltaTime;
+            else _poisonStacks = 0;
+
+            bool due = now >= _nextDot;
+            if (due || (!burning && _burnCarry > 0f)) DealDot(ref _burnCarry, false, StatusEffect.Burn, burning);
+            if (due || (!poisoned && _poisonCarry > 0f)) DealDot(ref _poisonCarry, true, StatusEffect.Poison, poisoned);
+            if (due) _nextDot = now + _rules.DotInterval;
+            UpdateTint(now);
+        }
+
+        // 모아 둔 피해의 정수 부분만 뺀다(소수점은 다음에, 효과가 끝났으면 버린다). 중독은 HP를 1 아래로 내리지 않는다
+        void DealDot(ref float carry, bool keepOne, StatusEffect effect, bool stillActive)
+        {
+            int amount = Mathf.FloorToInt(carry + 0.001f);
+            carry = stillActive ? Mathf.Max(0f, carry - amount) : 0f;
+            if (amount <= 0) return;
+            int lost = _health.LoseHp(amount, keepOne);
+            if (lost > 0) Log($"{Names[(int)effect]} 피해 {lost} · HP {_health.Hp}/{_health.MaxHp}");
+        }
+
+        // 속박: 걷지 못한다(공격은 된다). 풀린 뒤 정한 시간 안에 다시 걸리면 지속 절반.
+        // 돌진·도약 도중이면 그 동작은 끝까지 하고(EnemyBrain), 남은 속박 시간만큼 그 뒤에 못 걷는다
+        bool Root(StatusRequest request, float now)
+        {
+            float seconds = Seconds(request, _rules.RootSeconds);
+            bool again = now >= _rootUntil && now - _rootUntil <= _rules.RootRepeatWindow;
+            if (again) seconds *= _rules.RootRepeatMultiplier;
+            _rootUntil = Mathf.Max(_rootUntil, now + seconds);
+            return Applied(request, $"{seconds:0.##}초" + (again ? $"(풀린 뒤 {_rules.RootRepeatWindow:0.#}초 안이라 절반)" : ""));
+        }
+
+        // 넉백: 바로 민다. 몸 크기의 원을 미는 방향으로 쓸어 봐서(CircleCast) 벽에 걸리면 그 자리에서 멈추고 추가 피해.
+        // 하던 공격은 끊지 않는다 — 몸에 붙은 예고는 몸을 따라가고, 바닥 지점 예고는 그 자리에 남는다
+        bool Push(StatusRequest request, float distance)
+        {
+            Vector2 dir = request.Direction;
+            if (dir.sqrMagnitude < 0.0001f) return Report(request, "방향이 없어 안 밀림", false);
+            dir.Normalize();
+            float radius = _collider != null ? _collider.bounds.extents.x * 0.9f : 0.3f;   // 살짝 작게: 벽에 붙어 있어도 처음부터 걸리지 않게
+            RaycastHit2D wall = Physics2D.CircleCast(_rb.position, radius, dir, distance, _brain.WallLayers);
+            _rb.position += dir * (wall.collider != null ? wall.distance : distance);
+            if (wall.collider == null) return Applied(request, $"{distance:0.#}m");
+            int lost = _health.LoseHp(Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio), false);
+            return Applied(request, $"벽에 부딪힘 — 추가 피해 {lost} · HP {_health.Hp}/{_health.MaxHp}");
+        }
+
+        // 보스: 속박·마비·넉백 대신 경직 게이지를 채운다. 다 차면 경직하고, 다음에 필요한 양은 GaugeGrowth배(SFR-008)
+        bool AddGauge(StatusRequest request, float amount)
+        {
+            _gauge += amount;
+            if (_gauge < _gaugeNeed) return Report(request, $"경직 게이지 {_gauge:0}/{_gaugeNeed:0}", true);
+            float need = _gaugeNeed;
+            _gauge = 0f;
+            _gaugeNeed *= _rules.GaugeGrowth;
+            _brain.Stun(_rules.StaggerSeconds);
+            return Report(request, $"경직 게이지 {need:0} 다 참 → {_rules.StaggerSeconds:0.#}초 경직(다음엔 {_gaugeNeed:0})", true);
+        }
+
+        // 지속 시간: 요청이 따로 정했으면 그 값(감지 파동의 마비 0.5초), 아니면 규칙의 값. 약한 효과면 절반
+        float Seconds(StatusRequest request, float normal) =>
+            (request.DurationOverride > 0f ? request.DurationOverride : normal) * (request.Weak ? _rules.WeakMultiplier : 1f);
+
+        // 보스는 자기 속성의 상태 효과에 면역(SFR-008)
+        bool IsOwnElement(StatusEffect effect)
+        {
+            switch (_brain.Data.Element)
+            {
+                case Element.Fire: return effect == StatusEffect.Burn;
+                case Element.Water: return effect == StatusEffect.Wet;
+                case Element.Earth: return effect == StatusEffect.Root;
+                case Element.Wind: return effect == StatusEffect.Knockback;
+                case Element.Electric: return effect == StatusEffect.Paralyze;
+                case Element.Poison: return effect == StatusEffect.Poison;
+                default: return false;
+            }
+        }
+
+        // 몸 색: 걸려 있는 효과 중 가장 최근에 걸린 것의 색을 섞는다. 다 풀리면 원래 색(투명도는 건드리지 않는다)
+        void UpdateTint(float now)
+        {
+            if (_body == null) return;
+            int shown = -1;
+            for (int i = 0; i < _appliedAt.Length; i++)
+                if (IsActive((StatusEffect)i, now) && (shown < 0 || _appliedAt[i] > _appliedAt[shown])) shown = i;
+            Color c = shown < 0 ? _baseColor : Color.Lerp(_baseColor, ColorOf((StatusEffect)shown), _rules.TintStrength);
+            c.a = _body.color.a;
+            _body.color = c;
+        }
+
+        bool IsActive(StatusEffect effect, float now)
+        {
+            switch (effect)
+            {
+                case StatusEffect.Burn: return now < _burnUntil;
+                case StatusEffect.Wet: return now < _wetUntil;
+                case StatusEffect.Root: return now < _rootUntil;
+                case StatusEffect.Paralyze: return now < _paralyzeUntil;
+                case StatusEffect.Poison: return now < _poisonUntil;
+                default: return false;   // 넉백은 바로 끝난다
+            }
+        }
+
+        Color ColorOf(StatusEffect effect)
+        {
+            switch (effect)
+            {
+                case StatusEffect.Burn: return _rules.BurnColor;
+                case StatusEffect.Wet: return _rules.WetColor;
+                case StatusEffect.Root: return _rules.RootColor;
+                case StatusEffect.Paralyze: return _rules.ParalyzeColor;
+                default: return _rules.PoisonColor;
+            }
+        }
+
+        bool Applied(StatusRequest request, string detail)
+        {
+            _appliedAt[(int)request.Effect] = Time.time;
+            return Report(request, detail, true);
+        }
+
+        bool Report(StatusRequest request, string detail, bool applied)
+        {
+            Log($"{Names[(int)request.Effect]}{(request.Weak ? "(약한)" : "")} — {detail}");
+            return applied;
+        }
+
+        void Log(string message)
+        {
+            if (LogToConsole) Debug.Log($"[상태] {_brain.Data.DisplayName}: {message}", this);
+        }
+    }
+}

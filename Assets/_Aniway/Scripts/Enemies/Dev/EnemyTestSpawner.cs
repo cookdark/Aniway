@@ -5,9 +5,14 @@ namespace AniWay
 {
     /// <summary>개발자 키로 적을 시험한다. 씬의 빈 오브젝트에 붙이고 적 프리팹을 넣는다. (Mac은 fn+F1처럼 fn을 같이 누른다)
     /// F1: 마우스 자리에 적 생성(목록을 돌아가며) · F2: 모든 적 1초 마비(예고가 끊기는지 확인) · F3: 모든 적 삭제
-    /// F4: 모든 적에게 피해(Console에 실제로 깎인 HP·약해짐을 적는다) · F5: 약해진 적 모두 정화(정화 담당이 생기기 전까지 시험용)</summary>
+    /// F4: 모든 적에게 피해(Console에 실제로 깎인 HP·약해짐을 적는다) · F5: 약해진 적 모두 정화(정화 담당이 생기기 전까지 시험용)
+    /// F6: 걸 상태 효과 고르기(화상→젖음→속박→넉백→마비→중독) · F7: 고른 효과를 모든 적에게(⇧+F7은 약한 효과). 결과는 Console의 [상태] 줄</summary>
     public class EnemyTestSpawner : MonoBehaviour
     {
+        static readonly StatusEffect[] Effects =
+            { StatusEffect.Burn, StatusEffect.Wet, StatusEffect.Root, StatusEffect.Knockback, StatusEffect.Paralyze, StatusEffect.Poison };
+        static readonly string[] EffectNames = { "화상", "젖음", "속박", "넉백", "마비", "중독" };
+
         [Tooltip("F1로 만들 적. 여러 개면 누를 때마다 다음 종류를 만든다")]
         [SerializeField] EnemyBrain[] _enemyPrefabs = new EnemyBrain[0];
         [Tooltip("예전 시험 씬(Test_Enemy)용 한 종류. 위 목록이 비어 있을 때만 쓴다")]
@@ -17,6 +22,10 @@ namespace AniWay
         [SerializeField] int _testDamage = 10;
 
         int _nextPrefab;   // F1이 다음에 만들 종류(목록 번호)
+        int _effectIndex;  // F7이 걸 상태 효과(처음엔 화상)
+
+        // 시험 씬에서는 상태 효과가 걸리고 피해가 들어갈 때마다 Console에 적는다
+        void Awake() => EnemyStatus.LogToConsole = true;
 
         void Update()
         {
@@ -34,6 +43,35 @@ namespace AniWay
             }
             if (kb.f4Key.wasPressedThisFrame) DamageAll();
             if (kb.f5Key.wasPressedThisFrame) PurifyWeakened();
+            if (kb.f6Key.wasPressedThisFrame)
+            {
+                _effectIndex = (_effectIndex + 1) % Effects.Length;
+                Debug.Log($"[F6] 걸 효과: {EffectNames[_effectIndex]} — F7로 모든 적에게, ⇧+F7은 약한 효과");
+            }
+            if (kb.f7Key.wasPressedThisFrame) ApplyStatusToAll(kb.shiftKey.isPressed);
+        }
+
+        // 고른 상태 효과를 모든 적에게 건다. 넉백 방향은 플레이어에게서 멀어지는 쪽(초기값)
+        void ApplyStatusToAll(bool weak)
+        {
+            var player = GameObject.FindGameObjectWithTag("Player");
+            Vector2 from = player != null ? (Vector2)player.transform.position : Vector2.zero;
+            Debug.Log($"[F7] {EffectNames[_effectIndex]}{(weak ? "(약한)" : "")} → 모든 적");
+            // 뒤에서부터 돈다: 넉백 벽 충돌 피해로 쓰러진 적은 All 목록에서 빠지기 때문
+            for (int i = EnemyBrain.All.Count - 1; i >= 0; i--)
+            {
+                var brain = EnemyBrain.All[i];
+                var receiver = brain.GetComponent<IStatusReceiver>();
+                if (receiver == null) continue;
+                receiver.ApplyStatus(new StatusRequest
+                {
+                    Effect = Effects[_effectIndex],
+                    Weak = weak,
+                    PoisonStacks = 1,
+                    Direction = (brain.Position - from).normalized,
+                    Source = gameObject,
+                });
+            }
         }
 
         // 목록의 다음 종류를 마우스 자리에 만든다. 끝까지 가면 처음으로 돌아간다(나머지 연산 %)

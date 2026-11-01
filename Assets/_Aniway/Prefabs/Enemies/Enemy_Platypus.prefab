@@ -245,6 +245,7 @@ GameObject:
   - component: {fileID: 437949831047090336}
   - component: {fileID: 2846586287460457705}
   - component: {fileID: 2294257144248619517}
+  - component: {fileID: 7791497739768760697}
   m_Layer: 7
   m_Name: Enemy_Platypus
   m_TagString: Untagged
@@ -374,3 +375,17 @@ MonoBehaviour:
   OnPurified:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7791497739768760697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8780926667101043233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b86905bbbfe4818a9c4b22560c1d0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyStatus
+  _rules: {fileID: 11400000, guid: d82ccfd76fdc44ccca739d970f0a56e5, type: 2}
+  _body: {fileID: 3323145063476052855}

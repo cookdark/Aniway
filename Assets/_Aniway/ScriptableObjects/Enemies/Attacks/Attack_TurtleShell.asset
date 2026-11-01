@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Attack_TurtleShell
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.ShellAttackData
   AttackName: "\uAECD\uC9C8 \uC228\uAE30"
-  Damage: 4
+  Damage: 5
   Element: 2
   Telegraph: 0.6
   Recovery: 1

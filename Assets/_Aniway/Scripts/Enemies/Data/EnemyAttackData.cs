@@ -41,6 +41,10 @@ namespace AniWay
         /// 포물선 포격처럼 벽을 넘어가는 공격만 자식 클래스에서 true로 바꾼다.</summary>
         public virtual bool IgnoresWalls => false;
 
+        /// <summary>몸이 움직이는 공격(돌진·도약)인가. 속박 중에는 고르지 않고, 하는 동안에는 넉백을 받지 않는다(D14 — 슈퍼아머).
+        /// 이미 하는 중에 속박이 걸리면 끝까지 하고, 남은 속박 시간만큼 그 뒤에 못 움직인다.</summary>
+        public virtual bool MovesBody => false;
+
         /// <summary>예고를 그린다. aimDir·aimPoint는 예고가 시작될 때 고정한 조준(플레이어가 피할 수 있게 그 뒤로는 바뀌지 않는다).</summary>
         public abstract void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint);
 
@@ -53,7 +57,7 @@ namespace AniWay
             if (!IgnoresWalls && owner.WallBetween(target.Position)) return;   // 벽 뒤에 숨은 대상은 맞지 않는다
             target.TakeDamage(new DamageInfo
             {
-                Amount = Damage,
+                Amount = Mathf.RoundToInt(Damage * owner.DamageMultiplier),   // 난이도 피해 배율(1스테이지 1.0)
                 Element = Element,
                 AttackName = AttackName,
                 Source = owner.gameObject,

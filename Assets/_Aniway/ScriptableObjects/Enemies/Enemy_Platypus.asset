@@ -14,12 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
   DisplayName: "\uC624\uB9AC\uB108\uAD6C\uB9AC"
   Element: 5
-  MaxHp: 55
+  MaxHp: 70
   MoveSpeed: 3.2
+  IsBoss: 0
   StopDistance: 4
   RetreatDistance: 2.5
   SpawnGrace: 0.5
+  MoveStartDelayMin: 0.15
+  MoveStartDelayMax: 0.5
+  FirstCooldownMax: 1.2
   WeakenRatio: 0.35
+  WeakenStaggerSeconds: 1.5
+  WeakenedAttackSpeed: 0.7
+  Difficulty: {fileID: 11400000, guid: db61d7ac554c34f62bcb7202602b58eb, type: 2}
   Attacks:
   - {fileID: 11400000, guid: 9cf68446234304b2d87f2ec002289f5c, type: 2}
   - {fileID: 11400000, guid: 39c358c97696d4dc5aecfa7ad32d8582, type: 2}

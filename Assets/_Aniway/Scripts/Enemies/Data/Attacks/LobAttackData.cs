@@ -30,9 +30,10 @@ namespace AniWay
             return from + to;
         }
 
+        // 착탄점은 바닥 지점 — 예고 중에 넉백으로 밀려도 예고를 시작한 자리(AttackOrigin) 기준 그대로다
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            telegraph.ShowCircle(LandingPoint(owner.Position, aimPoint), LandRadius);
+            telegraph.ShowCircle(LandingPoint(owner.AttackOrigin, aimPoint), LandRadius, followBody: false);
         }
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
@@ -43,10 +44,10 @@ namespace AniWay
                 Debug.LogWarning($"[{AttackName}] 포물선 탄 프리팹이 비었거나 LobProjectile이 없다(메뉴 AniWay → 적 시험 씬 만들기를 다시 누른다)", this);
                 yield break;
             }
-            Vector2 start = owner.Position;
-            Vector2 land = LandingPoint(start, aimPoint);
+            Vector2 start = owner.Position;                          // 밀렸으면 밀린 자리에서 던진다
+            Vector2 land = LandingPoint(owner.AttackOrigin, aimPoint); // 떨어지는 곳은 예고한 자리 그대로
             var lob = Object.Instantiate(prefab, land, Quaternion.identity);
-            lob.Launch(this, owner.TargetLayers, start, land);     // 이제부터 탄이 혼자 날아가 떨어진다(쏜 적은 가리키지 않는다)
+            lob.Launch(this, owner.DamageMultiplier, owner.TargetLayers, start, land);   // 이제부터 탄이 혼자 날아가 떨어진다(쏜 적은 가리키지 않는다)
             yield return new WaitForSeconds(FlightTime + 0.1f);    // 적은 떨어질 때까지 공격 자세 그대로(바꾸기 전과 같은 시간)
         }
     }

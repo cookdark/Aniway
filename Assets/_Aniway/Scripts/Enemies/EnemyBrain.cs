@@ -6,8 +6,8 @@ namespace AniWay
 {
     /// <summary>적의 행동 = 상태 머신. 한 번에 한 상태에만 있고, 정해진 조건에서만 다음 상태로 간다.
     /// Spawn(0.5초 무해) → Chase(다가감) → Telegraph(예고) → Attack(실행) → Recover(빈틈) → Chase …
-    /// 마비(Stun)는 예고·공격을 끊는다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 따로 받는다.
-    /// 따라가기: 벽이 가리지 않으면 직선으로, 가리면 방의 거리 지도(NavGrid)를 따라 돌아간다. 벽이 가리면 공격도 시작하지 않는다.</summary>
+    /// 예고·공격을 끊는 것은 마비(Stun)뿐이다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
+    /// 따라가기 계산은 EnemyChase(벽이 가리면 거리 지도를 따라 돌아간다). 벽이 가리면 공격도 시작하지 않는다.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyBrain : MonoBehaviour
     {
@@ -26,13 +26,17 @@ namespace AniWay
 
         Rigidbody2D _rb;
         Collider2D _body;
+        EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
+        EnemyHealth _health;
+        EnemyChase _chase;            // 따라가기 계산(벽 돌아가기·물러나기)
         float[] _cooldownUntil;       // 공격 목록과 같은 순서. 이 시각이 지나야 다시 쓸 수 있다
         float _stateUntil;            // Spawn·Stunned가 끝나는 시각
+        float _moveStartAt;           // 스폰 뒤 움직이기 시작하는 시각(공격은 Spawn이 끝나야 한다)
         float _nextTargetSearch;
         float _pendingStun;           // 공격이 끝난 뒤 걸릴 빈틈(돌진이 벽에 부딪힌 경우) — 행동 불가 시간
         Coroutine _attackRoutine;
+        EnemyAttackData _currentAttack;   // 지금 하는 공격(돌진·도약 중엔 넉백을 받지 않는다 — D14)
         Collider2D _passingBody;      // 돌진 중 잠깐 통과하는 몸 (끝나면 되돌린다)
-        NavGrid _grid;                // 내가 있는 방의 길찾기 격자 (없으면 직선으로만 다가간다)
         readonly List<int> _usable = new List<int>();
 
         public EnemyData Data => _data;
@@ -40,7 +44,7 @@ namespace AniWay
         public Transform Target { get; private set; }
         public LayerMask TargetLayers => _targetLayers;
         public LayerMask WallLayers => _wallLayers;
-        /// <summary>예고 그림. 공격 데이터가 실행 중에도 표시를 이어 가고 싶을 때(포물선 투사체) 쓴다.</summary>
+        /// <summary>예고 그림. 공격 데이터가 실행 중에도 표시를 이어 가고 싶을 때(껍질 숨기) 쓴다.</summary>
         public AttackTelegraph Telegraph => _telegraph;
         public Vector2 Position => _rb.position;
         /// <summary>바라보는 방향(길이 1). 예고를 시작하면 조준 방향으로 고정된다.</summary>
@@ -49,6 +53,17 @@ namespace AniWay
         public Vector2 AttackVelocity { get; set; }
         /// <summary>마지막으로 벽 층에 부딪힌 시각. 돌진이 '이번 돌진 중에 벽에 닿았나'를 본다.</summary>
         public float WallHitTime { get; private set; } = -1f;
+        /// <summary>지금 공격의 예고를 시작한 자리. 바닥 지점 공격(포물선 착탄·도약 착지)은 넉백으로 밀려도 이 자리 기준으로 떨어진다.</summary>
+        public Vector2 AttackOrigin { get; private set; }
+        /// <summary>돌진·도약처럼 몸이 움직이는 공격을 하는 중 — 넉백을 받지 않는다(D14, 밸런스표 초기값).</summary>
+        public bool IsSuperArmor => Current == State.Attack && _currentAttack != null && _currentAttack.MovesBody;
+        /// <summary>공격 피해에 곱하는 난이도 배율. 보스 공격에는 곱하지 않는다.</summary>
+        public float DamageMultiplier => _data.IsBoss || _data.Difficulty == null ? 1f : _data.Difficulty.DamageMultiplier;
+
+        bool IsRooted => _status != null && _status.IsRooted;
+        bool IsWeakened => _health != null && _health.IsWeakened;
+        // D17: 약해진 잡몹은 예고·회복·재사용 시간이 ×1/공격 속도로 길어진다(0.7 → 약 1.43배). 보스는 그대로
+        float AttackTimeScale => IsWeakened && !_data.IsBoss ? 1f / _data.WeakenedAttackSpeed : 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => All.Clear();
@@ -57,15 +72,21 @@ namespace AniWay
         {
             _rb = GetComponent<Rigidbody2D>();
             _body = GetComponent<Collider2D>();
+            _status = GetComponent<EnemyStatus>();
+            _health = GetComponent<EnemyHealth>();
             if (_data == null || _telegraph == null)
             {
                 Debug.LogError($"{name}: EnemyBrain의 Data·Telegraph를 인스펙터에서 연결해야 한다", this);
                 enabled = false;
                 return;
             }
+            _chase = new EnemyChase(_body, _wallLayers);
             _cooldownUntil = new float[_data.Attacks.Length];
+            // 첫 공격 흩어 두기: 공격마다 첫 재사용 대기를 무작위로 → 여러 마리가 동시에 쏘지 않는다(밸런스표)
+            for (int i = 0; i < _cooldownUntil.Length; i++) _cooldownUntil[i] = Time.time + Random.Range(0f, _data.FirstCooldownMax);
             Current = State.Spawn;
             _stateUntil = Time.time + _data.SpawnGrace;
+            _moveStartAt = Time.time + Random.Range(_data.MoveStartDelayMin, _data.MoveStartDelayMax);
         }
 
         void OnEnable() => All.Add(this);
@@ -87,54 +108,25 @@ namespace AniWay
             }
         }
 
-        // 물리 이동은 FixedUpdate에서. 추격 중에는 다가가고, 공격 중에는 공격 데이터가 정한 속도(돌진)로, 나머지는 멈춘다
+        // 물리 이동은 FixedUpdate에서. 걸을 수 있으면 다가가고(젖음이면 느리게), 공격 중에는 공격 데이터가 정한 속도(돌진)로, 나머지는 멈춘다
         void FixedUpdate()
         {
             Vector2 v = Vector2.zero;
-            if (Current == State.Chase && Target != null) v = ChaseVelocity();
-            else if (Current == State.Attack) v = AttackVelocity;
+            if (CanWalk()) v = ChaseVelocity();
+            else if (Current == State.Attack) v = AttackVelocity;   // 돌진은 도중에 속박이 걸려도 끝까지 간다
             RigidbodyUtil.SetVelocity(_rb, v);
         }
 
-        // 따라가기(D1-B2): 벽이 가리지 않으면 직선으로, 가리면 거리 지도를 따라 돌아간다.
-        // 보이고 멈춤 거리 안이면 멈춘다. 원거리형은 너무 가까우면 거리 지도에서 숫자가 커지는 칸으로 물러난다(벽을 등지지 않게)
+        // 걷기: 추격 중이거나, 스폰 중이라도 움직이기 시작할 시각이 지났으면. 속박 중엔 못 걷는다(남은 속박 시간 동안)
+        bool CanWalk() => Target != null && !IsRooted && (Current == State.Chase || (Current == State.Spawn && Time.time >= _moveStartAt));
+
+        // 따라가기 속도(EnemyChase가 계산한다). 젖음이면 느리게, 약해지면 물러나지 않는다(D17)
         Vector2 ChaseVelocity()
         {
-            Vector2 target = Target.position;
-            Vector2 to = target - Position;
-            float d = to.magnitude;
-            if (d > 0.01f) Facing = to / d;
-            bool sees = CanSee(target);
-            if (sees && _data.RetreatDistance > 0f && d < _data.RetreatDistance)
-            {
-                if (TryStepAlongField(target, true, out Vector2 back)) return back * _data.MoveSpeed;
-                return _grid == null ? -Facing * _data.MoveSpeed : Vector2.zero;   // 격자가 없으면 그냥 뒤로, 구석이면 그 자리
-            }
-            if (sees && d <= _data.StopDistance) return Vector2.zero;
-            if (sees) return Facing * _data.MoveSpeed;
-            if (TryStepAlongField(target, false, out Vector2 step)) return step * _data.MoveSpeed;
-            return Facing * _data.MoveSpeed;                                       // 격자가 없으면 예전처럼 직선
-        }
-
-        // 거리 지도에서 다음 칸 쪽 방향(길이 1). away면 플레이어에게서 멀어지는 쪽. 격자가 없거나 갈 칸이 없으면 false
-        bool TryStepAlongField(Vector2 target, bool away, out Vector2 dir)
-        {
-            dir = Vector2.zero;
-            if (_grid == null || !_grid.Contains(Position)) _grid = NavGrid.Find(Position);
-            if (_grid == null) return false;
-            _grid.UpdateField(target);
-            if (!_grid.TryGetStep(Position, away, out Vector2 next) || (next - Position).sqrMagnitude < 0.0001f) return false;
-            dir = (next - Position).normalized;
-            return true;
-        }
-
-        /// <summary>내 몸 크기의 원을 point까지 밀어 봐서 벽에 안 걸리면 true(그대로 직선으로 갈 수 있다).</summary>
-        bool CanSee(Vector2 point)
-        {
-            Vector2 to = point - Position;
-            if (to.sqrMagnitude < 0.0001f) return true;
-            float radius = _body != null ? _body.bounds.extents.x * 0.9f : 0.2f;
-            return Physics2D.CircleCast(Position, radius, to.normalized, to.magnitude, _wallLayers).collider == null;
+            Vector2 to = (Vector2)Target.position - Position;
+            if (to.sqrMagnitude > 0.0001f) Facing = to.normalized;
+            float speed = _data.MoveSpeed * (_status != null ? _status.MoveSpeedMultiplier : 1f);
+            return _chase.Velocity(Position, Target.position, Facing, _data, speed, !IsWeakened);
         }
 
         /// <summary>나와 point 사이에 벽이 있나(가는 선 하나로 본다). 벽 너머 공격을 막는 데 쓴다.</summary>
@@ -150,7 +142,10 @@ namespace AniWay
             for (int i = 0; i < _data.Attacks.Length; i++)
             {
                 var atk = _data.Attacks[i];
-                if (atk != null && Time.time >= _cooldownUntil[i] && atk.InRange(d) && (!wall || atk.IgnoresWalls)) _usable.Add(i);
+                if (atk == null || Time.time < _cooldownUntil[i] || !atk.InRange(d)) continue;
+                if (wall && !atk.IgnoresWalls) continue;
+                if (atk.MovesBody && IsRooted) continue;         // 속박 중엔 몸이 움직이는 공격(돌진·도약)을 고르지 않는다
+                _usable.Add(i);
             }
             if (_usable.Count == 0) return;
             int pick = _usable[Random.Range(0, _usable.Count)];
@@ -161,6 +156,8 @@ namespace AniWay
         IEnumerator AttackRoutine(int index)
         {
             var atk = _data.Attacks[index];
+            _currentAttack = atk;
+            AttackOrigin = Position;
             Vector2 aimPoint = Target.position;
             Vector2 aimDir = aimPoint - Position;
             aimDir = aimDir.sqrMagnitude > 0.0001f ? aimDir.normalized : Facing;
@@ -168,7 +165,7 @@ namespace AniWay
 
             Current = State.Telegraph;
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
-            yield return new WaitForSeconds(atk.Telegraph);
+            yield return new WaitForSeconds(atk.Telegraph * AttackTimeScale);
             _telegraph.Hide();
 
             Current = State.Attack;
@@ -176,7 +173,8 @@ namespace AniWay
             yield return atk.Perform(this, aimDir, aimPoint);
             AttackVelocity = Vector2.zero;
             RestoreBody();
-            _cooldownUntil[index] = Time.time + atk.Cooldown;   // 재사용 대기는 공격이 끝난 순간부터 센다
+            _currentAttack = null;
+            _cooldownUntil[index] = Time.time + atk.Cooldown * AttackTimeScale;   // 재사용 대기는 공격이 끝난 순간부터 센다
 
             if (_pendingStun > 0f)                              // 돌진이 벽에 부딪힘 → 회복 대신 빈틈(행동 불가)
             {
@@ -188,7 +186,7 @@ namespace AniWay
             }
 
             Current = State.Recover;
-            yield return new WaitForSeconds(atk.Recovery);
+            yield return new WaitForSeconds(atk.Recovery * AttackTimeScale);
 
             _attackRoutine = null;
             Current = State.Chase;
@@ -235,7 +233,8 @@ namespace AniWay
             if ((_wallLayers.value & (1 << collision.gameObject.layer)) != 0) WallHitTime = Time.time;
         }
 
-        /// <summary>마비: 예고·공격을 즉시 취소하고 seconds 동안 아무것도 못 한다. (감지 파동·전기 상태 효과가 부른다)</summary>
+        /// <summary>행동 정지: 예고·공격을 즉시 취소하고 seconds 동안 아무것도 못 한다.
+        /// 마비(상태 효과·감지 파동), 약해짐 비틀거림(D17), 보스 경직, 돌진 벽 빈틈이 부른다.</summary>
         public void Stun(float seconds)
         {
             if (Current == State.Dead) return;
@@ -243,8 +242,8 @@ namespace AniWay
             AttackVelocity = Vector2.zero;
             SetBodySolid(true);
             SetVisualHeight(0f);
+            _stateUntil = Current == State.Stunned ? Mathf.Max(_stateUntil, Time.time + seconds) : Time.time + seconds;   // 이미 멈춰 있으면 긴 쪽
             Current = State.Stunned;
-            _stateUntil = Time.time + seconds;
         }
 
         /// <summary>쓰러짐·정화 완료(EnemyHealth가 부른다, D5): 모든 행동을 멈추고 몸 충돌을 끈다. 흐려지며 사라지는 것은 EnemyHealth가 한다.</summary>
@@ -268,6 +267,7 @@ namespace AniWay
                 StopAllCoroutines();   // 바깥 공격 코루틴과, Unity가 따로 돌리는 안쪽 Perform까지 같이 멈춘다(두뇌의 코루틴은 공격뿐)
                 _attackRoutine = null;
             }
+            _currentAttack = null;
             if (_telegraph != null) _telegraph.Hide();
             RestoreBody();
         }

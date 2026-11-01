@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Attack_RhinoCharge
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.ChargeAttackData
   AttackName: "\uB3CC\uC9C4"
-  Damage: 7
+  Damage: 6
   Element: 3
-  Telegraph: 1
+  Telegraph: 1.2
   Recovery: 0.8
-  Cooldown: 6
+  Cooldown: 5
   MaxRange: 9
   MinRange: 3
   Speed: 11
   Duration: 0.7
   HitRadius: 0.7
-  WallStun: 1.5
+  WallStun: 2

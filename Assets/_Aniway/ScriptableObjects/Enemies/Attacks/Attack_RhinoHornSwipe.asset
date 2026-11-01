@@ -16,9 +16,9 @@ MonoBehaviour:
   Damage: 6
   Element: 3
   Telegraph: 0.7
-  Recovery: 0.5
-  Cooldown: 2.5
+  Recovery: 0.7
+  Cooldown: 2
   MaxRange: 2.3
   MinRange: 0
-  Radius: 2.2
+  Radius: 2
   HalfAngle: 60

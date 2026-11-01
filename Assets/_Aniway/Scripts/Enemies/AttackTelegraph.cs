@@ -3,7 +3,8 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>공격 예고 표시. 원·직사각형은 스프라이트 하나를 바꿔 끼워 그리고, 부채꼴은 삼각형을 부채처럼 이어 붙인 메시로 그린다.
-    /// 적 프리팹의 자식 'Telegraph' 오브젝트에 붙인다. 위치는 월드 좌표로 직접 잡는다(예고 중에는 적이 움직이지 않는다).</summary>
+    /// 적 프리팹의 자식 'Telegraph' 오브젝트에 붙인다. 그림은 적의 자식이라, 넉백으로 밀리면 몸을 따라간다(몸에 붙은 공격).
+    /// 바닥 지점 공격(포물선 착탄·도약 착지)의 원만 처음 자리에 고정한다(followBody: false).</summary>
     public class AttackTelegraph : MonoBehaviour
     {
         [SerializeField] SpriteRenderer _shape;     // 원·직사각형용
@@ -17,6 +18,8 @@ namespace AniWay
         Mesh _sectorMesh;
         bool _visible;
         float _shownAt;
+        bool _pinned;               // true: 처음 자리에 고정(바닥 지점) / false: 몸을 따라간다
+        Vector3 _pinnedPoint;
 
         void Awake()
         {
@@ -39,7 +42,9 @@ namespace AniWay
             Hide();
         }
 
-        public void ShowCircle(Vector2 center, float radius)
+        /// <summary>center에 반지름 radius인 원. followBody면 몸을 따라가고(주변 파동·껍질 파동),
+        /// 아니면 처음 자리에 남는다(바닥 지점 — 포물선 착탄·도약 착지).</summary>
+        public void ShowCircle(Vector2 center, float radius, bool followBody = true)
         {
             Begin();
             _shape.sprite = _circleSprite;
@@ -47,6 +52,8 @@ namespace AniWay
             _shape.transform.SetPositionAndRotation(center, Quaternion.identity);
             float unit = _circleSprite.bounds.size.x;                  // 스프라이트 1개의 월드 크기
             _shape.transform.localScale = Vector3.one * (radius * 2f / unit);
+            _pinned = !followBody;
+            _pinnedPoint = center;
         }
 
         /// <summary>start에서 dir 방향으로 length, 폭 width인 직사각형.</summary>
@@ -82,6 +89,13 @@ namespace AniWay
             Hide();
             _visible = true;
             _shownAt = Time.time;
+            _pinned = false;
+        }
+
+        // 몸을 따라가는 그림은 이 오브젝트(적의 자식)와 같이 저절로 움직인다. 고정한 그림만 매 프레임 처음 자리로 되돌린다
+        void LateUpdate()
+        {
+            if (_visible && _pinned) _shape.transform.position = _pinnedPoint;
         }
 
         void Update()

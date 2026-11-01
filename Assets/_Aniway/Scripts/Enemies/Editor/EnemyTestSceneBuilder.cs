@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace AniWay
 {
-    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 3종(거북이·코뿔소·오리너구리)의 데이터·프리팹과 시험 씬 Test_EnemyTypes를 한 번에 만든다.
+    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 3종(거북이·코뿔소·오리너구리)과 시험 보스의 데이터·프리팹, 시험 씬 Test_EnemyTypes를 한 번에 만든다.
     /// 다시 눌러도 같은 결과: 씬·프리팹은 같은 경로에 덮어쓰고(.meta의 GUID 유지), 데이터는 없을 때만 만든다(인스펙터에서 바꾼 값 유지).
     /// 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다). 새 씬은 Build Settings에 넣지 않는다(공용 설정 파일을 건드리지 않으려고).</summary>
     static class EnemyTestSceneBuilder
@@ -37,16 +37,19 @@ namespace AniWay
                 // 빈 새 씬에서 시작한다(프리팹을 만들 때 잠깐 쓰는 오브젝트가 열려 있던 씬에 섞이지 않게)
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-                // 순서: 투사체 프리팹 → 데이터(투사체를 가리킴) → 적 프리팹(데이터를 가리킴) → 씬(적 프리팹을 놓음)
+                // 순서: 투사체 프리팹 → 데이터(투사체를 가리킴) → 적 프리팹(데이터·상태 효과 규칙을 가리킴) → 씬(적 프리팹을 놓음)
                 var pellet = EnemyTestPrefabBuilder.BuildPellet(circle);
                 var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle, square);
+                var rules = EnemyTestDataBuilder.BuildStatusRules();
                 var data = EnemyTestDataBuilder.BuildAll(pellet, waterDrop);
                 var enemies = new[]
                 {
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), 0.45f, circle, square),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), 0.5f, circle, square),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), 0.35f, circle, square),
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), 0.45f, circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), 0.5f, circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), 0.35f, circle, square, rules),
                 };
+                // 시험 보스(초기값): 경직 게이지·자기 속성 면역 확인용. F1 목록에는 넣지 않고 씬에 하나만 둔다
+                var boss = EnemyTestPrefabBuilder.BuildEnemy("Enemy_TestBoss", data[3], new Color(1f, 0.35f, 0.25f), 0.8f, circle, square, rules);
 
                 BuildCamera();
                 BuildLight();
@@ -57,11 +60,12 @@ namespace AniWay
                 Place(enemies[0], new Vector2(8f, 3f));
                 Place(enemies[1], new Vector2(8f, -3f));
                 Place(enemies[2], new Vector2(5f, 0f));
+                Place(boss, new Vector2(10.5f, 0f));
 
                 EnemyTestPrefabBuilder.EnsureFolder(SceneFolder);
                 if (!EditorSceneManager.SaveScene(scene, ScenePath))
                     throw new System.InvalidOperationException("씬을 저장하지 못했다: " + ScenePath);
-                Debug.Log($"[적 시험 씬] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · F1 생성 · F2 마비 · F3 삭제 · F4 피해 10 · F5 정화 (Mac은 fn과 같이)");
+                Debug.Log($"[적 시험 씬] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · F1 생성 · F2 마비 · F3 삭제 · F4 피해 10 · F5 정화 · F6 상태 효과 고르기 · F7 걸기(⇧ 약한) (Mac은 fn과 같이)");
             }
             catch (System.Exception e)
             {
