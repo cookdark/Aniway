@@ -3,6 +3,7 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>적 투사체 하나. Kinematic Rigidbody2D + 트리거 콜라이더로 움직이고, 플레이어 층에 닿으면 피해, 벽 층에 닿으면 사라진다.
+    /// 벽은 매 물리 걸음마다 이번에 갈 거리만큼 탄 크기의 원을 쓸어 봐서(CircleCast) 직접 찾는다(D13-B) — Kinematic 몸은 움직이지 않는 벽과 닿아도 알림을 받지 못한다.
     /// Instantiate/Destroy를 반복하지 않고 ProjectilePool에서 꺼내 쓰고 돌려준다(오브젝트 풀링).</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyProjectile : MonoBehaviour
@@ -15,10 +16,13 @@ namespace AniWay
         Vector2 _dir;
         float _traveled;
         int _damage;                 // 쏠 때 계산한 피해(난이도 배율 포함)
+        float _radius;               // 벽을 찾을 때 쓸어 보는 원의 반지름 = 탄 몸 크기
 
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
+            var body = GetComponent<Collider2D>();
+            _radius = body != null ? body.bounds.extents.x : 0.1f;
         }
 
         /// <summary>풀에서 꺼낸 직후 호출. 어떤 공격의 투사체인지와 출발점·방향을 받는다.</summary>
@@ -52,6 +56,12 @@ namespace AniWay
             }
 
             Vector2 step = _dir * (_data.Speed * Time.fixedDeltaTime);
+            // 벽 판정(D13-B): 이번 걸음에 갈 거리만큼 탄 크기의 원을 미리 쓸어 본다. 벽에 걸리면 그 자리에서 사라진다(빠른 탄도 벽을 건너뛰지 않는다)
+            if (Physics2D.CircleCast(_rb.position, _radius, _dir, step.magnitude, _wallLayers).collider != null)
+            {
+                Finish();
+                return;
+            }
             _rb.MovePosition(_rb.position + step);
             _traveled += step.magnitude;
             if (_traveled >= _data.MaxDistance) Finish();
@@ -61,7 +71,7 @@ namespace AniWay
         {
             if (_data == null) return;
             int bit = 1 << other.gameObject.layer;                 // 층 번호 → 비트. LayerMask와 &로 포함 여부를 본다
-            if ((_wallLayers.value & bit) != 0) { Finish(); return; }
+            if ((_wallLayers.value & bit) != 0) { Finish(); return; }   // 움직이는 벽이 생기면 여기서도 잡힌다(평소의 벽은 FixedUpdate의 CircleCast가 찾는다)
             if ((_targetLayers.value & bit) == 0) return;
 
             var target = other.GetComponentInParent<IDamageable>();
