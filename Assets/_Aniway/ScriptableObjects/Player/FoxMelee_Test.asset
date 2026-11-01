@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1a08918b41da9449a7a2735f945ae19, type: 3}
   m_Name: FoxMelee_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMeleeAttackData
+  Damage: 10
+  Element: 1
+  AttackName: "\uC5EC\uC6B0 \uAE30\uBCF8 \uACF5\uACA9"
   AttackInterval: 0.4
   Range: 1.5
   ArcAngle: 90

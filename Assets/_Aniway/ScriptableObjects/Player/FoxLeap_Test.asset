@@ -17,5 +17,9 @@ MonoBehaviour:
   Cooldown: 6
   SatietyCost: 15
   LandingRadius: 2
+  BaseDamage: 10
+  DamageMultiplier: 2.5
+  Element: 1
+  AttackName: "\uC5EC\uC6B0\uBD88 \uB3C4\uC57D"
   VisualHeight: 0.6
   LandingPreviewDuration: 0.2

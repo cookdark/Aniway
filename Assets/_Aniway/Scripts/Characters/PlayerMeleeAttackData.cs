@@ -5,6 +5,12 @@ namespace AniWay
     [CreateAssetMenu(menuName = "AniWay/Player/Melee Attack Data")]
     public sealed class PlayerMeleeAttackData : ScriptableObject
     {
+        [Min(0)]
+        [Tooltip("피해 10은 이번 연동을 위한 기준 피해 시험값입니다.")]
+        public int Damage = 10;
+        public Element Element = Element.None;
+        public string AttackName = "기본 공격";
+
         [Min(0.01f)]
         [Tooltip("공격 사이의 최소 시간. 현재 0.4초는 사용자가 선택한 시험값입니다.")]
         public float AttackInterval = 0.4f;

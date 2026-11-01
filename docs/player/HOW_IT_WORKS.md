@@ -8,12 +8,66 @@
 - 부채꼴은 표시되는 동안 몸체의 이동을 따라온다. 한 번 표시된 공격의 방향은 시작 순간의 방향을 유지하고, 다음 공격은 최신 조준 방향을 사용한다.
 - 주황색 도형은 여우 임시 표시물이며 정식 그림·애니메이션이 아니다.
 - 청록색 표시물이 조준 방향을 나타낸다. 물리 몸체와 여우 도형은 회전하지 않는다.
-- 현재 공격은 입력·간격·범위 표시까지다. 적을 찾는 충돌 검사와 실제 피해 전달은 사용자의 요청으로 보류했다. 공통 피해 파일은 develop 병합으로 들어왔지만 아직 호출하지 않는다.
+- 여우 기본 공격은 공격 순간 Enemy 층의 부채꼴 대상을 찾아 공통 IDamageable.TakeDamage로 피해를 준다. 피해 10은 이번 연동 시험값이다. 기본 공격으로 상태 효과를 요청하지 않는다.
 - Space 일반 대시를 구현했다. 거리 3·지속 0.2초는 사용자 선택 시험값, 재사용 대기 3초는 명세서 초기값이다.
 - 우클릭 1회로 여우불 도약을 사용한다. 조준 위치까지 최대 5단위를 0.4초에 이동하며, 재사용 대기는 6초, 비용은 포만감 15다. 벽 앞 실제 착지 위치에 반경 2의 원을 잠깐 표시한다.
 - 여우 한 마리의 시험용 포만감 검사·소모를 구현했다. 100에서 시작하며 현재 값은 컴포넌트에만 저장한다.
-- 습성·파티·교대·HP·피해·상태 효과·포만감 시간 감소/음식/고갈 약화는 아직 없다. 대시·도약 무적은 상태만 제공하며 실제 피해 수신과의 연결은 남아 있다.
+- 공통 몸체에 HP·피해 수신과 대시/도약 무적 판정을 연결했다. 시험 최대 HP는 100이고 0이면 조작을 멈춘다. 습성·파티·교대·상태 효과·포만감 시간 감소/음식/고갈 약화는 아직 없다.
 - 관련 요구사항은 SFR-004의 이동·기본 공격 입력, SFR-045의 여우 기본 공격 표시, QUR-002의 데이터 분리 부분이다. 해당 요구사항 전체를 구현 완료한 것은 아니다.
+
+## 적과 피해 주고받기 (2026-11-02)
+
+### 바로 시험하기
+
+1. 개인 시험 씬 `Assets/_Aniway/Scenes/Test/Player/Test_PlayerCombat.unity`를 연다. 기존 Test_PlayerBase와 공용 SampleScene은 변경하지 않았다. 기존 씬에서도 PlayerBase 프리팹을 통해 HP와 피해 수신이 적용된다.
+2. Play하면 화면 왼쪽 위에 `HP 100 / 100`이 표시된다. 이는 정식 HUD 연결 전의 임시 숫자 표시다.
+3. 노란 시험 표적을 조준해 좌클릭한다. 부채꼴 안의 표적 HP가 공격마다 10 감소한다. 표적은 콜라이더가 2개지만 한 번씩만 맞는다. 유지 공격 간격 0.4초와 범위 1.5·전체 각도 90도는 기존 시험값을 유지했다.
+4. 왼쪽의 빨간 구역에 걸어 들어가면 피해 요청마다 HP가 10씩 감소한다. 이 구역은 FoxMelee_Test의 피해와 간격을 사용하는 개인 시험 도구이며, 실제 적 AI나 공격을 대신하는 구현이 아니다.
+5. 빨간 구역을 대시·도약으로 통과하며 HP가 줄지 않는지 확인한다. 무적이 끝난 뒤 안에 머무르면 다시 피해를 받는다. 실제 적의 근접 공격과 투사체 연동은 검증 복사본에서 별도로 확인했다.
+6. HP가 0이면 입력·진행 중 이동을 멈추고 몸체 위치를 고정한다. HP와 Player 태그·Layer는 유지한다. 게임 오버·자동 교대·부활·회복은 아직 없다. 다시 시험하려면 Play를 종료하고 시작한다.
+
+실제 적 구현은 아직 develop에 없었다. 허용받은 HitScan만 원본으로 추가했으며, 다른 적 스크립트·프리팹·데이터는 실제 프로젝트에 가져오지 않았다. 적 구현이 develop에 들어오면 새 개인 시험 씬에 PlayerBase와 적 프리팹을 함께 배치해 확인한다. 적 시험 대역 TestPlayerDummy와 PlayerBase를 동시에 Player 태그로 두지 않는다. 다른 담당자의 시험 씬은 직접 변경하지 않는다.
+
+### 컴포넌트와 수치
+
+| 파일/설정 | 역할 |
+| --- | --- |
+| Characters/PlayerHealthData.cs | 최대 HP 기본값 형식. FoxHealth_Test.asset의 100은 사용자가 선택한 시험값이다. |
+| Characters/PlayerHealth.cs | 공통 몸체에 IDamageable 구현. 현재 HP는 컴포넌트에만 보관한다. Awake에서 한 번 초기화하고 재활성화로 회복하지 않는다. |
+| Characters/PlayerHealthDisplay.cs | 현재 HP와 무적/정지 여부를 화면 구석에 표시한다. 입력을 읽거나 정식 UI 폴더를 수정하지 않는다. |
+| Characters/PlayerMeleeAttack.cs | 공격 순간 HitScan.Sector로 Enemy 대상 검색과 피해 요청. Target Layers는 Enemy다. |
+| Characters/PlayerMeleeAttackData.cs | Damage·Element·AttackName 추가. FoxMelee_Test는 10·Fire·여우 기본 공격이다. 원래 간격/범위/표시 수치는 유지한다. |
+| Enemies/Combat/HitScan.cs | 적 브랜치 3a5647f의 허용된 원본과 .meta를 변경 없이 재사용한다. |
+| Scenes/Test/Player/PlayerCombatTestTarget.cs | 개인 시험용 IDamageable 표적과 HP 표시. 실제 적이 아니다. |
+| Scenes/Test/Player/PlayerCombatTestHazard.cs | 개인 시험용 접촉 구역. 공통 DamageInfo로 플레이어의 피해 수신을 시험한다. |
+
+PlayerBase에는 PlayerHealth와 PlayerHealthDisplay를 추가했고 Health Data에 FoxHealth_Test를 연결했다. 루트의 태그와 Layer는 모두 Player이며, 실제 몸체 Collider2D도 이 루트에 있다. 현재 Max HP와 Damage는 정식 밸런스 값이 아니다. 피해 10의 확정 여부는 사용자가 회의 안건으로 다루기로 했으며 이 작업에서 외부 회의록이나 이슈를 게시하지 않았다.
+
+### 알고리즘과 호출 순서
+
+1. 적은 플레이어의 IDamageable.TakeDamage(info)를 부른다. PlayerHealth는 비활성·사망·0 이하 피해·PlayerMovement.IsInvulnerable을 검사한다. 거절 시 false, 수신 시 HP를 줄여 0 이상으로 제한하고 true를 반환한다.
+2. 대시와 도약은 기존 공통 이동의 무적 상태를 그대로 제공한다. Layer나 공용 충돌 표를 바꾸어 무적을 만들지 않는다. 무적이 끝나면 다시 맞는다. 피격마다 추가 무적이나 넉백은 넣지 않았다.
+3. HP 0에서는 InputReader를 꺼 입력을 초기화하고 Movement를 꺼 진행 중 동작을 취소한다. Rigidbody2D 속도/회전을 0으로 하고 FreezeAll로 정지한다. HP 표시 컴포넌트와 몸체는 남긴다.
+4. 좌클릭 유지 조건과 공격 간격 검사를 통과하면 PlayerMeleeAttack.TryAttack이 물리 몸체의 시작 위치·방향을 기록한다. HitScan.Sector에는 Range와 ArcAngle의 절반(90 → 45), Enemy LayerMask를 넘긴다.
+5. HitScan은 원 안의 콜라이더를 모으고 콜라이더 bounds 중심의 각도로 걸러낸다. GetComponentInParent<IDamageable>()로 몸체를 찾고 죽은 대상과 중복을 제외한다. 플레이어는 결과마다 DamageInfo(Amount 10, Fire, 이름, Source 공통 몸체)를 한 번 전달한다.
+6. 피해 뒤 기존 AttackPerformed 알림을 보내 부채꼴을 표시한다. 빗맞아도 공격 한 번이므로 간격을 소비한다. 기본 공격은 상태 효과 인터페이스를 호출하지 않는다. 받는 적이 방어 배율과 HP 감소를 처리한다.
+
+재사용한 HitScan은 원본의 32콜라이더 버퍼 상한을 유지한다. 한 번에 이보다 많은 콜라이더가 검색되는 전투는 이후 공용 검색 담당과 버퍼 확장을 검토해야 한다. 다른 팀원의 코드를 이번에 임의 수정하지 않았다.
+
+### Git 반영 상태
+
+- PR #2는 이미 develop에 머지되어 있었고, origin을 fetch한 뒤 현재 feature/player-base-controls에 origin/develop을 병합했다(병합 커밋 a446990). PR #1·#2의 공통 파일과 경로가 모두 포함된다.
+- Common의 새 경로는 Assets/_Aniway/Scripts/Common이며 내용과 GUID는 유지됐다. 개인 구현 파일의 Git 스테이징·커밋·푸시는 하지 않았다.
+
+## 여우불 도약 착지 피해 연결 (2026-11-02)
+
+- 원인: 이전 단계에서 FoxLeapSkill은 정상 착지 위치 기록과 Landed 알림만 보내고 TakeDamage를 호출하지 않았다. 이번 요청으로 직접 피해 연결 보류를 해제했다.
+- 정상 착지 시 `HitScan.Circle(실제 착지 위치, 반경, Enemy 층, 대상 목록)`을 한 번 호출한다. 공통 검색이 부모 IDamageable 기준으로 중복을 제거하므로 콜라이더가 여러 개여도 대상당 한 번 맞는다.
+- FoxLeap_Test 데이터의 Base Damage 10 × Damage Multiplier 2.5를 반올림해 피해 25를 계산한다. Element는 Fire, Attack Name은 여우불 도약, Source는 공통 플레이어 몸체다. 기본 공격 피해를 참조하지 않으므로 기본 공격 전용 강화가 스킬을 자동 강화하지 않는다.
+- 피해·속성·공격 이름은 도약 시작 때 기록해 이번 사용 동안 유지한다. 실제 착지 위치와 시작 때 기록한 착지 반경으로 판정한다. 벽에 막히면 도달하지 못한 목표점에서 피해를 주지 않는다.
+- MotionCompleted 정상 종료에서만 피해를 요청한다. 취소·비활성화·사망으로 MotionEnded만 발생한 경우는 피해가 없다. 착지 원이 남아 있는 동안 반복해서 때리지 않는다. 화상 등 상태 효과는 이번에 구현하지 않는다.
+- PlayerBase의 FoxLeapSkill → Target Layers를 Enemy로 연결해 두었다. 다른 동물 스킬·공용 HitScan·공통 계약·HP/입력/대시/스킬 비용·재사용 대기는 바꾸지 않았다. 기존 큰 HP 글씨도 유지한다.
+- Test_PlayerCombat 씬에서 좌클릭을 놓고 노란 표적 근처에 우클릭해 착지한다. 착지 원 안의 표적 HP가 100 → 75가 되는지 확인한다. 기본 공격을 먼저 맞혔다면 현재 HP에서 25 감소한다. 재사용 대기 6초와 포만감 비용 15는 유지한다.
 
 ## 바로 실행하기
 
@@ -37,7 +91,7 @@
 | `Assets/_Aniway/Scripts/Characters/PlayerAttackController.cs` | 모든 동물의 유지 입력·공격 간격을 공통 처리하고 연결된 공격 컴포넌트를 실행한다. |
 | `Assets/_Aniway/Scripts/Characters/PlayerAttackBehaviour.cs` | 개별 공격이 제공해야 하는 간격과 공격 한 번 실행의 약속이다. 직접 붙이는 컴포넌트가 아닌 추상 부모 클래스다. |
 | `Assets/_Aniway/Scripts/Characters/PlayerMeleeAttack.cs` | 여우용 근접 공격 한 번을 시작하고 위치·방향을 기록한다. 입력·반복 처리는 하지 않는다. |
-| `Assets/_Aniway/Scripts/Characters/PlayerMeleeAttackData.cs` | 공격 간격·범위·표시 시간 데이터의 형식이다. 피해 값은 아직 없다. |
+| `Assets/_Aniway/Scripts/Characters/PlayerMeleeAttackData.cs` | 피해·속성·공격 이름·공격 간격·범위·표시 시간 데이터의 형식이다. |
 | `Assets/_Aniway/Scripts/Characters/PlayerAttackPreview.cs` | 공격 시작 알림을 받아 LineRenderer로 부채꼴 테두리를 표시한다. |
 | `Assets/_Aniway/Scripts/Characters/Input/PlayerControls.inputactions` | WASD·마우스 절대 위치·좌클릭만 정의한 전용 입력 에셋이다. |
 | `Assets/_Aniway/ScriptableObjects/Player/FoxMovement_Test.asset` | 사용자가 선택한 이동 속도 시험값 **5 단위/초**를 저장한다. |
@@ -71,7 +125,7 @@
 
 추후 다른 공격을 만들 때는 PlayerAttackBehaviour를 상속한 컴포넌트에 `AttackInterval`과 `TryAttack(direction)`을 구현하고, 컨트롤러의 Attack Behaviour에 연결한다. 투사체 발사·산탄·연속 타수 같은 개별 동작은 그 컴포넌트가 맡는다. 비슷한 근접 공격은 데이터로 재사용할 수 있다. 파티·동물 교대 시 연결을 바꾸는 기능 자체는 아직 구현하지 않았다.
 
-공격의 `LastAttackPosition`은 시작 순간의 기록으로 남긴다. 이동을 따라오는 것은 표시물이다. 실제 적중 검사와 피해는 계속 보류 중이므로, 이 연출 변경으로 지속 피해 판정을 추가한 것은 아니다.
+공격의 `LastAttackPosition`은 시작 순간의 기록으로 남긴다. 이동을 따라오는 것은 표시물이다. 실제 적중 검사는 공격 시작 순간에 한 번만 한다. 표시가 따라온다고 지속 피해를 주는 것은 아니다.
 
 `AttackPerformed?.Invoke()`의 `?.`는 일반 C# 알림(델리게이트)에 사용한다. UnityEngine.Object의 null 검사와는 다르다.
 
@@ -106,7 +160,7 @@
 2. D를 누르며 Space를 한 번 누르면 오른쪽으로 대시한다. 마우스가 왼쪽이어도 이동 입력이 우선이다. 대각선도 같은 거리다.
 3. 이동 키를 놓고 마우스를 위로 옮긴 뒤 Space를 누르면 위로 대시한다. 대시 시작 방향을 끝까지 유지하며 키 해제·마우스 이동으로 꺾이지 않는다.
 4. 벽이 없으면 3단위를 0.2초에 이동한다. 벽 앞에서는 물리 충돌로 이동 거리가 짧아진다. 몸체를 순간이동시키거나 벽의 충돌을 끄지 않는다.
-5. 대시 중 Body 도형이 하늘색으로 표시된다. 종료·취소 후 원래 색으로 돌아온다. 정식 애니메이션이나 피해 차단 검증 결과는 아니다.
+5. 대시 중 Body 도형이 하늘색으로 표시된다. 종료·취소 후 원래 색으로 돌아온다. 정식 애니메이션은 아니다. 실제 피해 수신의 무적 판정은 아래 전투 연결 단계에서 확인했다.
 6. 시작 후 3초가 지나야 다시 쓸 수 있다. Space는 누르는 순간만 사용하며 꾹 눌러 자동 반복하지 않는다. 재사용 대기 중 누른 입력도 예약하지 않는다.
 7. 대시 중에는 새 기본 공격을 시작하지 않고 이전 부채꼴도 숨긴다. 좌클릭을 계속 누르고 있으면 대시 종료 후 기존 공격 간격에 따라 반복 공격을 재개한다. 같은 프레임에 Space와 좌클릭을 누르면 대시가 우선한다.
 
@@ -145,7 +199,7 @@
 - 대시는 시작 시 거리·시간·대기를 확정해 이번 동작 동안 유지한다. 진행 중 배율 변경은 다음 대시부터 적용된다. 이미 진행 중인 대기시간을 바꾸는 버프 정책은 별도 결정·구현 대상이다.
 - DashStarted·DashEnded로 일반 대시 효과를 연결할 수 있다. Movement의 MotionStarted·MotionEnded는 이후 이동 스킬도 쓸 수 있는 공통 알림이다. 칼바람 걸음처럼 일반 대시에만 붙는 효과는 Dash 쪽 알림을 사용하여 여우불 도약에 적용하지 않는다.
 - 이후 여우불 도약도 Movement.TryStartMotion을 통해 몸체를 움직인다. 이미 동작 중이면 두 번째 요청을 거절하므로 대시와 도약이 서로 덮어쓰지 않는다. 스킬 입력·여우 착지 표시·스킬별 재사용 관리는 아래 단계에서 추가했다. 포식·귀향·예비 대시의 2회 충전은 아직 구현하지 않았다.
-- `PlayerMovement.IsInvulnerable`는 미래의 피해 수신 코드가 확인할 상태다. 현재 몸체에는 HP·IDamageable 구현이 없어 적 피해를 실제로 막는 연결은 아직 없다. 스킬 단계에서는 다른 무적 원인과의 결합도 필요에 따라 정리한다.
+- `PlayerHealth.TakeDamage`는 PlayerMovement.IsInvulnerable을 확인해 대시·도약 중 HP를 줄이지 않고 false를 돌려준다. 다른 무적 원인과의 결합은 이후 확장 대상이다.
 
 ## 여우불 도약과 시험용 포만감 (2026-11-01)
 
@@ -160,7 +214,7 @@
 7. 6회 사용 후 포만감 10에서는 비용 15가 부족해 도약할 수 없다. 빠르게 시험하려면 Play 중 PlayerSatiety의 현재 값을 14와 15로 각각 바꿔 확인한다. 15에서는 한 번 사용해 0이 되고, 14에서는 실패한다. 시험용 현재 값은 Play 종료 후 게임 상태로 남기지 않는다.
 8. 스킬 진행 중 입력·FoxLeapSkill·PlayerSkillController·PlayerMovement·PlayerBase를 각각 껐다 켜 본다. 취소 시 무적·그림 높이·속도를 정리하고 착지 원은 새로 만들지 않는다. 이미 시작한 스킬의 비용과 재사용 대기는 되돌리지 않는다. 재활성화로 자원을 채우거나 대기를 초기화하지 않는다.
 
-현재는 착지 범위를 표시하는 단계이며, 명세서의 250% 피해·화상·포식 추가 속성을 실제 대상에 전달하지 않는다. HP 수신 기능도 없어 도약 무적의 실제 피해 차단은 아직 확인할 수 없다. 스킬 전체나 SFR-014 전체가 완성된 상태는 아니다.
+정상 착지 시 반경 2의 Enemy 대상에게 직접 피해 25(기준 10 × 2.5)를 한 번 전달한다. 화상·포식 추가 속성은 아직 전달하지 않는다. 도약 중 실제 적 근접 공격·투사체 피해를 막는 것은 전투 연결 단계에서 확인했다. 스킬 전체나 SFR-014 전체가 완성된 상태는 아니다.
 
 ### 새 파일과 인스펙터 연결
 
@@ -171,7 +225,7 @@
 | PlayerSkillBehaviour.cs | 개별 스킬의 ID·비용·재사용 대기·시작 가능 검사·한 번 실행을 정의하는 추상 부모다. 직접 붙이지 않는다. |
 | PlayerSkillController.cs | 우클릭 입력·행동 제한·포만감·스킬 ID별 재사용을 공통 처리한다. Skill Behaviour에 FoxLeapSkill을 연결한다. |
 | FoxLeapData.cs | 여우불 도약의 기본 수치와 시험 연출 수치를 정의한다. |
-| FoxLeapSkill.cs | 목표 위치를 최대 거리로 제한하고 공통 이동에 요청한다. Leap Data에 FoxLeap_Test를 연결한다. 정상 완료 때 실제 착지 위치를 알린다. |
+| FoxLeapSkill.cs | 목표 위치를 최대 거리로 제한하고 공통 이동에 요청한다. Leap Data에 FoxLeap_Test를 연결한다. 정상 완료 때 실제 착지 위치에서 피해를 한 번 전달하고 착지를 알린다. |
 | FoxLeapPreview.cs | 그림 높이와 착지 원만 처리한다. Visual Root는 FoxPlaceholder, Landing Outline은 새 자식 LeapLandingPreview의 LineRenderer다. |
 | PlayerSatietyData.cs | 최대값·시작값을 담는다. 현재 값은 담지 않는다. |
 | PlayerSatiety.cs | 이번 여우의 현재 포만감·비용 검사·차감·반환을 맡는다. Satiety Data에 FoxSatiety_Test를 연결한다. |
@@ -198,12 +252,12 @@ SO의 값을 Play 중 바꾸면 에셋 변경이 남을 수 있다. 시험 후 F
 
 ## 공통 코드와 폴더 연결 (2026-11-01)
 
-- 공통 코드: `Assets/Scripts/Common/IDamageable.cs`, `DamageInfo.cs`, `Element.cs`. 모두 같은 `AniWay` namespace이고 asmdef 경계가 없어 플레이어 코드와 함께 컴파일된다. using으로 경로를 연결하거나 파일을 복제할 필요가 없다.
+- 공통 코드: `Assets/_Aniway/Scripts/Common/IDamageable.cs`, `DamageInfo.cs`, `Element.cs`. 모두 같은 `AniWay` namespace이고 asmdef 경계가 없어 플레이어 코드와 함께 컴파일된다. using으로 경로를 연결하거나 파일을 복제할 필요가 없다.
 - 플레이어 코드는 기존 `Assets/_Aniway/Scripts/Characters/`, 수치는 `Assets/_Aniway/ScriptableObjects/Player/`, 프리팹·시험 씬도 기존 `_Aniway` 경로를 유지한다. 팀 기준 3절도 기존 구조를 우선하도록 정했다. 폴더 이동은 기능 연동에 필요하지 않다.
 - EnemyProjectile은 공용 충돌 표에서 Player·Wall과만 닿는다. 따라서 몸체의 Layer를 Player로 맞춰야 한다. 태그만 Player여서는 이 조건을 만족하지 않는다.
 - `IDamageable`은 피해를 받는 약속이고 `PlayerAttackBehaviour`는 동물별 공격을 실행하는 약속이다. 역할이 달라 둘 다 유지한다.
-- 지금 몸체에는 HP가 없고 근접 공격은 부채꼴 표시까지만 있다. IDamageable 구현·적중 검사·TakeDamage 호출·피해 10 데이터는 사용자 지시대로 계속 보류한다. 적과 함께 놓아도 플레이어가 피해를 주고받는 완성 상태가 아니다.
-- 나중에 피해를 연결할 때 공통 몸체의 IDamageable 구현과 현재 동물별 HP를 연결하고, 공격 쪽은 대상마다 한 번씩 TakeDamage(DamageInfo)를 호출한다. 상태 효과는 피해와 별도로 연결한다. 아직 없는 상태 효과 인터페이스를 이번에 만들지 않는다.
+- 현재 몸체의 PlayerHealth가 IDamageable을 구현한다. 여우 근접 기본 공격은 Enemy 층을 검색해 피해 10을 요청한다. 여우 도약의 직접 피해는 아래 착지 피해 단계에서 추가했다. 상태 효과는 계속 보류한다.
+- 이번 HP는 여우 한 마리의 실행 중 상태다. 이후 교대·작별 구현 시 공통 몸체의 피해 수신은 유지하고 동물별 HP 상태를 연결해야 한다. 상태 효과 수신은 아직 구현하지 않는다.
 - 웹 기준 페이지는 이번 웹 도구로 다시 열리지 않아 병합된 `docs/TEAM_STANDARDS.md`와 명세서 v1.1, 사용자의 최신 결정을 기준으로 검토했다. 새 웹 개정 여부는 확인하지 못했다.
 
 ## 직접 확인할 항목
@@ -224,7 +278,7 @@ SO의 값을 Play 중 바꾸면 에셋 변경이 남을 수 있다. 시험 후 F
 - 좌클릭을 누르며 이동하면 부채꼴이 표시되는 동안에도 원점이 몸체와 함께 이동한다. 이전 자리에 선이 남아 있지 않아야 한다.
 - 입력 컴포넌트·몸체를 끄면 반복이 멈춘다. 다시 켰을 때 좌클릭을 여전히 누르고 있으면 반복이 정상적으로 이어지고, 버튼을 놓은 상태라면 공격하지 않는다.
 - `FoxMelee_Test`의 범위·각도·공격 간격을 바꾸면 코드 수정 없이 표시와 입력 제한이 달라진다. 시험 후 1.5·90·0.4로 되돌린다.
-- 지금은 범위 안에 다른 물체가 있어도 HP 변화나 피해 로그가 발생하지 않는다. 아직 적중·피해 연결 전이다.
+- Enemy 층이면서 부모에 IDamageable이 있는 대상은 부채꼴 안에서 공격당 한 번 피해를 받는다. Default 층·범위 밖·뒤쪽·죽은 대상은 제외된다.
 
 자동 확인 결과와 직접 플레이 결과는 구분한다. 자동 검사는 `VALIDATION.md`를 참고한다. 사용자는 이동·조준의 정상 동작을 확인했다. 이번 좌클릭 유지 반복 동작의 직접 확인은 아직 남아 있다.
 
@@ -233,8 +287,8 @@ SO의 값을 Play 중 바꾸면 에셋 변경이 남을 수 있다. 시험 후 F
 현재 작업 브랜치는 `feature/player-base-controls`다. 자동 스테이징·커밋·푸시는 하지 않았다.
 
 1. Unity에서 개인 시험 씬을 저장하고 Console 오류가 없는지 확인한다.
-2. GitHub Desktop에서 변경 목록에 플레이어 스크립트·전용 입력·대시 데이터·프리팹·해당 .meta·관련 문서만 있는지 확인한다.
+2. GitHub Desktop에서 변경 목록에 플레이어 HP/공격·개인 시험 자료·프리팹·데이터·허용한 HitScan·해당 .meta·관련 문서만 있는지 확인한다.
 3. 구현 원리를 설명할 수 있는 상태에서 해당 파일을 선택한다.
-4. 커밋 메시지 예: `feat: 여우불 도약과 스킬 비용·재사용 처리 추가 (SFR-006, QUR-002)`
+4. 커밋 메시지 예: `fix: 여우불 도약 정상 착지 피해 연결 (SFR-006)`
 5. Commit 후 처음 올리는 브랜치는 Publish branch, 이후에는 Push origin을 사용한다.
-6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이 작업에서는 Git 병합·스테이징·커밋·푸시를 수행하지 않았다.
+6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이번 전투 연결 작업에서는 요청에 따라 develop을 병합했다. 구현 변경의 스테이징·커밋·푸시는 수행하지 않았다.

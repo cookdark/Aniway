@@ -1,12 +1,19 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AniWay
 {
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(PlayerMovement))]
     public sealed class PlayerMeleeAttack : PlayerAttackBehaviour
     {
         [SerializeField] private PlayerMeleeAttackData _attackData;
+        [SerializeField] private LayerMask _targetLayers;
+
+        private PlayerMovement _movement;
+        private PlayerHealth _health;
+        private readonly List<IDamageable> _targets = new List<IDamageable>();
 
         public PlayerMeleeAttackData Data => _attackData;
         public override float AttackInterval => _attackData != null ? _attackData.AttackInterval : 0f;
@@ -17,24 +24,44 @@ namespace AniWay
 
         private void Awake()
         {
-            if (_attackData == null)
+            _movement = GetComponent<PlayerMovement>();
+            _health = GetComponent<PlayerHealth>();
+            if (_attackData == null || _targetLayers.value == 0)
             {
-                Debug.LogError("PlayerMeleeAttack: 근접 공격 데이터 에셋을 연결해 주세요.", this);
+                Debug.LogError("PlayerMeleeAttack: 근접 공격 데이터와 Enemy 대상 층을 연결해 주세요.", this);
                 enabled = false;
             }
         }
 
         public override bool TryAttack(Vector2 direction)
         {
-            if (!isActiveAndEnabled || _attackData == null || direction.sqrMagnitude < 0.000001f)
+            if (!isActiveAndEnabled || _attackData == null || direction.sqrMagnitude < 0.000001f ||
+                (_health != null && !_health.IsAlive))
             {
                 return false;
             }
 
-            LastAttackPosition = transform.position;
+            LastAttackPosition = _movement.Position;
             LastAttackDirection = direction.normalized;
 
-            // 지금은 공격 시작만 알립니다. 충돌 검사와 피해 전달은 이후 연결합니다.
+            // 공통 검색이 같은 IDamageable을 한 번만 넣으므로 콜라이더 수와 관계없이 한 번 때립니다.
+            HitScan.Sector(LastAttackPosition, LastAttackDirection, Mathf.Max(0f, _attackData.Range),
+                Mathf.Clamp(_attackData.ArcAngle, 1f, 360f) * 0.5f, _targetLayers, _targets);
+            var info = new DamageInfo
+            {
+                Amount = Mathf.Max(0, _attackData.Damage),
+                Element = _attackData.Element,
+                AttackName = _attackData.AttackName,
+                Source = gameObject,
+            };
+            foreach (IDamageable target in _targets)
+            {
+                if (target is UnityEngine.Object targetObject && targetObject == null) continue;
+                if (!target.IsAlive || target == (IDamageable)_health) continue;
+                target.TakeDamage(info);
+            }
+
+            // 속성 정보만 전달하며 기본 공격으로 상태 효과를 요청하지 않습니다.
             AttackPerformed?.Invoke();
             return true;
         }

@@ -437,6 +437,8 @@ GameObject:
   - component: {fileID: 451180864401795929}
   - component: {fileID: 2419176667652374869}
   - component: {fileID: 3878286984472203574}
+  - component: {fileID: 541702147434025216}
+  - component: {fileID: 6760333940574111969}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -589,6 +591,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMeleeAttack
   _attackData: {fileID: 11400000, guid: 30faf407c2740a349aefafe892cedc15, type: 2}
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!114 &4338066218264481352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -681,6 +686,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxLeapSkill
   _leapData: {fileID: 11400000, guid: 6de6f4d11e8f00d4a94f3c7a3d715e1a, type: 2}
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!114 &2419176667652374869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -708,6 +716,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxLeapPreview
   _visualRoot: {fileID: 4927932304853746425}
   _landingOutline: {fileID: 5854534352046925209}
+--- !u!114 &541702147434025216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ada5da923302d494f9ebb53149f995ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerHealth
+  _healthData: {fileID: 11400000, guid: ed294187979feee468d207d87794e639, type: 2}
+  _currentHp: 0
+--- !u!114 &6760333940574111969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66c79460fec5ee74ab2b2e446c49f011, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerHealthDisplay
 --- !u!1 &3990826880923861800
 GameObject:
   m_ObjectHideFlags: 0
