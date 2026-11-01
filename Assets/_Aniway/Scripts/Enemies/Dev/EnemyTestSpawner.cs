@@ -4,9 +4,10 @@ using UnityEngine.InputSystem;
 namespace AniWay
 {
     /// <summary>개발자 키로 적을 시험한다. 씬의 빈 오브젝트에 붙이고 적 프리팹을 넣는다. (Mac은 fn+F1처럼 fn을 같이 누른다)
-    /// F1: 마우스 자리에 적 생성(목록을 돌아가며) · F2: 모든 적 1초 마비(예고가 끊기는지 확인) · F3: 모든 적 삭제
+    /// F1: 마우스 자리에 적 생성(목록을 돌아가며 — ⇧+F1은 만들지 않고 다음 종류로 넘긴다) · F2: 모든 적 1초 마비(예고가 끊기는지 확인) · F3: 모든 적 삭제
     /// F4: 모든 적에게 피해(Console에 실제로 깎인 HP·약해짐을 적는다) · F5: 약해진 적 모두 정화(정화 담당이 생기기 전까지 시험용)
-    /// F6: 걸 상태 효과 고르기(화상→젖음→속박→넉백→마비→중독) · F7: 고른 효과를 모든 적에게(⇧+F7은 약한 효과). 결과는 Console의 [상태] 줄</summary>
+    /// F6: 걸 상태 효과 고르기(화상→젖음→속박→넉백→마비→중독) · F7: 고른 효과를 모든 적에게(⇧+F7은 약한 효과). 결과는 Console의 [상태] 줄
+    /// 화면 왼쪽 아래에 F1이 다음에 만들 적과 F7이 걸 효과를 보여 준다(녹화하면서 키를 헷갈리지 않게).</summary>
     public class EnemyTestSpawner : MonoBehaviour
     {
         static readonly StatusEffect[] Effects =
@@ -32,10 +33,14 @@ namespace AniWay
             var kb = Keyboard.current;
             if (kb == null) return;
 
-            if (kb.f1Key.wasPressedThisFrame) SpawnNext();
+            if (kb.f1Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) _nextPrefab++;   // ⇧+F1: 만들지 않고 다음 종류로 넘긴다
+                else SpawnNext();
+            }
             if (kb.f2Key.wasPressedThisFrame)
             {
-                for (int i = 0; i < EnemyBrain.All.Count; i++) EnemyBrain.All[i].Stun(_stunSeconds);
+                for (int i = 0; i < EnemyBrain.All.Count; i++) EnemyBrain.All[i].Stun(_stunSeconds, EnemyBrain.StunReason.Paralyze);
             }
             if (kb.f3Key.wasPressedThisFrame)
             {
@@ -121,6 +126,27 @@ namespace AniWay
                 Debug.Log($"[F5] {brain.Data.DisplayName}: 정화 완료(0.3초 뒤 사라짐)", brain);
             }
             if (count == 0) Debug.Log("[F5] 약해진 적이 없다(HP가 최대의 35% 미만이어야 정화된다)");
+        }
+
+        // 화면 왼쪽 아래: F1이 다음에 만들 적과 F7이 걸 효과. ⇧ 기호는 글꼴에 없을 수 있어 Shift로 쓴다
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float k = DebugGui.Scale;
+            string text = DebugGui.English
+                ? $"F1 spawn: {NextName()} (Shift+F1 skip) · F7 effect: {Effects[_effectIndex]} (F6 change)"
+                : $"F1 생성: {NextName()} (Shift+F1 넘기기) · F7 효과: {EffectNames[_effectIndex]} (F6 바꾸기)";
+            var rect = new Rect(20f * k, Screen.height - 52f * k, 1400f * k, 36f * k);
+            DebugGui.Text(rect, text, new Color(1f, 1f, 1f, 0.85f), 18, TextAnchor.LowerLeft);
+        }
+
+        // F1이 다음에 만들 적의 이름(데이터의 표시 이름, 영어 모드면 프리팹 이름)
+        string NextName()
+        {
+            if (_enemyPrefabs.Length == 0) return _enemyPrefab != null ? _enemyPrefab.name : "-";
+            var prefab = _enemyPrefabs[_nextPrefab % _enemyPrefabs.Length];
+            if (prefab == null) return "-";
+            return DebugGui.English || prefab.Data == null ? prefab.name : prefab.Data.DisplayName;
         }
 
         static Vector2 MouseWorld()

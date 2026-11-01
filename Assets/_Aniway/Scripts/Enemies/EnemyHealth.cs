@@ -19,6 +19,10 @@ namespace AniWay
         [Tooltip("정화가 끝날 때(정화 담당이 Purify를 부른다 → 정화 보상 연결용)")]
         public UnityEvent OnPurified;
 
+        /// <summary>HP가 줄 때마다 보내는 알림(얼마나·어떻게 깎였나, 깎인 뒤 HP). HP 바·피해 숫자 같은 표시는 이것만 듣는다(관찰자 패턴) —
+        /// 이 컴포넌트는 누가 듣는지 모르므로, 표시를 진짜 UI로 바꿔도 적 코드는 그대로다.</summary>
+        public event System.Action<EnemyDamageReport> DamageReported;
+
         EnemyBrain _brain;
         float _guardMultiplier = 1f;   // 막기(껍질) 중 직접 피해에 곱하는 값
         float _guardUntil;             // 막기가 끝나는 시각
@@ -45,7 +49,7 @@ namespace AniWay
         }
 
         /// <summary>seconds 동안 직접 받는 피해(TakeDamage)에 multiplier를 곱한다. 0.2면 80% 감소(거북이 껍질).
-        /// 중독처럼 받는 쪽이 HP에서 직접 빼는 피해(LoseHp)는 줄지 않는다(팀 기준 5.4).</summary>
+        /// 상태 효과 피해(화상·중독·넉백 벽 충돌)처럼 받는 쪽이 HP에서 직접 빼는 피해(LoseHp)는 줄지 않는다(팀 기준 5.4).</summary>
         public void Guard(float multiplier, float seconds)
         {
             _guardMultiplier = multiplier;
@@ -56,21 +60,27 @@ namespace AniWay
         {
             if (!IsAlive) return false;
             // 막기 중이면 피해를 줄인다(반올림). 예: 10 × 0.2 = 2
-            int amount = IsGuarding ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
+            bool guarded = IsGuarding;
+            int amount = guarded ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
             Hp = Mathf.Max(0, Hp - amount);
-            AfterHpChange();   // 맞아도 하던 행동은 그대로다(밀리지도 끊기지도 않는다)
+            // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)
+            AfterHpChange(new EnemyDamageReport
+            {
+                Amount = amount,
+                Type = guarded ? EnemyDamageReport.Kind.Guarded : EnemyDamageReport.Kind.Direct,
+            });
             return true;
         }
 
         /// <summary>상태 효과 피해(EnemyStatus가 부른다 — 화상·중독·넉백 벽 충돌). 받는 쪽이 HP에서 직접 빼므로 껍질로 줄지 않는다(팀 기준 5.4).
-        /// keepOne이면 HP를 1 아래로 내리지 않는다(중독 — 약해짐과 상관없이, SFR-008). 실제로 깎인 양을 돌려준다.</summary>
-        public int LoseHp(int amount, bool keepOne)
+        /// keepOne이면 HP를 1 아래로 내리지 않는다(중독 — 약해짐과 상관없이, SFR-008). cause는 알림에 실을 효과. 실제로 깎인 양을 돌려준다.</summary>
+        public int LoseHp(int amount, bool keepOne, StatusEffect cause)
         {
             if (!IsAlive || amount <= 0) return 0;
             int before = Hp;
             Hp = Mathf.Max(keepOne ? 1 : 0, Hp - amount);
             int lost = before - Hp;
-            if (lost > 0) AfterHpChange();
+            if (lost > 0) AfterHpChange(new EnemyDamageReport { Amount = lost, Type = EnemyDamageReport.Kind.Status, Cause = cause });
             return lost;
         }
 
@@ -82,9 +92,14 @@ namespace AniWay
             return true;
         }
 
-        // HP가 줄어든 뒤의 공통 처리: 알림 → 0이면 쓰러짐(D5) → 처음 약해지는 순간이면 비틀거림(D17, 잡몹만)
-        void AfterHpChange()
+        // HP가 줄어든 뒤의 공통 처리: 알림(깎인 뒤 HP를 채워서) → 0이면 쓰러짐(D5) → 처음 약해지는 순간이면 비틀거림(D17, 잡몹만)
+        void AfterHpChange(EnemyDamageReport report)
         {
+            report.Enemy = this;
+            report.Hp = Hp;
+            report.MaxHp = MaxHp;
+            report.Weakened = IsWeakened;
+            DamageReported?.Invoke(report);   // 듣는 표시가 없으면 아무 일도 없다
             OnDamaged.Invoke();
             if (Hp == 0)
             {
@@ -93,7 +108,7 @@ namespace AniWay
             }
             if (_weakenedOnce || !IsWeakened) return;
             _weakenedOnce = true;
-            if (!_brain.Data.IsBoss) _brain.Stun(_brain.Data.WeakenStaggerSeconds);   // 비틀거림 = 행동 정지(하던 공격 취소)
+            if (!_brain.Data.IsBoss) _brain.Stun(_brain.Data.WeakenStaggerSeconds, EnemyBrain.StunReason.WeakenStagger);   // 비틀거림 = 행동 정지(하던 공격 취소)
         }
 
         // 쓰러짐·정화의 공통 마무리(D5): 행동 정지 + 몸 충돌 끄기 → 알림 → 흐려지며 사라짐

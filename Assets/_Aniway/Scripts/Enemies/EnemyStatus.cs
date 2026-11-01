@@ -4,7 +4,7 @@ namespace AniWay
 {
     /// <summary>적이 상태 효과를 받는 곳(팀 기준 5.4 IStatusReceiver · 명세서 SFR-008). 거는 쪽(스킬·습성·교대 공격)은 ApplyStatus만 부른다.
     /// 면역·중첩·시간 갱신·약한 효과·보스 경직 게이지 전환을 모두 여기서 정한다. 수치는 StatusRules 에셋 한곳에 있다.
-    /// 지속 피해(화상·중독)와 넉백 벽 충돌 피해는 HP에서 직접 빼므로 껍질로 줄지 않는다. 넉백은 하던 공격을 끊지 않는다(끊는 것은 마비뿐).</summary>
+    /// 지속 피해(화상·중독)와 넉백 벽 충돌 피해는 HP에서 직접 빼므로 껍질로 줄지 않는다. 넉백은 하던 공격을 끊지 않는다(끊는 것은 마비와 약해지는 순간의 비틀거림, 보스는 경직).</summary>
     [RequireComponent(typeof(EnemyBrain), typeof(EnemyHealth))]
     public class EnemyStatus : MonoBehaviour, IStatusReceiver
     {
@@ -83,7 +83,7 @@ namespace AniWay
                     if (_brain.Data.IsBoss) return AddGauge(request, _rules.ParalyzeGauge * weak);
                     if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
                     float para = Seconds(request, _rules.ParalyzeSeconds);
-                    _brain.Stun(para);                                                    // 마비는 하던 예고·공격을 끊는다
+                    _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
                     _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;
                     return Applied(request, $"{para:0.##}초");
@@ -120,7 +120,7 @@ namespace AniWay
             int amount = Mathf.FloorToInt(carry + 0.001f);
             carry = stillActive ? Mathf.Max(0f, carry - amount) : 0f;
             if (amount <= 0) return;
-            int lost = _health.LoseHp(amount, keepOne);
+            int lost = _health.LoseHp(amount, keepOne, effect);
             if (lost > 0) Log($"{Names[(int)effect]} 피해 {lost} · HP {_health.Hp}/{_health.MaxHp}");
         }
 
@@ -146,7 +146,7 @@ namespace AniWay
             RaycastHit2D wall = Physics2D.CircleCast(_rb.position, radius, dir, distance, _brain.WallLayers);
             _rb.position += dir * (wall.collider != null ? wall.distance : distance);
             if (wall.collider == null) return Applied(request, $"{distance:0.#}m");
-            int lost = _health.LoseHp(Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio), false);
+            int lost = _health.LoseHp(Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio), false, StatusEffect.Knockback);
             return Applied(request, $"벽에 부딪힘 — 추가 피해 {lost} · HP {_health.Hp}/{_health.MaxHp}");
         }
 
@@ -158,7 +158,7 @@ namespace AniWay
             float need = _gaugeNeed;
             _gauge = 0f;
             _gaugeNeed *= _rules.GaugeGrowth;
-            _brain.Stun(_rules.StaggerSeconds);
+            _brain.Stun(_rules.StaggerSeconds, EnemyBrain.StunReason.BossStagger);
             return Report(request, $"경직 게이지 {need:0} 다 참 → {_rules.StaggerSeconds:0.#}초 경직(다음엔 {_gaugeNeed:0})", true);
         }
 

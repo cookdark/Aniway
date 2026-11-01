@@ -6,12 +6,14 @@ namespace AniWay
 {
     /// <summary>적의 행동 = 상태 머신. 한 번에 한 상태에만 있고, 정해진 조건에서만 다음 상태로 간다.
     /// Spawn(0.5초 무해) → Chase(다가감) → Telegraph(예고) → Attack(실행) → Recover(빈틈) → Chase …
-    /// 예고·공격을 끊는 것은 마비(Stun)뿐이다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
+    /// 맞기만 해서는 예고·공격이 끊기지 않는다. 끊는 것은 마비와 약해지는 순간의 비틀거림(D17, 보스는 경직) — 모두 Stun을 부른다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
     /// 따라가기 계산은 EnemyChase(벽이 가리면 거리 지도를 따라 돌아간다). 벽이 가리면 공격도 시작하지 않는다.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyBrain : MonoBehaviour
     {
         public enum State { Spawn, Chase, Telegraph, Attack, Recover, Stunned, Dead }
+        /// <summary>멈춘(Stunned) 이유: 마비 · 약해짐 비틀거림(D17) · 보스 경직 · 돌진 벽 박힘.</summary>
+        public enum StunReason { Paralyze, WeakenStagger, BossStagger, WallHit }
 
         const float TargetSearchInterval = 0.5f;
 
@@ -41,6 +43,10 @@ namespace AniWay
 
         public EnemyData Data => _data;
         public State Current { get; private set; }
+        /// <summary>마지막 멈춤의 이유. 여러 정지가 겹치면 가장 늦게 끝나는 쪽.</summary>
+        public StunReason LastStunReason { get; private set; }
+        /// <summary>예고·공격 중인 공격의 이름(없으면 빈 글자).</summary>
+        public string CurrentAttackName => _currentAttack != null ? _currentAttack.AttackName : "";
         public Transform Target { get; private set; }
         public LayerMask TargetLayers => _targetLayers;
         public LayerMask WallLayers => _wallLayers;
@@ -181,7 +187,7 @@ namespace AniWay
                 float s = _pendingStun;
                 _pendingStun = 0f;
                 _attackRoutine = null;
-                Stun(s);
+                Stun(s, StunReason.WallHit);
                 yield break;
             }
 
@@ -234,15 +240,16 @@ namespace AniWay
         }
 
         /// <summary>행동 정지: 예고·공격을 즉시 취소하고 seconds 동안 아무것도 못 한다.
-        /// 마비(상태 효과·감지 파동), 약해짐 비틀거림(D17), 보스 경직, 돌진 벽 빈틈이 부른다.</summary>
-        public void Stun(float seconds)
+        /// 마비(상태 효과·감지 파동), 약해짐 비틀거림(D17), 보스 경직, 돌진 벽 빈틈이 부른다. reason은 시험 화면에 보여 줄 이유.</summary>
+        public void Stun(float seconds, StunReason reason)
         {
             if (Current == State.Dead) return;
             CancelAttack();
             AttackVelocity = Vector2.zero;
             SetBodySolid(true);
             SetVisualHeight(0f);
-            _stateUntil = Current == State.Stunned ? Mathf.Max(_stateUntil, Time.time + seconds) : Time.time + seconds;   // 이미 멈춰 있으면 긴 쪽
+            float until = Time.time + seconds;   // 이미 멈춰 있으면 긴 쪽을 따르고, 그 정지의 이유를 기록한다
+            if (Current != State.Stunned || until >= _stateUntil) { _stateUntil = until; LastStunReason = reason; }
             Current = State.Stunned;
         }
 
@@ -287,14 +294,6 @@ namespace AniWay
         }
 
         // 씬 뷰에서 선택하면 멈춤 거리(노랑)와 공격 사거리(빨강)를 보여 준다
-        void OnDrawGizmosSelected()
-        {
-            if (_data == null) return;
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, _data.StopDistance);
-            Gizmos.color = Color.red;
-            foreach (var atk in _data.Attacks)
-                if (atk != null) Gizmos.DrawWireSphere(transform.position, atk.MaxRange);
-        }
+        void OnDrawGizmosSelected() => EnemyGizmos.DrawRanges(transform.position, _data);
     }
 }
