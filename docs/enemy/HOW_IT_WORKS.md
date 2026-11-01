@@ -2,7 +2,7 @@
 
 > 적 코드의 참고서다: 파일별 원리 요약 · Unity 설정 순서(9장) · 초기값(10장). 적 3종 설계는 `ENEMY_PATTERNS.md`, 결정 기록은 `DECISIONS.md`.
 > 교수님 질문 "어떤 조건에서, 어떤 알고리즘으로, 어떻게 돌아가나"에 답할 수 있게 쓴 문서. 코드와 같이 읽는다.
-> 기준 명세서: 요구사항 명세서 v1.1 (10/31). Unity에서 아직 돌려 보지 않았다(참조 DLL 컴파일 검사만 통과 — 경고 0). 실행 확인은 Unity에서 해야 한다.
+> 기준 명세서: 요구사항 명세서 v1.1 (10/31). 1단계(따라오기)는 Unity 6000.3.27f1에서 확인했다(10/31). 적 3종·껍질 숨기·시험 키 F4(11/1)는 Unity 컴파일까지 통과했고, 플레이 확인은 아직이다.
 
 ## 0. 한눈에 — 데이터가 흐르는 순서
 
@@ -86,10 +86,13 @@ Recover:   Recovery초 기다림
 | `ChargeAttackData` 돌진 | 예고 직선을 따라 Duration초 동안 Speed로 달림 | 물리 한 걸음마다 몸 둘레 `HitScan.Circle`, 대상마다 1번 |
 | `LeapAttackData` 도약 | 착지점(최대 MaxDistance) 원 | 착지 순간 `HitScan.Circle` |
 | `LobAttackData` 포물선 투사체 | 착탄점(최대 MaxDistance) 원. 날아가는 동안도 표시 | FlightTime 뒤 착탄 원 `HitScan.Circle` (도중엔 안 맞음) |
+| `ShellAttackData` 껍질 숨기 | 자기 둘레 원(끝 파동이 닿을 곳). 예고 뒤 껍질 동안에도 계속 표시 | Duration초 뒤 `HitScan.Circle`. 껍질 동안은 받는 직접 피해가 줄어든다 |
 
 **돌진의 원리:** 공격 데이터가 `owner.AttackVelocity`를 정하면 상태 머신의 FixedUpdate가 그 속도로 몸을 옮긴다(공격 데이터는 Rigidbody를 직접 만지지 않는다). 매 물리 걸음(`WaitForFixedUpdate`)마다 몸 둘레를 검사하고, 이미 맞은 대상 목록(`_already`)에 있으면 건너뛴다. `EnemyBrain.OnCollisionEnter2D`가 벽 층 충돌 시각을 기록하고, 돌진은 "이번 돌진 시작 이후에 벽에 닿았나"로 판단해 멈춘다. 벽에 박힌 뒤의 빈틈(행동 불가)은 코루틴 안에서 `Stun`을 직접 부르면 자기 자신이 끊기므로 `RequestStun`으로 예약하고, 공격이 끝난 뒤 상태 머신이 준다. ('기절'은 명세서에서 보스의 영구 기절에만 쓰는 말이라 잡몹은 '빈틈'이라고 부른다.)
 
 **도약의 원리:** 땅 위 위치는 시작점→착지점을 `Lerp`(직선 보간)로, 높이는 `4·H·t·(1−t)`(t=0.5에서 최고인 포물선)로 계산한다. 공중에서는 몸 콜라이더를 꺼서 다른 몸을 밀지 않는다. 예고와 실행이 **같은 함수**(`LandingPoint`)로 착지점을 계산하므로 예고한 자리에 정확히 떨어진다.
+
+**껍질 숨기의 원리(거북이):** 예고 0.6초(몸 둘레 원) → `EnemyHealth.Guard(0.2, 2초)`를 부르고 2초 기다림 → 끝에 원 안의 대상에게 물결 파동 → 회복(Recovery) 1초 = 빈틈. 껍질 동안 `TakeDamage`로 들어오는 피해는 × 0.2를 반올림한 만큼만 깎인다(10 → 2). 원은 `Perform`을 시작할 때의 자리에 고정해서 보여 준 원과 맞는 원이 같다. 껍질 동안에도 원을 계속 보여 주므로 끝 파동은 모두 2.6초 전부터 예고된다. 마비(`Stun`)로 공격이 끊기면 파동은 취소되지만 껍질은 정한 시간(2초)까지 남는다(시간으로 풀리는 방식 — 초기값). 중독은 받는 쪽이 HP에서 직접 빼서 `TakeDamage`를 거치지 않으므로 껍질을 뚫는다(팀 기준 5.4). 상태 머신은 그대로이고 공격 종류 파일 하나만 더했다(전략 패턴).
 
 ## 3. 범위 판정 — `HitScan.cs`
 
@@ -112,11 +115,13 @@ Recover:   Recovery초 기다림
 - **원·직사각형:** 스프라이트 하나를 바꿔 끼운다. 반지름 r인 원 = 스프라이트 월드 크기(`sprite.bounds.size.x`)로 나눠 `localScale`을 정한다. 직사각형은 길이·폭을 각각 나누고 방향 각도로 회전.
 - **부채꼴:** 런타임에 메시를 만든다. 정점 0 = 중심, 나머지 = −HalfAngle…+HalfAngle을 24조각으로 나눈 호 위의 점(`cos·sin × r`). 삼각형 `(0, i, i+1)`을 이어 붙이면 부채가 된다(삼각형 팬). 로컬 좌표로 만들고 회전은 Transform이 맡는다.
 - **깜빡임:** 보이는 동안 투명도를 `PingPong`으로 0.3↔0.7 오르내린다.
+- **구조:** `AttackTelegraph`는 `Telegraph` 오브젝트에, 원·직사각형 그림(Sprite Renderer)은 그 아래 자식 `Shape`에 둔다. 부채꼴 메시(`Sector`)는 코드가 `Telegraph` 아래에 만든다. 그림을 `Telegraph`에 같이 두면 원·직사각형의 크기(Scale)가 부채꼴에도 곱해져 부채꼴이 커지거나 찌그러진다. 메뉴로 만든 적 3종은 나눠 두었다. `Enemy_Temp`는 같이 두었으므로 부채꼴 공격을 넣기 전에 나눠야 한다.
 
 ## 6. HP — `EnemyHealth.cs`
 
 - `IDamageable` 구현. 피해 → HP 감소 → `OnDamaged`(UnityEvent, HP 바 연결용) → 0이면 `OnDied` + `EnemyBrain.OnDied()`(모든 행동 정지). 0이 아니면 아무것도 바꾸지 않는다 — 맞아도 밀리지도 끊기지도 않는다.
 - `IsWeakened` = HP < 최대 × 0.35 → 정화 담당이 이 값을 본다.
+- **막기(`Guard`):** `Guard(배율, 초)`를 부르면 그 시간 동안 `TakeDamage`의 피해에 배율을 곱한다(반올림). 거북이 껍질이 쓴다(0.2 = 80% 감소). 시간이 지나면 저절로 풀린다(`IsGuarding`). 중독처럼 HP에서 직접 빼는 피해는 여기를 거치지 않는다.
 
 ## 7. 공통 약속 — `IDamageable`·`DamageInfo` (`Assets/_Aniway/Scripts/Common/`)
 
@@ -126,11 +131,13 @@ Recover:   Recovery초 기다림
 ## 8. 시험 도구 — `Dev/`
 
 - `TestPlayerDummy`: WASD 이동(Input System `Keyboard.current`), 맞으면 콘솔 출력, R로 HP 회복. **진짜 플레이어가 생기면 지운다.**
-- `EnemyTestSpawner`: F1 마우스 자리에 적 생성 · F2 모든 적 1초 마비(예고가 끊기는지 확인) · F3 모든 적 삭제.
+- `EnemyTestSpawner`: F1 마우스 자리에 적 생성(목록 `Enemy Prefabs`를 돌아가며 — 거북이 → 코뿔소 → 오리너구리) · F2 모든 적 1초 마비(예고가 끊기는지 확인) · F3 모든 적 삭제 · F4 모든 적에게 피해 10(Console에 실제로 깎인 HP와 껍질·약해짐·쓰러짐을 적는다). Mac은 먼저 Game 창을 클릭하고 fn+F1처럼 fn을 같이 누른다. 목록이 비어 있으면 예전 칸 `Enemy Prefab` 하나를 쓴다(`Test_Enemy` 씬용). 쓰러진 적(HP 0)은 꺼져서 목록에서 빠지므로 F3로 지워지지 않는다(HP 0 처리는 D5에서 정한다).
+- `Editor/`(에디터 전용 — 게임 빌드에 안 들어간다): 메뉴 **AniWay → 적 시험 씬 만들기**. `EnemyTestSceneBuilder`(메뉴·씬) · `EnemyTestPrefabBuilder`(프리팹) · `EnemyTestDataBuilder`(데이터 초기값). 만드는 것과 다시 누를 때는 9-1장.
 
 ## 9. Unity 설정 순서 (한 번)
 
 > 층 5개(Player 6 · Enemy 7 · PlayerAttack 8 · EnemyProjectile 9 · Wall 10)와 Physics 2D 충돌 표는 공용 PR에서 설정했다. 메뉴 이름은 Mac 기준(Windows도 같다), 단축키는 Mac(⌘) 기준.
+> 11/1부터는 메뉴로 만든다(9-1장). 아래 1~9는 1단계 때 손으로 만든 순서(`Test_Enemy`·`Enemy_Temp`)이고, 원리를 이해하는 참고용으로 남긴다.
 
 1. **폴더**: 팀 폴더 `Assets/_Aniway` 안에 `ScriptableObjects/Enemies` · `Prefabs/Enemies` · `Scenes/Test/Enemies` (코드는 팀원이 만든 `_Aniway/Scripts/Enemies`, 이름은 팀원의 복수형 규칙을 따른다) — `/`는 '폴더 안의 폴더'라는 뜻이다(이름에는 `/`를 쓸 수 없다). 새 폴더는 Project 창에서 오른쪽 클릭한 폴더 안에 생긴다(Create → Folder).
 2. **시험 씬** `Test_Enemy`: File → New Scene → `Lit 2D (URP)`(없으면 `Basic 2D`) → File → Save As… → `Assets/_Aniway/Scenes/Test/Enemies/Test_Enemy`.
@@ -144,12 +151,25 @@ Recover:   Recovery초 기다림
    - 루트(Create Empty): **Layer = Enemy** · Rigidbody 2D(Dynamic, Gravity Scale 0, Freeze Rotation Z, Interpolate) · Circle Collider 2D(Radius 0.35) · `EnemyBrain` · `EnemyHealth`
    - 자식 `Body`: 2D Object → Sprites → Circle · Scale 0.7 · 색 아무거나 (도약 때 위로 뜨는 연출을 이 자식이 맡는다)
    - 자식 `Telegraph`: Sprite Renderer(스프라이트 비움, Order in Layer −1) · `AttackTelegraph`(Shape = 이 Sprite Renderer, Circle Sprite·Square Sprite = 스프라이트 선택 창에서 "Circle"·"Square" 검색)
+     - ⚠ 부채꼴 공격을 쓸 적은 Sprite Renderer를 `Telegraph`의 자식 `Shape`에 따로 두고 Shape에 연결한다(5장 '구조').
    - `EnemyBrain`: Data = 5의 에셋, Telegraph = 자식 `Telegraph`, Sprite = 자식 `Body`, Target Layers = Player, Wall Layers = Wall
    - Hierarchy의 `Enemy_Temp`를 `Assets/_Aniway/Prefabs/Enemies`로 끌어다 놓아 프리팹으로 만들고, 씬에 있는 것은 지운다.
 7. **생성기** `EnemySpawner`: Create Empty · `EnemyTestSpawner`(Enemy Prefab = 6의 프리팹) · ⌘S로 씬 저장.
 8. **돌려 보기**: ▶ → Game 창을 한 번 클릭 → 마우스 자리에 F1(Mac은 fn+F1)로 적 생성 · F2 모두 마비 1초 · F3 모두 삭제 · WASD 이동 · R 시험용 플레이어 되살리기.
    - 벽을 사이에 두면 적이 벽 끝으로 돌아온다. 플레이 중 Hierarchy에서 `NavGrid`를 고르면 씬 창에 걸음 수가 보인다(Game 탭을 끌어 Scene 옆에 두면 둘을 같이 본다).
 9. **공격 단계부터(5단계 이후)**: 투사체 프리팹 `EnemyProjectile`(SpriteRenderer Circle·크기 0.3 · Rigidbody 2D **Kinematic**·Gravity 0 · Circle Collider 2D **Is Trigger ✓**·반지름 0.15 · `EnemyProjectile` · **Layer = EnemyProjectile**)과 공격 에셋 8개(Create → AniWay → 적 → …)를 만들어 적 데이터의 Attacks에 넣는다. 초기값은 10장.
+
+## 9-1. 메뉴로 만들기 — AniWay → 적 시험 씬 만들기 (11/1)
+
+- **누르면:** 저장 안 한 씬이 있으면 먼저 저장할지 묻는다(취소하면 아무것도 하지 않는다). 플레이 중에는 멈추라고 알린다. 그림·층이 없으면 아무것도 바꾸기 전에 멈춘다.
+- **만드는 것**
+  - 데이터 `ScriptableObjects/Enemies/`: `Enemy_Turtle`·`Enemy_Rhino`·`Enemy_Platypus`, 그 아래 `Attacks/`에 공격 6개(`Attack_TurtleWaterLob`·`Attack_TurtleShell`·`Attack_RhinoHornSwipe`·`Attack_RhinoCharge`·`Attack_PlatypusSpread`·`Attack_PlatypusDischarge`). 초기값은 10-1장.
+  - 프리팹 `Prefabs/Enemies/`: `Enemy_Turtle`(파랑)·`Enemy_Rhino`(갈색)·`Enemy_Platypus`(노랑), 그 아래 `Projectiles/`에 `Projectile_Pellet`(산탄 한 발)·`LobVisual_WaterDrop`(물방울이 날아가는 모습).
+  - 씬 `Scenes/Test/Enemies/Test_EnemyTypes`: 카메라(Size 7.5) · Global Light 2D · 벽(바깥 4개 + 가운데 1개, 안쪽 24 × 12m, 가운데 벽 위 2m·아래 4m 틈) · `NavGrid`(26 × 14) · `TestPlayer`(−8, 0) · `EnemySpawner`(3종 목록) · 적 3마리.
+- **다시 누르면:** 씬·프리팹은 같은 경로에 덮어쓴다(지우고 새로 만들지 않는다) → `.meta`의 GUID가 그대로라서 다른 파일의 연결이 끊기지 않는다. 데이터는 없을 때만 만든다 → 인스펙터에서 바꾼 수치가 남는다(초기값으로 되돌리려면 그 에셋을 지우고 다시 누른다).
+- **건드리지 않는 것:** `Test_Enemy`·`Enemy_Temp`, Build Settings(공용 설정 파일), 프로젝트 설정.
+- **왜 에디터 스크립트인가:** 9장의 손 순서를 코드로 옮겨, 누가 눌러도 같은 시험 환경이 생긴다(재현성). 씬·프리팹 파일을 글자로 직접 쓰지 않고 Unity API(`AssetDatabase.CreateAsset`·`PrefabUtility.SaveAsPrefabAsset`·`EditorSceneManager.SaveScene`)로 만든다.
+- **에디터 전용인 이유:** 이 프로젝트는 asmdef를 쓰지 않는다. 그래서 `Editor`라는 이름의 폴더에 둔 스크립트는 Unity가 따로(`Assembly-CSharp-Editor`) 컴파일하고 게임 빌드에서 뺀다.
 
 ## 10. 임시 적 초기값 (팀 결정 전까지)
 
@@ -169,6 +189,19 @@ Recover:   Recovery초 기다림
 
 피해 기준: 플레이어 기준 피해 10 = 100%(명세서), 이전 프로토타입 테스트에서 잡몹 피해를 절반으로 낮추기로 한 것을 반영한 값.
 
+### 10-1. 적 3종 초기값 (메뉴가 처음 만들 때 넣는 값)
+
+`ENEMY_PATTERNS.md` 5장 값 그대로이고, 거기에 없는 칸만 아래처럼 정했다(모두 초기값).
+
+| 칸 | 값 | 근거 |
+|---|---|---|
+| 회복(빈틈) | 물방울 포격 0.4 · 뿔 올려치기 0.5 · 돌진 0.8 · 3갈래 산탄 0.5 · 방전 파동 0.6 | 10장의 같은 종류 값 |
+| 껍질 숨기 회복 | 1.0초 = 끝 파동 뒤 빈틈 | `ENEMY_PATTERNS.md` 3장 약점 '끝 파동 뒤 빈틈' |
+| 물방울 포격 | 최대 거리 8m(쓰는 거리 끝과 같게) · 높이 2.2 | |
+| 돌진 몸 반경 · 3갈래 산탄 유도 | 0.7 · 0(직진) | 10장 |
+| 몸 반지름 · 색 | 거북이 0.45 파랑 · 코뿔소 0.5 갈색 · 오리너구리 0.35 노랑 | 눈으로 구분하려고 |
+| 스폰 무해 · 약해짐 | 0.5초 · 35% | `EnemyData` 기본값 |
+
 ## 11. 교수님께 설명하는 말 (3~5줄)
 
 - "적은 **상태 머신**입니다. 스폰 → 추격 → 예고 → 공격 → 회복의 다섯 상태를 돌고, 마비만 예고와 공격을 끊습니다. 한 상태에서만 행동하므로 '예고 중에 또 공격' 같은 버그가 구조적으로 생기지 않습니다."
@@ -177,3 +210,5 @@ Recover:   Recovery초 기다림
 - "모든 수치는 **ScriptableObject 에셋**에 있어서 코드를 고치지 않고 인스펙터에서 밸런스를 바꿉니다. 예고 0.4초 이상처럼 우리가 정한 규칙은 OnValidate가 강제합니다."
 - "적은 **너비 우선 탐색(BFS)으로 만든 거리 지도**를 따라 벽을 돌아옵니다. 플레이어 칸을 0으로 두고 이웃 칸에 1, 2, 3…을 적으면, 숫자가 작아지는 칸을 따라가는 것만으로 최단 경로가 됩니다. 지도 하나를 방의 모든 적이 같이 써서 적이 많아도 지도 계산은 한 번입니다."
 - "플레이어와 적은 **IDamageable** 하나로 피해를 주고받습니다. 그래서 적 코드가 플레이어 코드에 의존하지 않고 따로 개발·시험할 수 있었습니다."
+- "거북이 껍질은 상태 머신을 고치지 않고 **공격 종류 파일 하나**로 더했습니다. 껍질 동안 HP 컴포넌트가 피해에 0.2를 곱하고, 끝 파동이 닿을 원을 내내 보여 줘서 플레이어가 피할 수 있습니다. 중독은 HP에서 직접 빼므로 껍질을 뚫습니다."
+- "시험 환경은 **에디터 메뉴 스크립트**가 만듭니다. 같은 경로에 덮어써서 파일 ID(GUID)를 지키므로, 몇 번을 눌러도 같은 씬·프리팹이 생기고 연결이 끊기지 않습니다."

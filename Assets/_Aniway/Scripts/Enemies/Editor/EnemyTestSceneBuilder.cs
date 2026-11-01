@@ -1,0 +1,166 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace AniWay
+{
+    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 3종(거북이·코뿔소·오리너구리)의 데이터·프리팹과 시험 씬 Test_EnemyTypes를 한 번에 만든다.
+    /// 다시 눌러도 같은 결과: 씬·프리팹은 같은 경로에 덮어쓰고(.meta의 GUID 유지), 데이터는 없을 때만 만든다(인스펙터에서 바꾼 값 유지).
+    /// 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다). 새 씬은 Build Settings에 넣지 않는다(공용 설정 파일을 건드리지 않으려고).</summary>
+    static class EnemyTestSceneBuilder
+    {
+        const string SceneFolder = "Assets/_Aniway/Scenes/Test/Enemies";
+        const string ScenePath = SceneFolder + "/Test_EnemyTypes.unity";
+        const string CirclePath = "Assets/_Aniway/Art/Enemies/Circle.png";
+        const string SquarePath = "Assets/_Aniway/Art/Enemies/Square.png";
+        const string Title = "적 시험 씬 만들기";
+
+        [MenuItem("AniWay/적 시험 씬 만들기")]
+        static void Build()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog(Title, "플레이를 멈춘 뒤에 다시 눌러 주세요.", "확인");
+                return;
+            }
+            // 저장 안 한 씬이 있으면 먼저 저장할지 묻는다. '취소'를 누르면 아무것도 하지 않는다
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            try
+            {
+                // 필요한 것(그림·층)부터 확인한다. 없으면 아무것도 바꾸기 전에 멈춘다
+                var circle = EnemyTestPrefabBuilder.LoadSprite(CirclePath);
+                var square = EnemyTestPrefabBuilder.LoadSprite(SquarePath);
+                foreach (var layer in new[] { "Player", "Enemy", "EnemyProjectile", "Wall" }) EnemyTestPrefabBuilder.Layer(layer);
+
+                // 빈 새 씬에서 시작한다(프리팹을 만들 때 잠깐 쓰는 오브젝트가 열려 있던 씬에 섞이지 않게)
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+                // 순서: 투사체 프리팹 → 데이터(투사체를 가리킴) → 적 프리팹(데이터를 가리킴) → 씬(적 프리팹을 놓음)
+                var pellet = EnemyTestPrefabBuilder.BuildPellet(circle);
+                var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle);
+                var data = EnemyTestDataBuilder.BuildAll(pellet, waterDrop);
+                var enemies = new[]
+                {
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), 0.45f, circle, square),
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), 0.5f, circle, square),
+                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), 0.35f, circle, square),
+                };
+
+                BuildCamera();
+                BuildLight();
+                BuildRoom(square);
+                BuildNavGrid();
+                BuildPlayer(circle);
+                BuildSpawner(enemies);
+                Place(enemies[0], new Vector2(8f, 3f));
+                Place(enemies[1], new Vector2(8f, -3f));
+                Place(enemies[2], new Vector2(5f, 0f));
+
+                EnemyTestPrefabBuilder.EnsureFolder(SceneFolder);
+                if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                    throw new System.InvalidOperationException("씬을 저장하지 못했다: " + ScenePath);
+                Debug.Log($"[적 시험 씬] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · F1 생성 · F2 마비 · F3 삭제 · F4 피해 10 (Mac은 fn과 같이)");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e);
+                EditorUtility.DisplayDialog(Title, "만들지 못했습니다: " + e.Message + "\nConsole을 확인해 주세요.", "확인");
+            }
+        }
+
+        static void BuildCamera()
+        {
+            var go = new GameObject("Main Camera");
+            go.tag = "MainCamera";
+            go.transform.position = new Vector3(0f, 0f, -10f);
+            var cam = go.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 7.5f;                               // 방(26 × 14m)이 한 화면에 들어오게
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.12f, 0.13f, 0.16f);
+            go.AddComponent<AudioListener>();
+        }
+
+        // URP 2D의 기본 스프라이트 재질은 빛을 받는다 → 전체를 고르게 밝히는 전역 빛 하나
+        static void BuildLight()
+        {
+            var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+        }
+
+        // 바깥벽 4개(안쪽 24 × 12m) + 가운데 벽 1개. 가운데 벽 위(2m)·아래(4m)로 돌아갈 틈이 있다(길찾기 확인용)
+        static void BuildRoom(Sprite square)
+        {
+            int layer = EnemyTestPrefabBuilder.Layer("Wall");
+            var parent = new GameObject("Walls").transform;
+            Wall(parent, "Wall_Top", new Vector2(0f, 6.5f), new Vector2(26f, 1f), square, layer);
+            Wall(parent, "Wall_Bottom", new Vector2(0f, -6.5f), new Vector2(26f, 1f), square, layer);
+            Wall(parent, "Wall_Left", new Vector2(-12.5f, 0f), new Vector2(1f, 12f), square, layer);
+            Wall(parent, "Wall_Right", new Vector2(12.5f, 0f), new Vector2(1f, 12f), square, layer);
+            Wall(parent, "Wall_Middle", new Vector2(0f, 1f), new Vector2(1f, 6f), square, layer);
+        }
+
+        static void Wall(Transform parent, string name, Vector2 center, Vector2 size, Sprite square, int layer)
+        {
+            var go = new GameObject(name);
+            go.layer = layer;
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            Vector2 unit = square.bounds.size;
+            go.transform.localScale = new Vector3(size.x / unit.x, size.y / unit.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = square;
+            sr.color = new Color(0.42f, 0.44f, 0.5f);
+            sr.sortingOrder = -2;                                      // 예고 그림(−1)이 벽 위에 보이게
+            go.AddComponent<BoxCollider2D>().size = unit;              // 그림 크기와 같게(크기는 Scale이 맡는다)
+        }
+
+        static void BuildNavGrid()
+        {
+            var grid = new GameObject("NavGrid").AddComponent<NavGrid>();
+            var so = new SerializedObject(grid);
+            so.FindProperty("_size").vector2Value = new Vector2(26f, 14f);   // 바깥벽까지 덮는다
+            so.FindProperty("_cellSize").floatValue = 1f;
+            so.FindProperty("_wallLayers").intValue = LayerMask.GetMask("Wall");
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 시험용 플레이어 대역: Player 태그·층, WASD 이동, 맞으면 Console에 적는다
+        static void BuildPlayer(Sprite circle)
+        {
+            var go = new GameObject("TestPlayer");
+            go.tag = "Player";
+            go.layer = EnemyTestPrefabBuilder.Layer("Player");
+            go.transform.position = new Vector3(-8f, 0f, 0f);
+            go.transform.localScale = Vector3.one * (0.8f / circle.bounds.size.x);   // 지름 0.8m
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = circle;
+            sr.color = new Color(0.4f, 0.95f, 0.5f);
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            go.AddComponent<CircleCollider2D>().radius = circle.bounds.extents.x;
+            go.AddComponent<TestPlayerDummy>();
+        }
+
+        static void BuildSpawner(EnemyBrain[] prefabs)
+        {
+            var spawner = new GameObject("EnemySpawner").AddComponent<EnemyTestSpawner>();
+            var so = new SerializedObject(spawner);
+            var list = so.FindProperty("_enemyPrefabs");
+            list.arraySize = prefabs.Length;
+            for (int i = 0; i < prefabs.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = prefabs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 프리팹과 연결된 채로 씬에 놓는다(프리팹을 고치면 씬의 적도 같이 바뀐다)
+        static void Place(EnemyBrain prefab, Vector2 at)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject);
+            go.transform.position = at;
+        }
+    }
+}

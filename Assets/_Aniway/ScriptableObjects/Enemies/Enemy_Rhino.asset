@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76cccc7d1577848fdb33593217d5f478, type: 3}
+  m_Name: Enemy_Rhino
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
+  DisplayName: "\uCF54\uBFD4\uC18C"
+  Element: 3
+  MaxHp: 110
+  MoveSpeed: 2
+  StopDistance: 1.6
+  RetreatDistance: 0
+  SpawnGrace: 0.5
+  WeakenRatio: 0.35
+  Attacks:
+  - {fileID: 11400000, guid: 05f17b2e644f04623ba550a8d5f421b0, type: 2}
+  - {fileID: 11400000, guid: 11516671a022b4f4bb11382da3f3f52d, type: 2}
