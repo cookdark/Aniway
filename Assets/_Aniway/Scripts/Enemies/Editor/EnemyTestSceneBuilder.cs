@@ -39,7 +39,7 @@ namespace AniWay
 
                 // 순서: 투사체 프리팹 → 데이터(투사체를 가리킴) → 적 프리팹(데이터를 가리킴) → 씬(적 프리팹을 놓음)
                 var pellet = EnemyTestPrefabBuilder.BuildPellet(circle);
-                var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle);
+                var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle, square);
                 var data = EnemyTestDataBuilder.BuildAll(pellet, waterDrop);
                 var enemies = new[]
                 {
@@ -61,7 +61,7 @@ namespace AniWay
                 EnemyTestPrefabBuilder.EnsureFolder(SceneFolder);
                 if (!EditorSceneManager.SaveScene(scene, ScenePath))
                     throw new System.InvalidOperationException("씬을 저장하지 못했다: " + ScenePath);
-                Debug.Log($"[적 시험 씬] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · F1 생성 · F2 마비 · F3 삭제 · F4 피해 10 (Mac은 fn과 같이)");
+                Debug.Log($"[적 시험 씬] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · F1 생성 · F2 마비 · F3 삭제 · F4 피해 10 · F5 정화 (Mac은 fn과 같이)");
             }
             catch (System.Exception e)
             {

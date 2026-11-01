@@ -2,7 +2,7 @@
 
 > 적 코드의 참고서다: 파일별 원리 요약 · Unity 설정 순서(9장) · 초기값(10장). 적 3종 설계는 `ENEMY_PATTERNS.md`, 결정 기록은 `DECISIONS.md`.
 > 교수님 질문 "어떤 조건에서, 어떤 알고리즘으로, 어떻게 돌아가나"에 답할 수 있게 쓴 문서. 코드와 같이 읽는다.
-> 기준 명세서: 요구사항 명세서 v1.1 (10/31). 1단계(따라오기)는 Unity 6000.3.27f1에서 확인했다(10/31). 적 3종·껍질 숨기·시험 키 F4(11/1)는 Unity 컴파일까지 통과했고, 플레이 확인은 아직이다.
+> 기준 명세서: 요구사항 명세서 v1.1 (10/31). 1단계(따라오기)는 Unity 6000.3.27f1에서 확인했다(10/31). 적 3종·껍질 숨기·시험 키 F4(11/1)도 Unity에서 플레이로 확인했다.
 
 ## 0. 한눈에 — 데이터가 흐르는 순서
 
@@ -30,7 +30,7 @@ EnemyData(에셋: HP·속도·공격 목록) ──▶ EnemyBrain(상태 머신)
 | Attack | 공격 실행(`Perform` 코루틴) | 끝나면 → Recover |
 | Recover | 빈틈. 멈춰 있음 | 회복 시간이 지나면 → Chase |
 | Stunned | 마비. 아무것도 못 함 | 시간이 지나면 → Chase |
-| Dead | HP 0 | 끝 |
+| Dead | HP 0 또는 정화 완료 | 몸 충돌을 끄고 0.3초 흐려지며 사라진다(D5) |
 
 **왜 상태 머신인가:** "예고 중에 또 공격을 시작한다", "죽었는데 움직인다" 같은 버그가 구조적으로 안 생긴다. 지금 상태를 보면 적이 무엇을 하는지 바로 안다(디버그 쉬움).
 
@@ -50,7 +50,7 @@ Recover:   Recovery초 기다림
 ```
 - **조준을 예고 시작 때 고정하는 이유:** 플레이어가 예고를 보고 피할 수 있어야 한다(조작 편의·공정성). 끝까지 따라오면 못 피한다.
 - **코루틴(IEnumerator)을 쓰는 이유:** "기다렸다가 → 하고 → 또 기다리는" 순서를 코드 순서 그대로 쓸 수 있다. `yield return new WaitForSeconds(t)`가 t초 동안 다른 프레임에 양보한다.
-- **마비(`Stun`)**: `StopCoroutine`으로 진행 중인 공격을 끊고 예고를 숨긴다 → 팀 결정 "마비에 걸리면 예고 중이던 공격은 취소된다"를 그대로 코드로 옮긴 것.
+- **마비(`Stun`)**: `StopAllCoroutines`로 진행 중인 공격을 끊고 예고를 숨긴다 → 팀 결정 "마비에 걸리면 예고 중이던 공격은 취소된다"를 그대로 코드로 옮긴 것. `StopCoroutine`(바깥 코루틴 하나만)을 쓰지 않는 이유: 공격 코루틴 안의 `yield return atk.Perform(...)`을 Unity는 따로 도는 코루틴으로 돌려서, 바깥만 멈추면 Perform이 계속 돌았다(11/1 — 마비된 거북이의 물방울이 그대로 떨어졌다). 두뇌가 돌리는 코루틴은 공격뿐이라 모두 멈춰도 된다.
 - **맞아도 밀리지 않는다.** 넉백은 바람 속성의 상태 효과(SFR-008)라서, 바람 효과를 받을 때만 밀린다(상태 효과를 받는 기능을 만들 때 넣는다). 맞아도 하던 공격은 계속한다.
 - **돌진 중 몸 통과(`PassThrough`)**: 돌진하는 동안 플레이어 몸과의 충돌을 잠깐 끈다(`Physics2D.IgnoreCollision`). 몸으로 밀어 버리면 '적 공격은 피해만' 규칙이 깨진다. 공격이 끝나거나 끊기면 `RestoreBody`로 되돌린다.
 
@@ -85,7 +85,7 @@ Recover:   Recovery초 기다림
 | `LineAttackData` 직선 | 바라보는 방향 Length × Width 직사각형 | `HitScan.Box` |
 | `ChargeAttackData` 돌진 | 예고 직선을 따라 Duration초 동안 Speed로 달림 | 물리 한 걸음마다 몸 둘레 `HitScan.Circle`, 대상마다 1번 |
 | `LeapAttackData` 도약 | 착지점(최대 MaxDistance) 원 | 착지 순간 `HitScan.Circle` |
-| `LobAttackData` 포물선 투사체 | 착탄점(최대 MaxDistance) 원. 날아가는 동안도 표시 | FlightTime 뒤 착탄 원 `HitScan.Circle` (도중엔 안 맞음) |
+| `LobAttackData` 포물선 투사체 | 착탄점(최대 MaxDistance) 원. 던진 뒤에는 탄(`LobProjectile`)이 떨어질 때까지 표시 | 탄이 FlightTime 뒤 착탄 원 `HitScan.Circle`(도중엔 안 맞음). 쏜 적이 마비·쓰러져도 끝까지 |
 | `ShellAttackData` 껍질 숨기 | 자기 둘레 원(끝 파동이 닿을 곳). 예고 뒤 껍질 동안에도 계속 표시 | Duration초 뒤 `HitScan.Circle`. 껍질 동안은 받는 직접 피해가 줄어든다 |
 
 **돌진의 원리:** 공격 데이터가 `owner.AttackVelocity`를 정하면 상태 머신의 FixedUpdate가 그 속도로 몸을 옮긴다(공격 데이터는 Rigidbody를 직접 만지지 않는다). 매 물리 걸음(`WaitForFixedUpdate`)마다 몸 둘레를 검사하고, 이미 맞은 대상 목록(`_already`)에 있으면 건너뛴다. `EnemyBrain.OnCollisionEnter2D`가 벽 층 충돌 시각을 기록하고, 돌진은 "이번 돌진 시작 이후에 벽에 닿았나"로 판단해 멈춘다. 벽에 박힌 뒤의 빈틈(행동 불가)은 코루틴 안에서 `Stun`을 직접 부르면 자기 자신이 끊기므로 `RequestStun`으로 예약하고, 공격이 끝난 뒤 상태 머신이 준다. ('기절'은 명세서에서 보스의 영구 기절에만 쓰는 말이라 잡몹은 '빈틈'이라고 부른다.)
@@ -109,6 +109,7 @@ Recover:   Recovery초 기다림
 - **산탄:** i번째 발 각도 = `Lerp(−Spread/2, +Spread/2, i/(Count−1))` → 부채처럼 고르게 퍼진다. 1발이면 0도.
 - **맞기:** 트리거 콜라이더 `OnTriggerEnter2D`. 상대 층이 벽이면 사라지고, 플레이어 층이면 `TakeDamage` 후 사라진다. 층 검사는 비트 연산(`1 << layer`와 LayerMask의 `&`).
 - **오브젝트 풀:** Unity 기본 `ObjectPool<T>`. 사라질 때 `Destroy` 대신 `SetActive(false)`로 꺼 두고, 다음에 꺼내 쓴다. 생성·파괴 비용과 끊김을 없앤다(투사체는 많이 생기므로). 프리팹마다 풀 하나.
+- **포물선 탄(`LobProjectile`, 11/1):** 던지는 순간 피해·속성·이름·대상 층·위치·시간을 복사하고, 그 뒤로는 쏜 적을 가리키지 않는다. 혼자 포물선으로 날아가며 자기 착탄 원(`AttackTelegraph`)을 떨어질 때까지 보여 주고, 떨어지면 원 안을 때리고 사라진다(피해 정보의 `Source`는 이 탄). 그래서 쏜 적이 마비되거나 쓰러져도 끝까지 간다 — 일반 투사체와 같은 규칙. 프리팹: 루트(움직이지 않음) / `Shape`(착탄 원) / `Drop`(날아가는 그림 — 이것만 움직인다). 한 번에 한 발이라 풀 없이 만들고 지운다.
 
 ## 5. 예고 표시 — `AttackTelegraph.cs`
 
@@ -119,7 +120,7 @@ Recover:   Recovery초 기다림
 
 ## 6. HP — `EnemyHealth.cs`
 
-- `IDamageable` 구현. 피해 → HP 감소 → `OnDamaged`(UnityEvent, HP 바 연결용) → 0이면 `OnDied` + `EnemyBrain.OnDied()`(모든 행동 정지). 0이 아니면 아무것도 바꾸지 않는다 — 맞아도 밀리지도 끊기지도 않는다.
+- `IDamageable` 구현. 피해 → HP 감소 → `OnDamaged`(UnityEvent, HP 바 연결용) → 0이면 쓰러진다(D5): `EnemyBrain.OnDied()`(모든 행동 정지 + 몸 충돌 끄기) → `OnDied` 알림 → 0.3초 흐려지며 사라진다(`Destroy`). 쓰러진 몸이 남으면 길찾기 지도에 없는 장애물이 되어 다른 적이 막히므로(프로토타입에서 겪음) 충돌을 바로 끈다. 정화 완료(`Purify`, 약해진 적만)도 같은 순서이고 알림만 `OnPurified`다. 사라지는 중에는 `IsAlive`가 false라 더는 맞지 않는다. 0이 아니면 아무것도 바꾸지 않는다 — 맞아도 밀리지도 끊기지도 않는다.
 - `IsWeakened` = HP < 최대 × 0.35 → 정화 담당이 이 값을 본다.
 - **막기(`Guard`):** `Guard(배율, 초)`를 부르면 그 시간 동안 `TakeDamage`의 피해에 배율을 곱한다(반올림). 거북이 껍질이 쓴다(0.2 = 80% 감소). 시간이 지나면 저절로 풀린다(`IsGuarding`). 중독처럼 HP에서 직접 빼는 피해는 여기를 거치지 않는다.
 
@@ -131,7 +132,7 @@ Recover:   Recovery초 기다림
 ## 8. 시험 도구 — `Dev/`
 
 - `TestPlayerDummy`: WASD 이동(Input System `Keyboard.current`), 맞으면 콘솔 출력, R로 HP 회복. **진짜 플레이어가 생기면 지운다.**
-- `EnemyTestSpawner`: F1 마우스 자리에 적 생성(목록 `Enemy Prefabs`를 돌아가며 — 거북이 → 코뿔소 → 오리너구리) · F2 모든 적 1초 마비(예고가 끊기는지 확인) · F3 모든 적 삭제 · F4 모든 적에게 피해 10(Console에 실제로 깎인 HP와 껍질·약해짐·쓰러짐을 적는다). Mac은 먼저 Game 창을 클릭하고 fn+F1처럼 fn을 같이 누른다. 목록이 비어 있으면 예전 칸 `Enemy Prefab` 하나를 쓴다(`Test_Enemy` 씬용). 쓰러진 적(HP 0)은 꺼져서 목록에서 빠지므로 F3로 지워지지 않는다(HP 0 처리는 D5에서 정한다).
+- `EnemyTestSpawner`: F1 마우스 자리에 적 생성(목록 `Enemy Prefabs`를 돌아가며 — 거북이 → 코뿔소 → 오리너구리) · F2 모든 적 1초 마비(예고가 끊기는지 확인) · F3 모든 적 삭제 · F4 모든 적에게 피해 10(Console에 실제로 깎인 HP와 껍질·약해짐·쓰러짐을 적는다) · F5 약해진 적 모두 정화(정화 담당이 생기기 전까지 시험용). Mac은 먼저 Game 창을 클릭하고 fn+F1처럼 fn을 같이 누른다. 목록이 비어 있으면 예전 칸 `Enemy Prefab` 하나를 쓴다(`Test_Enemy` 씬용). 쓰러진 적은 0.3초 흐려진 뒤 스스로 사라진다(D5).
 - `Editor/`(에디터 전용 — 게임 빌드에 안 들어간다): 메뉴 **AniWay → 적 시험 씬 만들기**. `EnemyTestSceneBuilder`(메뉴·씬) · `EnemyTestPrefabBuilder`(프리팹) · `EnemyTestDataBuilder`(데이터 초기값). 만드는 것과 다시 누를 때는 9-1장.
 
 ## 9. Unity 설정 순서 (한 번)
@@ -164,7 +165,7 @@ Recover:   Recovery초 기다림
 - **누르면:** 저장 안 한 씬이 있으면 먼저 저장할지 묻는다(취소하면 아무것도 하지 않는다). 플레이 중에는 멈추라고 알린다. 그림·층이 없으면 아무것도 바꾸기 전에 멈춘다.
 - **만드는 것**
   - 데이터 `ScriptableObjects/Enemies/`: `Enemy_Turtle`·`Enemy_Rhino`·`Enemy_Platypus`, 그 아래 `Attacks/`에 공격 6개(`Attack_TurtleWaterLob`·`Attack_TurtleShell`·`Attack_RhinoHornSwipe`·`Attack_RhinoCharge`·`Attack_PlatypusSpread`·`Attack_PlatypusDischarge`). 초기값은 10-1장.
-  - 프리팹 `Prefabs/Enemies/`: `Enemy_Turtle`(파랑)·`Enemy_Rhino`(갈색)·`Enemy_Platypus`(노랑), 그 아래 `Projectiles/`에 `Projectile_Pellet`(산탄 한 발)·`LobVisual_WaterDrop`(물방울이 날아가는 모습).
+  - 프리팹 `Prefabs/Enemies/`: `Enemy_Turtle`(파랑)·`Enemy_Rhino`(갈색)·`Enemy_Platypus`(노랑), 그 아래 `Projectiles/`에 `Projectile_Pellet`(산탄 한 발)·`Projectile_WaterDrop`(물방울 포격의 탄 — 11/1 `LobVisual_WaterDrop`에서 이름을 바꿨다. 메뉴가 Unity 기능으로 옮겨 GUID는 그대로).
   - 씬 `Scenes/Test/Enemies/Test_EnemyTypes`: 카메라(Size 7.5) · Global Light 2D · 벽(바깥 4개 + 가운데 1개, 안쪽 24 × 12m, 가운데 벽 위 2m·아래 4m 틈) · `NavGrid`(26 × 14) · `TestPlayer`(−8, 0) · `EnemySpawner`(3종 목록) · 적 3마리.
 - **다시 누르면:** 씬·프리팹은 같은 경로에 덮어쓴다(지우고 새로 만들지 않는다) → `.meta`의 GUID가 그대로라서 다른 파일의 연결이 끊기지 않는다. 데이터는 없을 때만 만든다 → 인스펙터에서 바꾼 수치가 남는다(초기값으로 되돌리려면 그 에셋을 지우고 다시 누른다).
 - **건드리지 않는 것:** `Test_Enemy`·`Enemy_Temp`, Build Settings(공용 설정 파일), 프로젝트 설정.

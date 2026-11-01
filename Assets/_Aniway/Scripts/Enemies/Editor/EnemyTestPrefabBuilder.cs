@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>시험용 프리팹을 만든다: 적 3종 · 산탄 한 발 · 물방울(포물선 탄 모습). 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
+    /// <summary>시험용 프리팹을 만든다: 적 3종 · 산탄 한 발 · 물방울 포격의 탄. 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
     /// 같은 경로에 덮어쓴다(지우고 새로 만들지 않는다) → .meta의 GUID가 그대로라서 데이터·씬의 연결이 끊기지 않는다.
     /// Unity는 덮어쓸 때 오브젝트 이름으로 옛 프리팹의 부분과 짝을 지어 안쪽 연결도 지킨다 → 오브젝트 이름을 바꾸지 않는다.</summary>
     static class EnemyTestPrefabBuilder
@@ -56,14 +56,30 @@ namespace AniWay
             return Save(go, ProjectileFolder + "/Projectile_Pellet.prefab").GetComponent<EnemyProjectile>();
         }
 
-        /// <summary>거북이 물방울 포격이 날아가는 모습. 그림만 있다(판정은 착탄 원이 한다).</summary>
-        public static GameObject BuildWaterDrop(Sprite circle)
+        /// <summary>거북이 물방울 포격의 탄. 구조: 루트(LobProjectile + 착탄 원용 AttackTelegraph — 움직이지 않는다) / Shape(착탄 원) / Drop(날아가는 물방울).
+        /// 예전 이름(LobVisual_WaterDrop)의 파일이 있으면 Unity 기능(MoveAsset)으로 옮겨 이름만 바꾼다 → GUID가 그대로라 데이터의 연결이 이어진다.</summary>
+        public static GameObject BuildWaterDrop(Sprite circle, Sprite square)
         {
-            var go = new GameObject("LobVisual_WaterDrop");
-            AddSprite(go, circle, new Color(0.35f, 0.7f, 1f), 3);
-            Scale(go, 0.45f, circle);
             EnsureFolder(ProjectileFolder);
-            return Save(go, ProjectileFolder + "/LobVisual_WaterDrop.prefab");
+            string path = ProjectileFolder + "/Projectile_WaterDrop.prefab";
+            string oldPath = ProjectileFolder + "/LobVisual_WaterDrop.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(oldPath) != null && AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+            {
+                string error = AssetDatabase.MoveAsset(oldPath, path);
+                if (!string.IsNullOrEmpty(error)) throw new System.InvalidOperationException("물방울 프리팹 이름을 바꾸지 못했다: " + error);
+            }
+
+            var root = new GameObject("Projectile_WaterDrop");
+            var shape = AddSprite(Child(root, "Shape", 0), null, Color.white, -1);
+            var drop = Child(root, "Drop", 0);
+            AddSprite(drop, circle, new Color(0.35f, 0.7f, 1f), 3);
+            Scale(drop, 0.45f, circle);
+            var landMark = AddTelegraph(root, shape, circle, square);
+            var lob = new SerializedObject(root.AddComponent<LobProjectile>());
+            lob.FindProperty("_landMark").objectReferenceValue = landMark;
+            lob.FindProperty("_drop").objectReferenceValue = drop.transform;
+            lob.ApplyModifiedPropertiesWithoutUndo();
+            return Save(root, path);
         }
 
         /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
@@ -87,12 +103,7 @@ namespace AniWay
             // 같은 오브젝트에 두면 원·직사각형의 크기(Scale)가 코드가 Telegraph 아래에 만드는 부채꼴(Sector)에도 곱해진다
             var telegraphGo = Child(root, "Telegraph", layer);
             var shape = AddSprite(Child(telegraphGo, "Shape", layer), null, Color.white, -1);
-            var telegraph = telegraphGo.AddComponent<AttackTelegraph>();
-            var t = new SerializedObject(telegraph);
-            t.FindProperty("_shape").objectReferenceValue = shape;
-            t.FindProperty("_circleSprite").objectReferenceValue = circle;
-            t.FindProperty("_squareSprite").objectReferenceValue = square;
-            t.ApplyModifiedPropertiesWithoutUndo();
+            var telegraph = AddTelegraph(telegraphGo, shape, circle, square);
 
             var brain = root.AddComponent<EnemyBrain>();
             root.AddComponent<EnemyHealth>();
@@ -113,6 +124,18 @@ namespace AniWay
             go.layer = layer;
             go.transform.SetParent(parent.transform, false);
             return go;
+        }
+
+        // 예고 그림(AttackTelegraph)을 붙이고 원·직사각형 그림을 연결한다
+        static AttackTelegraph AddTelegraph(GameObject host, SpriteRenderer shape, Sprite circle, Sprite square)
+        {
+            var telegraph = host.AddComponent<AttackTelegraph>();
+            var t = new SerializedObject(telegraph);
+            t.FindProperty("_shape").objectReferenceValue = shape;
+            t.FindProperty("_circleSprite").objectReferenceValue = circle;
+            t.FindProperty("_squareSprite").objectReferenceValue = square;
+            t.ApplyModifiedPropertiesWithoutUndo();
+            return telegraph;
         }
 
         static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int order)

@@ -247,15 +247,15 @@ namespace AniWay
             _stateUntil = Time.time + seconds;
         }
 
-        /// <summary>HP 0(EnemyHealth가 부른다): 모든 행동을 멈춘다. 오브젝트 정리는 처치·정화 담당이 한다.</summary>
+        /// <summary>쓰러짐·정화 완료(EnemyHealth가 부른다, D5): 모든 행동을 멈추고 몸 충돌을 끈다. 흐려지며 사라지는 것은 EnemyHealth가 한다.</summary>
         public void OnDied()
         {
             CancelAttack();
             AttackVelocity = Vector2.zero;
-            SetBodySolid(true);
+            SetBodySolid(false);                              // 몸 충돌을 바로 끈다 — 쓰러진 몸이 길을 막거나 밀려 미끄러지지 않게
             SetVisualHeight(0f);
             Current = State.Dead;
-            RigidbodyUtil.SetVelocity(_rb, Vector2.zero);
+            RigidbodyUtil.SetVelocity(_rb, Vector2.zero);     // 부딪힐 몸이 없으니 사라질 때까지 그 자리에 있다
             enabled = false;
         }
 
@@ -265,7 +265,7 @@ namespace AniWay
         {
             if (_attackRoutine != null)
             {
-                StopCoroutine(_attackRoutine);
+                StopAllCoroutines();   // 바깥 공격 코루틴과, Unity가 따로 돌리는 안쪽 Perform까지 같이 멈춘다(두뇌의 코루틴은 공격뿐)
                 _attackRoutine = null;
             }
             if (_telegraph != null) _telegraph.Hide();

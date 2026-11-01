@@ -371,3 +371,6 @@ MonoBehaviour:
   OnDied:
     m_PersistentCalls:
       m_Calls: []
+  OnPurified:
+    m_PersistentCalls:
+      m_Calls: []

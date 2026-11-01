@@ -27,9 +27,9 @@ namespace AniWay
                 a.MaxDistance = 8f;
                 a.LandRadius = 1.2f;
             });
-            if (lob.VisualPrefab == null)
+            if (lob.Prefab == null)
             {
-                lob.VisualPrefab = waterDrop;
+                lob.Prefab = waterDrop;
                 Save(lob);
             }
             var shell = LoadOrCreate<ShellAttackData>(AttackFolder, "Attack_TurtleShell", a =>

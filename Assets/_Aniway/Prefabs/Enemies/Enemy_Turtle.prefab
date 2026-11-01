@@ -230,6 +230,9 @@ MonoBehaviour:
   OnDied:
     m_PersistentCalls:
       m_Calls: []
+  OnPurified:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &6564716764829853887
 GameObject:
   m_ObjectHideFlags: 0

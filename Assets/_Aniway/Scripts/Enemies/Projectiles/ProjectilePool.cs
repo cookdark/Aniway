@@ -34,7 +34,8 @@ namespace AniWay
                     },
                     actionOnGet: p => p.gameObject.SetActive(true),
                     actionOnRelease: p => p.gameObject.SetActive(false),
-                    actionOnDestroy: p => Object.Destroy(p.gameObject),
+                    // 플레이를 멈추거나 시작할 때 Unity가 풀을 비우는데, 그때 탄은 이미 씬과 함께 지워져 있다 → 남아 있을 때만 지운다
+                    actionOnDestroy: p => { if (p != null) Object.Destroy(p.gameObject); },
                     collectionCheck: false, defaultCapacity: 16, maxSize: 256);
                 _pools[prefab] = pool;
             }
