@@ -20,7 +20,7 @@
 ### 바로 시험하기
 
 1. 개인 시험 씬 `Assets/_Aniway/Scenes/Test/Player/Test_PlayerCombat.unity`를 연다. 기존 Test_PlayerBase와 공용 SampleScene은 변경하지 않았다. 기존 씬에서도 PlayerBase 프리팹을 통해 HP와 피해 수신이 적용된다.
-2. Play하면 화면 왼쪽 위에 `HP 100 / 100`이 표시된다. 이는 정식 HUD 연결 전의 임시 숫자 표시다.
+2. Play하면 화면 왼쪽 위에 팀원 시험 화면과 같은 초록색 HP 막대와 `플레이어 HP 100/100`, 대시 준비·남은 시간 표시가 나온다. 정식 HUD 연결 전의 시험용 표시다.
 3. 노란 시험 표적을 조준해 좌클릭한다. 부채꼴 안의 표적 HP가 공격마다 10 감소한다. 표적은 콜라이더가 2개지만 한 번씩만 맞는다. 유지 공격 간격 0.4초와 범위 1.5·전체 각도 90도는 기존 시험값을 유지했다.
 4. 왼쪽의 빨간 구역에 걸어 들어가면 피해 요청마다 HP가 10씩 감소한다. 이 구역은 FoxMelee_Test의 피해와 간격을 사용하는 개인 시험 도구이며, 실제 적 AI나 공격을 대신하는 구현이 아니다.
 5. 빨간 구역을 대시·도약으로 통과하며 HP가 줄지 않는지 확인한다. 무적이 끝난 뒤 안에 머무르면 다시 피해를 받는다. 실제 적의 근접 공격과 투사체 연동은 검증 복사본에서 별도로 확인했다.
@@ -34,14 +34,14 @@
 | --- | --- |
 | Characters/PlayerHealthData.cs | 최대 HP 기본값 형식. FoxHealth_Test.asset의 100은 사용자가 선택한 시험값이다. |
 | Characters/PlayerHealth.cs | 공통 몸체에 IDamageable 구현. 현재 HP는 컴포넌트에만 보관한다. Awake에서 한 번 초기화하고 재활성화로 회복하지 않는다. |
-| Characters/PlayerHealthDisplay.cs | 현재 HP와 무적/정지 여부를 화면 구석에 표시한다. 입력을 읽거나 정식 UI 폴더를 수정하지 않는다. |
+| Characters/PlayerHealthDisplay.cs | 적 담당의 DebugGui로 HP 막대와 대시 준비·무적·남은 재사용 시간을 그린다. PlayerHealth·PlayerDash·PlayerMovement를 읽으며 입력과 실제 상태를 바꾸지 않는다. |
 | Characters/PlayerMeleeAttack.cs | 공격 순간 HitScan.Sector로 Enemy 대상 검색과 피해 요청. Target Layers는 Enemy다. |
 | Characters/PlayerMeleeAttackData.cs | Damage·Element·AttackName 추가. FoxMelee_Test는 10·Fire·여우 기본 공격이다. 원래 간격/범위/표시 수치는 유지한다. |
 | Enemies/Combat/HitScan.cs | 적 브랜치 3a5647f의 허용된 원본과 .meta를 변경 없이 재사용한다. |
 | Scenes/Test/Player/PlayerCombatTestTarget.cs | 개인 시험용 IDamageable 표적과 HP 표시. 실제 적이 아니다. |
 | Scenes/Test/Player/PlayerCombatTestHazard.cs | 개인 시험용 접촉 구역. 공통 DamageInfo로 플레이어의 피해 수신을 시험한다. |
 
-PlayerBase에는 PlayerHealth와 PlayerHealthDisplay를 추가했고 Health Data에 FoxHealth_Test를 연결했다. 루트의 태그와 Layer는 모두 Player이며, 실제 몸체 Collider2D도 이 루트에 있다. 현재 Max HP와 Damage는 정식 밸런스 값이 아니다. 피해 10의 확정 여부는 사용자가 회의 안건으로 다루기로 했으며 이 작업에서 외부 회의록이나 이슈를 게시하지 않았다.
+PlayerBase에는 PlayerHealth와 PlayerHealthDisplay를 추가했고 Health Data에 FoxHealth_Test를 연결했다. 루트의 태그와 Layer는 모두 Player이며, 실제 몸체 Collider2D도 이 루트에 있다. 여우 Max HP 100은 명세서 v1.2의 초기값이다. 기본 공격 Damage 10은 아직 시험값이다. 피해 10의 확정 여부는 사용자가 회의 안건으로 다루기로 했으며 이 작업에서 외부 회의록이나 이슈를 게시하지 않았다.
 
 ### 알고리즘과 호출 순서
 
@@ -292,3 +292,27 @@ SO의 값을 Play 중 바꾸면 에셋 변경이 남을 수 있다. 시험 후 F
 4. 커밋 메시지 예: `fix: 여우불 도약 정상 착지 피해 연결 (SFR-006)`
 5. Commit 후 처음 올리는 브랜치는 Publish branch, 이후에는 Push origin을 사용한다.
 6. 이 채팅에서 정한 협업 흐름대로 기능 브랜치에서 develop 대상으로 PR을 만든다. 팀 변경을 가져올 때는 develop을 갱신한 뒤 기능 브랜치에 병합한다. develop → main은 팀 통합 확인 후 진행한다. 이번 전투 연결 작업에서는 요청에 따라 develop을 병합했다. 구현 변경의 스테이징·커밋·푸시는 수행하지 않았다.
+
+## 적과 실제 플레이어 연결 시험 씬 (2026-11-02)
+
+- 씬: `Assets/_Aniway/Scenes/Test/Player/Test_EnemyPlayerLink.unity`.
+- develop의 `Test_EnemyTypes` 씬을 Unity에서 복사하여, 시험 대역 `TestPlayer`를 빼고 `PlayerBase` 프리팹을 같은 시작점(-6, 1)에 놓았다. 프리팹 연결은 유지한다.
+- 원래 적 시험 씬·적 프리팹·데이터·플레이어 프리팹을 수정하지 않았다. 생성 메뉴는 적 프리팹도 다시 저장하기 때문에, 이번에는 기존 씬 복사와 몸체 교체만 수행했다.
+- 방은 안쪽 24×14m이며 적 3종, 벽·기둥, NavGrid, RoomCamera, 적 HP 바·피해 숫자·상태 표시를 그대로 쓴다. Player 태그 몸체는 하나이며 별도의 TestPlayerDummy는 없다.
+- PlayerAim의 카메라를 이 씬의 Main Camera로 명시 연결했다. TestSceneCaption은 실제 플레이어 연결 상태로 표시한다.
+
+Unity에서 씬을 열고 Play한 뒤 Game 창을 클릭한다. WASD 이동, 좌클릭 유지 기본 공격, 우클릭 1회 도약, Space 대시를 시험한다. F10은 시험용 방 전체 보기다. HP 0이면 현재 구현대로 조작이 멈추며, 다시 시험하려면 Play를 종료하고 다시 시작한다. R 되살리기는 제거한 시험 대역의 기능이므로 이 씬의 PlayerBase에는 없다.
+
+다음 수동 확인: 실제 적 공격에 HP 감소, 대시·도약 무적, 기본 공격 10(껍질 중 2), 착지 직접 피해 25, 몸 접촉만으로 피해 없음, 처치 순간 몸 충돌 해제. 화상·음식·정화 입력·자동 교대는 이 씬 생성으로 추가되지 않는다. 기본 공격 수치는 여전히 시험값이며, 여우 최대 HP 100은 명세서 v1.2 SFR-016 초기값과 같다.
+
+
+## 팀원 시험 화면 형식의 플레이어 HP·대시 표시 (2026-11-02)
+
+- 기존 PlayerHealthDisplay 컴포넌트와 스크립트 GUID를 유지하고 표시 방식만 교체했다. 인스펙터 재연결은 필요 없다. 모든 PlayerBase 인스턴스에 같은 방식으로 적용된다.
+- 적 담당의 TestPlayerDummy.OnGUI 형식과 Enemies/Dev/DebugGui를 재사용한다. 팀원 파일은 수정하지 않았고, 시험 대역을 실제 플레이어에 붙이지도 않았다.
+- 왼쪽 위에는 초록색 HP 막대, 현재/최대 HP, 하늘색 대시 안내가 나온다. 실제 PlayerHealth와 PlayerDash.CooldownRemaining을 읽는다. 입력·피해·대시 계산을 복제하지 않는다.
+- 대시 준비(Space) → 대시 중(무적) → 대시 X.X초 뒤 → 준비 순서다. 도약 무적 중에는 대시 준비/남은 시간 옆에 무적을 함께 표시한다. 쓰러지면 Play를 다시 시작하라고 안내한다. R 되살리기는 없는 기능이므로 표시하지 않는다.
+- TestDisplay의 TestSceneCaption에서 '영어로'를 켜면 팀원 시험 표시와 함께 영어로 바뀐다. 크기와 그림자도 DebugGui의 1080p 기준 방식을 따른다. 정식 UI가 들어오면 이 시험용 표시를 대체한다.
+- 사용자가 귀·주둥이 장식을 제거한 PlayerBase 외형은 그대로 보존했다.
+
+직접 확인: Test_EnemyPlayerLink를 Play하고 Game 창을 클릭한다. HP 100 막대, Space 직후 대시 중(무적), 종료 후 줄어드는 쿨타임과 준비 복귀를 확인한다. 적에게 맞으면 막대와 숫자가 함께 줄어야 한다. HP 0 안내에 없는 R 되살리기가 표시되지 않아야 한다.

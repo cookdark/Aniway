@@ -53,3 +53,16 @@
 - Unity 6.3 Rigidbody2D.linearVelocity: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D-linearVelocity.html
 - 프로젝트의 기존 Unity 2D SampleScene을 읽어 개인 시험 씬의 기본 카메라·조명을 구성했다. 원래 씬은 변경하지 않았다.
 - 여우 임시 표시와 조준 표시는 단색 사각형을 조합한 시험 도형이다. 외부 그림·애니메이션은 사용하지 않았다.
+
+## 적·플레이어 개인 연결 시험 씬 (2026-11-02)
+
+- 생성형 AI: OpenAI Codex. 사용자의 요청으로 머지된 적 시험 씬을 Unity 임시 복사본에서 복사하여 시험 대역을 공통 PlayerBase로 교체하고, 카메라·안내 연결과 초기 실행을 검증했다. 새 개인 씬과 관련 설명·검증 기록을 추가했다.
+- 기준 자료: 요구사항 명세서 v1.2(SFR-004·006·016·038·049), 팀 저장소 docs/enemy/CONNECT.md, 팀원이 만든 Test_EnemyTypes 씬과 적 프리팹·NavGrid·RoomCamera·시험 표시. 해당 팀원 자료의 원본은 수정하지 않고 참조·재사용했다.
+- 외부 아트·새 런타임 스크립트는 추가하지 않았다. 검증용 에디터 도구는 임시 복사본에만 두고 실제 프로젝트에 포함하지 않았다.
+
+
+## 플레이어 HP·대시 시험 표시 형식 통일 (2026-11-02)
+
+- 생성형 AI: OpenAI Codex. 사용자의 요청으로 PlayerHealthDisplay에서 실제 HP·대시 재사용 시간을 읽어 표시하도록 바꾸고 관련 설명을 갱신했다.
+- 재사용: 팀원이 작성한 Assets/_Aniway/Scripts/Enemies/Dev/TestPlayerDummy.cs의 OnGUI·DashText 표시 형식과 DebugGui.cs의 HP 막대·텍스트·그림자·화면 배율 도구. 원본 두 파일은 수정하지 않았다. 대역의 이동·입력·HP·대시 로직은 가져오지 않았다.
+- Unity 6000.3.27f1 임시 복사본에서 컴파일 확인. 외부 아트나 새로운 패키지는 추가하지 않았다.
