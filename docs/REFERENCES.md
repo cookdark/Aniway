@@ -66,3 +66,63 @@
 - 생성형 AI: OpenAI Codex. 사용자의 요청으로 PlayerHealthDisplay에서 실제 HP·대시 재사용 시간을 읽어 표시하도록 바꾸고 관련 설명을 갱신했다.
 - 재사용: 팀원이 작성한 Assets/_Aniway/Scripts/Enemies/Dev/TestPlayerDummy.cs의 OnGUI·DashText 표시 형식과 DebugGui.cs의 HP 막대·텍스트·그림자·화면 배율 도구. 원본 두 파일은 수정하지 않았다. 대역의 이동·입력·HP·대시 로직은 가져오지 않았다.
 - Unity 6000.3.27f1 임시 복사본에서 컴파일 확인. 외부 아트나 새로운 패키지는 추가하지 않았다.
+
+## 적 플레이어 연결 준비 — 시험 방·카메라·연결 안내 (2026-11-02)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 시험 방 크기(24×14m), 게임 카메라 크기·추적·방 밖 숨기기와 F10 방 전체 보기, 명세서 v1.2와 다른 두 곳(보스 HP 배율 제외, 돌진 예고 범위)을 고치는 것을 정한 뒤 카메라와 수정, 플레이어 프리팹을 경로로 찾는 연결 씬 메뉴를 구현했다(플레이어 담당의 연결 씬이 생겨 같은 날 지웠다). 명세서 v1.2와 코드·밸런스표 대조, 문서 갱신, PR 설명과 플레이어 담당용 연결 안내(`docs/enemy/CONNECT.md`) 초안 작성도 했다. Unity 6000.3.27f1에 들어 있는 C# 컴파일러로 Unity 밖에서 컴파일을 확인했다. 사용자가 Unity에서 새 시험 방, 게임 카메라와 F10, 돌진 예고 범위, 보스 HP 배율 제외, 약한 효과(⇧+F7)를 직접 확인했다. 플레이어와의 연결은 플레이어 담당이 했다.
+- 이전 팀 프로토타입(AniWay_Proto_v2)에서 전투 방 안쪽 크기(24×14)를 읽어 썼고, 방 밖을 숨기는 원리(방 절반 − 화면 절반)는 같다. 프로토타입 코드는 가져오지 않았다.
+- Unity 6.3 Camera.orthographicSize: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/camera/orthographicsize
+- Unity 6.3 AssetDatabase.LoadAssetAtPath: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityeditor/assetdatabase/loadassetatpath
+- NavMesh를 쓰지 않은 이유(D1)의 근거. 공식 문서는 세 쪽을 읽었고 2D 안내가 없었다. NavMeshPlus는 근거로만 읽었고 프로젝트에 넣지 않았다.
+  - Unity AI Navigation 2.0: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html
+  - NavMesh Surface: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/NavMeshSurface.html
+  - Create a NavMesh: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/CreateNavMesh.html
+  - NavMeshPlus(커뮤니티 확장): https://github.com/h8man/NavMeshPlus
+
+## 적 시연 영상 준비 — 시험 방·시험 화면 표시 (2026-11-01)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 시험 방 구성(가운데 기둥·ㄱ자 벽), 시험 화면에 보일 것(머리 위 상태 글자와 멈춘 이유, BFS 거리 지도, 35% 눈금이 있는 임시 HP 바, 피해 숫자의 종류와 색, 모서리 안내 문구), 표시는 적의 피해 알림만 듣는 구조, 시험용 플레이어의 대시·대시 중 무적, 시험 키 F8·F9를 정한 뒤 적 HP의 피해 알림 이벤트, 멈춘 이유 기록, Game 창 시험 화면 표시, 시험용 플레이어 대시, 시험 씬 메뉴의 새 방을 구현하고 녹화 순서표를 작성했다. 이전 프로토타입 밸런스표를 팀 문서(`docs/enemy/BALANCE.md`)로 정리했다. Unity 6000.3.27f1에 들어 있는 C# 컴파일러로 Unity 밖에서 컴파일을 확인했다. 사용자가 Unity에서 새 시험 방, 상태 글자(F8)와 거리 지도(F9), HP 바와 피해 숫자, 시험용 플레이어 대시를 직접 확인했다.
+- Unity 6.3 MonoBehaviour.OnGUI: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/monobehaviour/ongui
+- Unity 6.3 Sprite.Create: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/sprite/create
+- Unity 6.3 Texture2D.SetPixels32: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/texture2d/setpixels32
+- 시험 화면 표시는 Unity 기본 글꼴과 흰 네모로만 그린다. 외부 그림·글꼴은 쓰지 않았다.
+
+## 적 투사체 벽 판정 (2026-11-01)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 Unity에서 오리너구리 산탄이 벽을 통과하는 것을 확인하고 D13 B(매 걸음 원을 쓸어 보는 검사)를 고른 뒤, 투사체가 이번 걸음에 갈 거리만큼 탄 크기의 원을 미리 쓸어 보고 벽에 닿으면 그 자리에서 사라지게 구현했다. Unity 6000.3.27f1에 들어 있는 C# 컴파일러로 Unity 밖에서 컴파일을 확인했다. 사용자가 Unity에서 산탄이 벽·기둥 면에서 사라지는 것을 직접 확인했다.
+- Unity 6.3 Physics2D.CircleCast: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/circlecast
+
+## 적이 상태 효과를 받는 기능 (2026-11-01)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 공통 약속의 위치(팀 기준 5.4대로 Common), 넉백은 공격을 끊지 않고 몸에 붙은 예고·판정은 밀린 몸을 따라가는 규칙, 속박 중 돌진·도약 제한, 상태 표시 방식과 시험 키를 선택하고 수치는 명세서 SFR-008과 이전 프로토타입 밸런스표를 쓰도록 정한 뒤 공통 상태 효과 약속(StatusEffect·StatusRequest·IStatusReceiver), 적의 상태 효과 처리(면역·중첩·약한 효과·지속 피해·넉백·보스 경직 게이지), 약해짐 비틀거림(D17)과 돌진·도약 중 넉백 무시(D14), 적 데이터를 밸런스표 값으로 맞추는 에디터 메뉴, 시험 보스와 시험 키(F6·F7)를 구현했다. Unity 6000.3.27f1에 들어 있는 C# 컴파일러로 Unity 밖에서 컴파일을 확인했다. 사용자가 Unity에서 효과 6종(화상·젖음·속박·넉백·마비·중독)과 보스 경직 게이지, 약해짐, 적 데이터를 밸런스표 값으로 맞추는 메뉴를 직접 확인했다. 플레이어 쪽에서 상태 효과를 거는 연결은 아직이다.
+- 이전 팀 프로토타입(AniWay_Proto_v2)의 테스트 플레이 뒤 값(밸런스표)을 적 3종 수치와 상태 효과 세부의 초기값으로 썼다. 프로토타입 코드는 가져오지 않았다.
+- Unity 6.3 Physics2D.CircleCast: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/circlecast
+- Unity 6.3 Rigidbody2D.position: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody2d/position
+
+## 쓰러짐·정화 처리, 공격 끊기, 물방울 포격 독립 탄 (2026-11-01)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 쓰러짐·정화 뒤 처리(몸 충돌을 끄고 알림을 보낸 뒤 0.3초 흐려지며 사라짐), 마비·쓰러짐 때 공격을 끝까지 끊는 규칙, 이미 던진 물방울은 쏜 적과 상관없이 끝까지 날아가는 규칙을 선택한 뒤 구현했다. Unity 에디터 로그를 읽어 오브젝트 풀의 예외와 마비 뒤에도 공격이 이어지던 문제를 찾아 고쳤다. 사용자가 Unity에서 쓰러짐·정화(시험 키 F5)·물방울 명중을 직접 확인했다.
+- Unity 6.3 MonoBehaviour.StopAllCoroutines: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/monobehaviour/stopallcoroutines
+- Unity 6.3 ObjectPool: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/pool/objectpool1
+- Unity 6.3 FormerlySerializedAsAttribute: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/serialization/formerlyserializedasattribute
+- Unity 6.3 AssetDatabase.MoveAsset: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityeditor/assetdatabase/moveasset
+
+## 적 시험 씬 메뉴·적 3종·거북이 껍질 (2026-11-01)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 진행 방식(묶음), 시험 환경을 에디터 메뉴로 만들고 다시 만들 때 같은 경로에 덮어써 GUID를 유지하는 방식, 거북이 껍질의 끝 파동 뒤 빈틈을 선택한 뒤 에디터 메뉴(적 시험 씬 만들기)와 적 3종 데이터·프리팹·시험 씬, 거북이 껍질 공격, 시험 키 F4를 구현했다. 사용자가 Unity에서 적 3종의 추적·예고·공격, 껍질 피해 감소, 약해짐·쓰러짐 표시를 직접 확인했다.
+- Unity 6.3 PrefabUtility.SaveAsPrefabAsset: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityeditor/prefabutility/saveasprefabasset
+- Unity 6.3 EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityeditor/scenemanagement/editorscenemanager/savecurrentmodifiedscenesifuserwantsto
+- 예고·몸 그림은 Unity 2D 기본 도형(원·사각형)이다. 외부 그림·애니메이션은 쓰지 않았다.
+
+## 적 따라오기 — BFS 거리 지도 (2026-10-31)
+
+- 생성형 AI: Anthropic Claude Code. 사용자가 D1 B2(BFS 거리 지도)와 D2 B(Rigidbody2D 속도 — 벽을 밀거나 뚫지 않음)를 고른 뒤 NavGrid(길찾기 격자·거리 지도)와 EnemyBrain의 따라가기, 벽 너머 공격 막기를 구현했다. 사용자가 Unity에서 적이 벽을 돌아 따라오는 것과 거리 지도 숫자, Console 오류 없음을 확인했다.
+- Unity 6.3 Physics2D.OverlapBox: https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/overlapbox
+
+## 적 초안 코드·문서 (2026-10-31)
+
+- 생성형 AI: Anthropic Claude Code. 적의 공격 7종·예고 표시·상태 머신·HP/약해짐·투사체 풀·시험 도구 초안과 문서 3개(ENEMY_PATTERNS·HOW_IT_WORKS·DECISIONS)를 작성했다. 사용자가 적 3종 안(거북이 B 껍질·코뿔소 A 돌격·오리너구리 A 산탄)과 Q1(적 공격은 피해만)·Q2(엘리트는 시연 뒤로)를 골랐다.
+
+## 공통 피해 약속·층·태그·충돌 표 (2026-10-31)
+
+- 생성형 AI: Anthropic Claude Code. 팀 기준 5.1·5.2(피해 약속·층·태그·충돌 표)와 공통 피해 약속(IDamageable·DamageInfo·Element)을 작성했다. 사용자가 Unity에서 층 5개(Player 6·Enemy 7·PlayerAttack 8·EnemyProjectile 9·Wall 10)와 Player 태그, 충돌 표를 설정하고 확인했다. 11/1에 팀 폴더(_Aniway/Scripts/Common)로 옮겼다.

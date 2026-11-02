@@ -13,22 +13,22 @@
 도형이 까맣게 보이면 씬에 Global Light 2D를 넣는다. 카메라가 필요하면 `RoomCamera`를 쓸 수 있다(Player 태그를 따라가고 방 밖을 안 보여 준다. Room Size를 방에 맞춘다).
 
 ## 2. 플레이어 쪽 약속 확인표
-플레이어 브랜치 `43baee9`의 코드를 읽어 확인했다. 실제 적과 `PlayerBase`를 같은 씬에서 돌려 보는 것은 5장에서 한다.
+develop에 모두 들어 있다. 실제 동작은 5장 순서로 확인한다.
 
-| 약속 | 적이 쓰는 곳 | 플레이어 브랜치 |
+| 약속 | 적이 쓰는 곳 | develop |
 |---|---|---|
 | 몸체가 `IDamageable`이고, 대시 중 무적이면 `TakeDamage`가 false | `HitScan`·`EnemyProjectile`이 맞은 콜라이더의 부모에서 찾아 부른다 | 됨 — `PlayerHealth.cs:42` |
 | 루트가 Player 태그 | `EnemyBrain`이 대상을 찾는다. `RoomCamera`도 같다 | 됨 — `PlayerBase` 루트 |
 | 몸 콜라이더가 Player 층 | 적 공격의 대상 층. 돌진이 통과할 몸도 이 콜라이더다 | 됨 — `PlayerBase` 루트 |
 | 좌클릭이 Enemy 층 적의 `TakeDamage`를 부른다 | 적의 `EnemyHealth`가 받는다(적 루트, Enemy 층) | 됨 — `PlayerMeleeAttack.cs:48·61` |
 
-적에게 상태 효과를 걸 때는 적 PR로 들어오는 `Common/IStatusReceiver`를 쓴다(팀 기준 5.4). 피해는 따로 `TakeDamage`로 준다.
+적에게 상태 효과를 걸 때는 `Common/IStatusReceiver`를 쓴다(팀 기준 5.4). 피해는 따로 `TakeDamage`로 준다.
 
 ## 3. 우리 시험 씬을 쓸 때
 - **씬:** `Assets/_Aniway/Scenes/Test/Enemies/Test_EnemyTypes`. 방 안쪽 24 × 14m, 기둥 3개, ㄱ자 벽, 적 3종이 있다.
 - **`PlayerBase`를 넣으면 `TestPlayer`는 뺀다.** 둘 다 Player 태그라서 적과 카메라가 어느 쪽을 쫓을지 알 수 없다.
-- **메뉴로 만들 수도 있다:** `AniWay → 적+플레이어 연결 씬 만들기`를 누르면 같은 방에 `TestPlayer` 대신 `PlayerBase`를 놓은 `Test_EnemyPlayerLink` 씬이 생긴다. `PlayerBase` 프리팹이 프로젝트에 있어야 하고, 없으면 안내만 뜬다.
-- **주의:** 메뉴를 다시 누르면 씬을 덮어쓴다. 직접 고친 씬은 `Scenes/Test/Player/`에 다른 이름으로 저장해서 쓴다.
+- **연결 씬:** `Assets/_Aniway/Scenes/Test/Player/Test_EnemyPlayerLink`. 같은 방에 `TestPlayer` 대신 `PlayerBase`를 놓은 씬이다. 구석 문구는 '임시 도형 · 시험 씬'이다.
+- **주의:** 메뉴 `AniWay → 적 시험 씬 만들기`를 다시 누르면 `Test_EnemyTypes`를 덮어쓴다. 직접 고친 씬은 `Scenes/Test/Player/`에 다른 이름으로 저장해서 쓴다.
 
 **시험 키** (플레이한 뒤 Game 창을 한 번 클릭한다. Mac은 fn과 같이 누른다)
 
@@ -40,16 +40,20 @@
 | F4 | 모든 적에게 피해 10 | F9 | 거리 지도 켜기·끄기 |
 | F5 | 약해진 적 모두 정화 | F10 | 방 전체 보기 ↔ 게임 카메라 |
 
-## 4. 합칠 때
-- **`Assets/_Aniway/Scenes/Test.meta` 충돌:** 양쪽 브랜치가 이 폴더를 따로 만들어서 폴더 번호(GUID)만 다르다. 이 번호를 쓰는 파일이 없으니 어느 쪽을 골라도 된다. 충돌은 이 한 곳이다(`43baee9` 기준).
-- `Enemies/Combat/HitScan.cs`와 `.meta`, `Combat.meta`는 양쪽에 있지만 내용이 같아서 충돌하지 않는다.
+## 4. 합친 상태
+- 적 코드와 플레이어 코드는 develop에 합쳐졌다. 새 작업은 develop에서 브랜치를 만들어 시작한다.
+- `Assets/_Aniway/Scenes/Test.meta`의 폴더 번호 충돌은 합칠 때 정리됐다. `Enemies/Combat/HitScan.cs`도 한 벌이다.
 
 ## 5. 연결한 뒤 확인할 순서
-1. **시작:** Console에 빨간 오류가 없고, 왼쪽 위에 `HP 100 / 100`이 보인다.
-2. **적 공격에 HP가 준다:** 코뿔소 곁에 서 있으면 '예고 · 뿔 올려치기' 뒤에 맞아서 `HP 94 / 100`이 된다.
-3. **대시 중에는 안 준다:** 예고가 뜨면 Space로 대시한다. 왼쪽 위가 `Invulnerable`이 되고 HP는 그대로다.
+연결 씬 `Scenes/Test/Player/Test_EnemyPlayerLink`에서 확인한다.
+
+1. **시작:** Console에 빨간 오류가 없고, 왼쪽 위에 `플레이어 HP 100/100`과 `대시 준비(Space)`가 보인다.
+2. **적 공격에 HP가 준다:** 코뿔소 곁에 서 있으면 '예고 · 뿔 올려치기' 뒤에 맞아서 `플레이어 HP 94/100`이 된다.
+3. **대시 중에는 안 준다:** 예고가 뜨면 Space로 대시한다. 왼쪽 위가 잠깐 `대시 중(무적)`이 되고 HP는 그대로다. 그 뒤에는 `대시 2.8초 뒤`처럼 재사용 대기가 보인다.
 4. **좌클릭에 적 피해 숫자가 뜬다:** 코뿔소 1.5m 안에서 좌클릭하면 머리 위에 흰 `10`이 뜨고 HP 바가 준다. 껍질 숨기 중인 거북이는 `2 (껍질)`이 뜬다.
 5. **약해짐:** 코뿔소를 11번 때리면(160 → 50) 35% 눈금 밑으로 내려간다. '멈춤(비틀거림)' 1.5초, HP 바 하늘색, '정화 가능'이 보인다.
 6. **쓰러짐:** 5번 더 때리면 0이 되고 0.3초 흐려지며 사라진다. 그 자리는 막히지 않고 지나갈 수 있다.
+
+HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 않는다. 플레이를 다시 시작한다.
 
 머리 위 글자와 HP 바는 시험 화면 표시(`TestDisplay` 오브젝트)라서, 다른 씬에서 쓰려면 그 오브젝트의 컴포넌트를 같이 넣는다.

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>시험 화면 표시의 공통 도구. IMGUI(OnGUI 안에서 그때그때 그리는 Unity 기본 방식)로 Game 창 위에 글자·네모를 그린다.
-    /// 크기는 1080p 화면 기준으로 적고, 지금 화면 높이에 맞춰 늘리거나 줄인다. 시험용이라 진짜 UI(디자인 담당)가 생기면 같이 지운다.</summary>
+    /// 크기는 1080p 화면 기준으로 적고, 지금 화면 높이에 맞춰 늘리거나 줄인다. 시험용 도구이고 플레이어 표시(PlayerHealthDisplay)도 쓰므로, 지우려면 그 표시도 같이 바꾼다.</summary>
     public static class DebugGui
     {
         /// <summary>한글이 깨져 보이면 켠다 → 시험 화면 글자가 모두 영어로. 시험 씬의 TestSceneCaption '영어로' 칸이 정한다.</summary>
