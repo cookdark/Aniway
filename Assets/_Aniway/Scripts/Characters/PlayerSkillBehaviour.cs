@@ -1,0 +1,14 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    // 개별 스킬은 동작만 제공합니다. 입력·비용·재사용 대기는 컨트롤러가 맡습니다.
+    public abstract class PlayerSkillBehaviour : MonoBehaviour
+    {
+        public abstract string SkillId { get; }
+        public abstract float Cooldown { get; }
+        public abstract float SatietyCost { get; }
+        public abstract bool CanUse(Vector2 targetPosition);
+        public abstract bool TryUse(Vector2 targetPosition);
+    }
+}
