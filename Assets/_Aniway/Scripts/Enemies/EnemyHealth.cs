@@ -30,7 +30,7 @@ namespace AniWay
         bool _weakenedOnce;            // 약해지는 순간(D17)을 이미 지났나
 
         public int Hp { get; private set; }
-        /// <summary>최대 HP = 데이터 HP × 난이도 HP 배율(반올림, 1스테이지 1.0).</summary>
+        /// <summary>최대 HP = 데이터 HP × 난이도 HP 배율(반올림, 1스테이지 1.0). 보스는 곱하지 않는다.</summary>
         public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(_brain.Data.MaxHp * HpMultiplier));
         /// <summary>싸우는 중인가. 쓰러지거나 정화되기 시작하면 false — 더는 맞지도, 정화되지도 않는다.</summary>
         public bool IsAlive => Hp > 0 && !_leaving;
@@ -40,7 +40,7 @@ namespace AniWay
         /// <summary>껍질 같은 막기 중인가. 정한 시간이 지나면 저절로 풀린다(마비로 공격이 끊겨도 그 시간까지는 유지).</summary>
         public bool IsGuarding => Time.time < _guardUntil;
 
-        float HpMultiplier => _brain.Data.Difficulty != null ? _brain.Data.Difficulty.HpMultiplier : 1f;
+        float HpMultiplier => _brain.Data.IsBoss || _brain.Data.Difficulty == null ? 1f : _brain.Data.Difficulty.HpMultiplier;
 
         void Awake()
         {

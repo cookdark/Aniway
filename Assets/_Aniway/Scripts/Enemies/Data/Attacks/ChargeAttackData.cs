@@ -24,7 +24,8 @@ namespace AniWay
 
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            telegraph.ShowLine(owner.Position, aimDir, Speed * Duration, HitRadius * 2f);
+            // 판정은 몸 둘레 원(HitRadius)이라 시작점 뒤와 끝점 앞으로도 그만큼 닿는다 → 예고를 앞뒤로 같은 만큼 늘려 범위를 맞춘다
+            telegraph.ShowLine(owner.Position - aimDir * HitRadius, aimDir, Speed * Duration + HitRadius * 2f, HitRadius * 2f);
         }
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
