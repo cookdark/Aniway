@@ -1,0 +1,142 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace AniWay
+{
+    /// <summary>적의 HP. 플레이어 공격은 IDamageable로 이 컴포넌트를 때린다. 상태 효과 피해(화상·중독·넉백 벽 충돌)는 LoseHp로 직접 뺀다.
+    /// 수치는 EnemyBrain이 가진 EnemyData에서 읽는다(한 곳에만 둔다). 최대 HP에는 난이도 HP 배율을 곱한다.
+    /// 쓰러짐(HP 0)과 정화 완료는 같은 순서로 끝난다(D5): 몸 충돌을 바로 끄고 → 알림을 보내고 → 0.3초 흐려지며 사라진다.</summary>
+    [RequireComponent(typeof(EnemyBrain))]
+    public class EnemyHealth : MonoBehaviour, IDamageable
+    {
+        const float LeaveFadeSeconds = 0.3f;   // 쓰러짐·정화 뒤 흐려지며 사라지는 시간(D5 — 모든 적 공통)
+
+        [Tooltip("피해를 받을 때(HP 바·피격 연출 연결용). 상태 효과 피해에도 불린다")]
+        public UnityEvent OnDamaged;
+        [Tooltip("HP가 0이 될 때(처치 → 음식 지급 연결용)")]
+        public UnityEvent OnDied;
+        [Tooltip("정화가 끝날 때(정화 담당이 Purify를 부른다 → 정화 보상 연결용)")]
+        public UnityEvent OnPurified;
+
+        /// <summary>HP가 줄 때마다 보내는 알림(얼마나·어떻게 깎였나, 깎인 뒤 HP). HP 바·피해 숫자 같은 표시는 이것만 듣는다(관찰자 패턴) —
+        /// 이 컴포넌트는 누가 듣는지 모르므로, 표시를 진짜 UI로 바꿔도 적 코드는 그대로다.</summary>
+        public event System.Action<EnemyDamageReport> DamageReported;
+
+        EnemyBrain _brain;
+        float _guardMultiplier = 1f;   // 막기(껍질) 중 직접 피해에 곱하는 값
+        float _guardUntil;             // 막기가 끝나는 시각
+        bool _leaving;                 // 쓰러짐·정화로 사라지는 중
+        bool _weakenedOnce;            // 약해지는 순간(D17)을 이미 지났나
+
+        public int Hp { get; private set; }
+        /// <summary>최대 HP = 데이터 HP × 난이도 HP 배율(반올림, 1스테이지 1.0). 보스는 곱하지 않는다.</summary>
+        public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(_brain.Data.MaxHp * HpMultiplier));
+        /// <summary>싸우는 중인가. 쓰러지거나 정화되기 시작하면 false — 더는 맞지도, 정화되지도 않는다.</summary>
+        public bool IsAlive => Hp > 0 && !_leaving;
+        /// <summary>약해짐: HP가 최대의 35%(데이터) 미만 → 정화할 수 있다.</summary>
+        public bool IsWeakened => IsAlive && Hp < MaxHp * _brain.Data.WeakenRatio;
+        public Vector2 Position => transform.position;
+        /// <summary>껍질 같은 막기 중인가. 정한 시간이 지나면 저절로 풀린다(마비로 공격이 끊겨도 그 시간까지는 유지).</summary>
+        public bool IsGuarding => Time.time < _guardUntil;
+
+        float HpMultiplier => _brain.Data.IsBoss || _brain.Data.Difficulty == null ? 1f : _brain.Data.Difficulty.HpMultiplier;
+
+        void Awake()
+        {
+            _brain = GetComponent<EnemyBrain>();
+            Hp = MaxHp;
+        }
+
+        /// <summary>seconds 동안 직접 받는 피해(TakeDamage)에 multiplier를 곱한다. 0.2면 80% 감소(거북이 껍질).
+        /// 상태 효과 피해(화상·중독·넉백 벽 충돌)처럼 받는 쪽이 HP에서 직접 빼는 피해(LoseHp)는 줄지 않는다(팀 기준 5.4).</summary>
+        public void Guard(float multiplier, float seconds)
+        {
+            _guardMultiplier = multiplier;
+            _guardUntil = Time.time + seconds;
+        }
+
+        public bool TakeDamage(DamageInfo info)
+        {
+            if (!IsAlive) return false;
+            // 막기 중이면 피해를 줄인다(반올림). 예: 10 × 0.2 = 2
+            bool guarded = IsGuarding;
+            int amount = guarded ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
+            Hp = Mathf.Max(0, Hp - amount);
+            // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)
+            AfterHpChange(new EnemyDamageReport
+            {
+                Amount = amount,
+                Type = guarded ? EnemyDamageReport.Kind.Guarded : EnemyDamageReport.Kind.Direct,
+            });
+            return true;
+        }
+
+        /// <summary>상태 효과 피해(EnemyStatus가 부른다 — 화상·중독·넉백 벽 충돌). 받는 쪽이 HP에서 직접 빼므로 껍질로 줄지 않는다(팀 기준 5.4).
+        /// keepOne이면 HP를 1 아래로 내리지 않는다(중독 — 약해짐과 상관없이, SFR-008). cause는 알림에 실을 효과. 실제로 깎인 양을 돌려준다.</summary>
+        public int LoseHp(int amount, bool keepOne, StatusEffect cause)
+        {
+            if (!IsAlive || amount <= 0) return 0;
+            int before = Hp;
+            Hp = Mathf.Max(keepOne ? 1 : 0, Hp - amount);
+            int lost = before - Hp;
+            if (lost > 0) AfterHpChange(new EnemyDamageReport { Amount = lost, Type = EnemyDamageReport.Kind.Status, Cause = cause });
+            return lost;
+        }
+
+        /// <summary>정화 완료(정화 담당이 부른다). 약해진 적만 된다. 쓰러짐과 같은 순서로 사라지고, 알림만 OnPurified다.</summary>
+        public bool Purify()
+        {
+            if (!IsWeakened) return false;
+            Leave(OnPurified);
+            return true;
+        }
+
+        // HP가 줄어든 뒤의 공통 처리: 알림(깎인 뒤 HP를 채워서) → 0이면 쓰러짐(D5) → 처음 약해지는 순간이면 비틀거림(D17, 잡몹만)
+        void AfterHpChange(EnemyDamageReport report)
+        {
+            report.Enemy = this;
+            report.Hp = Hp;
+            report.MaxHp = MaxHp;
+            report.Weakened = IsWeakened;
+            DamageReported?.Invoke(report);   // 듣는 표시가 없으면 아무 일도 없다
+            OnDamaged.Invoke();
+            if (Hp == 0)
+            {
+                Leave(OnDied);
+                return;
+            }
+            if (_weakenedOnce || !IsWeakened) return;
+            _weakenedOnce = true;
+            if (!_brain.Data.IsBoss) _brain.Stun(_brain.Data.WeakenStaggerSeconds, EnemyBrain.StunReason.WeakenStagger);   // 비틀거림 = 행동 정지(하던 공격 취소)
+        }
+
+        // 쓰러짐·정화의 공통 마무리(D5): 행동 정지 + 몸 충돌 끄기 → 알림 → 흐려지며 사라짐
+        void Leave(UnityEvent notice)
+        {
+            _leaving = true;
+            _brain.OnDied();
+            notice.Invoke();
+            StartCoroutine(FadeOut());
+        }
+
+        // 몸의 그림들을 LeaveFadeSeconds 동안 투명하게 만든 뒤 오브젝트를 지운다
+        IEnumerator FadeOut()
+        {
+            var sprites = GetComponentsInChildren<SpriteRenderer>();
+            float start = Time.time;
+            while (Time.time < start + LeaveFadeSeconds)
+            {
+                float alpha = 1f - (Time.time - start) / LeaveFadeSeconds;
+                for (int i = 0; i < sprites.Length; i++)
+                {
+                    var c = sprites[i].color;
+                    c.a = alpha;
+                    sprites[i].color = c;
+                }
+                yield return null;
+            }
+            Destroy(gameObject);
+        }
+    }
+}
