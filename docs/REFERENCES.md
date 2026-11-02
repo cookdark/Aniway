@@ -66,3 +66,24 @@
 - 생성형 AI: OpenAI Codex. 사용자의 요청으로 PlayerHealthDisplay에서 실제 HP·대시 재사용 시간을 읽어 표시하도록 바꾸고 관련 설명을 갱신했다.
 - 재사용: 팀원이 작성한 Assets/_Aniway/Scripts/Enemies/Dev/TestPlayerDummy.cs의 OnGUI·DashText 표시 형식과 DebugGui.cs의 HP 막대·텍스트·그림자·화면 배율 도구. 원본 두 파일은 수정하지 않았다. 대역의 이동·입력·HP·대시 로직은 가져오지 않았다.
 - Unity 6000.3.27f1 임시 복사본에서 컴파일 확인. 외부 아트나 새로운 패키지는 추가하지 않았다.
+
+
+## 동물별 상태·교대 구현 (2026-11-02)
+
+- 생성형 AI: OpenAI Codex. 사용자의 승인에 따라 고정 3슬롯·동물별 상태·수동/자동 교대·교대 공격·보호 무적·시험용 표시를 구현하고 데이터·프리팹·개인 시험 씬·설명 문서를 갱신했다. 새로운 동물 외형은 같은 단색 사각형 몸체의 색으로만 구분했다.
+- 기준: 요구사항 명세서 v1.2 SFR-001·004·005·008·011·016, 팀 기준 5.3, 사용자 선택 정책. 동물별 기본 공격·고유 스킬은 실제 구현이 있는 여우만 연결하고, 미구현 동물을 완성된 것으로 처리하지 않았다.
+- 재사용: 팀원의 IDamageable·DamageInfo·Element·IStatusReceiver·StatusRequest·StatusEffect, HitScan.Circle, EnemyStatus, DebugGui, NavGrid, RoomCamera 및 적 프리팹·시험 방. 해당 공용/적 파일은 수정하지 않았다.
+- 입력 경로는 설치된 Unity Input System Keyboard 소스의 InputControl 이름 1·2·3을 확인했다. 기존 공용 입력 에셋은 보존했다. 다른 외부 그림·패키지는 추가하지 않았다.
+- Unity 6000.3.27f1 별도 복사본에서 정적 연결과 자동 입력·전투 검증을 수행했다. 자동 검증과 사용자 수동 확인을 구분해 docs/player/VALIDATION.md에 기록했다.
+
+
+## 교대 공격 범위 표시 (2026-11-02)
+
+- 생성형 AI: OpenAI Codex. 사용자 요청으로 교대 공격 알림·판정 위치/반경 기록, 별도 원 표시 컴포넌트, 데이터 표시 시간과 프리팹 연결을 추가했다. 기존 교대 피해 8과 상태 효과는 보존하고 세 동물의 실제 피해를 확인했다.
+- 재사용: 기존 FoxLeapPreview의 원 표시 방식과 착지 LineRenderer의 재질·선 설정, 공통 HitScan과 IDamageable, 팀원의 적 프리팹·EnemyHealth. 외부 그림·새 패키지는 추가하지 않았다.
+- 임시 Unity 6000.3.27f1 복사본의 검증 도구로 범위와 피해를 시험했다. 해당 검증 도구는 실제 프로젝트에 포함하지 않는다.
+
+
+## 큰길달리기새 시험 색상 변경 (2026-11-02)
+
+- 생성형 AI: OpenAI Codex. 사용자 요청으로 Animal_Roadrunner_Test의 BodyColor를 하늘색(RGB 0.35·0.75·1)으로 변경하고 현재 구현 설명을 갱신했다. 몸체와 교대 공격 범위는 같은 동물 색을 사용한다. 코드·동작·밸런스 수치는 바꾸지 않았다.

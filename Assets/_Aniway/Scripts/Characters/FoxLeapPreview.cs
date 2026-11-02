@@ -47,6 +47,12 @@ namespace AniWay
             if (_landingOutline.enabled && Time.time >= _hideTime) _landingOutline.enabled = false;
         }
 
+        public void Clear()
+        {
+            ResetVisual();
+            if (_landingOutline != null) _landingOutline.enabled = false;
+        }
+
         private void HideLanding()
         {
             _landingOutline.enabled = false;

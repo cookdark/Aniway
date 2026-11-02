@@ -18,6 +18,7 @@ namespace AniWay
         private PlayerSatiety _satiety;
         private PlayerStatCalculator _stats;
         private PlayerSkillBehaviour _lastUsedSkill;
+        private PlayerPartyController _party;
         private readonly Dictionary<string, float> _nextUseTimes = new Dictionary<string, float>();
 
         public PlayerSkillBehaviour SelectedSkill => _skillBehaviour;
@@ -32,7 +33,8 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
             _satiety = GetComponent<PlayerSatiety>();
             _stats = GetComponent<PlayerStatCalculator>();
-            if (_skillBehaviour == null)
+            _party = GetComponent<PlayerPartyController>();
+            if (_skillBehaviour == null && _party == null)
             {
                 Debug.LogError("PlayerSkillController: 사용할 스킬 컴포넌트를 연결해 주세요.", this);
                 enabled = false;
@@ -53,7 +55,7 @@ namespace AniWay
         // 이후 Q 선택이나 동물 교대가 이 연결을 바꿔도 기존 스킬의 대기는 유지합니다.
         public bool SelectSkill(PlayerSkillBehaviour skill)
         {
-            if (skill == null || skill.gameObject != gameObject || string.IsNullOrEmpty(skill.SkillId)) return false;
+            if (skill != null && (skill.gameObject != gameObject || string.IsNullOrEmpty(skill.SkillId))) return false;
             _skillBehaviour = skill;
             return true;
         }
@@ -61,7 +63,8 @@ namespace AniWay
         public bool TryUseSelectedSkill()
         {
             PlayerSkillBehaviour skill = _skillBehaviour;
-            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
+            if ((_party != null && (_party.SwappedThisFrame || _party.IsSkillLocked || _party.IsGameOver)) ||
+                !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_aim.HasAimTarget || _movement.IsPerformingAction || !_satiety.isActiveAndEnabled ||
                 skill == null || !skill.isActiveAndEnabled || string.IsNullOrEmpty(skill.SkillId) ||
                 GetCooldownRemaining(skill.SkillId) > 0f)

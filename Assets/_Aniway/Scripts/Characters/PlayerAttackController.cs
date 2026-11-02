@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerAim _aim;
         private PlayerMovement _movement;
         private float _nextAttackTime;
+        private PlayerPartyController _party;
 
         public PlayerAttackBehaviour AttackBehaviour => _attackBehaviour;
         public float CooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
@@ -22,17 +23,27 @@ namespace AniWay
             _input = GetComponent<PlayerInputReader>();
             _aim = GetComponent<PlayerAim>();
             _movement = GetComponent<PlayerMovement>();
-            if (_attackBehaviour == null)
+            _party = GetComponent<PlayerPartyController>();
+            if (_attackBehaviour == null && _party == null)
             {
                 Debug.LogError("PlayerAttackController: 사용할 공격 컴포넌트를 연결해 주세요.", this);
                 enabled = false;
             }
         }
 
+        public bool SelectAttack(PlayerAttackBehaviour attack)
+        {
+            if (attack != null && attack.gameObject != gameObject) return false;
+            // 공격 대기는 몸체에서 유지해 교대로 공격 간격을 우회하지 않습니다.
+            _attackBehaviour = attack;
+            return true;
+        }
+
         private void LateUpdate()
         {
             // 모든 동물이 같은 유지 입력을 사용하고, 실제 공격 모양만 다르게 실행합니다.
-            if (_movement.IsPerformingAction || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
+            if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
+                _movement.IsPerformingAction || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_input.AttackHeld || Time.time < _nextAttackTime ||
                 _attackBehaviour == null || !_attackBehaviour.isActiveAndEnabled)
             {

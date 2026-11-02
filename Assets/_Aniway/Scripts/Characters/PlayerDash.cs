@@ -15,6 +15,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerStatCalculator _stats;
         private float _nextDashTime;
+        private PlayerPartyController _party;
 
         public PlayerDashData Data => _dashData;
         public bool IsDashing => _movement != null && _movement.IsMotionOwnedBy(this);
@@ -29,6 +30,7 @@ namespace AniWay
             _aim = GetComponent<PlayerAim>();
             _movement = GetComponent<PlayerMovement>();
             _stats = GetComponent<PlayerStatCalculator>();
+            _party = GetComponent<PlayerPartyController>();
             if (_dashData == null)
             {
                 Debug.LogError("PlayerDash: 대시 데이터 에셋을 연결해 주세요.", this);
@@ -53,7 +55,8 @@ namespace AniWay
 
         public bool TryDash()
         {
-            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
+            if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
+                !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 _dashData == null || CooldownRemaining > 0f)
             {
                 return false;

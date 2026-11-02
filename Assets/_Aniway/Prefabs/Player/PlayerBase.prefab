@@ -348,6 +348,11 @@ GameObject:
   - component: {fileID: 3878286984472203574}
   - component: {fileID: 541702147434025216}
   - component: {fileID: 6760333940574111969}
+  - component: {fileID: 1368959026705174723}
+  - component: {fileID: 4562095095331685979}
+  - component: {fileID: 1944020555999036017}
+  - component: {fileID: 1577901393213126348}
+  - component: {fileID: 6629043763822813496}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -372,6 +377,7 @@ Transform:
   - {fileID: 4177333483346315003}
   - {fileID: 683027789824631246}
   - {fileID: 4816126053562555757}
+  - {fileID: 4951443087041729103}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1178893957158515283
@@ -457,7 +463,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e132ffc430a7ef54891688257bab0e1b, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerInputReader
   _inputActions: {fileID: -944628639613478452, guid: 87ae93d88fad6f540aae66f21f72bc31, type: 3}
 --- !u!114 &5962968626123325713
@@ -470,7 +476,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22ab12bee459fb84b822e67a1de2cb89, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMovement
   _movementData: {fileID: 11400000, guid: fcde2560450855447bd6a5fc757e4f97, type: 2}
 --- !u!114 &2480141314789764307
@@ -483,7 +489,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2425722c2bc33c4887dad3397b4ea8d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerAim
   _aimCamera: {fileID: 0}
   _aimPivot: {fileID: 4177333483346315003}
@@ -497,7 +503,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6ef09383312d58c498bcc33d029cfabd, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMeleeAttack
   _attackData: {fileID: 11400000, guid: 30faf407c2740a349aefafe892cedc15, type: 2}
   _targetLayers:
@@ -513,7 +519,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 358dd6c71610f4c4a8a3738255c8d1b9, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerAttackPreview
   _outline: {fileID: 2023188773695068208}
 --- !u!114 &2019659530202678723
@@ -526,7 +532,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1df2015f821097345a3a056547402dd3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerAttackController
   _attackBehaviour: {fileID: 6260791957404223024}
 --- !u!114 &5778303383049646227
@@ -539,7 +545,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b01e8b6dcfdfe549a8a88c01097febd, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerStatCalculator
 --- !u!114 &4183256812285611841
 MonoBehaviour:
@@ -551,7 +557,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a3e209b3ad2c794294e70f719d78367, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDash
   _dashData: {fileID: 11400000, guid: 58baf54ca1ba45946b5d825cdd13cb37, type: 2}
 --- !u!114 &5622239808230950325
@@ -564,7 +570,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a994a867236d9f4285efc80c568e8bd, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDashPreview
   _bodyRenderer: {fileID: 2740115142758329092}
   _dashColor: {r: 0.4, g: 0.9, b: 1, a: 1}
@@ -578,7 +584,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fcc8cd21432c704448daa4c553b5f8aa, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSatiety
   _satietyData: {fileID: 11400000, guid: 739c75c16dd9b7d4a9c6ad6d87e45980, type: 2}
   _currentSatiety: 0
@@ -592,7 +598,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22900d981bec28f46a68c586735d5f0d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxLeapSkill
   _leapData: {fileID: 11400000, guid: 6de6f4d11e8f00d4a94f3c7a3d715e1a, type: 2}
   _targetLayers:
@@ -608,7 +614,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 95683704dbc29094da85ee4c2f8256cc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSkillController
   _skillBehaviour: {fileID: 451180864401795929}
 --- !u!114 &3878286984472203574
@@ -621,7 +627,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2dd068a55f854ad419f314e61118c93f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxLeapPreview
   _visualRoot: {fileID: 4927932304853746425}
   _landingOutline: {fileID: 5854534352046925209}
@@ -635,7 +641,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ada5da923302d494f9ebb53149f995ad, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerHealth
   _healthData: {fileID: 11400000, guid: ed294187979feee468d207d87794e639, type: 2}
   _currentHp: 0
@@ -649,8 +655,226 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66c79460fec5ee74ab2b2e446c49f011, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerHealthDisplay
+--- !u!114 &1368959026705174723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87e3b42f572e455ea4b3b0168a0c2c21, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerInvulnerability
+--- !u!114 &4562095095331685979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47e2e221c57e4a7fbbc14f998db1c384, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerPartyController
+  _slots:
+  - _data: {fileID: 11400000, guid: 3b434fad2f61eff4fbd55bb44ea99773, type: 2}
+    _attack: {fileID: 6260791957404223024}
+    _skill: {fileID: 451180864401795929}
+  - _data: {fileID: 11400000, guid: 5763b88541b19f8408f81c72d23047a4, type: 2}
+    _attack: {fileID: 0}
+    _skill: {fileID: 0}
+  - _data: {fileID: 11400000, guid: 543999c99798b19438dc38bca54cff8b, type: 2}
+    _attack: {fileID: 0}
+    _skill: {fileID: 0}
+  _initialSlot: 0
+  _swapData: {fileID: 11400000, guid: 05dbf929afc837f4e8485438625224af, type: 2}
+  _bodyRenderer: {fileID: 2740115142758329092}
+--- !u!114 &1944020555999036017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f222668931914e548444213f6bb1f3ae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSwapAttack
+  _swapData: {fileID: 11400000, guid: 05dbf929afc837f4e8485438625224af, type: 2}
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 128
+--- !u!114 &1577901393213126348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b7ebea4500e46828ef2c6bc27a31949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerPartyDisplay
+--- !u!114 &6629043763822813496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3deb9000abc2457d836e6d682538f791, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSwapAttackPreview
+  _outline: {fileID: 7790135090837511098}
+--- !u!1 &4018473628385039843
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4951443087041729103}
+  - component: {fileID: 7790135090837511098}
+  m_Layer: 0
+  m_Name: SwapAttackPreview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4951443087041729103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4018473628385039843}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5453187165586734769}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!120 &7790135090837511098
+LineRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4018473628385039843}
+  m_Enabled: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 05ee482cf93f87042b93eaf2d56e93c8, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 16
+  m_MaskInteraction: 0
+  m_Positions: []
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.04
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 0.4509804, b: 0.101960786, a: 1}
+      key1: {r: 1, g: 0.4509804, b: 0.101960786, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    numCornerVertices: 0
+    numCapVertices: 0
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_UseWorldSpace: 1
+  m_Loop: 1
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &4140949198709716991
 GameObject:
   m_ObjectHideFlags: 0

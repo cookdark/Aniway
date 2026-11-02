@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    // 한 판의 현재 상태입니다. 데이터 에셋에는 HP·포만감의 현재값을 쓰지 않습니다.
+    public sealed class PlayerAnimalState
+    {
+        public PlayerAnimalData Data { get; }
+        public int Hp { get; private set; }
+        public float Satiety { get; private set; }
+        public PlayerAnimalStatus Status { get; private set; }
+        public int MaxHp => Mathf.Max(1, Data.HealthData.MaxHp);
+        public float MaximumSatiety => Mathf.Max(0f, Data.SatietyData.Maximum);
+        public bool IsPlayable => Status == PlayerAnimalStatus.Available && Hp > 0;
+
+        public PlayerAnimalState(PlayerAnimalData data)
+        {
+            Data = data;
+            Hp = MaxHp;
+            Satiety = Mathf.Clamp(data.SatietyData.InitialSatiety, 0f, MaximumSatiety);
+        }
+
+        public void LoseHp(int amount)
+        {
+            if (!IsPlayable || amount <= 0) return;
+            Hp = Mathf.Max(0, Hp - amount);
+            if (Hp == 0) Status = PlayerAnimalStatus.Defeated;
+        }
+
+        public void RestoreHp(int amount)
+        {
+            if (IsPlayable && amount > 0) Hp = Mathf.Min(MaxHp, Hp + amount);
+        }
+
+        public bool TrySpendSatiety(float amount)
+        {
+            if (!IsPlayable || Satiety <= 0f || amount < 0f || Satiety < amount) return false;
+            Satiety -= amount;
+            return true;
+        }
+
+        public void RestoreSatiety(float amount)
+        {
+            if (amount > 0f) Satiety = Mathf.Min(MaximumSatiety, Satiety + amount);
+        }
+
+        public bool MarkRemoved(PlayerAnimalStatus status)
+        {
+            if (status != PlayerAnimalStatus.Consumed && status != PlayerAnimalStatus.Returned) return false;
+            Status = status;
+            return true;
+        }
+    }
+}
