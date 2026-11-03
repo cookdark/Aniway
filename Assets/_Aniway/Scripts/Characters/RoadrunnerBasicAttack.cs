@@ -13,6 +13,7 @@ namespace AniWay
 
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerTraits _traits;
         private PlayerPartyController _party;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private int _normalSwings;
@@ -38,6 +39,7 @@ namespace AniWay
         {
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
+            _traits = GetComponent<PlayerTraits>();
             _party = GetComponent<PlayerPartyController>();
             // 컴포넌트 정지와 실제 교대를 구분하므로, 생성할 때 한 번만 구독합니다.
             if (_party != null) _party.Swapped += OnSwapped;
@@ -79,11 +81,16 @@ namespace AniWay
                 AttackName = LastAttackIsFinisher ? _attackData.AttackName + " 최종타" : _attackData.AttackName,
                 Source = gameObject,
             };
+            PlayerBasicAttackContext context = _traits != null ? _traits.BeginBasicAttack() : null;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                if (target.TakeDamage(info)) hit = true;
+                if (target.TakeDamage(info))
+                {
+                    hit = true;
+                    if (context != null) context.NotifyHit(target);
+                }
             }
             LastAttackHit = hit;
             // 한 공격이 여러 적을 맞혀도 한 번만 누적합니다. 강화 공격은 적중해야 소모합니다.

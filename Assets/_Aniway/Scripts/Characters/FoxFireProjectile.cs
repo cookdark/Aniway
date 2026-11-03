@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+    public sealed class FoxFireProjectile : MonoBehaviour
+    {
+        private Rigidbody2D _body;
+        private CircleCollider2D _collider;
+        private FoxFirePool _pool;
+        private IDamageable _target;
+        private DamageInfo _damage;
+        private float _speed, _expires;
+        private bool _flying;
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[32];
+        public bool IsFlying => _flying;
+        private void Awake() { _body = GetComponent<Rigidbody2D>(); _collider = GetComponent<CircleCollider2D>(); }
+        public void Launch(FoxFirePool pool, IDamageable target, Vector2 position, GameObject source, PlayerTraitData data)
+        {
+            _pool = pool; _target = target; _speed = data.FoxSpeed; _expires = Time.time + data.FoxLifetime; _flying = true;
+            _damage = new DamageInfo { Amount = Mathf.Max(0, data.FoxDamage), Element = Element.Fire, AttackName = "여우불 준비", Source = source };
+            _body.position = position; transform.position = position;
+        }
+        private void FixedUpdate()
+        {
+            if (!_flying) return;
+            if ((_target is UnityEngine.Object obj && obj == null) || _target == null || !_target.IsAlive || Time.time >= _expires)
+            { Finish(); return; }
+            Vector2 offset = _target.Position - _body.position;
+            Vector2 direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : Vector2.right;
+            float distance = Mathf.Min(_speed * Time.fixedDeltaTime, offset.magnitude);
+            float radius = _collider.radius * Mathf.Max(transform.lossyScale.x, transform.lossyScale.y);
+            var filter = new ContactFilter2D(); filter.SetLayerMask(LayerMask.GetMask("Enemy", "Wall")); filter.useTriggers = true;
+            int count = Physics2D.CircleCast(_body.position, radius, direction, filter, _hits, distance);
+            Collider2D nearest = null; IDamageable victim = null; float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D hit = _hits[i].collider; bool wall = hit.gameObject.layer == LayerMask.NameToLayer("Wall");
+                var target = wall ? null : hit.GetComponentInParent<IDamageable>();
+                if (!wall && (target == null || !target.IsAlive)) continue;
+                if (_hits[i].distance > nearestDistance || (_hits[i].distance == nearestDistance && !wall)) continue;
+                nearest = hit; victim = target; nearestDistance = _hits[i].distance;
+            }
+            if (nearest != null)
+            {
+                // 습성 추가 공격이므로 기본 공격 적중 알림을 보내지 않습니다.
+                if (victim != null) victim.TakeDamage(_damage);
+                Finish(); return;
+            }
+            _body.MovePosition(_body.position + direction * distance);
+        }
+        private void Finish()
+        {
+            if (!_flying) return; _flying = false;
+            if (_pool != null) _pool.Release(this); else gameObject.SetActive(false);
+        }
+        private void OnDisable() { _flying = false; _target = null; _damage = default; }
+    }
+}

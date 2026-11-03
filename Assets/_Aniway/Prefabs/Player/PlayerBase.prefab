@@ -501,6 +501,13 @@ GameObject:
   - component: {fileID: 4372856416419537081}
   - component: {fileID: 2497785568797196159}
   - component: {fileID: 8188171497829822653}
+  - component: {fileID: 7212202884558806410}
+  - component: {fileID: 1193871700461961988}
+  - component: {fileID: 5997581645276625967}
+  - component: {fileID: 5568827983606742085}
+  - component: {fileID: 6634568453549558706}
+  - component: {fileID: 7606431234160259528}
+  - component: {fileID: 7031034233624776697}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -840,7 +847,7 @@ MonoBehaviour:
     _attack: {fileID: 2838777024535421919}
     _skill: {fileID: 1920104449285206666}
   - _data: {fileID: 11400000, guid: 543999c99798b19438dc38bca54cff8b, type: 2}
-    _attack: {fileID: 0}
+    _attack: {fileID: 7212202884558806410}
     _skill: {fileID: 2693631108450716668}
   _initialSlot: 0
   _swapData: {fileID: 11400000, guid: 05dbf929afc837f4e8485438625224af, type: 2}
@@ -1003,6 +1010,93 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61383370be5341f5999342bc40d7a90b, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSkillTestDisplay
+--- !u!114 &7212202884558806410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d60b2cd4f047d7a9ea7aeaf38ea2fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.CobraBasicAttack
+  _attackData: {fileID: 11400000, guid: 61716d5b72ca78142b7d1bb235159149, type: 2}
+--- !u!114 &1193871700461961988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c490944d2ba482fac181c62d574ed03, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerTraits
+  _data: {fileID: 11400000, guid: f2271c6340aea604cbac7058ad193031, type: 2}
+--- !u!114 &5997581645276625967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c7fdb1bce9b4b50bea46a73104f3a54, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxFirePool
+  _prefab: {fileID: 8656377866576969619, guid: 2bc38cd899a67b648a7eb89223abbec1, type: 3}
+--- !u!114 &5568827983606742085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65f368353d834e34a3ff1154173b2724, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxFireTrait
+--- !u!114 &6634568453549558706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4ca86bf4044ff391106e84aae7f778, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.WindStepTrait
+--- !u!114 &7606431234160259528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eceecbb318d494e8e91521b3a21557e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PoisonFangsTrait
+--- !u!114 &7031034233624776697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0786fdb7bac443b9990f705508f456b0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerTraitTestDisplay
 --- !u!1 &4018473628385039843
 GameObject:
   m_ObjectHideFlags: 0

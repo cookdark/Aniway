@@ -264,7 +264,7 @@ namespace AniWay
             enabled = false;
         }
 
-        public bool TryPull(Vector2 center, float duration, GameObject source) => _pull != null && _pull.TryStart(center, duration, source);
+        public bool TryPull(Vector2 center, float duration, GameObject source, float bossStaggerGauge = -1f) => _pull != null && _pull.TryStart(center, duration, source, bossStaggerGauge);
 
         public void SetTarget(Transform target) => Target = target;
 

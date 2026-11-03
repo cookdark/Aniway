@@ -46,7 +46,10 @@ namespace AniWay
             }
             if (nearest != null)
             {
-                if (victim != null && victim.TakeDamage(_shot.Damage) && victim.IsAlive)
+                bool accepted = victim != null && victim.TakeDamage(_shot.Damage);
+                if (accepted && _shot.BasicAttack != null) _shot.BasicAttack.NotifyHit(victim);
+                // 기본 공격 습성과 독니 사격의 중독을 구분해 한 번씩만 처리합니다.
+                if (accepted && victim.IsAlive && _shot.PoisonStacks > 0)
                 {
                     var receiver = nearest.GetComponentInParent<IStatusReceiver>();
                     if (receiver != null) receiver.ApplyStatus(new StatusRequest

@@ -97,6 +97,16 @@ namespace AniWay
             return false;
         }
 
+        // 당김 스킬은 자기 점수를 사용합니다. 일반 넉백의 점수와 보스의 속성 면역은 유지합니다.
+        public bool ApplyPullStagger(float amount, GameObject source)
+        {
+            if (!enabled || !_health.IsAlive || !_brain.Data.IsBoss) return false;
+            var request = new StatusRequest { Effect = StatusEffect.Knockback, Source = source };
+            if (IsOwnElement(request.Effect)) return Report(request, "면역(자기 속성)", false);
+            float gauge = amount < 0f ? _rules.KnockbackGauge : amount;
+            return gauge > 0f && AddGauge(request, gauge);
+        }
+
         // 지속 피해: 초당 피해를 프레임마다 소수점까지 모아 두었다가, 0.5초마다(효과가 끝날 때도) 정수 부분만 HP에서 뺀다
         void Update()
         {

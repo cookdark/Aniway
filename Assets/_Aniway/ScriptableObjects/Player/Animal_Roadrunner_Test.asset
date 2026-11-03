@@ -16,6 +16,7 @@ MonoBehaviour:
   DisplayName: "\uD070\uAE38\uB2EC\uB9AC\uAE30\uC0C8"
   EnglishName: Roadrunner
   Element: 4
+  NativeTraits: 2
   HealthData: {fileID: 11400000, guid: 3fcef7288a6ce664a8446976516a6504, type: 2}
   SatietyData: {fileID: 11400000, guid: 739c75c16dd9b7d4a9c6ad6d87e45980, type: 2}
   BodyColor: {r: 0.35, g: 0.75, b: 1, a: 1}

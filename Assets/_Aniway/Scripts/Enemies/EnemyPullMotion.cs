@@ -20,12 +20,11 @@ namespace AniWay
             _brain = brain; _body = body; _collider = collider; _health = health; _status = status;
         }
 
-        public bool TryStart(Vector2 center, float duration, GameObject source)
+        public bool TryStart(Vector2 center, float duration, GameObject source, float bossStaggerGauge = -1f)
         {
             if (!_brain.isActiveAndEnabled || _health == null || !_health.IsAlive || duration <= 0f) return false;
             if (_brain.Data.IsBoss)
-                return _status != null && _status.ApplyStatus(new StatusRequest
-                { Effect = StatusEffect.Knockback, Source = source, Direction = center - _body.position });
+                return _status != null && _status.ApplyPullStagger(bossStaggerGauge, source);
             if (_brain.IsSuperArmor) return false;
             _center = center; _remaining = duration;
             _speed = Vector2.Distance(_body.position, center) / duration;

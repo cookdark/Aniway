@@ -8,5 +8,6 @@ namespace AniWay
         public DamageInfo Damage;
         public float Speed, Range, Radius;
         public int PoisonStacks;
+        public PlayerBasicAttackContext BasicAttack;
     }
 }

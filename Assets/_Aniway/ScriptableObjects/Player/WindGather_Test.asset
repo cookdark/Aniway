@@ -15,7 +15,8 @@ MonoBehaviour:
   SatietyCost: 15
   Cooldown: 5
   CenterDistance: 3
-  Radius: 4
+  Radius: 3
+  BossStaggerGauge: 10
   PullDuration: 0.3
   BaseDamage: 10
   DamageMultiplier: 1

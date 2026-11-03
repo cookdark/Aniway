@@ -48,7 +48,7 @@ namespace AniWay
                 if (target is Component component)
                 {
                     var receiver = component.GetComponentInParent<IPullReceiver>();
-                    if (receiver != null) receiver.TryPull(LastCenter, _data.PullDuration, gameObject);
+                    if (receiver != null) receiver.TryPull(LastCenter, _data.PullDuration, gameObject, _data.BossStaggerGauge);
                 }
             }
             // 이미 보낸 당김 요청은 플레이어가 움직이거나 교대해도 같은 중심에서 끝납니다.

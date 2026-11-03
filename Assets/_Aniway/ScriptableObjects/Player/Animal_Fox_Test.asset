@@ -16,6 +16,7 @@ MonoBehaviour:
   DisplayName: "\uC5EC\uC6B0"
   EnglishName: Fox
   Element: 1
+  NativeTraits: 1
   HealthData: {fileID: 11400000, guid: ed294187979feee468d207d87794e639, type: 2}
   SatietyData: {fileID: 11400000, guid: 739c75c16dd9b7d4a9c6ad6d87e45980, type: 2}
   BodyColor: {r: 1, g: 0.48, b: 0.18, a: 1}
