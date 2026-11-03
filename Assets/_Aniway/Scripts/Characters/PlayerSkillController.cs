@@ -21,6 +21,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private readonly Dictionary<string, float> _nextUseTimes = new Dictionary<string, float>();
 
+        public bool IsBusy => _skillBehaviour != null && _skillBehaviour.IsBusy;
         public PlayerSkillBehaviour SelectedSkill => _skillBehaviour;
         public float CooldownRemaining => _skillBehaviour != null
             ? GetCooldownRemaining(_skillBehaviour.SkillId) : 0f;
@@ -66,7 +67,7 @@ namespace AniWay
             if ((_party != null && (_party.SwappedThisFrame || _party.IsSkillLocked || _party.IsGameOver)) ||
                 !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_aim.HasAimTarget || _movement.IsPerformingAction || !_satiety.isActiveAndEnabled ||
-                skill == null || !skill.isActiveAndEnabled || string.IsNullOrEmpty(skill.SkillId) ||
+                IsBusy || skill == null || !skill.isActiveAndEnabled || string.IsNullOrEmpty(skill.SkillId) ||
                 GetCooldownRemaining(skill.SkillId) > 0f)
             {
                 return false;

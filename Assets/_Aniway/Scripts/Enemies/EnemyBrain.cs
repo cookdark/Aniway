@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
 namespace AniWay
 {
     /// <summary>적의 행동 = 상태 머신. 한 번에 한 상태에만 있고, 정해진 조건에서만 다음 상태로 간다.
@@ -9,20 +8,17 @@ namespace AniWay
     /// 맞기만 해서는 예고·공격이 끊기지 않는다. 끊는 것은 마비와 약해지는 순간의 비틀거림(D17, 보스는 경직) — 모두 Stun을 부른다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
     /// 따라가기 계산은 EnemyChase(벽이 가리면 거리 지도를 따라 돌아간다). 벽이 가리면 공격도 시작하지 않는다.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public class EnemyBrain : MonoBehaviour
+    public class EnemyBrain : MonoBehaviour, IPullReceiver
     {
         public enum State { Spawn, Chase, Telegraph, Attack, Recover, Stunned, Dead }
         /// <summary>멈춘(Stunned) 이유: 마비 · 약해짐 비틀거림(D17) · 보스 경직 · 돌진 벽 박힘.</summary>
         public enum StunReason { Paralyze, WeakenStagger, BossStagger, WallHit }
-
         const float TargetSearchInterval = 0.5f;
-
         [SerializeField] EnemyData _data;
         [SerializeField] AttackTelegraph _telegraph;
         [SerializeField] SpriteRenderer _sprite;              // 바라보는 쪽으로 뒤집기용 (없어도 된다)
         [SerializeField] LayerMask _targetLayers;             // 플레이어 층
         [SerializeField] LayerMask _wallLayers;               // 벽 층 (투사체가 사라지는 곳)
-
         /// <summary>살아 있는 적 전부 (개발자 모드·웨이브 판정용). FindObjectsOfType을 매번 부르지 않으려고 직접 관리한다.</summary>
         public static readonly List<EnemyBrain> All = new List<EnemyBrain>();
 
@@ -30,6 +26,7 @@ namespace AniWay
         Collider2D _body;
         EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
         EnemyHealth _health;
+        EnemyPullMotion _pull;
         EnemyChase _chase;            // 따라가기 계산(벽 돌아가기·물러나기)
         float[] _cooldownUntil;       // 공격 목록과 같은 순서. 이 시각이 지나야 다시 쓸 수 있다
         float _stateUntil;            // Spawn·Stunned가 끝나는 시각
@@ -86,6 +83,7 @@ namespace AniWay
                 enabled = false;
                 return;
             }
+            _pull = new EnemyPullMotion(this, _rb, _body, _health, _status);
             _chase = new EnemyChase(_body, _wallLayers);
             _cooldownUntil = new float[_data.Attacks.Length];
             // 첫 공격 흩어 두기: 공격마다 첫 재사용 대기를 무작위로 → 여러 마리가 동시에 쏘지 않는다(밸런스표)
@@ -120,6 +118,7 @@ namespace AniWay
             Vector2 v = Vector2.zero;
             if (CanWalk()) v = ChaseVelocity();
             else if (Current == State.Attack) v = AttackVelocity;   // 돌진은 도중에 속박이 걸려도 끝까지 간다
+            if (_pull.TryGetVelocity(out Vector2 pulled)) v = pulled;
             RigidbodyUtil.SetVelocity(_rb, v);
         }
 
@@ -264,6 +263,8 @@ namespace AniWay
             RigidbodyUtil.SetVelocity(_rb, Vector2.zero);     // 부딪힐 몸이 없으니 사라질 때까지 그 자리에 있다
             enabled = false;
         }
+
+        public bool TryPull(Vector2 center, float duration, GameObject source) => _pull != null && _pull.TryStart(center, duration, source);
 
         public void SetTarget(Transform target) => Target = target;
 

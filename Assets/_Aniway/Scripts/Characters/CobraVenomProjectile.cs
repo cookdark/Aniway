@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    [RequireComponent(typeof(Rigidbody2D))]
+    public sealed class CobraVenomProjectile : MonoBehaviour
+    {
+        private Rigidbody2D _body;
+        private CobraProjectilePool _pool;
+        private CobraProjectileShot _shot;
+        private Vector2 _direction;
+        private LayerMask _targets, _walls;
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[32];
+        private float _traveled;
+        public bool IsFlying { get; private set; }
+        public Vector2 Direction => _direction;
+        public float Traveled => _traveled;
+        private void Awake() => _body = GetComponent<Rigidbody2D>();
+
+        public void Launch(CobraProjectilePool pool, CobraProjectileShot shot, Vector2 position,
+            Vector2 direction, LayerMask targets, LayerMask walls)
+        {
+            _pool = pool; _shot = shot; _direction = direction.normalized;
+            _targets = targets; _walls = walls; _traveled = 0f; IsFlying = true;
+            _body.position = position; transform.position = position;
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsFlying) return;
+            float step = Mathf.Min(_shot.Speed * Time.fixedDeltaTime, _shot.Range - _traveled);
+            if (step <= 0f) { Finish(); return; }
+            var filter = new ContactFilter2D(); filter.SetLayerMask(_targets.value | _walls.value); filter.useTriggers = true;
+            int count = Physics2D.CircleCast(_body.position, _shot.Radius, _direction, filter, _hits, step);
+            Collider2D nearest = null; IDamageable victim = null; float distance = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D collider = _hits[i].collider;
+                bool wall = (_walls.value & (1 << collider.gameObject.layer)) != 0;
+                var target = wall ? null : collider.GetComponentInParent<IDamageable>();
+                if (!wall && (target == null || !target.IsAlive)) continue;
+                // 같은 거리면 벽을 우선하여 벽 뒤 적을 맞히지 않습니다.
+                if (_hits[i].distance > distance || (_hits[i].distance == distance && !wall)) continue;
+                nearest = collider; victim = target; distance = _hits[i].distance;
+            }
+            if (nearest != null)
+            {
+                if (victim != null && victim.TakeDamage(_shot.Damage) && victim.IsAlive)
+                {
+                    var receiver = nearest.GetComponentInParent<IStatusReceiver>();
+                    if (receiver != null) receiver.ApplyStatus(new StatusRequest
+                    { Effect = StatusEffect.Poison, PoisonStacks = _shot.PoisonStacks, Source = _shot.Damage.Source });
+                }
+                Finish(); return;
+            }
+            _body.MovePosition(_body.position + _direction * step); _traveled += step;
+            if (_traveled >= _shot.Range) Finish();
+        }
+
+        private void Finish()
+        {
+            if (!IsFlying) return;
+            IsFlying = false;
+            if (_pool != null) _pool.Release(this);
+            else gameObject.SetActive(false);
+        }
+        private void OnDisable() { IsFlying = false; _shot = default; }
+    }
+}
