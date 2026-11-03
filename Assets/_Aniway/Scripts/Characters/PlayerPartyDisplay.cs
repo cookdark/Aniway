@@ -35,8 +35,19 @@ namespace AniWay
             if (!_party.IsGameOver && _party.CurrentSlot != null &&
                 (_party.CurrentSlot.Attack == null || _party.CurrentSlot.Skill == null))
                 DebugGui.Text(new Rect(20f * scale, 240f * scale, 1100f * scale, 30f * scale),
-                    english ? "Prototype: basic attack / unique skill not connected" : "시험 동물: 기본 공격·고유 스킬 미연결",
+                    MissingAbilitiesText(english),
                     Color.yellow,18,TextAnchor.UpperLeft);
+        }
+
+        private string MissingAbilitiesText(bool english)
+        {
+            bool missingAttack = _party.CurrentSlot.Attack == null;
+            bool missingSkill = _party.CurrentSlot.Skill == null;
+            if (missingAttack && missingSkill)
+                return english ? "Prototype: basic attack / unique skill not connected" : "시험 동물: 기본 공격·고유 스킬 미연결";
+            if (missingAttack)
+                return english ? "Prototype: basic attack not connected" : "시험 동물: 기본 공격 미연결";
+            return english ? "Prototype: unique skill not connected" : "시험 동물: 고유 스킬 미연결";
         }
 
         private string SlotText(int index, PlayerAnimalState state, bool english)

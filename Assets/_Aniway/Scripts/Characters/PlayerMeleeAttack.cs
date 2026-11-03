@@ -13,6 +13,7 @@ namespace AniWay
 
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerTraits _traits;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
 
         public PlayerMeleeAttackData Data => _attackData;
@@ -26,6 +27,7 @@ namespace AniWay
         {
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
+            _traits = GetComponent<PlayerTraits>();
             if (_attackData == null || _targetLayers.value == 0)
             {
                 Debug.LogError("PlayerMeleeAttack: 근접 공격 데이터와 Enemy 대상 층을 연결해 주세요.", this);
@@ -54,14 +56,15 @@ namespace AniWay
                 AttackName = _attackData.AttackName,
                 Source = gameObject,
             };
+            PlayerBasicAttackContext context = _traits != null ? _traits.BeginBasicAttack() : null;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                target.TakeDamage(info);
+                if (target.TakeDamage(info) && context != null) context.NotifyHit(target);
             }
 
-            // 속성 정보만 전달하며 기본 공격으로 상태 효과를 요청하지 않습니다.
+            // 기본 공격 자체는 상태 효과를 만들지 않고, 명시된 습성만 별도로 적용합니다.
             AttackPerformed?.Invoke();
             return true;
         }

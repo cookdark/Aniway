@@ -16,6 +16,7 @@ namespace AniWay
         private PlayerStatCalculator _stats;
         private float _nextDashTime;
         private PlayerPartyController _party;
+        private PlayerTraits _traits;
 
         public PlayerDashData Data => _dashData;
         public bool IsDashing => _movement != null && _movement.IsMotionOwnedBy(this);
@@ -31,6 +32,7 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
+            _traits = GetComponent<PlayerTraits>();
             if (_dashData == null)
             {
                 Debug.LogError("PlayerDash: 대시 데이터 에셋을 연결해 주세요.", this);
@@ -65,7 +67,8 @@ namespace AniWay
             // 시작 방향과 수치를 유지합니다. 도중에 입력이나 배율이 바뀌어도 방향은 고정입니다.
             Vector2 direction = _input.MoveInput.sqrMagnitude > 0.000001f
                 ? _input.MoveInput : _aim.AimDirection;
-            float distance = _stats.CalculateDashDistance(_dashData.Distance);
+            float traitBonus = _traits != null && _traits.HasTrait(PlayerTraitKind.WindStep) ? _traits.Data.DashDistanceIncrease : 0f;
+            float distance = _stats.CalculateDashDistance(_dashData.Distance * (1f + traitBonus));
             float cooldown = _stats.CalculateDashCooldown(_dashData.Cooldown);
             if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true)) return false;
 

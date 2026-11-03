@@ -9,6 +9,7 @@ namespace AniWay
         public string DisplayName;
         public string EnglishName;
         public Element Element;
+        public PlayerTraitKind NativeTraits;
         public PlayerHealthData HealthData;
         public PlayerSatietyData SatietyData;
         public Color BodyColor = Color.white;

@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private float _nextAttackTime;
         private PlayerPartyController _party;
+        private PlayerSkillController _skills;
 
         public PlayerAttackBehaviour AttackBehaviour => _attackBehaviour;
         public float CooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
@@ -24,6 +25,7 @@ namespace AniWay
             _aim = GetComponent<PlayerAim>();
             _movement = GetComponent<PlayerMovement>();
             _party = GetComponent<PlayerPartyController>();
+            _skills = GetComponent<PlayerSkillController>();
             if (_attackBehaviour == null && _party == null)
             {
                 Debug.LogError("PlayerAttackController: 사용할 공격 컴포넌트를 연결해 주세요.", this);
@@ -43,7 +45,7 @@ namespace AniWay
         {
             // 모든 동물이 같은 유지 입력을 사용하고, 실제 공격 모양만 다르게 실행합니다.
             if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
-                _movement.IsPerformingAction || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
+                (_skills != null && _skills.IsBusy) || _movement.IsPerformingAction || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_input.AttackHeld || Time.time < _nextAttackTime ||
                 _attackBehaviour == null || !_attackBehaviour.isActiveAndEnabled)
             {
