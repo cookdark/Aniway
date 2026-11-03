@@ -68,6 +68,12 @@ namespace AniWay
             if (IsMotionOwnedBy(owner)) EndMotion(false);
         }
 
+        public void CancelCurrentMotion()
+        {
+            if (IsPerformingAction) EndMotion(false);
+            else if (_body != null) _body.linearVelocity = Vector2.zero;
+        }
+
         private void FixedUpdate()
         {
             if (IsPerformingAction)

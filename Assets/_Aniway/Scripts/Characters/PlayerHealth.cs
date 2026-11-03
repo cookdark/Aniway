@@ -9,16 +9,20 @@ namespace AniWay
     public sealed class PlayerHealth : MonoBehaviour, IDamageable
     {
         [SerializeField] private PlayerHealthData _healthData;
-        [SerializeField, Tooltip("현재 HP는 실행 중 상태이며 데이터 에셋에 저장하지 않습니다.")]
+        [SerializeField, Tooltip("파티가 없는 단독 시험용 HP입니다. 파티 HP는 슬롯 표시에서 확인합니다.")]
         private int _currentHp;
 
         private PlayerMovement _movement;
         private PlayerInputReader _input;
         private Rigidbody2D _body;
+        private PlayerPartyController _party;
+        private PlayerInvulnerability _protection;
+        private PlayerAnimalState Animal => _party != null && _party.IsReady ? _party.CurrentState : null;
 
-        public int Hp => _currentHp;
-        public int MaxHp => _healthData != null ? Mathf.Max(1, _healthData.MaxHp) : 1;
-        public bool IsAlive => _currentHp > 0;
+        public int Hp => Animal != null ? Animal.Hp : (_party != null && _party.IsReady ? 0 : _currentHp);
+        public int MaxHp => Animal != null ? Animal.MaxHp : (_healthData != null ? Mathf.Max(1, _healthData.MaxHp) : 1);
+        public bool IsInvulnerable => _protection != null ? _protection.IsInvulnerable : _movement.IsInvulnerable;
+        public bool IsAlive => Animal != null ? Animal.IsPlayable : Hp > 0;
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public event Action Changed;
 
@@ -27,6 +31,8 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
             _input = GetComponent<PlayerInputReader>();
             _body = GetComponent<Rigidbody2D>();
+            _party = GetComponent<PlayerPartyController>();
+            _protection = GetComponent<PlayerInvulnerability>();
             if (_healthData == null)
             {
                 Debug.LogError("PlayerHealth: HP 기본 데이터 에셋을 연결해 주세요.", this);
@@ -38,17 +44,33 @@ namespace AniWay
 
         public bool TakeDamage(DamageInfo info)
         {
-            // 대시와 여우 도약이 제공하는 같은 무적 상태를 확인합니다.
-            if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || _movement.IsInvulnerable) return false;
-            _currentHp = Mathf.Max(0, _currentHp - info.Amount);
-            if (!IsAlive) StopPlayer();
+            // 대시·도약·교대 보호 중 하나라도 남아 있으면 피해를 거절합니다.
+            if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
+            PlayerAnimalState hitAnimal = Animal;
+            if (hitAnimal != null) hitAnimal.LoseHp(info.Amount);
+            else _currentHp = Mathf.Max(0, _currentHp - info.Amount);
+            if (!IsAlive)
+            {
+                if (_party != null && _party.IsReady) _party.HandleDefeat();
+                else StopPlayer();
+            }
             Changed?.Invoke();
             return true;
         }
 
+        public void NotifyAnimalChanged() => Changed?.Invoke();
+
+        public void Restore(int amount)
+        {
+            if (!IsAlive || amount <= 0) return;
+            if (Animal != null) Animal.RestoreHp(amount);
+            else _currentHp = Mathf.Min(MaxHp, _currentHp + amount);
+            Changed?.Invoke();
+        }
+
         private void StopPlayer()
         {
-            // 일단 조작과 진행 중 행동만 멈춥니다. 게임 오버·자동 교대는 이후 연결합니다.
+            // 파티가 없는 단독 시험 몸체의 정지 처리입니다.
             _input.enabled = false;
             _movement.enabled = false;
             _body.linearVelocity = Vector2.zero;

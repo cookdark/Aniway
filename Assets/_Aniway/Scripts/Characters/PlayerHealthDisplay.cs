@@ -52,7 +52,7 @@ namespace AniWay
                 : (english ? "Dash ready (Space)" : "대시 준비(Space)");
 
             // 도약 무적 중에도 대시 재사용 대기는 계속 표시합니다.
-            if (_movement != null && _movement.IsInvulnerable)
+            if (_movement != null && _health.IsInvulnerable)
                 text += english ? " · Invulnerable" : " · 무적";
             return text;
         }

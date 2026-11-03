@@ -41,6 +41,11 @@ namespace AniWay
             _outline.enabled = false;
         }
 
+        public void Hide()
+        {
+            if (_outline != null) _outline.enabled = false;
+        }
+
         private void Show()
         {
             if (_attack.Data == null)
