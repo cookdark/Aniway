@@ -8,7 +8,7 @@ namespace AniWay
     /// 적의 상태 머신(EnemyBrain)은 공격이 무슨 종류인지 모르고 '예고 → Perform → 회복'만 반복한다.</summary>
     public abstract class EnemyAttackData : ScriptableObject
     {
-        /// <summary>모든 적 공격은 예고가 0.4초 이상이어야 한다(제안 규칙 — 명세서에 없어 팀 확인 필요). OnValidate가 강제한다.</summary>
+        /// <summary>모든 적 공격은 예고가 0.4초 이상이어야 한다(명세서 v1.2 SFR-019 공통 규칙). OnValidate가 강제한다.</summary>
         public const float MinTelegraph = 0.4f;
 
         [Header("공통")]

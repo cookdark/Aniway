@@ -4,14 +4,14 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>적 데이터 에셋을 만든다: 적 3종(거북이·코뿔소·오리너구리) + 시험 보스 · 상태 효과 규칙 · 난이도. 에디터 전용.
+    /// <summary>적 데이터 에셋을 만든다: 적 3종(거북이·코뿔소·오리너구리) + 시험 보스 · 상태 효과 규칙 · 난이도. 나머지 3종은 EnemyRemainingBuilder가 이 클래스의 함수로 만든다. 에디터 전용.
     /// 넣는 값 = 명세서 → 프로토타입 밸런스표 → 둘 다 없으면 '초기값'(시험 보스). 공통 칸(스폰·D17·흩어 두기)은 클래스 기본값이 밸런스표 값이다.
     /// 보통은 없을 때만 만든다(인스펙터에서 바꾼 값을 지킨다). 메뉴 '적 데이터를 밸런스표 값으로 맞추기'는 이미 있는 에셋도 덮어쓰고,
     /// 바뀐 칸을 Console에 '이전 → 이후'로 적는다. YAML을 손으로 고치지 않고 Unity API로 값을 넣는다.</summary>
     static class EnemyTestDataBuilder
     {
-        const string Folder = "Assets/_Aniway/ScriptableObjects/Enemies";
-        const string AttackFolder = Folder + "/Attacks";
+        public const string Folder = "Assets/_Aniway/ScriptableObjects/Enemies";
+        public const string AttackFolder = Folder + "/Attacks";
         const string Title = "적 데이터를 밸런스표 값으로 맞추기";
 
         static bool _overwrite;   // true면 이미 있는 에셋도 덮어쓴다(밸런스표 맞추기 중)
@@ -39,6 +39,7 @@ namespace AniWay
             {
                 BuildStatusRules();
                 BuildAll(pellet, waterDrop);
+                EnemyRemainingBuilder.BuildData(pellet);
                 Debug.Log("[밸런스표] 끝 — 바뀐 칸은 위의 '이전 → 이후' 줄(줄이 없으면 이미 같은 값)");
             }
             finally
@@ -137,7 +138,7 @@ namespace AniWay
                 attacks: new EnemyAttackData[] { discharge }, difficulty, isBoss: true);
 
         // 모든 공격이 같이 가진 칸(이름·속성·피해·시간·쓰는 거리)
-        static void Common(EnemyAttackData a, string name, Element element, int damage, float telegraph, float recovery,
+        public static void Common(EnemyAttackData a, string name, Element element, int damage, float telegraph, float recovery,
             float cooldown, float minRange, float maxRange)
         {
             a.AttackName = name;
@@ -151,7 +152,7 @@ namespace AniWay
         }
 
         // 적 한 종의 몸 수치와 공격 목록. 공통 칸(스폰 무해·움직이기 시작·흩어 두기·약해짐·D17)은 클래스 기본값(밸런스표)
-        static EnemyData Enemy(string fileName, string displayName, Element element, int maxHp, float speed, float stop,
+        public static EnemyData Enemy(string fileName, string displayName, Element element, int maxHp, float speed, float stop,
             float retreat, EnemyAttackData[] attacks, EnemyDifficulty difficulty, bool isBoss = false)
         {
             var data = LoadOrCreate<EnemyData>(Folder, fileName, d =>
@@ -173,7 +174,7 @@ namespace AniWay
 
         // 에셋이 없으면 만들어 setup으로 값을 넣는다. 있으면 그대로 두고(인스펙터 값 유지),
         // 밸런스표 맞추기 중이면 setup으로 덮어쓰고 바뀐 칸만 '이전 → 이후'로 적는다
-        static T LoadOrCreate<T>(string folder, string fileName, System.Action<T> setup) where T : ScriptableObject
+        public static T LoadOrCreate<T>(string folder, string fileName, System.Action<T> setup) where T : ScriptableObject
         {
             string path = $"{folder}/{fileName}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -196,7 +197,7 @@ namespace AniWay
         }
 
         // 클래스에 적어 둔 기본값으로 되돌린다(새 인스턴스의 값을 복사한다). 이름 같은 에셋 정보는 건드리지 않는다
-        static void ResetToDefaults<T>(T asset) where T : ScriptableObject
+        public static void ResetToDefaults<T>(T asset) where T : ScriptableObject
         {
             var fresh = ScriptableObject.CreateInstance<T>();
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), asset);
@@ -204,7 +205,7 @@ namespace AniWay
         }
 
         // 이미 있는 에셋의 빈 칸 하나만 채운다(참조가 끊겼을 때)
-        static void Fill(Object asset, System.Action fill)
+        public static void Fill(Object asset, System.Action fill)
         {
             fill();
             Save(asset);

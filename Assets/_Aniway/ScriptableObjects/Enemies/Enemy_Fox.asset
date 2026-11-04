@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76cccc7d1577848fdb33593217d5f478, type: 3}
+  m_Name: Enemy_Fox
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
+  DisplayName: "\uC5EC\uC6B0"
+  Element: 1
+  MaxHp: 90
+  MoveSpeed: 3.6
+  IsBoss: 0
+  StopDistance: 1.5
+  RetreatDistance: 0
+  SpawnGrace: 0.5
+  MoveStartDelayMin: 0.15
+  MoveStartDelayMax: 0.5
+  FirstCooldownMax: 1.2
+  WeakenRatio: 0.35
+  WeakenStaggerSeconds: 1.5
+  WeakenedAttackSpeed: 0.7
+  Difficulty: {fileID: 11400000, guid: db61d7ac554c34f62bcb7202602b58eb, type: 2}
+  Attacks:
+  - {fileID: 11400000, guid: 6534b0ef6143f4e19a7b28fc88898c0c, type: 2}
+  - {fileID: 11400000, guid: 1a5a69922ae114d89b1aa6183bb2443b, type: 2}

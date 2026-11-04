@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>시험용 프리팹을 만든다: 적 3종 + 시험 보스 · 산탄 한 발 · 물방울 포격의 탄. 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
+    /// <summary>시험용 프리팹을 만든다: 적 + 시험 보스 · 산탄 한 발 · 물방울 포격의 탄. 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다).
     /// 같은 경로에 덮어쓴다(지우고 새로 만들지 않는다) → .meta의 GUID가 그대로라서 데이터·씬의 연결이 끊기지 않는다.
     /// Unity는 덮어쓸 때 오브젝트 이름으로 옛 프리팹의 부분과 짝을 지어 안쪽 연결도 지킨다 → 오브젝트 이름을 바꾸지 않는다.</summary>
     static class EnemyTestPrefabBuilder
@@ -27,6 +27,15 @@ namespace AniWay
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
                 if (asset is Sprite sprite) return sprite;
             throw new System.InvalidOperationException($"그림을 찾지 못했다: {path}");
+        }
+
+        /// <summary>이미 있는 적 프리팹을 찾는다. 없으면 멈춘다.</summary>
+        public static EnemyBrain LoadEnemy(string fileName)
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{fileName}.prefab");
+            var brain = go != null ? go.GetComponent<EnemyBrain>() : null;
+            if (brain == null) throw new System.InvalidOperationException($"적 프리팹이 없다: {fileName}. 먼저 AniWay → 적 시험 씬 만들기를 누른다");
+            return brain;
         }
 
         /// <summary>폴더가 없으면 위에서부터 차례로 만든다.</summary>
