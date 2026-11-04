@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f33247d0360e54b4084c2e737b58d9c2, type: 3}
+  m_Name: Attack_CobraVenomSpit
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.LineAttackData
+  AttackName: "\uB3C5 \uBFDC\uAE30"
+  Damage: 5
+  Element: 6
+  Telegraph: 1
+  Recovery: 0.8
+  Cooldown: 6
+  MaxRange: 5
+  MinRange: 0
+  Length: 6
+  Width: 1.2

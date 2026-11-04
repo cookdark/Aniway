@@ -5,16 +5,16 @@ using UnityEngine.Rendering.Universal;
 
 namespace AniWay
 {
-    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 3종(거북이·코뿔소·오리너구리)과 시험 보스의 데이터·프리팹, 시험 씬 Test_EnemyTypes를 한 번에 만든다.
+    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 6종과 시험 보스의 데이터·프리팹, 시험 씬 Test_EnemyTypes를 한 번에 만든다(씬에 놓는 것은 거북이·코뿔소·오리너구리, 나머지는 F1).
     /// 시험 방: 바닥 24 × 14m + 둘레 벽 + 가운데 기둥 3개 + ㄱ자 벽. 게임 카메라(F10 방 전체 보기)와 Game 창 시험 화면 표시(안내·상태 글자 F8·HP 바와 피해 숫자·거리 지도 F9)도 놓는다.
     /// 다시 눌러도 같은 결과: 씬·프리팹은 같은 경로에 덮어쓰고(.meta의 GUID 유지), 데이터는 없을 때만 만든다(인스펙터에서 바꾼 값 유지).
     /// 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다). 새 씬은 Build Settings에 넣지 않는다(공용 설정 파일을 건드리지 않으려고).</summary>
     static class EnemyTestSceneBuilder
     {
         const string SceneFolder = "Assets/_Aniway/Scenes/Test/Enemies";
-        const string ScenePath = SceneFolder + "/Test_EnemyTypes.unity";
-        const string CirclePath = "Assets/_Aniway/Art/Enemies/Circle.png";
-        const string SquarePath = "Assets/_Aniway/Art/Enemies/Square.png";
+        public const string ScenePath = SceneFolder + "/Test_EnemyTypes.unity";
+        public const string CirclePath = "Assets/_Aniway/Art/Enemies/Circle.png";
+        public const string SquarePath = "Assets/_Aniway/Art/Enemies/Square.png";
         const string Title = "적 시험 씬 만들기";
 
         // 방: 걷는 바닥 24 × 14m(이전 프로토타입 전투 방의 안쪽 크기) + 둘레 벽 두께 1m. 가운데는 (0, 0)
@@ -59,13 +59,14 @@ namespace AniWay
                 };
                 // 시험 보스(초기값): 경직 게이지·자기 속성 면역 확인용. 씬에는 놓지 않고 F1 목록 맨 끝에 둔다(시연 녹화 때 방을 깨끗하게)
                 var boss = EnemyTestPrefabBuilder.BuildEnemy("Enemy_TestBoss", data[3], new Color(1f, 0.35f, 0.25f), 0.8f, circle, square, rules);
+                var remaining = EnemyRemainingBuilder.BuildPrefabs(pellet, circle, square, rules);
 
                 BuildCamera();
                 BuildLight();
                 BuildRoom(square);
                 var grid = BuildNavGrid();
                 BuildTestPlayer(circle);
-                BuildSpawner(new[] { enemies[0], enemies[1], enemies[2], boss });
+                BuildSpawner(new[] { enemies[0], enemies[1], enemies[2], remaining[0], remaining[1], remaining[2], boss });
                 BuildDisplays(grid, rules);
                 Place(enemies[0], new Vector2(8f, 3.5f));
                 Place(enemies[1], new Vector2(8f, -3.5f));
@@ -174,7 +175,12 @@ namespace AniWay
 
         static void BuildSpawner(EnemyBrain[] prefabs)
         {
-            var spawner = new GameObject("EnemySpawner").AddComponent<EnemyTestSpawner>();
+            SetSpawnerList(new GameObject("EnemySpawner").AddComponent<EnemyTestSpawner>(), prefabs);
+        }
+
+        /// <summary>F1이 돌아가며 만들 적 목록을 넣는다.</summary>
+        public static void SetSpawnerList(EnemyTestSpawner spawner, EnemyBrain[] prefabs)
+        {
             var so = new SerializedObject(spawner);
             var list = so.FindProperty("_enemyPrefabs");
             list.arraySize = prefabs.Length;
