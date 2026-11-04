@@ -20,3 +20,9 @@ MonoBehaviour:
   DashBaseDamage: 10
   DashDamageMultiplier: 0.8
   PoisonStacks: 1
+  ShellIdleTime: 2
+  ImpactChargeDistance: 6
+  ImpactRadius: 1.5
+  ImpactDamage: 8
+  ImpactPreviewDuration: 0.2
+  OpeningDamage: 5

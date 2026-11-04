@@ -82,8 +82,7 @@ namespace AniWay
         private void DealDamage(IDamageable target)
         {
             if (target is Object obj && obj == null) return;
-            if (!target.IsAlive || !target.TakeDamage(_shot.Damage)) return;
-            if (_shot.BasicAttack != null) _shot.BasicAttack.NotifyHit(target);
+            if (target.IsAlive) PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, target, _shot.Damage);
         }
 
         private void ShowSplash(Vector2 center)

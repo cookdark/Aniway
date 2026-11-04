@@ -13,5 +13,11 @@ namespace AniWay
         [Min(0)] public int DashBaseDamage = 10;
         [Min(0f)] public float DashDamageMultiplier = 0.8f;
         [Min(1)] public int PoisonStacks = 1;
+        [Min(0.01f)] public float ShellIdleTime = 2f;
+        [Min(0.01f)] public float ImpactChargeDistance = 6f;
+        [Min(0.01f)] public float ImpactRadius = 1.5f;
+        [Min(1)] public int ImpactDamage = 8;
+        [Min(0.01f)] public float ImpactPreviewDuration = 0.2f;
+        [Min(1)] public int OpeningDamage = 5;
     }
 }

@@ -9,10 +9,33 @@ namespace AniWay
         private RhinoChargeSkill _rhino;
         private PlatypusPulseSkill _pulse;
         private PlayerShield _shield;
+        private RhinoImpactTrait _impact;
+        private PlayerTraits _traits;
         private float _hideAt;
-        private void Awake() { _rhino = GetComponent<RhinoChargeSkill>(); _pulse = GetComponent<PlatypusPulseSkill>(); _shield = GetComponent<PlayerShield>(); }
-        private void OnEnable() { _rhino.Slammed += ShowSlam; _pulse.Performed += ShowPulse; Hide(); }
-        private void OnDisable() { if (_rhino != null) _rhino.Slammed -= ShowSlam; if (_pulse != null) _pulse.Performed -= ShowPulse; Hide(); }
+        private void Awake()
+        {
+            _rhino = GetComponent<RhinoChargeSkill>();
+            _pulse = GetComponent<PlatypusPulseSkill>();
+            _shield = GetComponent<PlayerShield>();
+            _impact = GetComponent<RhinoImpactTrait>();
+            _traits = GetComponent<PlayerTraits>();
+        }
+        private void OnEnable()
+        {
+            _rhino.Slammed += ShowSlam;
+            _pulse.Performed += ShowPulse;
+            if (_impact != null) _impact.ImpactTriggered += ShowImpact;
+            Hide();
+        }
+        private void OnDisable()
+        {
+            if (_rhino != null) _rhino.Slammed -= ShowSlam;
+            if (_pulse != null) _pulse.Performed -= ShowPulse;
+            if (_impact != null) _impact.ImpactTriggered -= ShowImpact;
+            Hide();
+        }
+        private void ShowImpact() => Show(_impact.LastImpactPosition, _traits.Data.ImpactRadius,
+            new Color(0.95f, 0.7f, 0.4f), _traits.Data.ImpactPreviewDuration);
         private void ShowSlam() => Show(_rhino.LastSlamPosition, _rhino.LastSlamRadius, new Color(0.85f, 0.65f, 0.35f), _rhino.Data.PreviewDuration);
         private void ShowPulse() => Show(_pulse.LastCenter, _pulse.LastRadius, new Color(1f, 0.9f, 0.2f), _pulse.Data.PreviewDuration);
         private void Show(Vector2 center, float radius, Color color, float duration)

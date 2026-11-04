@@ -27,6 +27,7 @@ namespace AniWay
         public bool IsAlive => Animal != null ? Animal.IsPlayable : Hp > 0;
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public event Action Changed;
+        public event Action HitAccepted;
         public event Action<int> HpDamaged;
 
         private void Awake()
@@ -51,6 +52,8 @@ namespace AniWay
         {
             // 대시·도약·교대 보호 중 하나라도 남아 있으면 피해를 거절합니다.
             if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
+            // 보호막이 전부 흡수해도 피격은 발생했으므로 움츠리기 준비를 다시 시작합니다.
+            HitAccepted?.Invoke();
             PlayerAnimalState hitAnimal = Animal;
             float multiplier = _actionProtection != null ? _actionProtection.DamageTakenMultiplier : 1f;
             int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));

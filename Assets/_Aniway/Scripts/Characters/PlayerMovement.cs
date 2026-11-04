@@ -17,11 +17,27 @@ namespace AniWay
         private float _motionSpeed;
         private float _remainingTime;
         private bool _motionInvulnerable;
+        private Vector2 _stepOrigin;
+        private Vector2 _stepDirection;
+        private float _stepDistance;
 
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public bool IsPerformingAction => _motionOwner != null;
         public bool IsInvulnerable => IsPerformingAction && _motionInvulnerable;
         public float RemainingMotionDistance => Mathf.Max(0f, _remainingTime) * _motionSpeed;
+        // 벽에 막힌 거리나 입력 없이 밀려난 거리는 이동 습성에 더하지 않습니다.
+        public float PendingControlledDistance
+        {
+            get
+            {
+                if (_stepDistance <= 0f) return 0f;
+                Vector2 traveled = Position - _stepOrigin;
+                return Vector2.Dot(traveled, _stepDirection) > 0.00001f
+                    ? Mathf.Min(traveled.magnitude, _stepDistance)
+                    : 0f;
+            }
+        }
+        public event Action<float> ControlledDistanceTraveled;
         public event Action<MonoBehaviour> MotionStarted;
         public event Action<MonoBehaviour> MotionEnded;
         public event Action<MonoBehaviour> MotionCompleted;
@@ -88,12 +104,14 @@ namespace AniWay
 
         public void CancelCurrentMotion()
         {
+            SampleControlledMovement();
             if (IsPerformingAction) EndMotion(false);
             else if (_body != null) _body.linearVelocity = Vector2.zero;
         }
 
         private void FixedUpdate()
         {
+            SampleControlledMovement();
             if (IsPerformingAction)
             {
                 if (!_motionOwner.isActiveAndEnabled || !_input.isActiveAndEnabled)
@@ -110,14 +128,29 @@ namespace AniWay
                 {
                     // 마지막 물리 갱신이 짧아도 지정한 거리보다 멀리 가지 않게 합니다.
                     float step = Mathf.Min(Time.fixedDeltaTime, _remainingTime);
-                    _body.linearVelocity = _motionDirection * _motionSpeed * (step / Time.fixedDeltaTime);
+                    ApplyControlledVelocity(_motionDirection * _motionSpeed * (step / Time.fixedDeltaTime));
                     _remainingTime -= step;
                     return;
                 }
             }
 
             Vector2 direction = _input.isActiveAndEnabled ? _input.MoveInput : Vector2.zero;
-            _body.linearVelocity = direction * _stats.CalculateMoveSpeed(_movementData.MoveSpeed);
+            ApplyControlledVelocity(direction * _stats.CalculateMoveSpeed(_movementData.MoveSpeed));
+        }
+
+        private void ApplyControlledVelocity(Vector2 velocity)
+        {
+            _stepOrigin = Position;
+            _stepDirection = velocity.normalized;
+            _stepDistance = velocity.magnitude * Time.fixedDeltaTime;
+            _body.linearVelocity = velocity;
+        }
+
+        internal void SampleControlledMovement()
+        {
+            float distance = PendingControlledDistance;
+            _stepDistance = 0f;
+            if (distance > 0f) ControlledDistanceTraveled?.Invoke(distance);
         }
 
         private void EndMotion(bool completed)
@@ -137,6 +170,7 @@ namespace AniWay
 
         private void OnDisable()
         {
+            _stepDistance = 0f;
             EndMotion(false);
         }
     }
