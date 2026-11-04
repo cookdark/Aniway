@@ -73,14 +73,14 @@ namespace AniWay
                     _wetUntil = Mathf.Max(_wetUntil, now + wet);
                     return Applied(request, $"{wet:0.##}초 · 걷기 ×{_rules.WetMoveMultiplier}");
                 case StatusEffect.Root:
-                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.RootGauge * weak);
+                    if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.RootGauge * weak)));
                     return Root(request, now);
                 case StatusEffect.Knockback:
-                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.KnockbackGauge * weak);
+                    if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.KnockbackGauge * weak)));
                     if (_brain.IsSuperArmor) return Report(request, "안 밀림(돌진·도약 중 — D14)", false);
                     return Push(request, _rules.KnockbackDistance * weak);
                 case StatusEffect.Paralyze:
-                    if (_brain.Data.IsBoss) return AddGauge(request, _rules.ParalyzeGauge * weak);
+                    if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.ParalyzeGauge * weak)));
                     if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
                     float para = Seconds(request, _rules.ParalyzeSeconds);
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다

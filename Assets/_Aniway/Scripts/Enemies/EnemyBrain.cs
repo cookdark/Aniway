@@ -8,7 +8,7 @@ namespace AniWay
     /// 맞기만 해서는 예고·공격이 끊기지 않는다. 끊는 것은 마비와 약해지는 순간의 비틀거림(D17, 보스는 경직) — 모두 Stun을 부른다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
     /// 따라가기 계산은 EnemyChase(벽이 가리면 거리 지도를 따라 돌아간다). 벽이 가리면 공격도 시작하지 않는다.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public class EnemyBrain : MonoBehaviour, IPullReceiver
+    public class EnemyBrain : MonoBehaviour, IPullReceiver, ICombatState
     {
         public enum State { Spawn, Chase, Telegraph, Attack, Recover, Stunned, Dead }
         /// <summary>멈춘(Stunned) 이유: 마비 · 약해짐 비틀거림(D17) · 보스 경직 · 돌진 벽 박힘.</summary>
@@ -21,7 +21,6 @@ namespace AniWay
         [SerializeField] LayerMask _wallLayers;               // 벽 층 (투사체가 사라지는 곳)
         /// <summary>살아 있는 적 전부 (개발자 모드·웨이브 판정용). FindObjectsOfType을 매번 부르지 않으려고 직접 관리한다.</summary>
         public static readonly List<EnemyBrain> All = new List<EnemyBrain>();
-
         Rigidbody2D _rb;
         Collider2D _body;
         EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
@@ -37,9 +36,10 @@ namespace AniWay
         EnemyAttackData _currentAttack;   // 지금 하는 공격(돌진·도약 중엔 넉백을 받지 않는다 — D14)
         Collider2D _passingBody;      // 돌진 중 잠깐 통과하는 몸 (끝나면 되돌린다)
         readonly List<int> _usable = new List<int>();
-
         public EnemyData Data => _data;
         public State Current { get; private set; }
+        public bool IsBoss => _data != null && _data.IsBoss;
+        public bool IsTelegraphing => Current == State.Telegraph;
         /// <summary>마지막 멈춤의 이유. 여러 정지가 겹치면 가장 늦게 끝나는 쪽.</summary>
         public StunReason LastStunReason { get; private set; }
         /// <summary>예고·공격 중인 공격의 이름(없으면 빈 글자).</summary>

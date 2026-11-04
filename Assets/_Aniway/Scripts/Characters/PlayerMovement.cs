@@ -21,6 +21,7 @@ namespace AniWay
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public bool IsPerformingAction => _motionOwner != null;
         public bool IsInvulnerable => IsPerformingAction && _motionInvulnerable;
+        public float RemainingMotionDistance => Mathf.Max(0f, _remainingTime) * _motionSpeed;
         public event Action<MonoBehaviour> MotionStarted;
         public event Action<MonoBehaviour> MotionEnded;
         public event Action<MonoBehaviour> MotionCompleted;
@@ -63,6 +64,23 @@ namespace AniWay
             return true;
         }
 
+        // 준비 중에도 같은 이동 소유자를 사용해 몸체를 제자리에 고정합니다.
+        public bool TryStartStationaryAction(MonoBehaviour owner, float duration)
+        {
+            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || IsPerformingAction ||
+                owner == null || !owner.isActiveAndEnabled || duration <= 0f) return false;
+            _motionOwner = owner; _motionDirection = Vector2.zero; _motionSpeed = 0f;
+            _remainingTime = duration; _motionInvulnerable = false; _body.linearVelocity = Vector2.zero;
+            MotionStarted?.Invoke(owner); return true;
+        }
+
+        // 벽 앞에서 끝내야 할 때도 속도는 이 컴포넌트 한 곳에서 적용합니다.
+        public void LimitRemainingDistance(MonoBehaviour owner, float distance)
+        {
+            if (IsMotionOwnedBy(owner) && _motionSpeed > 0f)
+                _remainingTime = Mathf.Min(_remainingTime, Mathf.Max(0f, distance) / _motionSpeed);
+        }
+
         public void CancelMotion(MonoBehaviour owner)
         {
             if (IsMotionOwnedBy(owner)) EndMotion(false);
@@ -84,7 +102,9 @@ namespace AniWay
                 }
                 else if (_remainingTime <= 0.000001f)
                 {
+                    bool stationary = _motionSpeed <= 0f;
                     EndMotion(true);
+                    if (stationary) return;
                 }
                 else
                 {

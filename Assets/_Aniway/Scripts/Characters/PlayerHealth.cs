@@ -17,6 +17,8 @@ namespace AniWay
         private Rigidbody2D _body;
         private PlayerPartyController _party;
         private PlayerInvulnerability _protection;
+        private PlayerShield _shield;
+        private PlayerActionProtection _actionProtection;
         private PlayerAnimalState Animal => _party != null && _party.IsReady ? _party.CurrentState : null;
 
         public int Hp => Animal != null ? Animal.Hp : (_party != null && _party.IsReady ? 0 : _currentHp);
@@ -25,6 +27,7 @@ namespace AniWay
         public bool IsAlive => Animal != null ? Animal.IsPlayable : Hp > 0;
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         public event Action Changed;
+        public event Action<int> HpDamaged;
 
         private void Awake()
         {
@@ -33,6 +36,8 @@ namespace AniWay
             _body = GetComponent<Rigidbody2D>();
             _party = GetComponent<PlayerPartyController>();
             _protection = GetComponent<PlayerInvulnerability>();
+            _shield = GetComponent<PlayerShield>();
+            _actionProtection = GetComponent<PlayerActionProtection>();
             if (_healthData == null)
             {
                 Debug.LogError("PlayerHealth: HP 기본 데이터 에셋을 연결해 주세요.", this);
@@ -47,8 +52,15 @@ namespace AniWay
             // 대시·도약·교대 보호 중 하나라도 남아 있으면 피해를 거절합니다.
             if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
             PlayerAnimalState hitAnimal = Animal;
-            if (hitAnimal != null) hitAnimal.LoseHp(info.Amount);
-            else _currentHp = Mathf.Max(0, _currentHp - info.Amount);
+            float multiplier = _actionProtection != null ? _actionProtection.DamageTakenMultiplier : 1f;
+            int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));
+            if (_shield != null) amount = _shield.Absorb(amount);
+            int before = hitAnimal != null ? hitAnimal.Hp : _currentHp;
+            if (hitAnimal != null) hitAnimal.LoseHp(amount);
+            else _currentHp = Mathf.Max(0, _currentHp - amount);
+            int lost = before - (hitAnimal != null ? hitAnimal.Hp : _currentHp);
+            // 정화 담당은 Changed가 아닌 이 알림으로 실제 HP 감소만 확인할 수 있습니다.
+            if (lost > 0) HpDamaged?.Invoke(lost);
             if (!IsAlive)
             {
                 if (_party != null && _party.IsReady) _party.HandleDefeat();

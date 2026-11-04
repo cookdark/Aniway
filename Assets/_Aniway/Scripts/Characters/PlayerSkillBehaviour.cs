@@ -6,6 +6,9 @@ namespace AniWay
     public abstract class PlayerSkillBehaviour : MonoBehaviour
     {
         public virtual bool IsBusy => false;
+        public virtual bool AllowsDashCancel => false;
+        public virtual void CancelForDash() { }
+        public virtual bool TryHandleReinput() => false;
         public abstract string SkillId { get; }
         public abstract float Cooldown { get; }
         public abstract float SatietyCost { get; }
