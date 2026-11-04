@@ -5,6 +5,7 @@ using static AniWay.EnemyTestDataBuilder;
 
 namespace AniWay
 {
+    /// <summary>메뉴 AniWay → 적 3종 더 만들기. 여우·큰길달리기새·코브라의 데이터와 프리팹을 만들고 시험 씬 Test_EnemyTypes의 F1 목록에 넣는다. 에디터 전용.
     /// 공격 종류는 이미 있는 것만 쓴다(근접 부채꼴·도약·돌진·투사체·직선). 값은 팀이 확정한 값이고, 거기에 없는 칸만 '초기값'이다(BALANCE.md 1-1장).
     /// 이미 있는 적의 프리팹·데이터와 플레이어 담당 씬은 건드리지 않는다.
     /// 다시 눌러도 같은 결과: 데이터는 없을 때만 만들고(인스펙터에서 바꾼 값 유지), 프리팹은 같은 경로에 덮어쓴다(.meta의 GUID 유지).</summary>
