@@ -86,11 +86,7 @@ namespace AniWay
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                if (target.TakeDamage(info))
-                {
-                    hit = true;
-                    if (context != null) context.NotifyHit(target);
-                }
+                if (PlayerBasicAttackContext.ApplyDamage(context, target, info)) hit = true;
             }
             LastAttackHit = hit;
             // 한 공격이 여러 적을 맞혀도 한 번만 누적합니다. 강화 공격은 적중해야 소모합니다.

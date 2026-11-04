@@ -46,8 +46,7 @@ namespace AniWay
             }
             if (nearest != null)
             {
-                bool accepted = victim != null && victim.TakeDamage(_shot.Damage);
-                if (accepted && _shot.BasicAttack != null) _shot.BasicAttack.NotifyHit(victim);
+                bool accepted = victim != null && PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, victim, _shot.Damage);
                 // 기본 공격 습성과 독니 사격의 중독을 구분해 한 번씩만 처리합니다.
                 if (accepted && victim.IsAlive && _shot.PoisonStacks > 0)
                 {

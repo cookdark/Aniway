@@ -17,6 +17,7 @@ namespace AniWay
         private float _nextDashTime;
         private PlayerPartyController _party;
         private PlayerTraits _traits;
+        private PlayerSkillController _skills;
 
         public PlayerDashData Data => _dashData;
         public bool IsDashing => _movement != null && _movement.IsMotionOwnedBy(this);
@@ -33,6 +34,7 @@ namespace AniWay
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
             _traits = GetComponent<PlayerTraits>();
+            _skills = GetComponent<PlayerSkillController>();
             if (_dashData == null)
             {
                 Debug.LogError("PlayerDash: 대시 데이터 에셋을 연결해 주세요.", this);
@@ -70,6 +72,9 @@ namespace AniWay
             float traitBonus = _traits != null && _traits.HasTrait(PlayerTraitKind.WindStep) ? _traits.Data.DashDistanceIncrease : 0f;
             float distance = _stats.CalculateDashDistance(_dashData.Distance * (1f + traitBonus));
             float cooldown = _stats.CalculateDashCooldown(_dashData.Cooldown);
+            if (distance <= 0f || _dashData.Duration <= 0f || direction.sqrMagnitude < 0.000001f) return false;
+            // 대지 돌진처럼 허용한 스킬만 취소합니다. 대시 대기 중에는 위에서 거절합니다.
+            if (_movement.IsPerformingAction && (_skills == null || !_skills.TryCancelForDash())) return false;
             if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true)) return false;
 
             LastDashDirection = direction.normalized;

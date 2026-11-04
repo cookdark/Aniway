@@ -508,6 +508,8 @@ GameObject:
   - component: {fileID: 6634568453549558706}
   - component: {fileID: 7606431234160259528}
   - component: {fileID: 7031034233624776697}
+  - component: {fileID: 8101450093780618110}
+  - component: {fileID: 8101450093780618111}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -1813,3 +1815,30 @@ Transform:
   - {fileID: 2197411876754563657}
   m_Father: {fileID: 5453187165586734769}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8101450093780618110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbcb948a611b499589594e5db8d37e63, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.TurtleShellTrait
+--- !u!114 &8101450093780618111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06326e756fae442881286829380569e1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.RhinoImpactTrait
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 128

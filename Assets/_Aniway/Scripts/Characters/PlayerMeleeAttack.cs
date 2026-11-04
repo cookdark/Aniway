@@ -61,7 +61,7 @@ namespace AniWay
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                if (target.TakeDamage(info) && context != null) context.NotifyHit(target);
+                PlayerBasicAttackContext.ApplyDamage(context, target, info);
             }
 
             // 기본 공격 자체는 상태 효과를 만들지 않고, 명시된 습성만 별도로 적용합니다.

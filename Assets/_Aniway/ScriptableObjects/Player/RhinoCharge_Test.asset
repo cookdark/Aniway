@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 946429c9090c4cb6922332295e6ce8a3, type: 3}
+  m_Name: RhinoCharge_Test
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.RhinoChargeData
+  SatietyCost: 20
+  Cooldown: 9
+  PreparationDuration: 0.3
+  Distance: 7
+  Speed: 12
+  BaseDamage: 10
+  PathMultiplier: 1
+  SlamMultiplier: 3
+  SlamRadius: 2.5
+  WallDamageMultiplier: 1.5
+  WallRadiusBonus: 1
+  DamageTakenMultiplier: 0.5
+  PreviewDuration: 0.2

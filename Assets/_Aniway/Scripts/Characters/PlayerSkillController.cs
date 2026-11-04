@@ -56,6 +56,7 @@ namespace AniWay
         // 이후 Q 선택이나 동물 교대가 이 연결을 바꿔도 기존 스킬의 대기는 유지합니다.
         public bool SelectSkill(PlayerSkillBehaviour skill)
         {
+            if (IsBusy) return false;
             if (skill != null && (skill.gameObject != gameObject || string.IsNullOrEmpty(skill.SkillId))) return false;
             _skillBehaviour = skill;
             return true;
@@ -64,6 +65,13 @@ namespace AniWay
         public bool TryUseSelectedSkill()
         {
             PlayerSkillBehaviour skill = _skillBehaviour;
+            // 진행 중 재입력은 새 사용이 아니므로 비용과 대기를 추가하지 않습니다.
+            if (IsBusy)
+            {
+                if (!isActiveAndEnabled || !_input.isActiveAndEnabled ||
+                    (_party != null && (_party.SwappedThisFrame || _party.IsGameOver))) return false;
+                return skill.TryHandleReinput();
+            }
             if ((_party != null && (_party.SwappedThisFrame || _party.IsSkillLocked || _party.IsGameOver)) ||
                 !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_aim.HasAimTarget || _movement.IsPerformingAction || !_satiety.isActiveAndEnabled ||
@@ -90,6 +98,13 @@ namespace AniWay
             _nextUseTimes[skill.SkillId] = Time.time + cooldown;
             SkillUsed?.Invoke(skill);
             return true;
+        }
+
+        public bool TryCancelForDash()
+        {
+            if (_skillBehaviour == null || !IsBusy || !_skillBehaviour.AllowsDashCancel) return false;
+            _skillBehaviour.CancelForDash();
+            return !IsBusy && !_movement.IsPerformingAction;
         }
 
         private void OnDisable()
