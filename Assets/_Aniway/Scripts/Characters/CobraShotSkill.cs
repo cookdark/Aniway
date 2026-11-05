@@ -57,7 +57,7 @@ namespace AniWay
         private void LateUpdate()
         {
             if (!_preparing) return;
-            if (!_input.isActiveAndEnabled || (_health != null && !_health.IsAlive)) { CancelPreparation(); return; }
+            if (!_input.isActiveAndEnabled || _input.GameplayBlocked || (_health != null && !_health.IsAlive)) { CancelPreparation(); return; }
             if (Time.time < _fireAt) return;
             _preparing = false;
             if (_pool.Fire(_pending, _movement.Position, _direction)) Fired?.Invoke();

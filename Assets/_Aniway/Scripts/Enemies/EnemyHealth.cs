@@ -94,6 +94,7 @@ namespace AniWay
             AfterHpChange(new EnemyDamageReport
             {
                 Amount = amount,
+                AttackName = info.AttackName,
                 Type = guarded ? EnemyDamageReport.Kind.Guarded : EnemyDamageReport.Kind.Direct,
             });
             return true;

@@ -1208,6 +1208,8 @@ GameObject:
   - component: {fileID: 8717234015233192702}
   - component: {fileID: 8717234015233192703}
   - component: {fileID: 8717234015233192704}
+  - component: {fileID: 8861312067180812000}
+  - component: {fileID: 8861312067180812001}
   m_Layer: 6
   m_Name: PlayerRemainingBasics_Test
   m_TagString: Player
@@ -2453,3 +2455,28 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &8861312067180812000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6636734402565287661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d3262b175a44fa88b1b5ca289b918e7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerBlessings
+  _data: {fileID: 11400000, guid: e3a7aa841bba40398849081d2726145d, type: 2}
+--- !u!114 &8861312067180812001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6636734402565287661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b60641352ce74581be0394c81ee3f7be, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerFarewellController

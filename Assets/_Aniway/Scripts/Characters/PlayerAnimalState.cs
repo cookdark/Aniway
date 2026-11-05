@@ -44,9 +44,22 @@ namespace AniWay
             if (amount > 0f) Satiety = Mathf.Min(MaximumSatiety, Satiety + amount);
         }
 
+        internal void RecoverAfterStage()
+        {
+            if (Status == PlayerAnimalStatus.Consumed || Status == PlayerAnimalStatus.Returned) return;
+            Status = PlayerAnimalStatus.Available;
+            Hp = MaxHp;
+        }
+
+        internal void SurviveWithHp(int hp)
+        {
+            if (IsPlayable) Hp = Mathf.Clamp(hp, 1, MaxHp);
+        }
+
         public bool MarkRemoved(PlayerAnimalStatus status)
         {
-            if (status != PlayerAnimalStatus.Consumed && status != PlayerAnimalStatus.Returned) return false;
+            if (Status == PlayerAnimalStatus.Consumed || Status == PlayerAnimalStatus.Returned ||
+                (status != PlayerAnimalStatus.Consumed && status != PlayerAnimalStatus.Returned)) return false;
             Status = status;
             return true;
         }

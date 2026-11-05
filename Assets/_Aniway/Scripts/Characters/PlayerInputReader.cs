@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +10,10 @@ namespace AniWay
     {
         [SerializeField] private InputActionAsset _inputActions;
 
+        private readonly HashSet<MonoBehaviour> _gameplayBlockers = new HashSet<MonoBehaviour>();
+        public bool GameplayBlocked => _gameplayBlockers.Count > 0;
+        private readonly Dictionary<MonoBehaviour, Rect> _pointerBlockAreas = new Dictionary<MonoBehaviour, Rect>();
+        private bool _pointerCaptured;
         private InputActionAsset _runtimeActions;
         private InputAction _moveAction;
         private InputAction _aimAction;
@@ -77,8 +82,49 @@ namespace AniWay
             return true;
         }
 
+        public void SetGameplayBlocked(MonoBehaviour owner, bool blocked)
+        {
+            if (owner == null) return;
+            if (blocked) _gameplayBlockers.Add(owner);
+            else _gameplayBlockers.Remove(owner);
+            if (GameplayBlocked) ClearInput();
+        }
+
+        // 영역 좌표는 화면 왼쪽 위가 원점입니다.
+        public void SetPointerBlockArea(MonoBehaviour owner, Rect area)
+        {
+            if (owner != null) _pointerBlockAreas[owner] = area;
+        }
+
+        public void RemovePointerBlockArea(MonoBehaviour owner)
+        {
+            if (owner != null) _pointerBlockAreas.Remove(owner);
+        }
+
+        private void FilterPointerInput()
+        {
+            Vector2 point = new Vector2(AimScreenPosition.x, Screen.height - AimScreenPosition.y);
+            bool overUi = false;
+            foreach (Rect area in _pointerBlockAreas.Values)
+                if (area.Contains(point)) { overUi = true; break; }
+
+            bool buttonHeld = _attackAction.IsPressed() || _skillAction.IsPressed();
+            if (!buttonHeld) _pointerCaptured = false;
+            else if (overUi) _pointerCaptured = true;
+            // UI에서 누른 버튼을 계속 누른 채 밖으로 끌어도 공격하지 않습니다.
+            if (!overUi && !_pointerCaptured) return;
+            AttackPressedThisFrame = false;
+            AttackHeld = false;
+            SkillPressedThisFrame = false;
+        }
+
         private void Update()
         {
+            if (GameplayBlocked)
+            {
+                ClearInput();
+                return;
+            }
             MoveInput = Vector2.ClampMagnitude(_moveAction.ReadValue<Vector2>(), 1f);
             AimScreenPosition = _aimAction.ReadValue<Vector2>();
             HasAimInput = _aimAction.activeControl != null;
@@ -89,6 +135,7 @@ namespace AniWay
             SkillPressedThisFrame = _skillAction.WasPressedThisFrame();
             PurifyHeld = _purifyAction != null && _purifyAction.IsPressed();
             EatFoodPressedThisFrame = _eatFoodAction != null && _eatFoodAction.WasPressedThisFrame();
+            FilterPointerInput();
             SwapSlotRequested = -1;
             // 여러 번호를 같은 프레임에 누르면 낮은 번호 하나만 요청합니다.
             for (int i = 0; i < _swapActions.Length; i++)
@@ -110,12 +157,18 @@ namespace AniWay
 
         private void OnDisable()
         {
+            _pointerCaptured = false;
             if (_runtimeActions != null)
             {
                 _runtimeActions.Disable();
             }
 
-            // 입력 컴포넌트만 꺼도 이전 이동값이 남지 않게 합니다.
+            ClearInput();
+        }
+
+        private void ClearInput()
+        {
+            // 입력을 잠그거나 꺼도 이전 이동값이 남지 않게 합니다.
             MoveInput = Vector2.zero;
             AimScreenPosition = Vector2.zero;
             HasAimInput = false;
