@@ -1,0 +1,38 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class PlayerFoodPickup : MonoBehaviour
+    {
+        private SpriteRenderer _sprite;
+        private float _availableAt;
+
+        private void Awake() => _sprite = GetComponent<SpriteRenderer>();
+
+        public void Place(Vector2 position, bool purified, PlayerFoodData data)
+        {
+            transform.position = position;
+            // 고기는 네모, 열매는 마름모로 표시합니다.
+            transform.rotation = Quaternion.Euler(0f, 0f, purified ? 45f : 0f);
+            _sprite.color = purified ? data.BerryColor : data.MeatColor;
+            _availableAt = Time.time + data.PickupDelay;
+        }
+
+        public bool MoveAndCheckArrival(Vector2 playerPosition, PlayerFoodData data)
+        {
+            if (Time.time < _availableAt) return false;
+
+            Vector2 position = transform.position;
+            float distanceSquared = (playerPosition - position).sqrMagnitude;
+            float pickupRadiusSquared = data.PickupRadius * data.PickupRadius;
+            if (distanceSquared <= pickupRadiusSquared) return true;
+            if (distanceSquared > data.MagnetRadius * data.MagnetRadius) return false;
+
+            // 범위 안에서는 지금 플레이어 위치로 이동합니다.
+            position = Vector2.MoveTowards(position, playerPosition, data.MagnetSpeed * Time.deltaTime);
+            transform.position = position;
+            return (playerPosition - position).sqrMagnitude <= pickupRadiusSquared;
+        }
+    }
+}

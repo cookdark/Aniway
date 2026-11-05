@@ -119,6 +119,7 @@ namespace AniWay
             if (CanWalk()) v = ChaseVelocity();
             else if (Current == State.Attack) v = AttackVelocity;   // 돌진은 도중에 속박이 걸려도 끝까지 간다
             if (_pull.TryGetVelocity(out Vector2 pulled)) v = pulled;
+            else if (_health != null) v *= _health.PurificationSpeed;
             RigidbodyUtil.SetVelocity(_rb, v);
         }
 
