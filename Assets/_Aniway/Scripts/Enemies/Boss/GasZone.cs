@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>가스 장판: 정한 시간 동안 남아서, 위에 있는 대상에게 중독을 건다. 중독을 못 받는 대상에게는 대체 피해를 준다.
+    /// 받을 수 있는지는 IStatusReceiver가 있는지로 본다 → 플레이어가 중독을 받게 되면 코드를 안 고쳐도 중독이 걸린다.</summary>
+    public class GasZone : MonoBehaviour
+    {
+        static readonly List<IDamageable> _hits = new List<IDamageable>();
+
+        BossGasPattern _pattern;
+        LayerMask _targetLayers;
+        GameObject _source;
+        float _until, _nextPoison, _nextFallback;
+        bool _running;
+
+        public void Play(BossGasPattern pattern, LayerMask targetLayers, GameObject source)
+        {
+            _pattern = pattern;
+            _targetLayers = targetLayers;
+            _source = source;
+            _until = Time.time + pattern.ZoneSeconds;
+            _running = true;
+            transform.localScale = Vector3.one * (pattern.ZoneRadius * 2f);   // 그림은 지름 1m 기준
+        }
+
+        void Update()
+        {
+            if (!_running) return;
+            if (Time.time >= _until)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            HitScan.Circle(transform.position, _pattern.ZoneRadius, _targetLayers, _hits);
+            foreach (IDamageable target in _hits) Touch(target);
+        }
+
+        void Touch(IDamageable target)
+        {
+            var receiver = target is Component component ? component.GetComponentInParent<IStatusReceiver>() : null;
+            if (receiver != null)
+            {
+                if (Time.time < _nextPoison) return;
+                _nextPoison = Time.time + _pattern.PoisonInterval;
+                receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Poison, PoisonStacks = _pattern.PoisonStacks, Source = _source });
+                return;
+            }
+            if (Time.time < _nextFallback) return;
+            _nextFallback = Time.time + _pattern.FallbackInterval;
+            target.TakeDamage(new DamageInfo { Amount = _pattern.FallbackDamage, Element = Element.Poison, AttackName = _pattern.PatternName, Source = _source });
+        }
+    }
+}

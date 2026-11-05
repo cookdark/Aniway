@@ -90,3 +90,65 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 8. **벽 위치:** 벽은 1m 칸 경계에 맞춰 놓는다(타일맵 Grid 칸 크기 1, NavGrid 범위도 칸 경계에 맞춤). 벽이 칸에 0.05m보다 더 걸치면 그 칸은 막힌 칸이 되고, 폭 1.5m 통로처럼 칸에 안 맞으면 지나갈 칸이 없어질 수 있다.
 
 플레이어는 루트에 Player 태그가 있는 몸체로 알아본다. 처치와 정화 모두 '처리'로 센다.
+
+## 7. 맵 담당: 보스 방 붙이기
+보스 코드는 문을 모른다. 알림만 보내고, 문을 잠그고 여는 것은 맵 담당이 그 알림을 받아서 한다. 돌아가는 모습은 `Scenes/Test/Enemies/Test_ResearcherBoss`의 `BossRoom` 오브젝트로 볼 수 있다.
+
+1. **컴포넌트:** 방 오브젝트(Scale 1)에 `BossRoom`을 붙인다. `BoxCollider2D`가 같이 붙는다. 층은 Default로 둔다.
+2. **들어온 것을 아는 상자:** `BoxCollider2D`의 Offset·Size로 방 바닥을 덮되 **문턱보다 1m 안쪽까지만** 덮는다(6장 2번과 같은 이유). 플레이하면 저절로 트리거가 된다.
+3. **자리 놓기:** 방 아래에 빈 자식을 만들어 아래 칸에 넣는다. 묶음 아래에 자리마다 빈 자식을 하나씩 둔다. 방을 고르면 Scene 창에 색 원으로 보인다.
+
+| 칸 | 개수 | 놓는 곳 | 색 |
+|---|---|---|---|
+| Boss Start | 1 | 보스가 나오는 자리. 문에서 먼 쪽(시험 방은 오른쪽 1/3) | — |
+| Device Spot Root | 2 | 탄막 장치 자리. 벽에서 떨어진 바닥 | 빨강 |
+| Pillar Spot Root | 3 | 기둥 자리. **하나는 장치 자리 옆에** 놓는다(정화하는 동안 탄을 피하게 하려는 것이다) | 보라 |
+| Drone Spot Root | 4 | 드론이 나오는 자리. 벽에서 1m 이상 떨어진 바닥 | 노랑 |
+
+4. **보스 프리팹:** Boss Prefab 칸에 `Prefabs/Enemies/Enemy_Researcher`를 넣는다.
+5. **방마다 `NavGrid`:** 1장 2번과 같다. 벽 콜라이더와 벽 위치는 6장 7·8번과 같다.
+6. **보스 방은 보스가 다닐 길을 3m 이상으로.** 보스는 몸 반지름 0.5의 큼 등급이라 벽에서 2칸 떨어진 칸만 다닌다. 그보다 좁으면 그 길로는 플레이어를 따라오지 못한다.
+7. **받을 이벤트:** Inspector의 칸에 연결하거나, 코드에서 `AddListener`로 받는다.
+
+| 이벤트 | 언제 | 할 일 |
+|---|---|---|
+| `OnBossStarted` | 보스가 나오는 순간. 플레이어가 상자에 처음 들어올 때 | 문 잠그기, 음악 |
+| `OnBossWeakened` | 35% 전환이 끝나 기둥이 나온 순간 | 연출 |
+| `OnBossStunned` | 기둥 3개를 끝내 영구 기절한 순간 | 연출 |
+| `OnBossKilled` | 처치. 한 번만 | 문 열기, 보상(8장) |
+| `OnBossPurified` | 본체 정화 완료. 한 번만. 처치와 둘 중 하나만 온다 | 문 열기, 보상(8장) |
+| `OnMinionKilled` | 드론을 잡을 때마다. 보스가 기절·처치되어 사라지는 드론은 알리지 않는다 | 필요하면 연출 |
+
+## 8. 시스템 담당: 보스 보상
+- **처치와 정화는 다른 알림이다:** `BossRoom.OnBossKilled`, `BossRoom.OnBossPurified`. 씨앗 +1은 정화 완료 알림에서 준다. 적 코드는 씨앗을 모른다.
+- **음식:** 지금은 잡몹과 같은 길(`EnemyHealth.Resolved` → `PlayerFoodPouch`)로 처치·정화 모두 보스가 있던 자리에 1개(시험값)가 떨어지고, 플레이어가 2m 안으로 오면 끌려와 주머니에 들어간다. 시스템 담당이 보스 보상을 따로 만들면 이 1개를 끈다. `Enemy_Researcher` 에셋의 Drops Food를 끄면 된다.
+- **시스템 담당과 정할 것: 보스전 뒤 음식을 주울 시간(SFR-026 미정).** 적 코드는 이 시간을 정하지 않는다. 떨어진 음식은 씬이 내려갈 때 같이 없어지므로, 처치·정화 알림 뒤 바로 다음 단계로 넘어가면 줍지 못한다. 보상 흐름을 만들 때 같이 정한다.
+- **드론 음식:** `Enemy_Drone` 에셋의 Drops Food로 켜고 끈다. 지금은 켜져 있다.
+
+## 9. UI 담당: 보스 HP 바에 쓸 값
+`BossRoom.Boss`로 보스를 얻는다. `OnBossStarted` 전과 보스가 사라진 뒤에는 비어 있다. 모두 읽기 전용이다.
+
+| 값 | 내용 |
+|---|---|
+| `Boss.Health.Hp` · `Boss.Health.MaxHp` | 지금 HP와 최대 HP |
+| `Boss.Data.WeakenRatio` | 35% 지점(0.35) |
+| `Boss.IsWeakened` · `Boss.IsEnraged` | 전환했나, 격앙 중인가 |
+| `Boss.IsPermanentlyStunned` | 영구 기절 중인가 |
+| `Boss.PillarCount` · `Boss.PillarProgress(i)` | 기둥 수(전환 전 0, 뒤 3)와 기둥 진행도(0~1) |
+| `Boss.Current` | 지금 상태(등장·이동·예고·공격·회복·경직·전환·기절·쓰러짐) |
+| `Boss.Health.DamageReported` | HP가 줄 때마다 오는 알림(잡몹과 같다) |
+| `Boss.GetComponent<BossPurifyChannel>().IsChanneling` · `.Progress` | 기둥·본체를 정화하는 중인가, 지금 대상의 진행도(0~1). 정화 진행 막대(SFR-032)에 쓴다 |
+
+임시 표시 `Dev/BossTestDisplay`가 이 값들만 읽어서 그린다. 진짜 HP 바를 만들 때 예시로 보면 된다.
+
+**진짜 정화 진행 막대는 UI 담당 몫이다(SFR-032).** 잡몹 정화 막대(`PlayerPurificationDisplay`)는 잡몹만 그리고, 시험 표시에는 '본체 정화 nn%' 글자 한 줄만 있다. 위 표의 `IsChanneling`·`Progress`로 만들면 된다.
+
+## 10. 플레이어 담당: 보스전의 E키
+- **지금 방식:** `PlayerPurification`은 잡몹(`EnemyBrain.All`)만 보고 시간도 1.2초 고정이라 기둥(5초·감소)을 넣을 수 없다. 그래서 플레이어 파일은 고치지 않고 적 쪽 `BossPurifyChannel`이 공개된 값만 읽는다.
+- **읽는 값:** `PlayerInputReader.PurifyHeld`·`MoveInput`·`AttackHeld`, `PlayerMovement.IsPerformingAction`·`Position`, `PlayerSkillController.IsBusy`·`SkillUsed`, `PlayerHealth.HpDamaged`·`IsAlive`, `PlayerPartyController.Swapped`·`SwappedThisFrame`, `PlayerPurification.IsChanneling`, `TurtleShellTrait.ResetIdle`, 정화 데이터의 `Radius`·`Duration`. **이 이름을 바꾸면 알려 주세요.**
+- **겹치는 조건:** 정화 조건을 바꾸면 `BossPurifyChannel`의 `CanChannel`도 같이 바꿔야 한다. 취소 조건(SFR-022)은 잡몹 정화와 같다: 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈. 취소 뒤에는 E를 다시 눌러야 시작한다. 잡몹 정화가 대상을 잡고 있으면 기둥·보스 정화는 시작하지 않는다.
+- **흰 연결선:** `PlayerBase` 몸에 바로 붙은 `LineRenderer`(`PlayerPurificationDisplay`의 정화 선)를 같이 쓴다. `PlayerPurificationDisplay`(실행 순서 130)가 끈 뒤에 `BossPurifyChannel`(200)이 켜고 위치를 넣는다. **이 선을 자식 오브젝트로 옮기면 알려 주세요.** 진행 막대는 잡몹 정화만 그리므로 보스 쪽은 9장의 값을 쓴다.
+- **스킬·습성이 보스를 읽는 길:** 잡몹과 같다. 빈틈 감지와 감지 파동은 `ICombatState`(`IsTelegraphing`·`IsBoss`), 감지 파동의 점수는 `IStatusReceiver`(`BossGaugeOverride`), 돌풍 모으기는 `IPullReceiver`(`bossStaggerGauge`)로 받는다. 플레이어 쪽 고칠 것은 없다.
+- **대시·도약 통과(SFR-049):** 보스와 드론의 몸은 Enemy 층이라 `PlayerMovement`의 통과 처리에 그대로 걸린다.
+- **제안:** 나중에 정화 대상 약속 하나로 합치자. 기둥·보스·잡몹이 같은 약속(시간·진행도·끊기면 줄어드는지)을 지키면 `PlayerPurification` 하나로 처리되고 겹치는 조건이 없어진다. 지금은 시연 일정 때문에 나눠 두었다.
+

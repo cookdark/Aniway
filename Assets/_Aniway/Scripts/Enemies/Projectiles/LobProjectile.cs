@@ -14,6 +14,9 @@ namespace AniWay
 
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
+        /// <summary>떨어진 순간 그 자리를 알린다(보스 가스통이 장판을 까는 데 쓴다).</summary>
+        public event System.Action<Vector2> Landed;
+
         // 던질 때 복사해 둔 값
         int _damage;
         Element _element;
@@ -70,6 +73,7 @@ namespace AniWay
                     Source = gameObject,                                   // 쏜 적 대신 이 탄 — 적은 이미 사라졌을 수 있다
                 });
             }
+            Landed?.Invoke(_land);
             Destroy(gameObject);
         }
     }

@@ -5,7 +5,7 @@ namespace AniWay
     /// <summary>적이 상태 효과를 받는 곳(팀 기준 5.4 IStatusReceiver · 명세서 SFR-008). 거는 쪽(스킬·습성·교대 공격)은 ApplyStatus만 부른다.
     /// 면역·중첩·시간 갱신·약한 효과·보스 경직 게이지 전환을 모두 여기서 정한다. 수치는 StatusRules 에셋 한곳에 있다.
     /// 지속 피해(화상·중독)와 넉백 벽 충돌 피해는 HP에서 직접 빼므로 껍질로 줄지 않는다. 넉백은 하던 공격을 끊지 않는다(끊는 것은 마비와 약해지는 순간의 비틀거림, 보스는 경직).</summary>
-    [RequireComponent(typeof(EnemyBrain), typeof(EnemyHealth))]
+    [RequireComponent(typeof(EnemyHealth))]
     public class EnemyStatus : MonoBehaviour, IStatusReceiver
     {
         static readonly string[] Names = { "화상", "젖음", "속박", "넉백", "마비", "중독" };   // StatusEffect 순서
@@ -17,7 +17,7 @@ namespace AniWay
         /// <summary>시험 씬에서만 켠다(EnemyTestSpawner): 걸림·면역·지속 피해·경직 게이지를 Console에 적는다.</summary>
         public static bool LogToConsole;
 
-        EnemyBrain _brain;
+        IEnemyBody _brain;
         EnemyHealth _health;
         Rigidbody2D _rb;
         Color _baseColor;
@@ -33,6 +33,12 @@ namespace AniWay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => LogToConsole = false;
 
+        /// <summary>켜져 있으면 경직 게이지가 차지 않는다(보스의 등장·전환·영구 기절).</summary>
+        public bool GaugeLocked { get; set; }
+        /// <summary>보스 경직 게이지와 다음 경직에 필요한 양(표시용).</summary>
+        public float Gauge => _gauge;
+        public float GaugeNeed => _gaugeNeed;
+
         /// <summary>속박 중이면 걷지 못한다(공격은 된다).</summary>
         public bool IsRooted => Time.time < _rootUntil;
         /// <summary>걷는 속도에 곱하는 값(젖음이면 0.75). 돌진 속도에는 곱하지 않는다(초기값).</summary>
@@ -40,7 +46,7 @@ namespace AniWay
 
         void Awake()
         {
-            _brain = GetComponent<EnemyBrain>();
+            _brain = GetComponent<IEnemyBody>();
             _health = GetComponent<EnemyHealth>();
             _rb = GetComponent<Rigidbody2D>();
             if (_body != null) _baseColor = _body.color;
@@ -110,6 +116,7 @@ namespace AniWay
         {
             if (!_health.IsAlive) return;
             float now = Time.time;
+            if (_gauge > 0f && _rules.GaugeDecayPerSecond > 0f) _gauge = Mathf.Max(0f, _gauge - _rules.GaugeDecayPerSecond * Time.deltaTime);
             bool burning = now < _burnUntil, poisoned = now < _poisonUntil;
             if (burning) _burnCarry += _rules.BaseDamage * _rules.BurnDamageRatio * Time.deltaTime;
             if (poisoned) _poisonCarry += _rules.BaseDamage * _rules.PoisonDamageRatio * _poisonStacks * Time.deltaTime;
@@ -161,6 +168,7 @@ namespace AniWay
         // 보스: 속박·마비·넉백 대신 경직 게이지를 채운다. 다 차면 경직하고, 다음에 필요한 양은 GaugeGrowth배(SFR-008)
         bool AddGauge(StatusRequest request, float amount)
         {
+            if (GaugeLocked) return Report(request, "게이지 잠김", false);
             _gauge += amount;
             if (_gauge < _gaugeNeed) return Report(request, $"경직 게이지 {_gauge:0}/{_gaugeNeed:0}", true);
             float need = _gaugeNeed;

@@ -7,7 +7,6 @@ namespace AniWay
     /// <summary>적의 HP. 플레이어 공격은 IDamageable로 이 컴포넌트를 때린다. 상태 효과 피해(화상·중독·넉백 벽 충돌)는 LoseHp로 직접 뺀다.
     /// 수치는 EnemyBrain이 가진 EnemyData에서 읽는다(한 곳에만 둔다). 최대 HP에는 난이도 HP 배율을 곱한다.
     /// 쓰러짐(HP 0)과 정화 완료는 같은 순서로 끝난다(D5): 몸 충돌을 바로 끄고 → 알림을 보내고 → 0.3초 흐려지며 사라진다.</summary>
-    [RequireComponent(typeof(EnemyBrain))]
     public class EnemyHealth : MonoBehaviour, IDamageable
     {
         const float LeaveFadeSeconds = 0.3f;   // 쓰러짐·정화 뒤 흐려지며 사라지는 시간(D5 — 모든 적 공통)
@@ -28,7 +27,7 @@ namespace AniWay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetResolved() => Resolved = null;
 
-        EnemyBrain _brain;
+        IEnemyBody _brain;
         MonoBehaviour _purificationOwner;
         float _purificationSpeed = 1f;
         Collider2D _body;
@@ -38,6 +37,10 @@ namespace AniWay
         bool _weakenedOnce;            // 약해지는 순간(D17)을 이미 지났나
 
         public int Hp { get; private set; }
+        /// <summary>켜져 있으면 피해를 받지 않는다(보스의 등장·전환·영구 기절).</summary>
+        public bool Invulnerable { get; set; }
+        /// <summary>HP가 이 아래로는 내려가지 않는다. 보스가 35% 전환 지점에 쓰고, 평소에는 0이다.</summary>
+        public int HpFloor { get; set; }
         /// <summary>최대 HP = 데이터 HP × 난이도 HP 배율(반올림, 1스테이지 1.0). 보스는 곱하지 않는다.</summary>
         public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(_brain.Data.MaxHp * HpMultiplier));
         /// <summary>싸우는 중인가. 쓰러지거나 정화되기 시작하면 false — 더는 맞지도, 정화되지도 않는다.</summary>
@@ -70,7 +73,7 @@ namespace AniWay
 
         void Awake()
         {
-            _brain = GetComponent<EnemyBrain>();
+            _brain = GetComponent<IEnemyBody>();
             _body = GetComponent<Collider2D>();
             Hp = MaxHp;
         }
@@ -85,11 +88,11 @@ namespace AniWay
 
         public bool TakeDamage(DamageInfo info)
         {
-            if (!IsAlive) return false;
+            if (!IsAlive || Invulnerable) return false;
             // 막기 중이면 피해를 줄인다(반올림). 예: 10 × 0.2 = 2
             bool guarded = IsGuarding;
             int amount = guarded ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
-            Hp = Mathf.Max(0, Hp - amount);
+            Hp = Mathf.Max(HpFloor, Hp - amount);
             // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)
             AfterHpChange(new EnemyDamageReport
             {
@@ -103,12 +106,21 @@ namespace AniWay
         /// keepOne이면 HP를 1 아래로 내리지 않는다(중독 — 약해짐과 상관없이, SFR-008). cause는 알림에 실을 효과. 실제로 깎인 양을 돌려준다.</summary>
         public int LoseHp(int amount, bool keepOne, StatusEffect cause)
         {
-            if (!IsAlive || amount <= 0) return 0;
+            if (!IsAlive || Invulnerable || amount <= 0) return 0;
             int before = Hp;
-            Hp = Mathf.Max(keepOne ? 1 : 0, Hp - amount);
+            Hp = Mathf.Max(Mathf.Max(keepOne ? 1 : 0, HpFloor), Hp - amount);
             int lost = before - Hp;
             if (lost > 0) AfterHpChange(new EnemyDamageReport { Amount = lost, Type = EnemyDamageReport.Kind.Status, Cause = cause });
             return lost;
+        }
+
+        /// <summary>HP를 최대의 비율로 맞춘다(개발자 모드·시험 키). 0이 되지는 않는다.</summary>
+        public void SetHpRatio(float ratio)
+        {
+            if (!IsAlive) return;
+            int before = Hp;
+            Hp = Mathf.Clamp(Mathf.RoundToInt(MaxHp * ratio), 1, MaxHp);
+            AfterHpChange(new EnemyDamageReport { Amount = Mathf.Max(0, before - Hp), Type = EnemyDamageReport.Kind.Direct });
         }
 
         /// <summary>정화 완료(정화 담당이 부른다). 약해진 적만 된다. 쓰러짐과 같은 순서로 사라지고, 알림만 OnPurified다.</summary>
@@ -145,7 +157,7 @@ namespace AniWay
             _leaving = true;
             _purificationOwner = null;
             _brain.OnDied();
-            Resolved?.Invoke(this, purified);
+            if (_brain.Data.DropsFood) Resolved?.Invoke(this, purified);   // 음식은 이 신호 한 번에 1개 떨어진다
             notice.Invoke();
             StartCoroutine(FadeOut());
         }

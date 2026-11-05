@@ -8,7 +8,7 @@ namespace AniWay
     /// 맞기만 해서는 예고·공격이 끊기지 않는다. 끊는 것은 마비와 약해지는 순간의 비틀거림(D17, 보스는 경직) — 모두 Stun을 부른다. 맞아도 밀리지 않는다 — 넉백은 바람 상태 효과(SFR-008)라서 EnemyStatus가 받고, 하던 공격은 끊지 않는다.
     /// 따라가기 계산은 EnemyChase(곧장 못 가면 거리 지도를 따라 돌아간다). 공격은 실제로 맞힐 수 있을 때만 고른다(EnemyAttackChooser).</summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public class EnemyBrain : MonoBehaviour, IPullReceiver, ICombatState
+    public class EnemyBrain : MonoBehaviour, IEnemyBody, IPullReceiver, ICombatState
     {
         public enum State { Spawn, Chase, Telegraph, Attack, Recover, Stunned, Dead }
         /// <summary>멈춘(Stunned) 이유: 마비 · 약해짐 비틀거림(D17) · 보스 경직 · 돌진 벽 박힘.</summary>
