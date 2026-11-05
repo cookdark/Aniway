@@ -16,8 +16,17 @@ MonoBehaviour:
   Element: 0
   MaxHp: 60
   MoveSpeed: 3
+  IsBoss: 0
+  BodyRadius: 0.35
+  MoveRules: {fileID: 11400000, guid: c4ebd66dab7504ce6a33c7c9dd6ead96, type: 2}
   StopDistance: 1.2
   RetreatDistance: 0
   SpawnGrace: 0.5
+  MoveStartDelayMin: 0.15
+  MoveStartDelayMax: 0.5
+  FirstCooldownMax: 1.2
   WeakenRatio: 0.35
+  WeakenStaggerSeconds: 1.5
+  WeakenedAttackSpeed: 0.7
+  Difficulty: {fileID: 0}
   Attacks: []

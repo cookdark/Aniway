@@ -8,6 +8,8 @@ namespace AniWay
     [CreateAssetMenu(menuName = "AniWay/적/공격 - 투사체", fileName = "Attack_Projectile")]
     public class ProjectileAttackData : EnemyAttackData
     {
+        const float MuzzleOffset = 0.5f;   // 탄이 나오는 자리 = 몸 가운데에서 이만큼 앞
+
         [Header("투사체")]
         public EnemyProjectile Prefab;
         [Min(1)] public int Count = 1;
@@ -20,6 +22,14 @@ namespace AniWay
         public float HomingDegreesPerSecond = 0f;
         [Tooltip("몇 초 간격으로 한 발씩 쏘나. 0이면 동시에")]
         public float Interval = 0f;
+
+        /// <summary>쏘는 자리에서 플레이어까지 탄이 지나가는지 굵은 원으로 본다. 산탄은 가운데 탄만 본다(옆 탄이 벽에 막히는 것은 약점으로 둔다).</summary>
+        public override bool CanReach(EnemyBrain owner, Vector2 aimPoint)
+        {
+            if (Prefab == null) return !owner.WallBetween(aimPoint);
+            Vector2 muzzle = Vector2.MoveTowards(owner.Position, aimPoint, MuzzleOffset);
+            return WallCheck.IsClear(muzzle, aimPoint, Prefab.Radius, owner.Data.MoveRules.AttackPathMargin, owner.WallLayers);
+        }
 
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
@@ -40,7 +50,7 @@ namespace AniWay
                 float angle = Count == 1 ? 0f : Mathf.Lerp(-SpreadDegrees * 0.5f, SpreadDegrees * 0.5f, i / (float)(Count - 1));
                 Vector2 dir = MathUtil.Rotate(aimDir, angle);
                 var p = ProjectilePool.Get(Prefab);
-                p.Launch(this, owner, owner.Position + dir * 0.5f, dir);
+                p.Launch(this, owner, owner.Position + dir * MuzzleOffset, dir);
                 if (Interval > 0f) yield return new WaitForSeconds(Interval);
             }
             yield return null;

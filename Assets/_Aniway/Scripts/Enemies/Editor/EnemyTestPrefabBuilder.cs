@@ -94,10 +94,11 @@ namespace AniWay
         }
 
         /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
-        public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, float radius, Sprite circle, Sprite square,
+        public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, Sprite circle, Sprite square,
             StatusRules rules)
         {
             int layer = Layer("Enemy");
+            float radius = data.BodyRadius;                           // 몸 크기는 데이터의 숫자 하나를 쓴다
             var root = new GameObject(fileName);
             root.layer = layer;
             var rb = root.AddComponent<Rigidbody2D>();                // Dynamic: 몸끼리 밀어내기는 물리가 한다
