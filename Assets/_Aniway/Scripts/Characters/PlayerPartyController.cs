@@ -92,6 +92,7 @@ namespace AniWay
         }
 
         public PlayerAnimalState GetState(int index) => index >= 0 && index < 3 ? _states[index] : null;
+        public PlayerAnimalSlot GetSlot(int index) => index >= 0 && index < 3 ? _slots[index] : null;
         public bool IsPlayable(int index) => GetState(index) != null && GetState(index).IsPlayable;
 
         public int SurvivingCount
@@ -182,10 +183,10 @@ namespace AniWay
             {
                 if (slot == null) continue;
                 if (slot.Attack != null) slot.Attack.enabled = slot.Attack == selected.Attack;
-                if (slot.Skill != null) slot.Skill.enabled = slot.Skill == selected.Skill;
+                if (_skills == null && slot.Skill != null) slot.Skill.enabled = slot.Skill == selected.Skill;
             }
             if (_attacks != null) _attacks.SelectAttack(selected.Attack);
-            if (_skills != null) _skills.SelectSkill(selected.Skill);
+            if (_skills != null) _skills.ResetForAnimal(selected.Skill);
             _bodyRenderer.color = CurrentState.Data.BodyColor;
             var attackPreview = GetComponent<PlayerAttackPreview>();
             if (attackPreview != null) attackPreview.Hide();
@@ -206,13 +207,20 @@ namespace AniWay
             return true;
         }
 
-        internal bool TryReturnAnimal(int index)
+        internal bool TryReturnAnimal(int index) => TryDepartAnimal(index, PlayerAnimalStatus.Returned);
+        internal bool TryConsumeAnimal(int index) => TryDepartAnimal(index, PlayerAnimalStatus.Consumed);
+
+        private bool TryDepartAnimal(int index, PlayerAnimalStatus method)
         {
             if (!IsReady || IsGameOver || _switching || !IsPlayable(index) || SurvivingCount <= 1) return false;
             _switching = true;
             int previous = CurrentSlotIndex;
             _movement.CancelCurrentMotion();
-            _states[index].MarkRemoved(PlayerAnimalStatus.Returned);
+            _states[index].MarkRemoved(method);
+            // 포식 보상은 떠난 동물의 자원이 아닌 남은 동물들의 포만감을 채웁니다.
+            if (method == PlayerAnimalStatus.Consumed)
+                foreach (PlayerAnimalState state in _states)
+                    if (state != null && state.IsPlayable) state.RestoreSatiety(state.MaximumSatiety);
             if (CurrentSlotIndex == index)
             {
                 CurrentSlotIndex = FindNextPlayable(index);

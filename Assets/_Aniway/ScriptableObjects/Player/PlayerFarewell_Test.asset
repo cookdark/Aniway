@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866fc3de93054779900d1ad4b9fc79c8, type: 3}
   m_Name: PlayerFarewell_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerFarewellData
+  ConsumedPullDuration: 0.3
+  ConsumedPoisonStacks: 1
   MaxBlessings: 2
   BlessingHp: 30
   BlessingInvulnerability: 1.5

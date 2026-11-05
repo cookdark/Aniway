@@ -20,6 +20,8 @@ namespace AniWay
         private InputAction _attackAction;
         private InputAction _dashAction;
         private InputAction _skillAction;
+        private InputAction _cycleSkillAction;
+        private InputAction _previousSkillAction;
         private InputAction _purifyAction;
         private InputAction _eatFoodAction;
         private readonly InputAction[] _swapActions = new InputAction[3];
@@ -32,6 +34,8 @@ namespace AniWay
         public bool HasButtonInput { get; private set; }
         public bool DashPressedThisFrame { get; private set; }
         public bool SkillPressedThisFrame { get; private set; }
+        public bool CycleSkillPressedThisFrame { get; private set; }
+        public bool PreviousSkillPressedThisFrame { get; private set; }
         public bool PurifyHeld { get; private set; }
         public bool EatFoodPressedThisFrame { get; private set; }
         public int SwapSlotRequested { get; private set; } = -1;
@@ -70,6 +74,10 @@ namespace AniWay
             _attackAction = _runtimeActions.FindAction("Player/Attack", true);
             _dashAction = _runtimeActions.FindAction("Player/Dash", true);
             _skillAction = _runtimeActions.FindAction("Player/Skill", true);
+            _cycleSkillAction = _runtimeActions.FindAction("Player/CycleSkill");
+            if (_cycleSkillAction != null) _cycleSkillAction.wantsInitialStateCheck = false;
+            _previousSkillAction = _runtimeActions.FindAction("Player/PreviousSkill");
+            if (_previousSkillAction != null) _previousSkillAction.wantsInitialStateCheck = false;
             _purifyAction = _runtimeActions.FindAction("Player/Purify");
             _eatFoodAction = _runtimeActions.FindAction("Player/EatFood");
             for (int i = 0; i < _swapActions.Length; i++)
@@ -133,6 +141,8 @@ namespace AniWay
             HasButtonInput = ReadButtonInput();
             DashPressedThisFrame = _dashAction.WasPressedThisFrame();
             SkillPressedThisFrame = _skillAction.WasPressedThisFrame();
+            CycleSkillPressedThisFrame = _cycleSkillAction != null && _cycleSkillAction.WasPressedThisFrame();
+            PreviousSkillPressedThisFrame = _previousSkillAction != null && _previousSkillAction.WasPressedThisFrame();
             PurifyHeld = _purifyAction != null && _purifyAction.IsPressed();
             EatFoodPressedThisFrame = _eatFoodAction != null && _eatFoodAction.WasPressedThisFrame();
             FilterPointerInput();
@@ -177,6 +187,8 @@ namespace AniWay
             HasButtonInput = false;
             DashPressedThisFrame = false;
             SkillPressedThisFrame = false;
+            CycleSkillPressedThisFrame = false;
+            PreviousSkillPressedThisFrame = false;
             PurifyHeld = false;
             EatFoodPressedThisFrame = false;
             SwapSlotRequested = -1;

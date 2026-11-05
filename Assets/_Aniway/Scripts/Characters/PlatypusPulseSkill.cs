@@ -29,6 +29,7 @@ namespace AniWay
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
             var info = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
                 Element = Element.Electric, AttackName = "감지 파동", Source = gameObject };
+            PlayerSkillHitContext context = HitContext;
             foreach (var target in _targets)
             {
                 if (target is UnityEngine.Object obj && obj == null) continue;
@@ -38,10 +39,14 @@ namespace AniWay
                 // 피해로 약해짐 비틀거림이 발생해도, 적중 직전의 예고 상태를 기준으로 합니다.
                 bool preparing = combat != null && combat.IsTelegraphing;
                 bool boss = combat != null && combat.IsBoss;
-                if (!target.TakeDamage(info) || !target.IsAlive || !preparing) continue;
-                var receiver = component.GetComponentInParent<IStatusReceiver>();
-                if (receiver != null) receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
-                    DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null, Source = gameObject });
+                if (!target.TakeDamage(info) || !target.IsAlive) continue;
+                if (preparing && component != null)
+                {
+                    var receiver = component.GetComponentInParent<IStatusReceiver>();
+                    if (receiver != null) receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
+                        DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null, Source = gameObject });
+                }
+                if (context != null) context.Apply(target, LastCenter, preparing);
             }
             Performed?.Invoke(); return true;
         }

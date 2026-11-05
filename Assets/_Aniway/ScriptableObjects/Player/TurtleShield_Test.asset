@@ -14,5 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.TurtleShieldData
   ShieldAmount: 10
   Duration: 2
+  BurstDelay: 2
+  BurstRadius: 1
+  BurstDamage: 10
+  PreviewDuration: 0.2
   SatietyCost: 15
   Cooldown: 9

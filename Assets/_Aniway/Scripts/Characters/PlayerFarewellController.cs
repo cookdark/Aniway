@@ -11,6 +11,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerTraits _traits;
         private PlayerBlessings _blessings;
+        private PlayerSkillController _skills;
         private PlayerInputReader _input;
         private PlayerMovement _movement;
         private readonly List<PlayerFarewellRecord> _history = new List<PlayerFarewellRecord>();
@@ -30,6 +31,7 @@ namespace AniWay
             _party = GetComponent<PlayerPartyController>();
             _traits = GetComponent<PlayerTraits>();
             _blessings = GetComponent<PlayerBlessings>();
+            _skills = GetComponent<PlayerSkillController>();
             _input = GetComponent<PlayerInputReader>();
             _movement = GetComponent<PlayerMovement>();
         }
@@ -48,7 +50,7 @@ namespace AniWay
         }
 
         // 버프 선택을 마친 뒤 호출합니다. 회복과 작별 선택의 시점을 구분합니다.
-        public bool TryOpenHomecomingSelection(int stage)
+        public bool TryOpenFarewellSelection(int stage)
         {
             if (!CanAdvance(stage) || IsSelecting || _preparedStage != stage ||
                 _party.SurvivingCount <= 1) return false;
@@ -62,6 +64,9 @@ namespace AniWay
             return true;
         }
 
+        // 기존 스테이지 연결 코드에서도 같은 작별 창을 열 수 있습니다.
+        public bool TryOpenHomecomingSelection(int stage) => TryOpenFarewellSelection(stage);
+
         private bool CanAdvance(int stage)
         {
             return isActiveAndEnabled && !_applying && _party.IsReady && !_party.IsGameOver &&
@@ -69,22 +74,29 @@ namespace AniWay
                 stage >= 1 && stage <= 2 && stage == CompletedStage + 1;
         }
 
-        public bool TryConfirmHomecoming(int slotIndex)
+        public bool TryConfirmHomecoming(int slotIndex) => TryConfirm(slotIndex, PlayerAnimalStatus.Returned);
+        public bool TryConfirmConsumption(int slotIndex) => TryConfirm(slotIndex, PlayerAnimalStatus.Consumed);
+
+        private bool TryConfirm(int slotIndex, PlayerAnimalStatus method)
         {
             if (!IsSelecting || !CanAdvance(_selectionStage) ||
                 !_party.IsPlayable(slotIndex) || _party.SurvivingCount <= 1) return false;
+            bool consume = method == PlayerAnimalStatus.Consumed;
+            PlayerSkillBehaviour skill = _party.GetSlot(slotIndex).Skill;
+            if (consume && (_skills == null || !_skills.isActiveAndEnabled || !_skills.CanInheritSkills ||
+                skill == null || string.IsNullOrEmpty(skill.SkillId))) return false;
 
             PlayerAnimalData animal = _party.GetState(slotIndex).Data;
             _applying = true;
-            if (!_party.TryReturnAnimal(slotIndex))
-            {
-                _applying = false;
-                return false;
-            }
+            bool removed = consume ? _party.TryConsumeAnimal(slotIndex) : _party.TryReturnAnimal(slotIndex);
+            if (!removed) { _applying = false; return false; }
 
-            _traits.SetInheritedTraits(_traits.InheritedTraits | animal.NativeTraits);
-            _blessings.GrantHomecoming();
-            var record = new PlayerFarewellRecord(_selectionStage, slotIndex, animal.AnimalId, PlayerAnimalStatus.Returned);
+            if (!consume)
+            {
+                _traits.SetInheritedTraits(_traits.InheritedTraits | animal.NativeTraits);
+                _blessings.GrantHomecoming();
+            }
+            var record = new PlayerFarewellRecord(_selectionStage, slotIndex, animal.AnimalId, method);
             _history.Add(record);
             CompletedStage = _selectionStage;
             CloseSelection();

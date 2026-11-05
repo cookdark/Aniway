@@ -51,9 +51,9 @@ namespace AniWay
             var button = new GUIStyle(GUI.skin.button) { fontSize = 18 };
             float x = Screen.width / scale - 500f;
             GUI.Box(new Rect(x - 12f, 16f, 500f, 970f), "");
-            GUI.Label(new Rect(x, 25f, 470f, 34f), "귀향·습성 전투 시험장", style);
+            GUI.Label(new Rect(x, 25f, 470f, 34f), "작별·포식·습성 전투 시험장", style);
             GUI.Label(new Rect(x, 62f, 470f, 45f),
-                $"귀향 {_farewell.CompletedStage}/2 · 축복 {_blessings.Count}/{_blessings.Maximum} · 잡몹 {(_arena != null ? _arena.EnemyCount : 0)}", style);
+                $"작별 {_farewell.CompletedStage}/2 · 축복 {_blessings.Count}/{_blessings.Maximum} · 잡몹 {(_arena != null ? _arena.EnemyCount : 0)}", style);
             if (_arena != null)
             {
                 if (GUI.Button(new Rect(x, 110f, 470f, 35f), "A 파티 초기화: 여우 · 큰길새 · 코브라", button)) ResetParty(0);
@@ -61,19 +61,22 @@ namespace AniWay
             }
 
             GUI.enabled = !_farewell.IsSelecting && !_party.IsGameOver && _farewell.CompletedStage < 2;
-            if (GUI.Button(new Rect(x, 199f, 470f, 37f), "시험용 스테이지 회복 → 귀향 선택", button))
+            if (GUI.Button(new Rect(x, 199f, 470f, 37f), "시험용 스테이지 회복 → 작별 선택", button))
             {
                 int stage = _farewell.CompletedStage + 1;
                 _farewell.TryPrepareStageRecovery(stage);
-                _farewell.TryOpenHomecomingSelection(stage);
+                _farewell.TryOpenFarewellSelection(stage);
             }
             for (int i = 0; i < 3; i++)
             {
                 PlayerAnimalState state = _party.GetState(i);
                 GUI.enabled = _farewell.IsSelecting && state != null && state.IsPlayable;
-                if (GUI.Button(new Rect(x, 244f + i * 39f, 470f, 34f),
+                if (GUI.Button(new Rect(x, 244f + i * 39f, 285f, 34f),
                     state == null ? "빈 슬롯" : $"{i + 1}번 {state.Data.DisplayName} 귀향", button))
-                    _message = _farewell.TryConfirmHomecoming(i) ? "계승한 습성을 남은 동물로 시험하세요." : "선택할 수 없습니다.";
+                    _message = _farewell.TryConfirmHomecoming(i) ? "습성을 계승하고 축복 1개를 얻었습니다." : "선택할 수 없습니다.";
+                GUI.enabled = _farewell.IsSelecting && state != null && state.IsPlayable;
+                if (GUI.Button(new Rect(x + 295f, 244f + i * 39f, 175f, 34f), $"{i + 1}번 포식", button))
+                    _message = _farewell.TryConfirmConsumption(i) ? "포만감 회복! Q/E로 스킬을 고르고 우클릭으로 사용하세요." : "선택할 수 없습니다.";
             }
             GUI.enabled = _farewell.IsSelecting;
             if (GUI.Button(new Rect(x, 365f, 470f, 32f), "선택 닫기", button)) _farewell.CancelSelection();
@@ -117,7 +120,7 @@ namespace AniWay
         {
             if (!_arena.RestartParty(index)) return;
             Bind(_arena.Farewell);
-            _message = "파티·귀향·축복을 초기화했습니다. 잡몹에게 습성을 시험하세요.";
+            _message = "파티·작별·축복을 초기화했습니다. 습성과 포식 스킬을 시험하세요.";
         }
 
         private void Hit(int amount)

@@ -12,6 +12,8 @@ namespace AniWay
     {
         [SerializeField] private PlayerSkillBehaviour _skillBehaviour;
 
+        [SerializeField] private PlayerFarewellData _farewellData;
+        public bool CanInheritSkills => _farewellData != null;
         private PlayerInputReader _input;
         private PlayerAim _aim;
         private PlayerMovement _movement;
@@ -19,6 +21,13 @@ namespace AniWay
         private PlayerStatCalculator _stats;
         private PlayerSkillBehaviour _lastUsedSkill;
         private PlayerPartyController _party;
+        private readonly List<PlayerSkillBehaviour> _availableSkills = new List<PlayerSkillBehaviour>();
+        public int SkillCount => _availableSkills.Count;
+        public int SelectedIndex => _availableSkills.IndexOf(_skillBehaviour);
+        public PlayerSkillBehaviour GetSkillAt(int index) =>
+            index >= 0 && index < _availableSkills.Count ? _availableSkills[index] : null;
+        public bool IsConsumedSkill(PlayerSkillBehaviour skill) =>
+            _party != null && _party.CurrentSlot != null && skill != null && skill != _party.CurrentSlot.Skill;
         private readonly Dictionary<string, float> _nextUseTimes = new Dictionary<string, float>();
 
         public bool IsBusy => _skillBehaviour != null && _skillBehaviour.IsBusy;
@@ -44,7 +53,11 @@ namespace AniWay
 
         private void LateUpdate()
         {
-            if (_input.isActiveAndEnabled && _input.SkillPressedThisFrame) TryUseSelectedSkill();
+            if (!_input.isActiveAndEnabled) return;
+            // Q와 E를 동시에 누르면 선택을 유지합니다.
+            if (_input.CycleSkillPressedThisFrame != _input.PreviousSkillPressedThisFrame)
+                TryCycleSkill(_input.PreviousSkillPressedThisFrame);
+            if (_input.SkillPressedThisFrame) TryUseSelectedSkill();
         }
 
         public float GetCooldownRemaining(string skillId)
@@ -53,10 +66,40 @@ namespace AniWay
                 ? Mathf.Max(0f, nextTime - Time.time) : 0f;
         }
 
-        // 이후 Q 선택이나 동물 교대가 이 연결을 바꿔도 기존 스킬의 대기는 유지합니다.
+        // 교대 시 준비 동작과 보호막은 끝내고, 고유 스킬부터 목록을 다시 만듭니다.
+        // 쿨타임 사전은 지우지 않아 같은 포식 스킬의 대기를 모든 동물이 공유합니다.
+        internal void ResetForAnimal(PlayerSkillBehaviour native)
+        {
+            foreach (var skill in GetComponents<PlayerSkillBehaviour>()) skill.enabled = false;
+            _availableSkills.Clear();
+            if (native != null) _availableSkills.Add(native);
+            if (_party != null)
+                for (int i = 0; i < 3; i++)
+                    if (_party.GetState(i) != null && _party.GetState(i).Status == PlayerAnimalStatus.Consumed)
+                    {
+                        PlayerSkillBehaviour skill = _party.GetSlot(i).Skill;
+                        if (skill != null && !_availableSkills.Contains(skill)) _availableSkills.Add(skill);
+                    }
+            foreach (var skill in _availableSkills) skill.enabled = true;
+            _skillBehaviour = native;
+            _lastUsedSkill = null;
+        }
+
+        public bool TryCycleSkill(bool previous = false)
+        {
+            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked ||
+                IsBusy || _availableSkills.Count <= 1 ||
+                (_party != null && (_party.SwappedThisFrame || _party.IsGameOver))) return false;
+            int offset = previous ? _availableSkills.Count - 1 : 1;
+            int next = (Mathf.Max(0, SelectedIndex) + offset) % _availableSkills.Count;
+            return SelectSkill(_availableSkills[next]);
+        }
+
+        // Q는 선택만 바꿉니다. 이미 시작한 보호막이나 투사체는 선택 변경으로 끝나지 않습니다.
         public bool SelectSkill(PlayerSkillBehaviour skill)
         {
             if (IsBusy) return false;
+            if (_party != null && _party.IsReady && skill != null && !_availableSkills.Contains(skill)) return false;
             if (skill != null && (skill.gameObject != gameObject || string.IsNullOrEmpty(skill.SkillId))) return false;
             _skillBehaviour = skill;
             return true;
@@ -82,6 +125,8 @@ namespace AniWay
                 return false;
             }
 
+            bool consumed = IsConsumedSkill(skill);
+            if (consumed && !CanInheritSkills) return false;
             float cost = _stats.CalculateSkillSatietyCost(skill.SatietyCost);
             float cooldown = _stats.CalculateSkillCooldown(skill.Cooldown);
             Vector2 target = _aim.AimWorldPosition;
@@ -89,6 +134,9 @@ namespace AniWay
 
             // 시작 전에 비용을 확보하고, 동작 시작에 실패하면 즉시 돌려줍니다.
             if (!_satiety.TrySpend(cost)) return false;
+            PlayerSkillHitContext context = consumed && _party.CurrentState != null
+                ? new PlayerSkillHitContext(_party.CurrentState.Data.Element, gameObject, _farewellData.ConsumedPoisonStacks, _farewellData.ConsumedPullDuration) : null;
+            skill.SetHitContext(context);
             if (!skill.TryUse(target))
             {
                 _satiety.Restore(cost);

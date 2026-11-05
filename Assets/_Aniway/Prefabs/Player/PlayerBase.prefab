@@ -783,6 +783,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSkillController
   _skillBehaviour: {fileID: 451180864401795929}
+  _farewellData: {fileID: 11400000, guid: e3a7aa841bba40398849081d2726145d, type: 2}
 --- !u!114 &3878286984472203574
 MonoBehaviour:
   m_ObjectHideFlags: 0

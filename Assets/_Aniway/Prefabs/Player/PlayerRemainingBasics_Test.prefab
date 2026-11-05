@@ -1210,6 +1210,7 @@ GameObject:
   - component: {fileID: 8717234015233192704}
   - component: {fileID: 8861312067180812000}
   - component: {fileID: 8861312067180812001}
+  - component: {fileID: 2969410228652269772}
   m_Layer: 6
   m_Name: PlayerRemainingBasics_Test
   m_TagString: Player
@@ -1479,6 +1480,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSkillController
   _skillBehaviour: {fileID: 8721922566600279156}
+  _farewellData: {fileID: 11400000, guid: e3a7aa841bba40398849081d2726145d, type: 2}
 --- !u!114 &7352979315454650223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1883,6 +1885,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.TurtleShieldSkill
   _data: {fileID: 11400000, guid: 3ea31c62c2cb5c24c91ce628b5988943, type: 2}
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!114 &8243341808962597732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2480,3 +2485,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b60641352ce74581be0394c81ee3f7be, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerFarewellController
+--- !u!114 &2969410228652269772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6636734402565287661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d6f287727ac4980a7232b2040e59f23, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.TurtleShieldBurst
