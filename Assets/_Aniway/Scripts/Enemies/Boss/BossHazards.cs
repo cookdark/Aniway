@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>보스가 방에 내놓은 것들: 탄막 장치·가스통·장판·드론. 영구 기절하거나 처치되면 한꺼번에 없앤다.</summary>
+    public class BossHazards
+    {
+        readonly List<GameObject> _things = new List<GameObject>();
+        readonly List<EnemyHealth> _minions = new List<EnemyHealth>();
+
+        public BarrageDevice Device;
+        /// <summary>이 시각이 지나야 다시 소환할 수 있다.</summary>
+        public float NextSummonAt;
+
+        public bool DeviceRunning => Device != null;
+
+        public int AliveMinions
+        {
+            get
+            {
+                _minions.RemoveAll(minion => minion == null || !minion.IsAlive);
+                return _minions.Count;
+            }
+        }
+
+        public void Add(GameObject thing) => _things.Add(thing);
+        public void AddMinion(EnemyHealth minion) => _minions.Add(minion);
+
+        /// <summary>모두 없앤다. 드론도 그냥 지우므로 음식이 떨어지지 않는다.</summary>
+        public void ClearAll()
+        {
+            foreach (GameObject thing in _things)
+                if (thing != null) Object.Destroy(thing);
+            _things.Clear();
+            foreach (EnemyHealth minion in _minions)
+                if (minion != null) Object.Destroy(minion.gameObject);
+            _minions.Clear();
+            Device = null;
+        }
+    }
+}
