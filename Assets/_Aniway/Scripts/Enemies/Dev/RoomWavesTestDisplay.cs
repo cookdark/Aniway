@@ -22,7 +22,7 @@ namespace AniWay
             bool english = DebugGui.English;
             if (!_room.IsStarted) return english ? "Enter the room to start" : "방에 들어가면 시작";
             if (_room.IsCleared) return english ? "Room cleared" : "방 클리어";
-            int wave = Mathf.Max(1, _room.SpawnedWaves);   // 첫 웨이브의 고리가 떠 있을 때도 1로 보여 준다
+            int wave = Mathf.Max(1, _room.StartedWaves);   // 고리가 뜨는 순간 번호가 바뀐다. 첫 고리 전에도 1로 보여 준다
             return english
                 ? $"Wave {wave}/{_room.WaveCount} · Enemies left {_room.RemainingEnemies}"
                 : $"웨이브 {wave}/{_room.WaveCount} · 남은 적 {_room.RemainingEnemies}";

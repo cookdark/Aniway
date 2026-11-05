@@ -37,14 +37,14 @@ namespace AniWay
         Vector2[] _candidates;
         System.Random _rng;
         Transform _player;
-        float _startedAt, _waveStartedAt, _nextWaveAt;
+        float _startedAt, _waveStartedAt, _nextSpawnAt;   // 웨이브 시작 = 고리를 띄우기 시작한 때
         int _pending;                                                   // 고리를 띄워 놓고 아직 안 나온 마릿수
 
         public bool IsStarted { get; private set; }
         public bool IsCleared { get; private set; }
         public int WaveCount => _waveCounts.Length;
-        /// <summary>나온 웨이브 수(0이면 아직 없음).</summary>
-        public int SpawnedWaves { get; private set; }
+        /// <summary>시작한 웨이브 수(0이면 아직 없음). 웨이브는 고리를 띄울 때 시작한다.</summary>
+        public int StartedWaves { get; private set; }
         /// <summary>남은 적 = 살아 있는 적 + 고리를 띄워 놓은 적.</summary>
         public int RemainingEnemies => CountAlive() + _pending;
 
@@ -95,7 +95,7 @@ namespace AniWay
         {
             Log("방 시작");
             OnRoomStarted.Invoke();
-            _nextWaveAt = Time.time + _rules.FirstWaveDelay;
+            _nextSpawnAt = Time.time + _rules.FirstWaveDelay;
             float untilFirstWarn = _rules.FirstWaveDelay - _rules.WarnSeconds;
             if (untilFirstWarn > 0f) yield return new WaitForSeconds(untilFirstWarn);   // 0이면 들어온 순간 바로 고리를 띄운다
 
@@ -112,26 +112,29 @@ namespace AniWay
             OnRoomCleared.Invoke();
         }
 
-        // 다음 웨이브 시각 = '지금까지 나온 적을 모두 처리하고 3초'와 '현재 웨이브 시작 후 30초' 중 먼저 오는 쪽.
-        // 그 시각의 고리 시간 전까지 기다린다. 처리한 시각은 처음 0이 된 순간으로 고정한다
+        // 웨이브는 고리를 띄울 때 시작한다. 다음 고리 = '지금까지 나온 적을 모두 처리하고 3초'와 '현재 웨이브의 고리 후 30초' 중 먼저 오는 쪽.
+        // 그때까지 기다리고, 등장 시각을 고리 시간 뒤로 정한다. 처리한 시각은 처음 0이 된 순간으로 고정한다
         IEnumerator WaitForWarnTime()
         {
             float handledAt = -1f;
             while (true)
             {
                 if (handledAt < 0f && CountAlive() == 0) handledAt = Time.time;
-                _nextWaveAt = _waveStartedAt + _rules.NextWaveTimeout;
-                if (handledAt >= 0f) _nextWaveAt = Mathf.Min(_nextWaveAt, handledAt + _rules.NextWaveAfterHandled);
-                if (Time.time >= _nextWaveAt - _rules.WarnSeconds) yield break;
+                float nextWarnAt = _waveStartedAt + _rules.NextWaveTimeout;
+                if (handledAt >= 0f) nextWarnAt = Mathf.Min(nextWarnAt, handledAt + _rules.NextWaveAfterHandled);
+                if (Time.time >= nextWarnAt) break;
                 yield return null;
             }
+            _nextSpawnAt = Time.time + _rules.WarnSeconds;
         }
 
         // 자리를 먼저 정해 고리를 띄우고, 정한 시각에 그 자리로 한꺼번에 내보낸다
         IEnumerator WarnAndSpawn(int wave)
         {
+            _waveStartedAt = Time.time;
+            StartedWaves = wave + 1;
             int count = _waveCounts[wave];
-            float wait = Mathf.Max(0f, _nextWaveAt - Time.time);
+            float wait = Mathf.Max(0f, _nextSpawnAt - Time.time);
             List<Vector2> spots = SpawnSpotPicker.Pick(_candidates, _player.position, count, AlivePositions(), _rules, _rng);
             foreach (Vector2 spot in spots) Instantiate(_ringPrefab, spot, Quaternion.identity).Play(wait);
             _pending = spots.Count;
@@ -146,8 +149,6 @@ namespace AniWay
                 Log($"웨이브 {wave + 1}/{WaveCount}: {enemy.Data.DisplayName} {spots[i]}");
             }
             _pending = 0;
-            SpawnedWaves = wave + 1;
-            _waveStartedAt = Time.time;
         }
 
         // 처치·정화된 적(IsAlive가 거짓)과 지워진 적을 빼고 센다. 처치와 정화 모두 '처리'다

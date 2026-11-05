@@ -55,15 +55,15 @@ namespace AniWay
             }
         }
 
-        /// <summary>프리팹 3개를 (여우, 큰길달리기새, 코브라) 순서로 만든다. 몸 반지름·색은 눈으로 구분하려고 정한 초기값이다.</summary>
+        /// <summary>프리팹 3개를 (여우, 큰길달리기새, 코브라) 순서로 만든다. 색은 눈으로 구분하려고 정한 초기값이다.</summary>
         public static EnemyBrain[] BuildPrefabs(EnemyProjectile pellet, Sprite circle, Sprite square, StatusRules rules)
         {
             var data = BuildData(pellet);
             return new[]
             {
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Fox", data[0], new Color(1f, 0.48f, 0.18f), 0.4f, circle, square, rules),
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Roadrunner", data[1], new Color(0.7f, 0.93f, 1f), 0.3f, circle, square, rules),
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Cobra", data[2], new Color(0.65f, 0.3f, 0.85f), 0.35f, circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Fox", data[0], new Color(1f, 0.48f, 0.18f), circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Roadrunner", data[1], new Color(0.7f, 0.93f, 1f), circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Cobra", data[2], new Color(0.65f, 0.3f, 0.85f), circle, square, rules),
             };
         }
 
@@ -91,7 +91,7 @@ namespace AniWay
                 a.LandRadius = 1.6f;
                 a.MaxDistance = 6f;   // 초기값: 사거리 끝까지 뛰어갈 수 있게 같은 값으로
             });
-            return Enemy("Enemy_Fox", "여우", Element.Fire, maxHp: 90, speed: 3.6f, stop: 1.5f, retreat: 0f,
+            return Enemy("Enemy_Fox", "여우", Element.Fire, maxHp: 90, speed: 3.6f, stop: 1.5f, retreat: 0f, bodyRadius: 0.4f,
                 attacks: new EnemyAttackData[] { claw, leap }, difficulty);
         }
 
@@ -113,7 +113,7 @@ namespace AniWay
                 a.WallStun = 1f;
                 a.HitRadius = 0.7f;   // 초기값: 코뿔소 돌진과 같게
             });
-            return Enemy("Enemy_Roadrunner", "큰길달리기새", Element.Wind, maxHp: 60, speed: 4.2f, stop: 3f, retreat: 0f,
+            return Enemy("Enemy_Roadrunner", "큰길달리기새", Element.Wind, maxHp: 60, speed: 4.2f, stop: 3f, retreat: 0f, bodyRadius: 0.3f,
                 attacks: new EnemyAttackData[] { peck, galeDash }, difficulty);
         }
 
@@ -136,7 +136,7 @@ namespace AniWay
                 a.Length = 6f;
                 a.Width = 1.2f;
             });
-            return Enemy("Enemy_Cobra", "코브라", Element.Poison, maxHp: 70, speed: 1.6f, stop: 5.5f, retreat: 0f,
+            return Enemy("Enemy_Cobra", "코브라", Element.Poison, maxHp: 70, speed: 1.6f, stop: 5.5f, retreat: 0f, bodyRadius: 0.35f,
                 attacks: new EnemyAttackData[] { fangShot, venomSpit }, difficulty);
         }
     }

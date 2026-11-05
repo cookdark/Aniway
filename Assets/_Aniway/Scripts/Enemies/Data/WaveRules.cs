@@ -8,13 +8,13 @@ namespace AniWay
     public class WaveRules : ScriptableObject
     {
         [Header("시간(초)")]
-        [Tooltip("방에 들어온 뒤 첫 웨이브가 나오기까지")]
+        [Tooltip("방에 들어온 뒤 첫 웨이브의 적이 나오기까지. 고리 시간과 같으면 들어오자마자 고리가 뜬다")]
         public float FirstWaveDelay = 1f;
-        [Tooltip("적이 나오기 이만큼 전부터 나올 자리에 고리를 띄운다")]
+        [Tooltip("적이 나오기 이만큼 전부터 나올 자리에 고리를 띄운다. 웨이브는 고리를 띄울 때 시작한다")]
         public float WarnSeconds = 1f;
-        [Tooltip("지금까지 나온 적을 모두 처리한 뒤 다음 웨이브까지")]
+        [Tooltip("지금까지 나온 적을 모두 처리한 뒤 다음 웨이브의 고리를 띄우기까지")]
         public float NextWaveAfterHandled = 3f;
-        [Tooltip("현재 웨이브가 시작된 뒤 다음 웨이브까지의 최대 시간. 위 조건과 먼저 오는 쪽을 따른다")]
+        [Tooltip("현재 웨이브의 고리를 띄운 뒤 다음 웨이브의 고리를 띄우기까지의 최대 시간. 위 조건과 먼저 오는 쪽을 따른다")]
         public float NextWaveTimeout = 30f;
         [Tooltip("마지막 웨이브까지 처리한 뒤 방 클리어까지 — 쓰러지는 모습을 보여 주려고")]
         public float ClearDelay = 0.5f;

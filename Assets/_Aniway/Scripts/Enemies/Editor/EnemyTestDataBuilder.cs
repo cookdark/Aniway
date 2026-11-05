@@ -49,6 +49,24 @@ namespace AniWay
         }
 
         /// <summary>상태 효과 규칙(모든 적이 같이 쓴다). 값은 StatusRules 클래스의 기본값(명세서 SFR-008 + 밸런스표).</summary>
+        public static EnemyMoveRules LoadOrCreateMoveRules()
+        {
+            var rules = LoadOrCreate<EnemyMoveRules>(Folder, "EnemyMoveRules", ResetToDefaults);
+            if (rules.BodyMaterial == null) Fill(rules, () => rules.BodyMaterial = LoadOrCreateBodyMaterial());
+            return rules;
+        }
+
+        // 적 몸의 마찰 0 재질. 맞닿은 벽의 재질과 상관없이 0이 되게 작은 값을 고르는 방식으로 합친다
+        static PhysicsMaterial2D LoadOrCreateBodyMaterial()
+        {
+            string path = $"{Folder}/EnemyBody_NoFriction.physicsMaterial2D";
+            var material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(path);
+            if (material != null) return material;
+            material = new PhysicsMaterial2D { friction = 0f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine2D.Minimum };
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
         public static StatusRules BuildStatusRules() => LoadOrCreate<StatusRules>(Folder, "StatusRules", ResetToDefaults);
 
         /// <summary>(거북이, 코뿔소, 오리너구리, 시험 보스) 순서로 돌려준다.</summary>
@@ -81,7 +99,7 @@ namespace AniWay
                 a.DamageMultiplier = 0.2f;
                 a.WaveRadius = 2f;
             });
-            return Enemy("Enemy_Turtle", "거북이", Element.Water, maxHp: 80, speed: 2.2f, stop: 4.5f, retreat: 0f,
+            return Enemy("Enemy_Turtle", "거북이", Element.Water, maxHp: 80, speed: 2.2f, stop: 4.5f, retreat: 0f, bodyRadius: 0.45f,
                 attacks: new EnemyAttackData[] { lob, shell }, difficulty);
         }
 
@@ -103,7 +121,7 @@ namespace AniWay
                 a.HitRadius = 0.7f;
                 a.WallStun = 2f;
             });
-            return Enemy("Enemy_Rhino", "코뿔소", Element.Earth, maxHp: 160, speed: 1.8f, stop: 1.6f, retreat: 0f,
+            return Enemy("Enemy_Rhino", "코뿔소", Element.Earth, maxHp: 160, speed: 1.8f, stop: 1.6f, retreat: 0f, bodyRadius: 0.45f,
                 attacks: new EnemyAttackData[] { horn, charge }, difficulty);
         }
 
@@ -128,13 +146,13 @@ namespace AniWay
                 Common(a, "방전 파동", Element.Electric, damage: 5, telegraph: 1f, recovery: 1f, cooldown: 3.5f, minRange: 0f, maxRange: 1.8f);
                 a.Radius = 1.8f;
             });
-            return Enemy("Enemy_Platypus", "오리너구리", Element.Electric, maxHp: 70, speed: 3.2f, stop: 4f, retreat: 2.5f,
+            return Enemy("Enemy_Platypus", "오리너구리", Element.Electric, maxHp: 70, speed: 3.2f, stop: 4f, retreat: 2.5f, bodyRadius: 0.35f,
                 attacks: new EnemyAttackData[] { spread, discharge }, difficulty);
         }
 
         // 시험 보스(초기값 — 밸런스표에 없다): 경직 게이지·자기 속성 면역을 시험하는 표적. 불 속성이라 화상에 면역이다. 공격은 방전 파동을 같이 쓴다
         static EnemyData TestBoss(BurstAttackData discharge, EnemyDifficulty difficulty) =>
-            Enemy("Enemy_TestBoss", "시험 보스", Element.Fire, maxHp: 300, speed: 1.5f, stop: 2f, retreat: 0f,
+            Enemy("Enemy_TestBoss", "시험 보스", Element.Fire, maxHp: 300, speed: 1.5f, stop: 2f, retreat: 0f, bodyRadius: 0.8f,
                 attacks: new EnemyAttackData[] { discharge }, difficulty, isBoss: true);
 
         // 모든 공격이 같이 가진 칸(이름·속성·피해·시간·쓰는 거리)
@@ -153,8 +171,9 @@ namespace AniWay
 
         // 적 한 종의 몸 수치와 공격 목록. 공통 칸(스폰 무해·움직이기 시작·흩어 두기·약해짐·D17)은 클래스 기본값(밸런스표)
         public static EnemyData Enemy(string fileName, string displayName, Element element, int maxHp, float speed, float stop,
-            float retreat, EnemyAttackData[] attacks, EnemyDifficulty difficulty, bool isBoss = false)
+            float retreat, float bodyRadius, EnemyAttackData[] attacks, EnemyDifficulty difficulty, bool isBoss = false)
         {
+            var moveRules = LoadOrCreateMoveRules();
             var data = LoadOrCreate<EnemyData>(Folder, fileName, d =>
             {
                 ResetToDefaults(d);
@@ -164,11 +183,15 @@ namespace AniWay
                 d.MoveSpeed = speed;
                 d.StopDistance = stop;
                 d.RetreatDistance = retreat;
+                d.BodyRadius = bodyRadius;
+                d.MoveRules = moveRules;
                 d.IsBoss = isBoss;
                 d.Difficulty = difficulty;
                 d.Attacks = attacks;
             });
             if (data.Difficulty == null) Fill(data, () => data.Difficulty = difficulty);
+            if (data.BodyRadius <= 0f) Fill(data, () => data.BodyRadius = bodyRadius);
+            if (data.MoveRules == null) Fill(data, () => data.MoveRules = moveRules);
             return data;
         }
 

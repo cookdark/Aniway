@@ -17,6 +17,8 @@ MonoBehaviour:
   MaxHp: 60
   MoveSpeed: 4.2
   IsBoss: 0
+  BodyRadius: 0.3
+  MoveRules: {fileID: 11400000, guid: c4ebd66dab7504ce6a33c7c9dd6ead96, type: 2}
   StopDistance: 3
   RetreatDistance: 0
   SpawnGrace: 0.5

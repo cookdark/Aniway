@@ -20,7 +20,6 @@ namespace AniWay
         EnemyBrain _brain;
         EnemyHealth _health;
         Rigidbody2D _rb;
-        Collider2D _collider;
         Color _baseColor;
 
         // 효과마다 끝나는 시각. 속박은 '풀린 지 얼마나 됐나'를 보므로 아주 옛날 시각으로 시작한다
@@ -44,7 +43,6 @@ namespace AniWay
             _brain = GetComponent<EnemyBrain>();
             _health = GetComponent<EnemyHealth>();
             _rb = GetComponent<Rigidbody2D>();
-            _collider = GetComponent<Collider2D>();
             if (_body != null) _baseColor = _body.color;
             if (_rules == null)
             {
@@ -152,7 +150,7 @@ namespace AniWay
             Vector2 dir = request.Direction;
             if (dir.sqrMagnitude < 0.0001f) return Report(request, "방향이 없어 안 밀림", false);
             dir.Normalize();
-            float radius = _collider != null ? _collider.bounds.extents.x * 0.9f : 0.3f;   // 살짝 작게: 벽에 붙어 있어도 처음부터 걸리지 않게
+            float radius = _brain.Data.BodyRadius * 0.9f;   // 살짝 작게: 벽에 붙어 있어도 처음부터 걸리지 않게
             RaycastHit2D wall = Physics2D.CircleCast(_rb.position, radius, dir, distance, _brain.WallLayers);
             _rb.position += dir * (wall.collider != null ? wall.distance : distance);
             if (wall.collider == null) return Applied(request, $"{distance:0.#}m");

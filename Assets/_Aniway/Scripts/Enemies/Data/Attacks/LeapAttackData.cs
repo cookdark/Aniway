@@ -29,6 +29,14 @@ namespace AniWay
             return from + to;
         }
 
+        /// <summary>가는 선이 막히지 않고, 착지 자리에 몸이 벽과 겹치지 않을 때만 뛴다.</summary>
+        public override bool CanReach(EnemyBrain owner, Vector2 aimPoint)
+        {
+            if (owner.WallBetween(aimPoint)) return false;
+            Vector2 land = LandingPoint(owner.Position, aimPoint);
+            return Physics2D.OverlapCircle(land, owner.Data.BodyRadius, owner.WallLayers) == null;
+        }
+
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
             telegraph.ShowCircle(LandingPoint(owner.AttackOrigin, aimPoint), LandRadius, followBody: false);   // 바닥 지점 — 몸을 따라가지 않는다

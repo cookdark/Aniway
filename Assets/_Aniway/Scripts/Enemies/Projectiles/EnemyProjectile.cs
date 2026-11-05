@@ -18,6 +18,16 @@ namespace AniWay
         int _damage;                 // 쏠 때 계산한 피해(난이도 배율 포함)
         float _radius;               // 벽을 찾을 때 쓸어 보는 원의 반지름 = 탄 몸 크기
 
+        /// <summary>탄 몸의 반지름(m). 프리팹에서도 읽을 수 있어 공격 전 굵은 확인이 쓴다.</summary>
+        public float Radius
+        {
+            get
+            {
+                var circle = GetComponent<CircleCollider2D>();
+                return circle != null ? circle.radius * Mathf.Abs(transform.lossyScale.x) : 0.1f;
+            }
+        }
+
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
@@ -59,6 +69,7 @@ namespace AniWay
             // 벽 판정(D13-B): 이번 걸음에 갈 거리만큼 탄 크기의 원을 미리 쓸어 본다. 벽에 걸리면 그 자리에서 사라진다(빠른 탄도 벽을 건너뛰지 않는다)
             if (Physics2D.CircleCast(_rb.position, _radius, _dir, step.magnitude, _wallLayers).collider != null)
             {
+                EnemyMoveLog.BlockedShot(_data.AttackName, _rb.position);
                 Finish();
                 return;
             }

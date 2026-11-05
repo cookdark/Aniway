@@ -41,6 +41,10 @@ namespace AniWay
         /// 포물선 포격처럼 벽을 넘어가는 공격만 자식 클래스에서 true로 바꾼다.</summary>
         public virtual bool IgnoresWalls => false;
 
+        /// <summary>이 자리에서 대상을 실제로 맞힐 수 있나 — 공격을 시작하기 전에 본다. 기본은 가는 선 하나(근접·직선·파동).
+        /// 굵기가 있는 투사체·돌진은 굵은 확인으로, 도약은 착지 자리까지 자식 클래스에서 더 본다.</summary>
+        public virtual bool CanReach(EnemyBrain owner, Vector2 aimPoint) => IgnoresWalls || !owner.WallBetween(aimPoint);
+
         /// <summary>몸이 움직이는 공격(돌진·도약)인가. 속박 중에는 고르지 않고, 하는 동안에는 넉백을 받지 않는다(D14 — 슈퍼아머).
         /// 이미 하는 중에 속박이 걸리면 끝까지 하고, 남은 속박 시간만큼 그 뒤에 못 움직인다.</summary>
         public virtual bool MovesBody => false;
