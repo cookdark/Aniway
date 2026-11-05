@@ -21,6 +21,10 @@ namespace AniWay
         [Tooltip("벽을 다루는 수치 — 모든 적이 같은 에셋을 가리킨다")]
         public EnemyMoveRules MoveRules;
 
+        [Header("보상")]
+        [Tooltip("처치·정화될 때 음식 1개를 떨어뜨린다")]
+        public bool DropsFood = true;
+
         [Header("움직임")]
         [Tooltip("대상이 이 거리보다 가까우면 더 다가가지 않는다")]
         public float StopDistance = 1.2f;

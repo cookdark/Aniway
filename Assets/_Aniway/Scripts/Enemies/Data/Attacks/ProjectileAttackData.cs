@@ -44,13 +44,26 @@ namespace AniWay
                 Debug.LogWarning($"[{AttackName}] 투사체 프리팹이 비어 있다", this);
                 yield break;
             }
+            var shot = new ProjectileShot
+            {
+                Speed = Speed,
+                MaxDistance = MaxDistance,
+                HomingDegreesPerSecond = HomingDegreesPerSecond,
+                Damage = Mathf.RoundToInt(Damage * owner.DamageMultiplier),
+                Element = Element,
+                AttackName = AttackName,
+                Source = owner.gameObject,
+                TargetLayers = owner.TargetLayers,
+                WallLayers = owner.WallLayers,
+                Target = owner.Target,
+            };
             for (int i = 0; i < Count; i++)
             {
                 // i번째 발의 각도: -Spread/2 … +Spread/2 사이를 Count개로 고르게 나눈다
                 float angle = Count == 1 ? 0f : Mathf.Lerp(-SpreadDegrees * 0.5f, SpreadDegrees * 0.5f, i / (float)(Count - 1));
                 Vector2 dir = MathUtil.Rotate(aimDir, angle);
                 var p = ProjectilePool.Get(Prefab);
-                p.Launch(this, owner, owner.Position + dir * MuzzleOffset, dir);
+                p.Launch(shot, owner.Position + dir * MuzzleOffset, dir);
                 if (Interval > 0f) yield return new WaitForSeconds(Interval);
             }
             yield return null;

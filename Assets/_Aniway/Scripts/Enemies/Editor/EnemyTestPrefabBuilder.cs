@@ -49,12 +49,15 @@ namespace AniWay
         }
 
         /// <summary>오리너구리 산탄 한 발: Kinematic Rigidbody2D + 트리거 원 + EnemyProjectile, 층 EnemyProjectile.</summary>
-        public static EnemyProjectile BuildPellet(Sprite circle)
+        public static EnemyProjectile BuildPellet(Sprite circle) => BuildShot("Projectile_Pellet", 0.3f, new Color(1f, 0.9f, 0.3f), circle);
+
+        /// <summary>직선 탄 프리팹 하나. 지름(m)과 색만 다르고 구조는 같다.</summary>
+        public static EnemyProjectile BuildShot(string fileName, float diameter, Color color, Sprite circle)
         {
-            var go = new GameObject("Projectile_Pellet");
+            var go = new GameObject(fileName);
             go.layer = Layer("EnemyProjectile");
-            AddSprite(go, circle, new Color(1f, 0.9f, 0.3f), 2);
-            Scale(go, 0.3f, circle);                                   // 지름 0.3m
+            AddSprite(go, circle, color, 2);
+            Scale(go, diameter, circle);
             var rb = go.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.gravityScale = 0f;
@@ -64,7 +67,7 @@ namespace AniWay
             col.radius = circle.bounds.extents.x;                       // 그림 크기와 같게(크기는 Scale이 맡는다)
             go.AddComponent<EnemyProjectile>();
             EnsureFolder(ProjectileFolder);
-            return Save(go, PelletPath).GetComponent<EnemyProjectile>();
+            return Save(go, $"{ProjectileFolder}/{fileName}.prefab").GetComponent<EnemyProjectile>();
         }
 
         /// <summary>거북이 물방울 포격의 탄. 구조: 루트(LobProjectile + 착탄 원용 AttackTelegraph — 움직이지 않는다) / Shape(착탄 원) / Drop(날아가는 물방울).
@@ -80,17 +83,24 @@ namespace AniWay
                 if (!string.IsNullOrEmpty(error)) throw new System.InvalidOperationException("물방울 프리팹 이름을 바꾸지 못했다: " + error);
             }
 
-            var root = new GameObject("Projectile_WaterDrop");
+            return BuildLob("Projectile_WaterDrop", new Color(0.35f, 0.7f, 1f), circle, square);
+        }
+
+        /// <summary>포물선 탄 프리팹 하나. 색만 다르고 구조는 같다.</summary>
+        public static GameObject BuildLob(string fileName, Color color, Sprite circle, Sprite square)
+        {
+            EnsureFolder(ProjectileFolder);
+            var root = new GameObject(fileName);
             var shape = AddSprite(Child(root, "Shape", 0), null, Color.white, -1);
             var drop = Child(root, "Drop", 0);
-            AddSprite(drop, circle, new Color(0.35f, 0.7f, 1f), 3);
+            AddSprite(drop, circle, color, 3);
             Scale(drop, 0.45f, circle);
             var landMark = AddTelegraph(root, shape, circle, square);
             var lob = new SerializedObject(root.AddComponent<LobProjectile>());
             lob.FindProperty("_landMark").objectReferenceValue = landMark;
             lob.FindProperty("_drop").objectReferenceValue = drop.transform;
             lob.ApplyModifiedPropertiesWithoutUndo();
-            return Save(root, path);
+            return Save(root, $"{ProjectileFolder}/{fileName}.prefab");
         }
 
         /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
@@ -137,7 +147,7 @@ namespace AniWay
             return Save(root, EnemyFolder + "/" + fileName + ".prefab").GetComponent<EnemyBrain>();
         }
 
-        static GameObject Child(GameObject parent, string name, int layer)
+        public static GameObject Child(GameObject parent, string name, int layer)
         {
             var go = new GameObject(name);
             go.layer = layer;
@@ -146,7 +156,7 @@ namespace AniWay
         }
 
         // 예고 그림(AttackTelegraph)을 붙이고 원·직사각형 그림을 연결한다
-        static AttackTelegraph AddTelegraph(GameObject host, SpriteRenderer shape, Sprite circle, Sprite square)
+        public static AttackTelegraph AddTelegraph(GameObject host, SpriteRenderer shape, Sprite circle, Sprite square)
         {
             var telegraph = host.AddComponent<AttackTelegraph>();
             var t = new SerializedObject(telegraph);
@@ -157,7 +167,7 @@ namespace AniWay
             return telegraph;
         }
 
-        static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int order)
+        public static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int order)
         {
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
@@ -167,11 +177,11 @@ namespace AniWay
         }
 
         // 그림의 가로 크기가 size(m)가 되게 Scale을 정한다
-        static void Scale(GameObject go, float size, Sprite sprite) =>
+        public static void Scale(GameObject go, float size, Sprite sprite) =>
             go.transform.localScale = Vector3.one * (size / sprite.bounds.size.x);
 
         // 임시 오브젝트를 프리팹 파일로 저장하고 지운다. 이미 있으면 같은 파일에 덮어쓴다
-        static GameObject Save(GameObject temp, string path)
+        public static GameObject Save(GameObject temp, string path)
         {
             var prefab = PrefabUtility.SaveAsPrefabAsset(temp, path, out bool ok);
             Object.DestroyImmediate(temp);
