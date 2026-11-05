@@ -19,4 +19,5 @@ MonoBehaviour:
   NativeTraits: 8
   HealthData: {fileID: 11400000, guid: f0e84d75010da6645aa4eda85c742b6d, type: 2}
   SatietyData: {fileID: 11400000, guid: 739c75c16dd9b7d4a9c6ad6d87e45980, type: 2}
+  MoveSpeed: 4
   BodyColor: {r: 0.3, g: 0.6, b: 1, a: 1}

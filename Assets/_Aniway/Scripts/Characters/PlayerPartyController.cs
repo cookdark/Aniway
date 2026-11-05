@@ -94,6 +94,42 @@ namespace AniWay
         public PlayerAnimalState GetState(int index) => index >= 0 && index < 3 ? _states[index] : null;
         public bool IsPlayable(int index) => GetState(index) != null && GetState(index).IsPlayable;
 
+        public int SurvivingCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (PlayerAnimalState state in _states)
+                    if (state != null && state.IsPlayable) count++;
+                return count;
+            }
+        }
+
+        public bool TryFeedSurvivingAnimals(float amount)
+        {
+            if (!IsReady || IsGameOver || amount <= 0f) return false;
+            bool fed = false;
+            foreach (PlayerAnimalState state in _states)
+            {
+                if (state == null || !state.IsPlayable || state.Satiety >= state.MaximumSatiety) continue;
+                state.RestoreSatiety(amount);
+                fed = true;
+            }
+            if (!fed) return false;
+            if (_satiety != null) _satiety.NotifyAnimalChanged();
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public void HealSurvivingAnimals(int amount)
+        {
+            if (!IsReady || IsGameOver || amount <= 0) return;
+            foreach (PlayerAnimalState state in _states)
+                state?.RestoreHp(amount);
+            if (_health != null) _health.NotifyAnimalChanged();
+            StateChanged?.Invoke();
+        }
+
         public bool TryManualSwap(int index)
         {
             if (!isActiveAndEnabled || !IsReady || IsGameOver || _switching || SwappedThisFrame ||

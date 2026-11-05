@@ -22,8 +22,16 @@ namespace AniWay
         /// <summary>HP가 줄 때마다 보내는 알림(얼마나·어떻게 깎였나, 깎인 뒤 HP). HP 바·피해 숫자 같은 표시는 이것만 듣는다(관찰자 패턴) —
         /// 이 컴포넌트는 누가 듣는지 모르므로, 표시를 진짜 UI로 바꿔도 적 코드는 그대로다.</summary>
         public event System.Action<EnemyDamageReport> DamageReported;
+        // 처치·정화의 공통 종료 신호입니다. 음식은 이 신호를 듣고 별도로 떨어집니다.
+        public static event System.Action<EnemyHealth, bool> Resolved;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetResolved() => Resolved = null;
 
         EnemyBrain _brain;
+        MonoBehaviour _purificationOwner;
+        float _purificationSpeed = 1f;
+        Collider2D _body;
         float _guardMultiplier = 1f;   // 막기(껍질) 중 직접 피해에 곱하는 값
         float _guardUntil;             // 막기가 끝나는 시각
         bool _leaving;                 // 쓰러짐·정화로 사라지는 중
@@ -37,6 +45,24 @@ namespace AniWay
         /// <summary>약해짐: HP가 최대의 35%(데이터) 미만 → 정화할 수 있다.</summary>
         public bool IsWeakened => IsAlive && Hp < MaxHp * _brain.Data.WeakenRatio;
         public Vector2 Position => transform.position;
+        public bool CanBePurified => isActiveAndEnabled && _brain.isActiveAndEnabled && !_brain.IsBoss &&
+            _body != null && _body.enabled && IsWeakened;
+        public float PurificationSpeed => _purificationOwner != null ? _purificationSpeed : 1f;
+
+        public Vector2 ClosestBodyPoint(Vector2 point) => _body.ClosestPoint(point);
+
+        public bool TryBeginPurification(MonoBehaviour owner, float speedMultiplier)
+        {
+            if (owner == null || _purificationOwner != null || !CanBePurified) return false;
+            _purificationOwner = owner;
+            _purificationSpeed = Mathf.Clamp01(speedMultiplier);
+            return true;
+        }
+
+        public void EndPurification(MonoBehaviour owner)
+        {
+            if (_purificationOwner == owner) _purificationOwner = null;
+        }
         /// <summary>껍질 같은 막기 중인가. 정한 시간이 지나면 저절로 풀린다(마비로 공격이 끊겨도 그 시간까지는 유지).</summary>
         public bool IsGuarding => Time.time < _guardUntil;
 
@@ -45,6 +71,7 @@ namespace AniWay
         void Awake()
         {
             _brain = GetComponent<EnemyBrain>();
+            _body = GetComponent<Collider2D>();
             Hp = MaxHp;
         }
 
@@ -88,7 +115,7 @@ namespace AniWay
         public bool Purify()
         {
             if (!IsWeakened) return false;
-            Leave(OnPurified);
+            Leave(OnPurified, true);
             return true;
         }
 
@@ -103,7 +130,7 @@ namespace AniWay
             OnDamaged.Invoke();
             if (Hp == 0)
             {
-                Leave(OnDied);
+                Leave(OnDied, false);
                 return;
             }
             if (_weakenedOnce || !IsWeakened) return;
@@ -112,10 +139,13 @@ namespace AniWay
         }
 
         // 쓰러짐·정화의 공통 마무리(D5): 행동 정지 + 몸 충돌 끄기 → 알림 → 흐려지며 사라짐
-        void Leave(UnityEvent notice)
+        void Leave(UnityEvent notice, bool purified)
         {
+            if (_leaving) return;
             _leaving = true;
+            _purificationOwner = null;
             _brain.OnDied();
+            Resolved?.Invoke(this, purified);
             notice.Invoke();
             StartCoroutine(FadeOut());
         }

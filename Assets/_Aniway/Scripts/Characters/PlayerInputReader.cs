@@ -15,6 +15,8 @@ namespace AniWay
         private InputAction _attackAction;
         private InputAction _dashAction;
         private InputAction _skillAction;
+        private InputAction _purifyAction;
+        private InputAction _eatFoodAction;
         private readonly InputAction[] _swapActions = new InputAction[3];
 
         public Vector2 MoveInput { get; private set; }
@@ -25,6 +27,8 @@ namespace AniWay
         public bool HasButtonInput { get; private set; }
         public bool DashPressedThisFrame { get; private set; }
         public bool SkillPressedThisFrame { get; private set; }
+        public bool PurifyHeld { get; private set; }
+        public bool EatFoodPressedThisFrame { get; private set; }
         public int SwapSlotRequested { get; private set; } = -1;
 
         private void OnEnable()
@@ -61,6 +65,8 @@ namespace AniWay
             _attackAction = _runtimeActions.FindAction("Player/Attack", true);
             _dashAction = _runtimeActions.FindAction("Player/Dash", true);
             _skillAction = _runtimeActions.FindAction("Player/Skill", true);
+            _purifyAction = _runtimeActions.FindAction("Player/Purify");
+            _eatFoodAction = _runtimeActions.FindAction("Player/EatFood");
             for (int i = 0; i < _swapActions.Length; i++)
             {
                 _swapActions[i] = _runtimeActions.FindAction($"Player/Swap{i + 1}", true);
@@ -81,6 +87,8 @@ namespace AniWay
             HasButtonInput = ReadButtonInput();
             DashPressedThisFrame = _dashAction.WasPressedThisFrame();
             SkillPressedThisFrame = _skillAction.WasPressedThisFrame();
+            PurifyHeld = _purifyAction != null && _purifyAction.IsPressed();
+            EatFoodPressedThisFrame = _eatFoodAction != null && _eatFoodAction.WasPressedThisFrame();
             SwapSlotRequested = -1;
             // 여러 번호를 같은 프레임에 누르면 낮은 번호 하나만 요청합니다.
             for (int i = 0; i < _swapActions.Length; i++)
@@ -116,6 +124,8 @@ namespace AniWay
             HasButtonInput = false;
             DashPressedThisFrame = false;
             SkillPressedThisFrame = false;
+            PurifyHeld = false;
+            EatFoodPressedThisFrame = false;
             SwapSlotRequested = -1;
         }
 
