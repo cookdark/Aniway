@@ -75,7 +75,7 @@ namespace AniWay
             if (distance <= 0f || _dashData.Duration <= 0f || direction.sqrMagnitude < 0.000001f) return false;
             // 대지 돌진처럼 허용한 스킬만 취소합니다. 대시 대기 중에는 위에서 거절합니다.
             if (_movement.IsPerformingAction && (_skills == null || !_skills.TryCancelForDash())) return false;
-            if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true)) return false;
+            if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true)) return false;
 
             LastDashDirection = direction.normalized;
             _nextDashTime = Time.time + cooldown;

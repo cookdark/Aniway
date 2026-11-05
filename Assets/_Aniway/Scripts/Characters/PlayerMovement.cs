@@ -10,8 +10,13 @@ namespace AniWay
         [SerializeField] private PlayerMovementData _movementData;
 
         private Rigidbody2D _body;
+        private Collider2D _bodyCollider;
+        private LayerMask _enemyLayers;
+        private LayerMask _originalExcludes;
+        private bool _ignoringEnemies;
         private PlayerInputReader _input;
         private PlayerStatCalculator _stats;
+        private PlayerPartyController _party;
         private MonoBehaviour _motionOwner;
         private Vector2 _motionDirection;
         private float _motionSpeed;
@@ -45,8 +50,11 @@ namespace AniWay
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
+            _bodyCollider = GetComponent<Collider2D>();
+            _enemyLayers = LayerMask.GetMask("Enemy");
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
+            _party = GetComponent<PlayerPartyController>();
             if (_movementData == null)
             {
                 Debug.LogError("PlayerMovement: 이동 데이터 에셋을 연결해 주세요.", this);
@@ -61,7 +69,7 @@ namespace AniWay
 
         // 대시와 이후의 이동 스킬이 같은 몸체를 동시에 움직이지 않게 합니다.
         public bool TryStartMotion(MonoBehaviour owner, Vector2 direction, float distance,
-            float duration, bool invulnerable)
+            float duration, bool invulnerable, bool passThroughEnemies = false)
         {
             if (!isActiveAndEnabled || !_input.isActiveAndEnabled || IsPerformingAction ||
                 owner == null || !owner.isActiveAndEnabled || direction.sqrMagnitude < 0.000001f ||
@@ -75,6 +83,13 @@ namespace AniWay
             _motionSpeed = distance / duration;
             _remainingTime = duration;
             _motionInvulnerable = invulnerable;
+            if (passThroughEnemies && _bodyCollider != null && _enemyLayers.value != 0)
+            {
+                // 몸의 적 충돌만 잠시 끕니다. 벽과 공격 판정은 계속 작동합니다.
+                _originalExcludes = _bodyCollider.excludeLayers;
+                _bodyCollider.excludeLayers = _originalExcludes.value | _enemyLayers.value;
+                _ignoringEnemies = true;
+            }
             _body.linearVelocity = Vector2.zero;
             MotionStarted?.Invoke(owner);
             return true;
@@ -135,7 +150,11 @@ namespace AniWay
             }
 
             Vector2 direction = _input.isActiveAndEnabled ? _input.MoveInput : Vector2.zero;
-            ApplyControlledVelocity(direction * _stats.CalculateMoveSpeed(_movementData.MoveSpeed));
+            // 공통 몸체는 현재 조작 중인 동물의 기본 속도를 읽습니다.
+            PlayerAnimalState animal = _party != null ? _party.CurrentState : null;
+            float animalSpeed = animal != null ? animal.Data.MoveSpeed : 0f;
+            float baseSpeed = animalSpeed > 0f ? animalSpeed : _movementData.MoveSpeed;
+            ApplyControlledVelocity(direction * _stats.CalculateMoveSpeed(baseSpeed));
         }
 
         private void ApplyControlledVelocity(Vector2 velocity)
@@ -159,6 +178,11 @@ namespace AniWay
             _motionOwner = null;
             _remainingTime = 0f;
             _motionInvulnerable = false;
+            if (_ignoringEnemies)
+            {
+                if (_bodyCollider != null) _bodyCollider.excludeLayers = _originalExcludes;
+                _ignoringEnemies = false;
+            }
             if (_body != null) _body.linearVelocity = Vector2.zero;
             if (owner != null)
             {
