@@ -74,7 +74,8 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 |---|---|
 | Rules | `ScriptableObjects/Enemies/WaveRules` (모든 방이 같은 에셋) |
 | Wave Counts | 웨이브마다 마릿수. 1스테이지 전투 방 1은 3·4, 방 2는 4·4 (`BALANCE.md` 2-1장) |
-| Foes | 적 프리팹 3개. 지금은 직접 넣는다. 나중에 동물 선택에서 안 고른 3종을 받을 자리다 |
+| Foes | 적 프리팹 3개. 씬을 바로 플레이할 때 쓰는 값이다 |
+| Roster | `ScriptableObjects/Enemies/EnemyRoster`(모든 방이 같은 에셋). 동물 선택을 거쳐 오면 Foes가 안 고른 3종의 적으로 바뀐다(`RunSetup`, `docs/ui/CONNECT.md`) |
 | Ring Prefab | `Prefabs/Enemies/SpawnRing` |
 | Seed | 방마다 다른 숫자. 같은 숫자면 같은 웨이브 구성이 나온다 |
 
