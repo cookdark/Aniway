@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d2d9f8761944cd29d152f91dc0adb0, type: 3}
+  m_Name: Card_Platypus
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
+  Animal: {fileID: 11400000, guid: c58ed255460730d4aa2c0a1e89eb25c0, type: 2}
+  Portrait: {fileID: 0}
+  SkillName: "\uAC10\uC9C0 \uD30C\uB3D9"
+  SkillLine: "\uC8FC\uBCC0 \uD53C\uD574, \uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC7A1\uBAB9\uC740
+    \uACF5\uACA9 \uCDE8\uC18C"
+  TraitName: "\uBE48\uD2C8 \uAC10\uC9C0"
+  TraitLine: "\uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC801\uC744 \uCE58\uBA74 \uCD94\uAC00
+    \uC804\uAE30 \uD53C\uD574"
+  EnemyStyle: "\uC911\uAC70\uB9AC \uACAC\uC81C\xB7\uADFC\uC811 \uBC29\uC804"

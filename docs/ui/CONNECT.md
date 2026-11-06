@@ -1,0 +1,52 @@
+# 타이틀·동물 선택 — 다른 담당과 연결
+
+> 원리는 `HOW_IT_WORKS.md`, 결정은 `DECISIONS.md`.
+
+## 1. 선택 결과 `RunSetup` (모든 담당)
+`Assets/_Aniway/Scripts/Common/RunSetup.cs` — 공용 약속이라 바꿀 때는 팀에 먼저 말한다.
+
+| 값 | 뜻 |
+|---|---|
+| `RunSetup.HasSelection` | 동물 선택을 거쳐 왔는가. false면 씬을 바로 플레이한 것이라 Inspector 값을 쓴다 |
+| `RunSetup.Party` | 고른 순서의 `PlayerAnimalData` 3개. 0번이 번호키 1이다(SFR-001) |
+| `RunSetup.Foes` | 안 고른 3개. 이번 판의 적 버전이 된다(SFR-019) |
+| `RunSetup.Clear()` | 타이틀 화면이 켜질 때 부른다. 출발한 뒤에는 '다시 시작하기'를 위해 남아 있다 |
+
+## 2. 플레이어 담당 (한도은)
+- **파티 연결은 3단계에서 한다.** 지금은 출발해도 `PlayerBase`의 Inspector 3칸(여우·큰길달리기새·코브라) 그대로다. 시험 씬에 '파티 연결 전'으로 보인다.
+- `Scripts/UI` 폴더를 화면 코드에 써도 되는지 알려 주세요(빈 폴더를 만든 사람이 한도은).
+- 2차 키 바꾸기: 바꾼 키를 `PlayerInputReader`의 실행 중 복사본에 넣는 곳이 필요하다.
+- 동물 선택 카드의 이름·속성·HP는 `PlayerAnimalData`(`Animal_*_Test`)에서 읽는다. 에셋 이름이 바뀌면 `ScriptableObjects/UI/Cards/Card_*`의 Animal 칸만 다시 넣으면 된다.
+
+## 3. 시스템 담당 (박지훈)
+- **정식 1스테이지 시작 방:** 씬이 생기면 `ScriptableObjects/UI/MenuData`의 **First Scene**에 씬 이름을 넣고, Build Settings에 넣는다.
+- **일시정지:** 설정 창은 프리팹 `Prefabs/UI/SettingsWindow`를 그대로 띄우고 `Open()`을 부르면 된다.
+  - 일시정지 창도 버튼 프리팹 `Prefabs/UI/MenuButton`을 쓰면 테두리·클릭 소리가 같아진다.
+  - 플레이어 입력을 막는 함수는 한도은 브랜치에 생길 예정이다(`SetGameplayBlocked`).
+- **타이틀로 / 다시 시작하기:**
+  - 타이틀로: `SceneFader.Load("Title")`. 타이틀이 켜지면 선택이 지워진다.
+  - 다시 시작하기: `RunSetup`을 지우지 말고 `SceneFader.Load(첫 씬)`. 같은 파티·같은 적으로 다시 시작한다.
+- **화면 전환:** 방·스테이지 전환도 `SceneFader.Load`를 쓰면 같은 어두워짐과 1초 측정(PER-004)이 붙는다.
+- **보스전 뒤 음식을 주울 시간**은 적 쪽 `docs/enemy/CONNECT.md` 8장과 같이 정한다.
+
+## 4. 디자인 담당 (박서현)
+- 그림·색·글꼴·자리는 모두 프리팹·씬·데이터에 있다. 코드를 고치지 않아도 된다.
+
+| 바꿀 것 | 곳 |
+|---|---|
+| 버튼 모양(모든 버튼이 같이 바뀜) | `Prefabs/UI/MenuButton` |
+| 카드 모양(고를 카드·적 카드가 같이 바뀜) | `Prefabs/UI/AnimalCard` |
+| 설정 창 | `Prefabs/UI/SettingsWindow` |
+| 화면 배치 | `Scenes/Title` |
+| 속성 이름·색, 오염 색 | `ScriptableObjects/UI/ElementPalette` |
+| 카드 그림·글자 | `ScriptableObjects/UI/Cards/Card_*` |
+
+- 동물 그림(48px)을 넣을 때: Texture Type Sprite, Filter Mode **Point**, Compression **None**, Pixels Per Unit **48**. 카드 데이터의 Portrait 칸에 넣는다.
+- 글꼴: `UI/Fonts/UI_Main`의 Source Font File만 바꾸면 모든 글자가 바뀐다. 새 글꼴의 라이선스 파일도 같이 넣는다.
+
+## 5. 모두
+- **Build Settings 순서가 바뀐다:** Title → Test_RunStart → (원래 씬). 게임은 Title에서 시작한다.
+- **소리:** 앞으로 만드는 AudioSource의 Output을 `Audio/MainMixer`의 **SFX** 또는 **BGM** 그룹으로 정해야 설정 창의 음량이 먹는다.
+- **TextMeshPro:** 새로 만드는 TMP 글자는 기본 글꼴이 `UI_Main`(한글 됨)이다.
+- **`UI/Fonts/UI_Main.asset`은 플레이하면 바뀐다**(쓴 글자를 그때그때 그려 넣는다). 글꼴을 바꾼 게 아니면 커밋하지 말고 되돌린다(GitHub Desktop에서 우클릭 → Discard Changes).
+- **TMP 기본 파일(`Assets/TextMesh Pro/`)은 이 PR(`feature/title-select`)에 들어간다.** 다른 브랜치에서 따로 가져오지(Import) 않는다. 따로 가져오면 같은 파일이 GUID만 달라 합칠 때 충돌한다.

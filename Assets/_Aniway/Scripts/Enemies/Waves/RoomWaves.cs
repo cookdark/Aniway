@@ -18,8 +18,10 @@ namespace AniWay
         [SerializeField] WaveRules _rules;
         [Tooltip("웨이브마다 마릿수. 칸 수가 곧 웨이브 수다")]
         [SerializeField, Min(1)] int[] _waveCounts = { 3, 4 };
-        [Tooltip("이 방에 나오는 적 3종. 나중에 동물 선택에서 안 고른 3종을 받을 자리다")]
+        [Tooltip("이 방에 나오는 적 3종. 동물 선택을 거쳐 오면 아래 표로 안 고른 3종의 적으로 바뀐다. 씬을 바로 플레이하면 이 값 그대로")]
         [SerializeField] EnemyBrain[] _foes = new EnemyBrain[FoeKinds];
+        [Tooltip("동물 → 적 프리팹 표. 비어 있으면 늘 위의 Foes를 쓴다")]
+        [SerializeField] EnemyRoster _roster;
         [Tooltip("이 오브젝트의 자식들이 생성 지점 후보다. 가장 큰 웨이브의 마릿수보다 많이 둔다")]
         [SerializeField] Transform _spawnPointRoot;
         [SerializeField] SpawnRing _ringPrefab;
@@ -43,6 +45,8 @@ namespace AniWay
         public bool IsStarted { get; private set; }
         public bool IsCleared { get; private set; }
         public int WaveCount => _waveCounts.Length;
+        /// <summary>이 방에 나오는 적 3종(동물 선택 결과가 반영된 뒤의 값).</summary>
+        public IReadOnlyList<EnemyBrain> Foes => _foes;
         /// <summary>시작한 웨이브 수(0이면 아직 없음). 웨이브는 고리를 띄울 때 시작한다.</summary>
         public int StartedWaves { get; private set; }
         /// <summary>남은 적 = 살아 있는 적 + 고리를 띄워 놓은 적.</summary>
@@ -52,10 +56,24 @@ namespace AniWay
         {
             GetComponent<BoxCollider2D>().isTrigger = true;   // 몸을 막지 않고, 들어온 것만 안다
             _candidates = ReadCandidates();
+            UseRunFoes();
             string problem = FindSetupProblem();
             if (problem == null) return;
             Debug.LogError($"{name}: RoomWaves — {problem}", this);
             enabled = false;
+        }
+
+        // 동물 선택을 거쳐 왔으면(RunSetup) 안 고른 3종의 적으로 바꾼다. 표에 없는 동물이 있으면 Inspector 값을 쓴다
+        void UseRunFoes()
+        {
+            if (!RunSetup.HasSelection || _roster == null) return;
+            EnemyBrain[] foes = _roster.EnemiesFor(RunSetup.Foes);
+            if (foes == null)
+            {
+                Debug.LogError($"{name}: 적 표(Roster)에 이번 판의 적이 없다 — Inspector의 Foes를 쓴다", this);
+                return;
+            }
+            _foes = foes;
         }
 
         Vector2[] ReadCandidates()
