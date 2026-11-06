@@ -9,13 +9,21 @@ namespace AniWay
         [SerializeField] private LineRenderer _outline;
 
         private const int ArcSegments = 24;
-        private PlayerMeleeAttack _attack;
+        // 한 몸에 근접 공격이 여럿(여우·코뿔소) 있을 수 있어, 모두의 공격 알림을 듣고 공격한 쪽의 범위를 그립니다.
+        private PlayerMeleeAttack[] _attacks;
+        private System.Action[] _handlers;
         private PlayerMovement _movement;
         private float _hideTime;
 
         private void Awake()
         {
-            _attack = GetComponent<PlayerMeleeAttack>();
+            _attacks = GetComponents<PlayerMeleeAttack>();
+            _handlers = new System.Action[_attacks.Length];
+            for (int i = 0; i < _attacks.Length; i++)
+            {
+                PlayerMeleeAttack attack = _attacks[i];
+                _handlers[i] = () => Show(attack);
+            }
             _movement = GetComponent<PlayerMovement>();
             if (_outline == null)
             {
@@ -31,7 +39,7 @@ namespace AniWay
         private void OnEnable()
         {
             // 끌 때 구독을 해제하므로 다시 켜도 중복 표시되지 않습니다.
-            _attack.AttackPerformed += Show;
+            for (int i = 0; i < _attacks.Length; i++) _attacks[i].AttackPerformed += _handlers[i];
             _movement.MotionStarted += HideForMotion;
             _outline.enabled = false;
         }
@@ -46,18 +54,18 @@ namespace AniWay
             if (_outline != null) _outline.enabled = false;
         }
 
-        private void Show()
+        private void Show(PlayerMeleeAttack attack)
         {
-            if (_attack.Data == null)
+            if (attack.Data == null)
             {
                 return;
             }
 
-            Vector3 origin = _outline.transform.InverseTransformPoint(_attack.transform.position);
-            Vector2 direction = _attack.LastAttackDirection;
+            Vector3 origin = _outline.transform.InverseTransformPoint(attack.transform.position);
+            Vector2 direction = attack.LastAttackDirection;
             float facing = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            float angle = Mathf.Clamp(_attack.Data.ArcAngle, 1f, 360f);
-            float radius = Mathf.Max(0.01f, _attack.Data.Range);
+            float angle = Mathf.Clamp(attack.Data.ArcAngle, 1f, 360f);
+            float radius = Mathf.Max(0.01f, attack.Data.Range);
 
             _outline.positionCount = ArcSegments + 3;
             _outline.SetPosition(0, origin);
@@ -70,7 +78,7 @@ namespace AniWay
 
             _outline.SetPosition(ArcSegments + 2, origin);
             _outline.enabled = true;
-            _hideTime = Time.time + Mathf.Max(0.01f, _attack.Data.PreviewDuration);
+            _hideTime = Time.time + Mathf.Max(0.01f, attack.Data.PreviewDuration);
         }
 
         private void Update()
@@ -83,10 +91,8 @@ namespace AniWay
 
         private void OnDisable()
         {
-            if (_attack != null)
-            {
-                _attack.AttackPerformed -= Show;
-            }
+            if (_attacks != null)
+                for (int i = 0; i < _attacks.Length; i++) _attacks[i].AttackPerformed -= _handlers[i];
             if (_movement != null) _movement.MotionStarted -= HideForMotion;
             if (_outline != null)
             {

@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace AniWay
 {
-    [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerMovement))]
     public sealed class PlayerMeleeAttack : PlayerAttackBehaviour
     {
