@@ -8,6 +8,7 @@ namespace AniWay
         public enum Kind { Direct, Guarded, Status }
 
         public EnemyHealth Enemy;   // 맞은 적
+        public string AttackName;   // 기본 공격과 습성 추가 피해를 시험 화면에서 구분한다
         public int Amount;          // 깎인 양(껍질이면 줄어든 값)
         public Kind Type;
         public StatusEffect Cause;  // Type이 Status일 때만 뜻이 있다: 화상·중독·넉백(벽 충돌)

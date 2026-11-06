@@ -94,6 +94,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "CycleSkill",
+                    "type": "Button",
+                    "id": "349564a3-f9ac-4810-b613-5d13fdbf234a",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PreviousSkill",
+                    "type": "Button",
+                    "id": "f4d384d1-872f-46c3-a43d-152da347d29a",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -232,7 +250,7 @@
                 {
                     "name": "",
                     "id": "e2179592-9cbe-48f5-b31f-bf62e3ee29cd",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -248,6 +266,28 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "EatFood",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "debbc70f-a258-4806-a7f2-c44cc0989e3f",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CycleSkill",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5915f620-33c3-41d8-8039-08a9e6fcd293",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "PreviousSkill",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

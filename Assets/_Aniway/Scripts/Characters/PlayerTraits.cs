@@ -15,6 +15,7 @@ namespace AniWay
         private RhinoImpactTrait _impact;
         private PlayerTraitKind _inherited;
         public PlayerTraitData Data => _data;
+        public PlayerTraitKind InheritedTraits => _inherited;
         private void Awake()
         {
             _party = GetComponent<PlayerPartyController>();

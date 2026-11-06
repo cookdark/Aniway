@@ -41,15 +41,19 @@ namespace AniWay
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
             var damage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
                 Element = Element.Wind, AttackName = _data.AttackName, Source = gameObject };
+            PlayerSkillHitContext context = HitContext;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object obj && obj == null) continue;
-                if (!target.IsAlive || !target.TakeDamage(damage) || !target.IsAlive) continue;
+                if (!target.IsAlive) continue;
+                bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
+                if (!target.TakeDamage(damage) || !target.IsAlive) continue;
                 if (target is Component component)
                 {
                     var receiver = component.GetComponentInParent<IPullReceiver>();
                     if (receiver != null) receiver.TryPull(LastCenter, _data.PullDuration, gameObject, _data.BossStaggerGauge);
                 }
+                if (context != null) context.Apply(target, LastCenter, preparing);
             }
             // 이미 보낸 당김 요청은 플레이어가 움직이거나 교대해도 같은 중심에서 끝납니다.
             Performed?.Invoke();

@@ -60,7 +60,7 @@ namespace AniWay
         public bool TryDash()
         {
             if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
-                !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
+                !isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || !_aim.isActiveAndEnabled ||
                 _dashData == null || CooldownRemaining > 0f)
             {
                 return false;

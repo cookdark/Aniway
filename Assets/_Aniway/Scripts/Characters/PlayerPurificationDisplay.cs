@@ -38,6 +38,8 @@ namespace AniWay
             string food = DebugGui.English ? "Food (F)" : "음식 (F)";
             DebugGui.Text(new Rect(20f * scale, 365f * scale, 250f * scale, 30f * scale),
                 $"{food} {_pouch.Count}/{_pouch.Capacity}", Color.white, 20, TextAnchor.UpperLeft);
+            DebugGui.Text(new Rect(290f * scale, 365f * scale, 400f * scale, 30f * scale),
+                DebugGui.English ? "Purify (hold R)" : "정화 (R 유지)", Color.white, 20, TextAnchor.UpperLeft);
             if (!_purification.IsChanneling) return;
 
             var bar = new Rect(Screen.width / 2f - 125f * scale, Screen.height * 0.8f, 250f * scale, 16f * scale);

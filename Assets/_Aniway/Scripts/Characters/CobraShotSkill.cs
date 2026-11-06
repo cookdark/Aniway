@@ -50,6 +50,7 @@ namespace AniWay
                 Damage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
                     Element = Element.Poison, AttackName = _data.AttackName, Source = gameObject },
                 Speed = _data.Speed, Range = _data.Range, Radius = _data.Radius, PoisonStacks = _data.PoisonStacks,
+                SkillHit = HitContext,
             };
             _fireAt = Time.time + Mathf.Max(0f, _data.PreparationDuration); _preparing = true;
             return true;
@@ -57,7 +58,7 @@ namespace AniWay
         private void LateUpdate()
         {
             if (!_preparing) return;
-            if (!_input.isActiveAndEnabled || (_health != null && !_health.IsAlive)) { CancelPreparation(); return; }
+            if (!_input.isActiveAndEnabled || _input.GameplayBlocked || (_health != null && !_health.IsAlive)) { CancelPreparation(); return; }
             if (Time.time < _fireAt) return;
             _preparing = false;
             if (_pool.Fire(_pending, _movement.Position, _direction)) Fired?.Invoke();
