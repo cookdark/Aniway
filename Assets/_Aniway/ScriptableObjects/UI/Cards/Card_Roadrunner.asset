@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d2d9f8761944cd29d152f91dc0adb0, type: 3}
+  m_Name: Card_Roadrunner
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
+  Animal: {fileID: 11400000, guid: 5763b88541b19f8408f81c72d23047a4, type: 2}
+  Portrait: {fileID: 0}
+  SkillName: "\uB3CC\uD48D \uBAA8\uC73C\uAE30"
+  SkillLine: "\uC55E\uCABD \uC801\uC744 \uD55C\uACF3\uC5D0 \uBAA8\uC73C\uACE0 \uD53C\uD574"
+  TraitName: "\uCE7C\uBC14\uB78C \uAC78\uC74C"
+  TraitLine: "\uB300\uC2DC\uAC00 \uAE38\uC5B4\uC9C0\uACE0, \uC9C0\uB098\uAC04 \uC801\uC5D0\uAC8C
+    \uD53C\uD574"
+  EnemyStyle: "\uC9C8\uC8FC \uB3CC\uD30C(\uCE58\uACE0 \uBE60\uC9C0\uAE30)"
