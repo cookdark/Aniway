@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerHealth _health;
         private DamageInfo _lastDamageInfo;
+        private PlayerSkillHitContext _landingContext;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         public FoxLeapData Data => _leapData;
         public override string SkillId => "FoxFireLeap";
@@ -62,6 +63,7 @@ namespace AniWay
             Vector2 offset = Vector2.ClampMagnitude(targetPosition - start, _leapData.MaxDistance);
             if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true, passThroughEnemies: true)) return false;
 
+            _landingContext = HitContext;
             LastTargetPosition = start + offset;
             LeapStartedAt = Time.time;
             LastLeapDuration = _leapData.Duration;
@@ -95,9 +97,11 @@ namespace AniWay
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || ReferenceEquals(target, _health)) continue;
-                target.TakeDamage(_lastDamageInfo);
+                bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
+                if (target.TakeDamage(_lastDamageInfo) && _landingContext != null)
+                    _landingContext.Apply(target, LastLandingPosition, preparing);
             }
-            // 직접 피해만 연결합니다. 화상 등 상태 효과는 별도 계약으로 이후 연결합니다.
+            // 고유 도약은 기존 효과를 유지하고, 포식 도약만 시작 당시의 추가 속성을 적용합니다.
         }
 
         private void OnMotionEnded(MonoBehaviour owner)

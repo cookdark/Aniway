@@ -9,5 +9,6 @@ namespace AniWay
         public float Speed, Range, Radius;
         public int PoisonStacks;
         public PlayerBasicAttackContext BasicAttack;
+        public PlayerSkillHitContext SkillHit;
     }
 }

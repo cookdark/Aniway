@@ -92,6 +92,7 @@ namespace AniWay
         }
 
         public PlayerAnimalState GetState(int index) => index >= 0 && index < 3 ? _states[index] : null;
+        public PlayerAnimalSlot GetSlot(int index) => index >= 0 && index < 3 ? _slots[index] : null;
         public bool IsPlayable(int index) => GetState(index) != null && GetState(index).IsPlayable;
 
         public int SurvivingCount
@@ -133,7 +134,7 @@ namespace AniWay
         public bool TryManualSwap(int index)
         {
             if (!isActiveAndEnabled || !IsReady || IsGameOver || _switching || SwappedThisFrame ||
-                !_input.isActiveAndEnabled || CurrentState == null || !CurrentState.IsPlayable ||
+                !_input.isActiveAndEnabled || _input.GameplayBlocked || CurrentState == null || !CurrentState.IsPlayable ||
                 index == CurrentSlotIndex || !IsPlayable(index) || ManualCooldownRemaining > 0f) return false;
             return SwapTo(index, false);
         }
@@ -182,10 +183,10 @@ namespace AniWay
             {
                 if (slot == null) continue;
                 if (slot.Attack != null) slot.Attack.enabled = slot.Attack == selected.Attack;
-                if (slot.Skill != null) slot.Skill.enabled = slot.Skill == selected.Skill;
+                if (_skills == null && slot.Skill != null) slot.Skill.enabled = slot.Skill == selected.Skill;
             }
             if (_attacks != null) _attacks.SelectAttack(selected.Attack);
-            if (_skills != null) _skills.SelectSkill(selected.Skill);
+            if (_skills != null) _skills.ResetForAnimal(selected.Skill);
             _bodyRenderer.color = CurrentState.Data.BodyColor;
             var attackPreview = GetComponent<PlayerAttackPreview>();
             if (attackPreview != null) attackPreview.Hide();
@@ -195,7 +196,44 @@ namespace AniWay
             if (_satiety != null) _satiety.NotifyAnimalChanged();
         }
 
-        // 이후 작별 담당이 쓸 연결점입니다. 현재 동물을 제거하는 전체 작별 절차는 아직 없습니다.
+        internal bool TryRecoverAfterStage()
+        {
+            if (!IsReady || IsGameOver) return false;
+            _movement.CancelCurrentMotion();
+            foreach (PlayerAnimalState state in _states)
+                state?.RecoverAfterStage();
+            if (_health != null) _health.NotifyAnimalChanged();
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        internal bool TryReturnAnimal(int index) => TryDepartAnimal(index, PlayerAnimalStatus.Returned);
+        internal bool TryConsumeAnimal(int index) => TryDepartAnimal(index, PlayerAnimalStatus.Consumed);
+
+        private bool TryDepartAnimal(int index, PlayerAnimalStatus method)
+        {
+            if (!IsReady || IsGameOver || _switching || !IsPlayable(index) || SurvivingCount <= 1) return false;
+            _switching = true;
+            int previous = CurrentSlotIndex;
+            _movement.CancelCurrentMotion();
+            _states[index].MarkRemoved(method);
+            // 포식 보상은 떠난 동물의 자원이 아닌 남은 동물들의 포만감을 채웁니다.
+            if (method == PlayerAnimalStatus.Consumed)
+                foreach (PlayerAnimalState state in _states)
+                    if (state != null && state.IsPlayable) state.RestoreSatiety(state.MaximumSatiety);
+            if (CurrentSlotIndex == index)
+            {
+                CurrentSlotIndex = FindNextPlayable(index);
+                _lastSwapFrame = Time.frameCount;
+            }
+            ApplyCurrentAnimal();
+            _switching = false;
+            if (previous != CurrentSlotIndex) Swapped?.Invoke(previous, CurrentSlotIndex, false);
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        // 기존 연결점입니다. 작별 보상은 전용 컨트롤러가 처리합니다.
         public bool TryRemoveInactiveAnimal(int index, PlayerAnimalStatus status)
         {
             PlayerAnimalState state = GetState(index);

@@ -14,8 +14,10 @@ namespace AniWay
         private int _slamDamage, _wallDamage;
         private float _radius, _wallRadius;
         public LayerMask TargetLayers => _targetLayers;
-        public void Begin(RhinoChargeData data)
+        private PlayerSkillHitContext _skillHit;
+        public void Begin(RhinoChargeData data, PlayerSkillHitContext skillHit = null)
         {
+            _skillHit = skillHit;
             _pathHits.Clear(); _rooted.Clear();
             _pathDamage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(data.BaseDamage * data.PathMultiplier)),
                 Element = Element.Earth, AttackName = "대지 돌진 경로", Source = gameObject };
@@ -47,12 +49,16 @@ namespace AniWay
         private void Deal(IDamageable target, DamageInfo info)
         {
             if (target is UnityEngine.Object obj && obj == null) return;
-            if (!target.IsAlive || !target.TakeDamage(info) || !target.IsAlive || !_rooted.Add(target)) return;
-            if (target is Component component)
+            if (!target.IsAlive) return;
+            bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
+            if (!target.TakeDamage(info) || !target.IsAlive) return;
+            if (_rooted.Add(target) && target is Component component)
             {
                 var receiver = component.GetComponentInParent<IStatusReceiver>();
                 if (receiver != null) receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Root, Source = gameObject });
             }
+            // 경로와 내려찍기에 모두 맞아도 추가 속성은 이번 스킬에서 한 번만 적용합니다.
+            if (_skillHit != null) _skillHit.Apply(target, transform.position, preparing);
         }
     }
 }
