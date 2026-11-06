@@ -10,6 +10,8 @@ namespace AniWay
     public sealed class PlayerPartyController : MonoBehaviour
     {
         [SerializeField] private PlayerAnimalSlot[] _slots = new PlayerAnimalSlot[3];
+        [Tooltip("이 몸에 붙은 동물 6마리의 칸 목록입니다. 동물 선택을 거쳐 오면 여기서 고른 순서대로 위의 3칸을 채웁니다.")]
+        [SerializeField] private PlayerAnimalSlot[] _animalLibrary = new PlayerAnimalSlot[0];
         [SerializeField, Range(0, 2)] private int _initialSlot;
         [SerializeField] private PlayerSwapData _swapData;
         [SerializeField] private SpriteRenderer _bodyRenderer;
@@ -57,6 +59,7 @@ namespace AniWay
                 enabled = false;
                 return;
             }
+            if (RunSetup.HasSelection) UseRunParty();
             var ids = new HashSet<string>();
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -75,6 +78,28 @@ namespace AniWay
             }
             CurrentSlotIndex = IsPlayable(_initialSlot) ? _initialSlot : FindNextPlayable(-1);
             IsReady = true;
+        }
+
+        // 동물 선택을 거쳐 왔으면 고른 순서대로 칸을 채웁니다. 칸 번호가 곧 번호키 1·2·3입니다(SFR-001).
+        // 목록에 없는 동물이 있으면 오류를 남기고 Inspector의 3칸을 그대로 씁니다.
+        private void UseRunParty()
+        {
+            var slots = new PlayerAnimalSlot[RunSetup.PartySize];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = FindInLibrary(RunSetup.Party[i]);
+                if (slots[i] != null) continue;
+                Debug.LogError($"PlayerPartyController: 칸 목록에 {RunSetup.Party[i].DisplayName}이(가) 없어 Inspector 파티를 씁니다.", this);
+                return;
+            }
+            _slots = slots;
+        }
+
+        private PlayerAnimalSlot FindInLibrary(PlayerAnimalData data)
+        {
+            foreach (PlayerAnimalSlot slot in _animalLibrary)
+                if (slot != null && slot.Data == data) return slot;
+            return null;
         }
 
         private void Start()
@@ -179,12 +204,13 @@ namespace AniWay
         private void ApplyCurrentAnimal()
         {
             PlayerAnimalSlot selected = CurrentSlot;
-            foreach (PlayerAnimalSlot slot in _slots)
-            {
-                if (slot == null) continue;
-                if (slot.Attack != null) slot.Attack.enabled = slot.Attack == selected.Attack;
-                if (_skills == null && slot.Skill != null) slot.Skill.enabled = slot.Skill == selected.Skill;
-            }
+            // 몸에 붙은 모든 공격 중 지금 동물의 것만 켭니다. 파티 밖 동물의 공격은 늘 꺼져 있습니다.
+            foreach (PlayerAttackBehaviour attack in GetComponents<PlayerAttackBehaviour>())
+                attack.enabled = attack == selected.Attack;
+            // 스킬은 스킬 컨트롤러가 몸의 모든 스킬을 끄고 쓸 것만 켭니다. 컨트롤러가 없을 때만 여기서 정리합니다.
+            if (_skills == null)
+                foreach (PlayerSkillBehaviour skill in GetComponents<PlayerSkillBehaviour>())
+                    skill.enabled = skill == selected.Skill;
             if (_attacks != null) _attacks.SelectAttack(selected.Attack);
             if (_skills != null) _skills.ResetForAnimal(selected.Skill);
             _bodyRenderer.color = CurrentState.Data.BodyColor;
