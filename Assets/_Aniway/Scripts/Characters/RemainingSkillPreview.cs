@@ -9,6 +9,7 @@ namespace AniWay
         private RhinoChargeSkill _rhino;
         private PlatypusPulseSkill _pulse;
         private PlayerShield _shield;
+        private TurtleShieldBurst _burst;
         private RhinoImpactTrait _impact;
         private PlayerTraits _traits;
         private float _hideAt;
@@ -17,6 +18,7 @@ namespace AniWay
             _rhino = GetComponent<RhinoChargeSkill>();
             _pulse = GetComponent<PlatypusPulseSkill>();
             _shield = GetComponent<PlayerShield>();
+            _burst = GetComponent<TurtleShieldBurst>();
             _impact = GetComponent<RhinoImpactTrait>();
             _traits = GetComponent<PlayerTraits>();
         }
@@ -24,6 +26,7 @@ namespace AniWay
         {
             _rhino.Slammed += ShowSlam;
             _pulse.Performed += ShowPulse;
+            if (_burst != null) _burst.BurstPerformed += ShowBurst;
             if (_impact != null) _impact.ImpactTriggered += ShowImpact;
             Hide();
         }
@@ -31,9 +34,11 @@ namespace AniWay
         {
             if (_rhino != null) _rhino.Slammed -= ShowSlam;
             if (_pulse != null) _pulse.Performed -= ShowPulse;
+            if (_burst != null) _burst.BurstPerformed -= ShowBurst;
             if (_impact != null) _impact.ImpactTriggered -= ShowImpact;
             Hide();
         }
+        private void ShowBurst() => Show(_burst.LastCenter, _burst.LastRadius, new Color(0.4f, 0.7f, 1f), _burst.LastPreviewDuration);
         private void ShowImpact() => Show(_impact.LastImpactPosition, _traits.Data.ImpactRadius,
             new Color(0.95f, 0.7f, 0.4f), _traits.Data.ImpactPreviewDuration);
         private void ShowSlam() => Show(_rhino.LastSlamPosition, _rhino.LastSlamRadius, new Color(0.85f, 0.65f, 0.35f), _rhino.Data.PreviewDuration);

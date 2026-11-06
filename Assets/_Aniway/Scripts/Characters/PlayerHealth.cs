@@ -19,6 +19,7 @@ namespace AniWay
         private PlayerInvulnerability _protection;
         private PlayerShield _shield;
         private PlayerActionProtection _actionProtection;
+        private PlayerBlessings _blessings;
         private PlayerAnimalState Animal => _party != null && _party.IsReady ? _party.CurrentState : null;
 
         public int Hp => Animal != null ? Animal.Hp : (_party != null && _party.IsReady ? 0 : _currentHp);
@@ -39,6 +40,7 @@ namespace AniWay
             _protection = GetComponent<PlayerInvulnerability>();
             _shield = GetComponent<PlayerShield>();
             _actionProtection = GetComponent<PlayerActionProtection>();
+            _blessings = GetComponent<PlayerBlessings>();
             if (_healthData == null)
             {
                 Debug.LogError("PlayerHealth: HP 기본 데이터 에셋을 연결해 주세요.", this);
@@ -59,8 +61,12 @@ namespace AniWay
             int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));
             if (_shield != null) amount = _shield.Absorb(amount);
             int before = hitAnimal != null ? hitAnimal.Hp : _currentHp;
-            if (hitAnimal != null) hitAnimal.LoseHp(amount);
-            else _currentHp = Mathf.Max(0, _currentHp - amount);
+            bool blessed = _blessings != null && _blessings.TryPreventDefeat(hitAnimal, amount);
+            if (!blessed)
+            {
+                if (hitAnimal != null) hitAnimal.LoseHp(amount);
+                else _currentHp = Mathf.Max(0, _currentHp - amount);
+            }
             int lost = before - (hitAnimal != null ? hitAnimal.Hp : _currentHp);
             // 정화 담당은 Changed가 아닌 이 알림으로 실제 HP 감소만 확인할 수 있습니다.
             if (lost > 0) HpDamaged?.Invoke(lost);

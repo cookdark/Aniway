@@ -55,7 +55,7 @@ namespace AniWay
             Vector2 offset = targetPosition - _movement.Position;
             _direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : _aim.AimDirection;
             _distance = _data.Distance; _speed = _data.Speed; _damageMultiplier = _data.DamageTakenMultiplier;
-            _hits.Begin(_data); _preparing = true; _ready = false; _wallPending = false;
+            _hits.Begin(_data, HitContext); _preparing = true; _ready = false; _wallPending = false;
             if (_movement.TryStartStationaryAction(this, _data.PreparationDuration)) return true;
             _preparing = false; return false;
         }

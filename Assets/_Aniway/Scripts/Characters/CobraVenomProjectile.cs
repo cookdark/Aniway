@@ -46,6 +46,7 @@ namespace AniWay
             }
             if (nearest != null)
             {
+                bool preparing = PlayerSkillHitContext.IsTelegraphing(victim);
                 bool accepted = victim != null && PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, victim, _shot.Damage);
                 // 기본 공격 습성과 독니 사격의 중독을 구분해 한 번씩만 처리합니다.
                 if (accepted && victim.IsAlive && _shot.PoisonStacks > 0)
@@ -54,6 +55,7 @@ namespace AniWay
                     if (receiver != null) receiver.ApplyStatus(new StatusRequest
                     { Effect = StatusEffect.Poison, PoisonStacks = _shot.PoisonStacks, Source = _shot.Damage.Source });
                 }
+                if (accepted && _shot.SkillHit != null) _shot.SkillHit.Apply(victim, _body.position, preparing);
                 Finish(); return;
             }
             _body.MovePosition(_body.position + _direction * step); _traveled += step;

@@ -71,7 +71,7 @@ namespace AniWay
         public bool TryStartMotion(MonoBehaviour owner, Vector2 direction, float distance,
             float duration, bool invulnerable, bool passThroughEnemies = false)
         {
-            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || IsPerformingAction ||
+            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || IsPerformingAction ||
                 owner == null || !owner.isActiveAndEnabled || direction.sqrMagnitude < 0.000001f ||
                 distance <= 0f || duration <= 0f)
             {
@@ -98,7 +98,7 @@ namespace AniWay
         // 준비 중에도 같은 이동 소유자를 사용해 몸체를 제자리에 고정합니다.
         public bool TryStartStationaryAction(MonoBehaviour owner, float duration)
         {
-            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || IsPerformingAction ||
+            if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || IsPerformingAction ||
                 owner == null || !owner.isActiveAndEnabled || duration <= 0f) return false;
             _motionOwner = owner; _motionDirection = Vector2.zero; _motionSpeed = 0f;
             _remainingTime = duration; _motionInvulnerable = false; _body.linearVelocity = Vector2.zero;
