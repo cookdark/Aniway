@@ -208,6 +208,10 @@
 - 검증 도구는 별도 Unity 복사본에서만 사용했고 실제 결과/기본 계층 분리 조건은 docs/player/VALIDATION.md에 기록했다.
 
 
+## 외부 글꼴 — Pretendard (2026-11-06)
+
+- 11/6 외부 글꼴: Pretendard v1.3.9, 길형진(orioncactus), SIL Open Font License 1.1, https://github.com/orioncactus/pretendard
+- 게임 화면 글꼴로 사용한다. 라이선스 파일은 글꼴 폴더의 LICENSE.txt.
 ## 귀향 보상·공용 축복 (2026-11-05)
 
 - 생성형 AI OpenAI Codex로 SFR-009·012·013의 첫 구현 단계인 귀향 파티 제거·습성 계승·공용 축복을 연결했다. 기존 플레이어 입력·피해·파티·습성 코드를 재사용하고 개인 시험 씬으로 검증했다.
@@ -226,9 +230,3 @@
 
 - OpenAI Codex로 사용자 지정 자기보호 지연 폭발, 포식 바람의 플레이어 방향 당김, 포식 전기의 예고 조건, Q/E 선택과 R 정화를 구현했다. 기존 미커밋 포식 작업, 적의 IPullReceiver/EnemyPullMotion 및 상태 효과 수신기와 시험 원 표시를 재사용했다.
 - 격리 Unity 사본에서 실제 키 입력·물리·적 상태와 보호막 소진/교대/일시정지를 검증했다. 외부 아트·패키지를 추가하지 않았다.
-
-
-## 외부 글꼴 — Pretendard (2026-11-06)
-
-- 11/6 외부 글꼴: Pretendard v1.3.9, 길형진(orioncactus), SIL Open Font License 1.1, https://github.com/orioncactus/pretendard
-- 게임 화면 글꼴로 사용한다. 라이선스 파일은 글꼴 폴더의 LICENSE.txt.
