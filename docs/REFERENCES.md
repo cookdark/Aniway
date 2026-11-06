@@ -206,3 +206,9 @@
 - 기준: 요구사항 v1.2 SFR-007·008·046, 기존 SFR-045의 사용자 변경된 적중 누적 규칙과 팀 개발 기준. 구형 GameDesign의 여우불 수치는 시험값 제안의 참고로만 사용했고 사용자가 선택했다.
 - 재사용: 기존 플레이어 투사체 풀 방식과 사각형 Sprite/재질, 몸체 Collider와 PlayerMovement, 팀원의 IDamageable·IStatusReceiver·EnemyStatus/StatusRules·DebugGui. 적/공통 코드는 변경하지 않았다. 외부 아트/패키지는 추가하지 않았다.
 - 검증 도구는 별도 Unity 복사본에서만 사용했고 실제 결과/기본 계층 분리 조건은 docs/player/VALIDATION.md에 기록했다.
+
+
+## 외부 글꼴 — Pretendard (2026-11-06)
+
+- 11/6 외부 글꼴: Pretendard v1.3.9, 길형진(orioncactus), SIL Open Font License 1.1, https://github.com/orioncactus/pretendard
+- 게임 화면 글꼴로 사용한다. 라이선스 파일은 글꼴 폴더의 LICENSE.txt.
