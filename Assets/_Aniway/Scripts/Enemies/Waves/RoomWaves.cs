@@ -40,6 +40,7 @@ namespace AniWay
         System.Random _rng;
         Transform _player;
         float _startedAt, _waveStartedAt, _nextSpawnAt;   // 웨이브 시작 = 고리를 띄우기 시작한 때
+        float _handledAt = -1f;
         int _pending;                                                   // 고리를 띄워 놓고 아직 안 나온 마릿수
 
         public bool IsStarted { get; private set; }
@@ -51,6 +52,9 @@ namespace AniWay
         public int StartedWaves { get; private set; }
         /// <summary>남은 적 = 살아 있는 적 + 고리를 띄워 놓은 적.</summary>
         public int RemainingEnemies => CountAlive() + _pending;
+        /// <summary>다음 고리가 뜰 때까지 남은 게임 시간. 마지막 웨이브에서는 값이 없다.</summary>
+        public float? NextWaveWarningRemaining => StartedWaves > 0 && StartedWaves < WaveCount && !IsCleared
+            ? Mathf.Max(0f, NextWarningAt() - Time.time) : null;
 
         void Awake()
         {
@@ -134,22 +138,26 @@ namespace AniWay
         // 그때까지 기다리고, 등장 시각을 고리 시간 뒤로 정한다. 처리한 시각은 처음 0이 된 순간으로 고정한다
         IEnumerator WaitForWarnTime()
         {
-            float handledAt = -1f;
             while (true)
             {
-                if (handledAt < 0f && CountAlive() == 0) handledAt = Time.time;
-                float nextWarnAt = _waveStartedAt + _rules.NextWaveTimeout;
-                if (handledAt >= 0f) nextWarnAt = Mathf.Min(nextWarnAt, handledAt + _rules.NextWaveAfterHandled);
-                if (Time.time >= nextWarnAt) break;
+                if (_handledAt < 0f && CountAlive() == 0) _handledAt = Time.time;
+                if (Time.time >= NextWarningAt()) break;
                 yield return null;
             }
             _nextSpawnAt = Time.time + _rules.WarnSeconds;
+        }
+
+        float NextWarningAt()
+        {
+            float timeout = _waveStartedAt + _rules.NextWaveTimeout;
+            return _handledAt >= 0f ? Mathf.Min(timeout, _handledAt + _rules.NextWaveAfterHandled) : timeout;
         }
 
         // 자리를 먼저 정해 고리를 띄우고, 정한 시각에 그 자리로 한꺼번에 내보낸다
         IEnumerator WarnAndSpawn(int wave)
         {
             _waveStartedAt = Time.time;
+            _handledAt = -1f;
             StartedWaves = wave + 1;
             int count = _waveCounts[wave];
             float wait = Mathf.Max(0f, _nextSpawnAt - Time.time);

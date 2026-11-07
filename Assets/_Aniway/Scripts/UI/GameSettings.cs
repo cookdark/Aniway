@@ -8,6 +8,12 @@ namespace AniWay
         const string Prefix = "AniWay.Settings.";
         const float MinDecibels = -80f;   // 믹서에서 소리가 안 들리는 값
 
+        private static bool? _appliedShowPlayTime;
+        public static bool ShowPlayTime => _appliedShowPlayTime ?? PlayerPrefs.GetInt(Prefix + "ShowPlayTime", 0) == 1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRuntime() => _appliedShowPlayTime = null;
+
         public static SettingsValues Load(MenuData data)
         {
             SettingsValues defaults = SettingsValues.Defaults(data);
@@ -18,6 +24,7 @@ namespace AniWay
                 Bgm = PlayerPrefs.GetFloat(Prefix + "Bgm", defaults.Bgm),
                 Resolution = ClampResolution(PlayerPrefs.GetInt(Prefix + "Resolution", defaults.Resolution), data),
                 Fullscreen = PlayerPrefs.GetInt(Prefix + "Fullscreen", defaults.Fullscreen ? 1 : 0) == 1,
+                ShowPlayTime = PlayerPrefs.GetInt(Prefix + "ShowPlayTime", 0) == 1,
             };
         }
 
@@ -28,6 +35,8 @@ namespace AniWay
             PlayerPrefs.SetFloat(Prefix + "Bgm", values.Bgm);
             PlayerPrefs.SetInt(Prefix + "Resolution", values.Resolution);
             PlayerPrefs.SetInt(Prefix + "Fullscreen", values.Fullscreen ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "ShowPlayTime", values.ShowPlayTime ? 1 : 0);
+            _appliedShowPlayTime = values.ShowPlayTime;
             PlayerPrefs.Save();
         }
 
@@ -35,6 +44,7 @@ namespace AniWay
         /// 전체 화면은 테두리 없는 전체 화면(FullScreenWindow)이라, 화면 비율이 16:9가 아니면 Unity가 검은 띠를 붙인다.</summary>
         public static void Apply(SettingsValues values, MenuData data)
         {
+            _appliedShowPlayTime = values.ShowPlayTime;
             if (data.Mixer != null)
             {
                 data.Mixer.SetFloat(data.MasterParameter, ToDecibels(values.Master));

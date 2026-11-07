@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerFarewellController _farewell;
         private StageLabRoom _bossRoom;
         private int _roomIndex;
+        public int CurrentRoomIndex => _roomIndex;
         public StageLabRoom CurrentRoom => _rooms[_roomIndex];
 
         private void Awake()
@@ -70,58 +71,6 @@ namespace AniWay
                 center.x + Mathf.Clamp(offset.x, -travel.x, travel.x),
                 center.y + Mathf.Clamp(offset.y, -travel.y, travel.y),
                 _camera.transform.position.z);
-        }
-
-        private void OnGUI()
-        {
-            float scale = Mathf.Max(0.55f, Screen.height / 1080f);
-            DebugGui.TextAt(new Vector2(Screen.width * 0.5f, 26f * scale), RoomStatus(), Color.white, 24);
-            if (_farewell.IsSelecting) DrawFarewell(scale);
-        }
-
-        private string RoomStatus()
-        {
-            RoomWaves waves = CurrentRoom.Waves;
-            if (waves != null)
-                return waves.IsCleared ? CurrentRoom.DisplayName + " · 방 클리어 · 오른쪽 출구"
-                    : $"{CurrentRoom.DisplayName} · 웨이브 {waves.StartedWaves}/{waves.WaveCount} · 남은 적 {waves.RemainingEnemies}";
-            BossRoom boss = CurrentRoom.Boss;
-            if (boss != null)
-            {
-                if (CurrentRoom.Exit.IsOpen) return "작별 완료 · 오른쪽 문으로 이동";
-                if (CurrentRoom.IsBossHandled) return "연구원 처리 완료 · 음식을 챙기고 오른쪽 출구로";
-                if (boss.Boss != null) return $"연구원 · HP {boss.Boss.Health.Hp}/{boss.Boss.Health.MaxHp}";
-            }
-            return CurrentRoom.DisplayName;
-        }
-
-        private void DrawFarewell(float scale)
-        {
-            float width = Mathf.Min(530f * scale, Screen.width - 24f);
-            float x = (Screen.width - width) * 0.5f;
-            float y = (Screen.height - 245f * scale) * 0.5f;
-            DebugGui.Box(new Rect(x, y, width, 245f * scale), new Color(0.09f, 0.12f, 0.16f, 0.96f));
-            DebugGui.Text(new Rect(x, y, width, 52f * scale), "작별할 동물을 고르세요", Color.white, 25, TextAnchor.MiddleCenter);
-            var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(19f * scale) };
-            for (int i = 0; i < 3; i++)
-            {
-                if (!_party.IsPlayable(i)) continue;
-                float row = y + (60f + i * 55f) * scale;
-                string animal = $"{i + 1}. {_party.GetState(i).Data.DisplayName}";
-                DebugGui.Text(new Rect(x + 14f * scale, row, width * 0.45f, 38f * scale),
-                    animal, Color.white, 22, TextAnchor.MiddleLeft);
-                float actionWidth = width * 0.24f;
-                if (GUI.Button(new Rect(x + width * 0.48f, row, actionWidth, 38f * scale), "귀향", button))
-                {
-                    _farewell.TryConfirmHomecoming(i);
-                    return;
-                }
-                if (GUI.Button(new Rect(x + width * 0.74f, row, actionWidth, 38f * scale), "포식", button))
-                {
-                    _farewell.TryConfirmConsumption(i);
-                    return;
-                }
-            }
         }
     }
 }

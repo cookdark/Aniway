@@ -7,6 +7,7 @@ namespace AniWay
     public sealed class PlayerPurificationDisplay : MonoBehaviour
     {
         [SerializeField] private LineRenderer _targetLine;
+        [SerializeField] private bool _showTrialHud = true;
         private PlayerPurification _purification;
         private PlayerFoodPouch _pouch;
 
@@ -33,7 +34,7 @@ namespace AniWay
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (!_showTrialHud || Event.current.type != EventType.Repaint) return;
             float scale = DebugGui.Scale;
             string food = DebugGui.English ? "Food (F)" : "음식 (F)";
             DebugGui.Text(new Rect(20f * scale, 365f * scale, 250f * scale, 30f * scale),
