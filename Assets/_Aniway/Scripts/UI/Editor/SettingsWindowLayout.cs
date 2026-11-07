@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace AniWay
 {
     /// <summary>설정 창의 임시 배치를 만든다(프리팹으로 저장하는 것은 UiPrefabBuilder). 에디터 전용.
-    /// 왼쪽에 항목 이름, 오른쪽에 막대·버튼, 아래에 초기화·취소·확인. 조작키 변경과 플레이 시간은 2차라 자리만 둔다.</summary>
+    /// 왼쪽에 항목 이름, 오른쪽에 막대·버튼, 아래에 초기화·취소·확인. 플레이 시간 표시 버튼을 배치한다.</summary>
     static class SettingsWindowLayout
     {
         const float LabelX = -300f;
@@ -35,7 +35,7 @@ namespace AniWay
             RowLabel(panel, font, "Keys", "조작키 변경", -180f);
             Later(panel, font, "KeysLater", -180f);
             RowLabel(panel, font, "PlayTime", "플레이 시간 표시", -240f);
-            Later(panel, font, "PlayTimeLater", -240f);
+            Button playTime = UiPrefabBuilder.PlaceButton(buttonPrefab, panel, "PlayTime", "꺼짐", new Vector2(ControlX, -240f), new Vector2(300f, 64f));
 
             var buttonSize = new Vector2(260f, 72f);
             Button reset = UiPrefabBuilder.PlaceButton(buttonPrefab, panel, "Reset", "설정 초기화", new Vector2(-320f, -320f), buttonSize);
@@ -52,6 +52,8 @@ namespace AniWay
             UiPrefabBuilder.Set(window, "_resolutionLabel", resolution);
             UiPrefabBuilder.Set(window, "_fullscreenButton", fullscreen);
             UiPrefabBuilder.Set(window, "_fullscreenLabel", fullscreen.GetComponentInChildren<TMP_Text>());
+            UiPrefabBuilder.Set(window, "_playTimeButton", playTime);
+            UiPrefabBuilder.Set(window, "_playTimeLabel", playTime.GetComponentInChildren<TMP_Text>());
             UiPrefabBuilder.Set(window, "_resetButton", reset);
             UiPrefabBuilder.Set(window, "_cancelButton", cancel);
             UiPrefabBuilder.Set(window, "_confirmButton", confirm);

@@ -24,6 +24,7 @@ namespace AniWay
         private InputAction _previousSkillAction;
         private InputAction _purifyAction;
         private InputAction _eatFoodAction;
+        private InputAction _summaryAction;
         private readonly InputAction[] _swapActions = new InputAction[3];
 
         public Vector2 MoveInput { get; private set; }
@@ -38,6 +39,7 @@ namespace AniWay
         public bool PreviousSkillPressedThisFrame { get; private set; }
         public bool PurifyHeld { get; private set; }
         public bool EatFoodPressedThisFrame { get; private set; }
+        public bool SummaryHeld { get; private set; }
         public int SwapSlotRequested { get; private set; } = -1;
 
         private void OnEnable()
@@ -80,6 +82,7 @@ namespace AniWay
             if (_previousSkillAction != null) _previousSkillAction.wantsInitialStateCheck = false;
             _purifyAction = _runtimeActions.FindAction("Player/Purify");
             _eatFoodAction = _runtimeActions.FindAction("Player/EatFood");
+            _summaryAction = _runtimeActions.FindAction("Player/Summary");
             for (int i = 0; i < _swapActions.Length; i++)
             {
                 _swapActions[i] = _runtimeActions.FindAction($"Player/Swap{i + 1}", true);
@@ -145,6 +148,7 @@ namespace AniWay
             PreviousSkillPressedThisFrame = _previousSkillAction != null && _previousSkillAction.WasPressedThisFrame();
             PurifyHeld = _purifyAction != null && _purifyAction.IsPressed();
             EatFoodPressedThisFrame = _eatFoodAction != null && _eatFoodAction.WasPressedThisFrame();
+            SummaryHeld = _summaryAction != null && _summaryAction.IsPressed();
             FilterPointerInput();
             SwapSlotRequested = -1;
             // 여러 번호를 같은 프레임에 누르면 낮은 번호 하나만 요청합니다.
@@ -191,6 +195,7 @@ namespace AniWay
             PreviousSkillPressedThisFrame = false;
             PurifyHeld = false;
             EatFoodPressedThisFrame = false;
+            SummaryHeld = false;
             SwapSlotRequested = -1;
         }
 

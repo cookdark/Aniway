@@ -7,7 +7,7 @@ namespace AniWay
 {
     /// <summary>설정 창. 타이틀에서 열고, 나중에 일시정지 화면에서도 같은 창(프리팹)을 연다.
     /// 열 때 지금 값을 기억 → 바꾸면 바로 반영(소리·화면) → 취소는 연 직전 값으로 되돌림, 확인은 저장(PlayerPrefs) → 초기화는 기본값.
-    /// 조작키 변경·플레이 시간은 2차라 프리팹에 자리만 있다.</summary>
+    /// 플레이 시간 표시를 켜고 끌 수 있다.</summary>
     public class SettingsWindow : MonoBehaviour
     {
         [SerializeField] MenuData _data;
@@ -21,6 +21,8 @@ namespace AniWay
         [SerializeField] TMP_Text _fullscreenLabel;
         [SerializeField] string _fullscreenOnText = "켜짐";
         [SerializeField] string _fullscreenOffText = "꺼짐";
+        [SerializeField] Button _playTimeButton;
+        [SerializeField] TMP_Text _playTimeLabel;
         [SerializeField] Button _resetButton;
         [SerializeField] Button _cancelButton;
         [SerializeField] Button _confirmButton;
@@ -36,6 +38,8 @@ namespace AniWay
             _previousResolution.onClick.AddListener(() => Edit(s => { s.Resolution--; return s; }));
             _nextResolution.onClick.AddListener(() => Edit(s => { s.Resolution++; return s; }));
             _fullscreenButton.onClick.AddListener(() => Edit(s => { s.Fullscreen = !s.Fullscreen; return s; }));
+            if (_playTimeButton != null)
+                _playTimeButton.onClick.AddListener(() => Edit(s => { s.ShowPlayTime = !s.ShowPlayTime; return s; }));
             _resetButton.onClick.AddListener(ResetValues);
             _cancelButton.onClick.AddListener(Cancel);
             _confirmButton.onClick.AddListener(Confirm);
@@ -96,6 +100,7 @@ namespace AniWay
             _previousResolution.interactable = v.Resolution > 0;
             _nextResolution.interactable = v.Resolution < _data.Resolutions.Length - 1;
             _fullscreenLabel.text = v.Fullscreen ? _fullscreenOnText : _fullscreenOffText;
+            if (_playTimeLabel != null) _playTimeLabel.text = v.ShowPlayTime ? _fullscreenOnText : _fullscreenOffText;
         }
     }
 }

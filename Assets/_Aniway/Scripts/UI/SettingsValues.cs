@@ -8,6 +8,7 @@ namespace AniWay
         public float Bgm;          // 배경음 0~1
         public int Resolution;     // MenuData.Resolutions의 몇 번째 칸
         public bool Fullscreen;
+        public bool ShowPlayTime;
 
         public static SettingsValues Defaults(MenuData data) => new SettingsValues
         {
