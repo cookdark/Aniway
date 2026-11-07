@@ -197,6 +197,15 @@ namespace AniWay
             }
         }
 
+        /// <summary>원래 몸 색을 바꾼다(보스 연출이 오염 색을 넣을 때). 상태 효과 색은 이 색 위에 섞인다.</summary>
+        public void SetBaseColor(Color color)
+        {
+            _baseColor = color;
+            if (_body == null) return;
+            color.a = _body.color.a;
+            _body.color = color;
+        }
+
         // 몸 색: 걸려 있는 효과 중 가장 최근에 걸린 것의 색을 섞는다. 다 풀리면 원래 색(투명도는 건드리지 않는다)
         void UpdateTint(float now)
         {
