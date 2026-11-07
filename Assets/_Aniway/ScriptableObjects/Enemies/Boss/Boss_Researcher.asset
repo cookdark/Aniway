@@ -39,3 +39,4 @@ MonoBehaviour:
   PillarRadius: 0.45
   Purification: {fileID: 11400000, guid: 5fd41f6d31fe4e2ba29a71be369e6df6, type: 2}
   SpotRules: {fileID: 11400000, guid: 8fc4e6904c6fa4b07babed57dd432313, type: 2}
+  Fx: {fileID: 11400000, guid: 77da7b53cce524120b3a4a668dbaaf55, type: 2}

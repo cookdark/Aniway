@@ -21,6 +21,7 @@ namespace AniWay
         {
             foreach (string path in new[] { PurificationPath, WaveRulesPath, RingPath })
                 if (AssetDatabase.LoadMainAssetAtPath(path) == null) throw new System.InvalidOperationException("찾지 못했다: " + path);
+            BossFxBuilder.CheckRequirements();
         }
 
         /// <summary>데이터와 프리팹을 모두 만들고 보스 프리팹을 돌려준다.</summary>
@@ -36,7 +37,8 @@ namespace AniWay
             {
                 BuildSyringePattern(circle), BuildDevicePattern(circle), BuildGasPattern(circle, square), BuildSummonPattern(drone),
             };
-            var settings = BuildSettings(patterns, BuildPillarPrefab(circle));
+            var fx = BossFxBuilder.LoadOrCreateData(BossDataFolder, circle, square);
+            var settings = BuildSettings(patterns, BuildPillarPrefab(circle), fx);
             var data = LoadOrCreate<EnemyData>(Folder, "Enemy_Researcher", d =>
             {
                 ResetToDefaults(d);
@@ -164,7 +166,7 @@ namespace AniWay
             p.Weight = weight;
         }
 
-        static BossData BuildSettings(BossPatternData[] patterns, BossPillar pillar)
+        static BossData BuildSettings(BossPatternData[] patterns, BossPillar pillar, BossFxData fx)
         {
             var purification = AssetDatabase.LoadAssetAtPath<PlayerPurificationData>(PurificationPath);
             var spotRules = AssetDatabase.LoadAssetAtPath<WaveRules>(WaveRulesPath);
@@ -175,8 +177,10 @@ namespace AniWay
                 s.PillarPrefab = pillar;
                 s.Purification = purification;
                 s.SpotRules = spotRules;
+                s.Fx = fx;
             });
             if (settings.PillarPrefab == null) Fill(settings, () => settings.PillarPrefab = pillar);
+            if (settings.Fx == null) Fill(settings, () => settings.Fx = fx);
             return settings;
         }
 
@@ -249,6 +253,7 @@ namespace AniWay
             status.FindProperty("_body").objectReferenceValue = bodySprite;
             status.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<BossPurifyChannel>();
+            BossFxBuilder.AddTo(root, body, bodySprite, data.BodyRadius, settings.Fx, layer);   // 연출 부품(몸 색도 여기서 오염 색으로)
 
             return EnemyTestPrefabBuilder.Save(root, PrefabFolder + "/Enemy_Researcher.prefab").GetComponent<BossBrain>();
         }

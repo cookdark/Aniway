@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>보스전의 E키: 기둥과 기절한 본체를 정화한다. 잡몹 정화(PlayerPurification)와 조건을 똑같이 맞췄다 —
+    /// <summary>보스전의 정화 키(R — 명세서는 E, 팀 결정 대기): 기둥과 기절한 본체를 정화한다. 잡몹 정화(PlayerPurification)와 조건을 똑같이 맞췄다 —
     /// 같은 입력, 멈춰 있어야 함, 공격·스킬 중이 아님, 몸 가장자리에서 정화 거리 안. 거리와 본체 시간은 같은 데이터에서 읽는다.
-    /// 좌클릭 입력·스킬 발동·교대·HP 감소·대상 이탈이면 취소하고, 취소 뒤에는 E를 다시 눌러야 시작한다. 정화 대상은 잡몹 정화와 같은 흰 선으로 잇는다.
+    /// 좌클릭 입력·스킬 발동·교대·HP 감소·대상 이탈이면 취소하고, 취소 뒤에는 정화 키를 다시 눌러야 시작한다. 정화 대상은 잡몹 정화와 같은 흰 선으로 잇는다.
     /// 플레이어 코드는 공개된 값만 읽고 고치지 않는다. 잡몹 정화가 대상을 잡고 있으면 시작하지 않는다.
     /// 공격(100)과 잡몹 정화(125)보다 늦게 돈다 → 같은 프레임이면 처치가 먼저다.</summary>
     [DefaultExecutionOrder(200)]
@@ -26,6 +26,10 @@ namespace AniWay
         bool _needsRelease;
 
         public bool IsChanneling => _pillar != null || _onBody;
+        /// <summary>안내 글자용: 정화 중인 기둥, 아니면 플레이어의 정화 거리 안에 있는 끝나지 않은 기둥(없으면 null).</summary>
+        public BossPillar PillarInReach => _pillar != null ? _pillar
+            : enabled && _movement != null && _boss.Health.IsAlive && !_boss.IsPermanentlyStunned
+                ? _boss.Pillars.NearestOpen(_movement.Position, _boss.Settings.Purification.Radius) : null;
         /// <summary>지금 정화하는 대상의 진행도(0~1).</summary>
         public float Progress => _pillar != null ? _pillar.Progress
             : _onBody ? Mathf.Clamp01((Time.time - _bodyStartedAt) / Mathf.Max(0.01f, _boss.Settings.Purification.Duration)) : 0f;

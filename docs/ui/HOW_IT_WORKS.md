@@ -88,6 +88,8 @@ MenuData의 First Scene (지금 Test_RunStart)
 
 **클릭 뒤 선택 표시.** Unity 버튼은 누르면 '선택됨'으로 남아 색이 남는다. `MenuButton`이 누른 직후 선택을 지우고, 키보드 이동(Navigation)은 꺼 둔다(키보드·마우스만, INR-001).
 
+**키 이름 글자(설정 창 조작키 목록 — 2차에서 만들 때).** 화면에 키 이름을 보일 때는 바인딩 경로(`<Keyboard>/r`)를 장치 없이 사람이 읽는 글자로 바꾼다(`InputControlPath.ToHumanReadableString` + `OmitDevice`). 그러면 Input System에 정해 둔 이름 'R'이 나온다. `GetBindingDisplayString()`은 지금 키보드 배열을 따라가서, 맥 입력기가 한글이면 'ㄱ'이 나오므로 쓰지 않는다. 보스 안내 글자(`BossFxData.PurifyKeyName`)가 같은 방식이다.
+
 ## 3. Unity에서 준비하는 순서 (Mac, 처음 한 번)
 
 **1) TextMeshPro 기본 파일 가져오기**
