@@ -4,12 +4,13 @@ using UnityEngine;
 
 namespace AniWay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(PlayerHealth))]
+    [DisallowMultipleComponent, RequireComponent(typeof(PlayerHealth), typeof(PlayerStatCalculator))]
     public sealed class TurtleShieldBurst : MonoBehaviour
     {
         private readonly List<TurtleShieldBurstCast> _pending = new List<TurtleShieldBurstCast>();
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private Rigidbody2D _body;
         public int PendingCount => _pending.Count;
         public float Remaining => _pending.Count > 0 ? Mathf.Max(0f, _pending[0].BurstAt - Time.time) : 0f;
@@ -22,6 +23,7 @@ namespace AniWay
         {
             _health = GetComponent<PlayerHealth>();
             _body = GetComponent<Rigidbody2D>();
+            _stats = GetComponent<PlayerStatCalculator>();
         }
 
         public bool Schedule(TurtleShieldData data, PlayerSkillHitContext context, LayerMask targets)
@@ -33,7 +35,7 @@ namespace AniWay
                 Radius = Mathf.Max(0f, data.BurstRadius),
                 PreviewDuration = Mathf.Max(0f, data.PreviewDuration),
                 TargetLayers = targets,
-                Damage = new DamageInfo { Amount = Mathf.Max(0, data.BurstDamage),
+                Damage = new DamageInfo { Amount = _stats.CalculateSkillPower(data.BurstDamage),
                     Element = Element.Water, AttackName = "자기보호 폭발", Source = gameObject },
                 HitContext = context,
             });

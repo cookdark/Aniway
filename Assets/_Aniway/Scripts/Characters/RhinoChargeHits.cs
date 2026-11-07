@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace AniWay
 {
-    [DisallowMultipleComponent]
+    [DisallowMultipleComponent, RequireComponent(typeof(PlayerStatCalculator))]
     public sealed class RhinoChargeHits : MonoBehaviour
     {
         [SerializeField] private LayerMask _targetLayers;
@@ -15,14 +15,17 @@ namespace AniWay
         private float _radius, _wallRadius;
         public LayerMask TargetLayers => _targetLayers;
         private PlayerSkillHitContext _skillHit;
+        private PlayerStatCalculator _stats;
+        private void Awake() => _stats = GetComponent<PlayerStatCalculator>();
         public void Begin(RhinoChargeData data, PlayerSkillHitContext skillHit = null)
         {
             _skillHit = skillHit;
             _pathHits.Clear(); _rooted.Clear();
-            _pathDamage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(data.BaseDamage * data.PathMultiplier)),
+            _pathDamage = new DamageInfo { Amount = _stats.CalculateSkillPower(data.BaseDamage * data.PathMultiplier),
                 Element = Element.Earth, AttackName = "대지 돌진 경로", Source = gameObject };
-            _slamDamage = Mathf.Max(0, Mathf.RoundToInt(data.BaseDamage * data.SlamMultiplier));
-            _wallDamage = Mathf.Max(0, Mathf.RoundToInt(_slamDamage * data.WallDamageMultiplier));
+            // 벽 충돌 배율과 스킬 위력 버프는 곱하지 않고 증가분끼리 더합니다.
+            _slamDamage = _stats.CalculateSkillPower(data.BaseDamage * data.SlamMultiplier);
+            _wallDamage = _stats.CalculateSkillPower(data.BaseDamage * data.SlamMultiplier, data.WallDamageMultiplier);
             _radius = Mathf.Max(0f, data.SlamRadius); _wallRadius = Mathf.Max(0f, _radius + data.WallRadiusBonus);
         }
         public void Sweep(Vector2 from, Vector2 to, Vector2 size)

@@ -10,6 +10,11 @@ namespace AniWay
         public float DashCooldownMultiplier { get; private set; } = 1f;
         public float SkillCooldownMultiplier { get; private set; } = 1f;
         public float SkillSatietyCostMultiplier { get; private set; } = 1f;
+        public float MaxHpMultiplier { get; private set; } = 1f;
+        // 피해·위력은 증가분으로 둡니다. 0.2면 +20%입니다.
+        public float BasicDamageBonus { get; private set; }
+        public float AttackSpeedMultiplier { get; private set; } = 1f;
+        public float SkillPowerBonus { get; private set; }
 
         public float CalculateMoveSpeed(float baseValue)
         {
@@ -36,6 +41,27 @@ namespace AniWay
             return Mathf.Max(0f, baseValue * SkillSatietyCostMultiplier);
         }
 
+        // 기본 공격 한 번의 피해입니다. 최종타 같은 다른 피해 배율과는 곱하지 않고 증가분끼리 더합니다.
+        // 예: 피해 8, 최종타 1.75배, 버프 +20% → 8 × (1 + 0.75 + 0.2) = 15.6 → 16
+        public int CalculateBasicDamage(float baseDamage, float damageMultiplier = 1f)
+        {
+            return Mathf.Max(0, Mathf.RoundToInt(baseDamage * (damageMultiplier + BasicDamageBonus)));
+        }
+
+        // 공격 속도는 1초에 치는 횟수라서 간격을 나눕니다. 예: 0.4초 ÷ 1.15 = 약 0.35초
+        public float CalculateAttackInterval(float baseInterval)
+        {
+            return Mathf.Max(0f, baseInterval / Mathf.Max(0.01f, AttackSpeedMultiplier));
+        }
+
+        // 스킬의 직접 피해·보호막량입니다. skillValue는 스킬 자체의 값(기본 피해 × 스킬 계수)이고,
+        // damageMultiplier는 벽 충돌처럼 상황에 따라 붙는 배율입니다. 이 배율과는 증가분끼리 더합니다.
+        // 예: 내려찍기 30, 벽 1.5배, 버프 +20% → 30 × (1 + 0.5 + 0.2) = 51
+        public int CalculateSkillPower(float skillValue, float damageMultiplier = 1f)
+        {
+            return Mathf.Max(0, Mathf.RoundToInt(skillValue * (damageMultiplier + SkillPowerBonus)));
+        }
+
         public void SetSkillMultipliers(float cooldown, float satietyCost)
         {
             SkillCooldownMultiplier = Mathf.Max(0f, cooldown);
@@ -49,6 +75,15 @@ namespace AniWay
             MoveSpeedMultiplier = Mathf.Max(0f, moveSpeed);
             DashDistanceMultiplier = Mathf.Max(0f, dashDistance);
             DashCooldownMultiplier = Mathf.Max(0f, dashCooldown);
+        }
+
+        // 버프 목록(PlayerBuffs)이 다시 계산한 값을 받습니다. 배율은 1, 증가분은 0이면 기본값입니다.
+        public void SetCombatMultipliers(float maxHp, float basicDamageBonus, float attackSpeed, float skillPowerBonus)
+        {
+            MaxHpMultiplier = Mathf.Max(0f, maxHp);
+            BasicDamageBonus = Mathf.Max(0f, basicDamageBonus);
+            AttackSpeedMultiplier = Mathf.Max(0.01f, attackSpeed);
+            SkillPowerBonus = Mathf.Max(0f, skillPowerBonus);
         }
     }
 }

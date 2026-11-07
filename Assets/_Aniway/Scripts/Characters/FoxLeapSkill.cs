@@ -13,6 +13,7 @@ namespace AniWay
 
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private DamageInfo _lastDamageInfo;
         private PlayerSkillHitContext _landingContext;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
@@ -35,6 +36,7 @@ namespace AniWay
         {
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_leapData == null || _targetLayers.value == 0)
             {
                 Debug.LogError("FoxLeapSkill: 여우불 도약 데이터와 Enemy 대상 층을 연결해 주세요.", this);
@@ -71,7 +73,7 @@ namespace AniWay
             // 도약을 시작할 때 이번 피해를 기록해, 도중에 데이터가 바뀌어도 같은 값을 씁니다.
             _lastDamageInfo = new DamageInfo
             {
-                Amount = Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier))),
+                Amount = _stats.CalculateSkillPower(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier)),
                 Element = _leapData.Element,
                 AttackName = _leapData.AttackName,
                 Source = gameObject,
