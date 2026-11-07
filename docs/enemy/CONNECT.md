@@ -144,10 +144,11 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 
 **진짜 정화 진행 막대는 UI 담당 몫이다(SFR-032).** 잡몹 정화 막대(`PlayerPurificationDisplay`)는 잡몹만 그리고, 시험 표시에는 '본체 정화 nn%' 글자 한 줄만 있다. 위 표의 `IsChanneling`·`Progress`로 만들면 된다.
 
-## 10. 플레이어 담당: 보스전의 E키
+## 10. 플레이어 담당: 보스전의 정화 키(R)
+- **키:** 지금 실제 정화 키는 **R**(누른 채 유지)이다. 명세서는 E로 적혀 있어 팀 결정을 기다린다. 아래 동작은 키가 바뀌어도 같다(`PlayerInputReader.PurifyHeld`만 읽는다).
 - **지금 방식:** `PlayerPurification`은 잡몹(`EnemyBrain.All`)만 보고 시간도 1.2초 고정이라 기둥(5초·감소)을 넣을 수 없다. 그래서 플레이어 파일은 고치지 않고 적 쪽 `BossPurifyChannel`이 공개된 값만 읽는다.
 - **읽는 값:** `PlayerInputReader.PurifyHeld`·`MoveInput`·`AttackHeld`, `PlayerMovement.IsPerformingAction`·`Position`, `PlayerSkillController.IsBusy`·`SkillUsed`, `PlayerHealth.HpDamaged`·`IsAlive`, `PlayerPartyController.Swapped`·`SwappedThisFrame`, `PlayerPurification.IsChanneling`, `TurtleShellTrait.ResetIdle`, 정화 데이터의 `Radius`·`Duration`. **이 이름을 바꾸면 알려 주세요.**
-- **겹치는 조건:** 정화 조건을 바꾸면 `BossPurifyChannel`의 `CanChannel`도 같이 바꿔야 한다. 취소 조건(SFR-022)은 잡몹 정화와 같다: 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈. 취소 뒤에는 E를 다시 눌러야 시작한다. 잡몹 정화가 대상을 잡고 있으면 기둥·보스 정화는 시작하지 않는다.
+- **겹치는 조건:** 정화 조건을 바꾸면 `BossPurifyChannel`의 `CanChannel`도 같이 바꿔야 한다. 취소 조건(SFR-022)은 잡몹 정화와 같다: 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈. 취소 뒤에는 R을 다시 눌러야 시작한다. 잡몹 정화가 대상을 잡고 있으면 기둥·보스 정화는 시작하지 않는다.
 - **흰 연결선:** `PlayerBase` 몸에 바로 붙은 `LineRenderer`(`PlayerPurificationDisplay`의 정화 선)를 같이 쓴다. `PlayerPurificationDisplay`(실행 순서 130)가 끈 뒤에 `BossPurifyChannel`(200)이 켜고 위치를 넣는다. **이 선을 자식 오브젝트로 옮기면 알려 주세요.** 진행 막대는 잡몹 정화만 그리므로 보스 쪽은 9장의 값을 쓴다.
 - **스킬·습성이 보스를 읽는 길:** 잡몹과 같다. 빈틈 감지와 감지 파동은 `ICombatState`(`IsTelegraphing`·`IsBoss`), 감지 파동의 점수는 `IStatusReceiver`(`BossGaugeOverride`), 돌풍 모으기는 `IPullReceiver`(`bossStaggerGauge`)로 받는다. 플레이어 쪽 고칠 것은 없다.
 - **대시·도약 통과(SFR-049):** 보스와 드론의 몸은 Enemy 층이라 `PlayerMovement`의 통과 처리에 그대로 걸린다.

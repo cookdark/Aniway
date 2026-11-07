@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerAim _aim;
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         public WindGatherData Data => _data;
         public override string SkillId => "RoadrunnerWindGather";
@@ -25,6 +26,7 @@ namespace AniWay
         private void Awake()
         {
             _movement = GetComponent<PlayerMovement>(); _aim = GetComponent<PlayerAim>(); _health = GetComponent<PlayerHealth>();
+            _stats = GetComponent<PlayerStatCalculator>();
         }
 
         public override bool CanUse(Vector2 targetPosition) => isActiveAndEnabled && _data != null &&
@@ -39,7 +41,7 @@ namespace AniWay
             LastCenter = _movement.Position + direction * Mathf.Max(0f, _data.CenterDistance);
             LastRadius = Mathf.Max(0f, _data.Radius);
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
-            var damage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
+            var damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Wind, AttackName = _data.AttackName, Source = gameObject };
             PlayerSkillHitContext context = HitContext;
             foreach (IDamageable target in _targets)

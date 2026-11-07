@@ -10,6 +10,7 @@ namespace AniWay
         [SerializeField] private LayerMask _targetLayers;
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         public PlatypusPulseData Data => _data;
         public override string SkillId => "PlatypusDetectionPulse";
@@ -18,7 +19,7 @@ namespace AniWay
         public Vector2 LastCenter { get; private set; }
         public float LastRadius { get; private set; }
         public event Action Performed;
-        private void Awake() { _movement = GetComponent<PlayerMovement>(); _health = GetComponent<PlayerHealth>(); }
+        private void Awake() { _movement = GetComponent<PlayerMovement>(); _health = GetComponent<PlayerHealth>(); _stats = GetComponent<PlayerStatCalculator>(); }
         public override bool CanUse(Vector2 targetPosition) => isActiveAndEnabled && _data != null && _health.IsAlive &&
             _movement.isActiveAndEnabled && !_movement.IsPerformingAction && _targetLayers.value != 0;
         public override bool TryUse(Vector2 targetPosition)
@@ -27,7 +28,7 @@ namespace AniWay
             LastCenter = _movement.Position; LastRadius = Mathf.Max(0f, _data.Radius);
             // 벽 너머의 적도 원형 검색에 포함합니다.
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
-            var info = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
+            var info = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Electric, AttackName = "감지 파동", Source = gameObject };
             PlayerSkillHitContext context = HitContext;
             foreach (var target in _targets)

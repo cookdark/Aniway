@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerSkillController _skills;
         private PlayerTraits _traits;
+        private PlayerStatCalculator _stats;
         public CobraBasicAttackData Data => _attackData;
         public override float AttackInterval => _attackData != null ? _attackData.AttackInterval : 0f;
         public Vector2 LastAttackPosition { get; private set; }
@@ -26,6 +27,7 @@ namespace AniWay
             _health = GetComponent<PlayerHealth>(); _party = GetComponent<PlayerPartyController>();
             _skills = GetComponent<PlayerSkillController>();
             _traits = GetComponent<PlayerTraits>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_attackData == null)
             {
                 Debug.LogError("CobraBasicAttack: 기본 공격 데이터 에셋을 연결해 주세요.", this);
@@ -46,7 +48,7 @@ namespace AniWay
             LastAttackPosition = _movement.Position; LastAttackDirection = direction.normalized;
             var shot = new CobraProjectileShot
             {
-                Damage = new DamageInfo { Amount = Mathf.Max(0, _attackData.Damage), Element = Element.Poison,
+                Damage = new DamageInfo { Amount = _stats.CalculateBasicDamage(_attackData.Damage), Element = Element.Poison,
                     AttackName = _attackData.AttackName, Source = gameObject },
                 Speed = _attackData.Speed, Range = _attackData.Range, Radius = _attackData.Radius,
                 // 독 속성의 기본 공격이어도 중독을 자동으로 부여하지 않습니다.

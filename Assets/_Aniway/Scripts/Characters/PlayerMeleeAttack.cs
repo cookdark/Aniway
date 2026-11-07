@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerHealth _health;
         private PlayerTraits _traits;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
 
         public PlayerMeleeAttackData Data => _attackData;
@@ -27,6 +28,7 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
             _traits = GetComponent<PlayerTraits>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_attackData == null || _targetLayers.value == 0)
             {
                 Debug.LogError("PlayerMeleeAttack: 근접 공격 데이터와 Enemy 대상 층을 연결해 주세요.", this);
@@ -50,7 +52,7 @@ namespace AniWay
                 Mathf.Clamp(_attackData.ArcAngle, 1f, 360f) * 0.5f, _targetLayers, _targets);
             var info = new DamageInfo
             {
-                Amount = Mathf.Max(0, _attackData.Damage),
+                Amount = _stats.CalculateBasicDamage(_attackData.Damage),
                 Element = _attackData.Element,
                 AttackName = _attackData.AttackName,
                 Source = gameObject,

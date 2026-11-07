@@ -156,6 +156,16 @@ namespace AniWay
             StateChanged?.Invoke();
         }
 
+        // 버프의 최대 HP 배율을 세 동물 모두에 적용합니다(파티 효과).
+        public void SetMaxHpMultiplier(float multiplier)
+        {
+            if (!IsReady) return;
+            foreach (PlayerAnimalState state in _states)
+                state?.SetMaxHpMultiplier(multiplier);
+            if (_health != null) _health.NotifyAnimalChanged();
+            StateChanged?.Invoke();
+        }
+
         public bool TryManualSwap(int index)
         {
             if (!isActiveAndEnabled || !IsReady || IsGameOver || _switching || SwappedThisFrame ||

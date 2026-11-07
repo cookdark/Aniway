@@ -50,7 +50,7 @@ namespace AniWay
         {
             int room = _flow.CurrentRoomIndex;
             bool nextStage = room == 4;
-            if (!nextStage && !_party.IsGameOver && (Time.timeScale > 0f || _farewell.IsSelecting))
+            if (!nextStage && !_party.IsGameOver && (Time.timeScale > 0f || _farewell.IsSelecting || _flow.IsChoosingBuff))
                 ElapsedSeconds += Time.unscaledDeltaTime;
 
             string location = room switch
@@ -79,7 +79,7 @@ namespace AniWay
             _time.transform.parent.gameObject.SetActive(GameSettings.ShowPlayTime);
             _time.text = time;
 
-            bool show = _input.SummaryHeld && !_farewell.IsSelecting;
+            bool show = _input.SummaryHeld && !_farewell.IsSelecting && !_flow.IsChoosingBuff;
             _summary.SetActive(show);
             if (show)
                 _summaryText.text = $"{_location.text}   ·   {time}\n시작 — 전투 1 — 전투 2 — 보스\n여정  실험실 · {(_firstOutcome.Length > 0 ? _firstOutcome : "진행 중")}\n\n{_partyHud.Summary()}";

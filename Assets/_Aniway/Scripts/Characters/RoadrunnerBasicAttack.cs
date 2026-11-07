@@ -15,6 +15,7 @@ namespace AniWay
         private PlayerHealth _health;
         private PlayerTraits _traits;
         private PlayerPartyController _party;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private int _normalSwings;
         private int _comboVersion;
@@ -41,6 +42,7 @@ namespace AniWay
             _health = GetComponent<PlayerHealth>();
             _traits = GetComponent<PlayerTraits>();
             _party = GetComponent<PlayerPartyController>();
+            _stats = GetComponent<PlayerStatCalculator>();
             // 컴포넌트 정지와 실제 교대를 구분하므로, 생성할 때 한 번만 구독합니다.
             if (_party != null) _party.Swapped += OnSwapped;
             if (_attackData == null || _targetLayers.value == 0)
@@ -61,9 +63,9 @@ namespace AniWay
             LastAttackIsFinisher = NextAttackIsFinisher;
             LastAttackNumber = LastAttackIsFinisher
                 ? Mathf.Max(1, _attackData.NormalSwingsBeforeFinisher) + 1 : _normalSwings + 1;
-            // 최종타의 증가분을 분리합니다. 이후 다른 피해 증가분은 곱하지 않고 더해야 합니다.
+            // 최종타의 증가분을 분리합니다. 버프 같은 다른 피해 증가분과는 곱하지 않고 더합니다.
             float increase = LastAttackIsFinisher ? Mathf.Max(0f, _attackData.FinisherMultiplier - 1f) : 0f;
-            LastAttackDamage = Mathf.Max(0, Mathf.RoundToInt(_attackData.Damage * (1f + increase)));
+            LastAttackDamage = _stats.CalculateBasicDamage(_attackData.Damage, 1f + increase);
             LastAttackPosition = _movement.Position;
             LastAttackDirection = direction.normalized;
             LastAttackRange = Mathf.Max(0.01f, _attackData.Range);

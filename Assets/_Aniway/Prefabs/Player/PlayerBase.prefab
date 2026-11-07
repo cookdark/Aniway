@@ -818,6 +818,7 @@ GameObject:
   - component: {fileID: 2474525148295833658}
   - component: {fileID: 7682701129761543257}
   - component: {fileID: 1341758059459914697}
+  - component: {fileID: 3861261518511408792}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -1496,6 +1497,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerPurificationDisplay
   _targetLine: {fileID: 8717234015233192704}
+  _showTrialHud: 1
 --- !u!120 &8717234015233192704
 LineRenderer:
   serializedVersion: 3
@@ -1817,6 +1819,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 053f67c171fe4d189fcaa2957134b436, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.RemainingSkillTestDisplay
+--- !u!114 &3861261518511408792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fb1927b7d5e94fb58fd6479b8c6c28f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerBuffs
+  _panelPrefab: {fileID: 7122243102214460884, guid: 71d4921d8db064f0b91dfde51c1470c6, type: 3}
+  _pools:
+  - {fileID: 11400000, guid: 2e7cf7bd2313447a79cf1cafd83c3c03, type: 2}
 --- !u!1 &4018473628385039843
 GameObject:
   m_ObjectHideFlags: 0

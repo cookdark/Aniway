@@ -9,7 +9,8 @@ namespace AniWay
         public int Hp { get; private set; }
         public float Satiety { get; private set; }
         public PlayerAnimalStatus Status { get; private set; }
-        public int MaxHp => Mathf.Max(1, Data.HealthData.MaxHp);
+        private float _maxHpMultiplier = 1f;
+        public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(Data.HealthData.MaxHp * _maxHpMultiplier));
         public float MaximumSatiety => Mathf.Max(0f, Data.SatietyData.Maximum);
         public bool IsPlayable => Status == PlayerAnimalStatus.Available && Hp > 0;
 
@@ -49,6 +50,14 @@ namespace AniWay
             if (Status == PlayerAnimalStatus.Consumed || Status == PlayerAnimalStatus.Returned) return;
             Status = PlayerAnimalStatus.Available;
             Hp = MaxHp;
+        }
+
+        // 최대 HP 버프입니다. 최대치가 늘면 늘어난 만큼 현재 HP도 더하고, 줄면 넘치는 만큼만 깎습니다.
+        internal void SetMaxHpMultiplier(float multiplier)
+        {
+            int before = MaxHp;
+            _maxHpMultiplier = Mathf.Max(0f, multiplier);
+            if (IsPlayable) Hp = Mathf.Clamp(Hp + Mathf.Max(0, MaxHp - before), 1, MaxHp);
         }
 
         internal void SurviveWithHp(int hp)

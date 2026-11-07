@@ -15,6 +15,7 @@ namespace AniWay
         private float _nextAttackTime;
         private PlayerPartyController _party;
         private PlayerSkillController _skills;
+        private PlayerStatCalculator _stats;
 
         public PlayerAttackBehaviour AttackBehaviour => _attackBehaviour;
         public float CooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
@@ -26,6 +27,7 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
             _party = GetComponent<PlayerPartyController>();
             _skills = GetComponent<PlayerSkillController>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_attackBehaviour == null && _party == null)
             {
                 Debug.LogError("PlayerAttackController: 사용할 공격 컴포넌트를 연결해 주세요.", this);
@@ -52,7 +54,8 @@ namespace AniWay
                 return;
             }
 
-            float interval = Mathf.Max(0.01f, _attackBehaviour.AttackInterval);
+            // 공격 속도 버프는 기본 공격 간격만 줄입니다(습성 충전·재사용 대기는 그대로).
+            float interval = Mathf.Max(0.01f, _stats.CalculateAttackInterval(_attackBehaviour.AttackInterval));
             if (_attackBehaviour.TryAttack(_aim.AimDirection))
             {
                 _nextAttackTime = Time.time + interval;

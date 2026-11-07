@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerAim _aim;
         private PlayerInputReader _input;
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private CobraProjectilePool _pool;
         private CobraProjectileShot _pending;
         private float _fireAt;
@@ -30,6 +31,7 @@ namespace AniWay
         {
             _movement = GetComponent<PlayerMovement>(); _aim = GetComponent<PlayerAim>();
             _input = GetComponent<PlayerInputReader>(); _health = GetComponent<PlayerHealth>(); _pool = GetComponent<CobraProjectilePool>();
+            _stats = GetComponent<PlayerStatCalculator>();
         }
         private void OnEnable() => _movement.MotionStarted += CancelForMotion;
         private void OnDisable()
@@ -47,7 +49,7 @@ namespace AniWay
             _direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : _aim.AimDirection;
             _pending = new CobraProjectileShot
             {
-                Damage = new DamageInfo { Amount = Mathf.Max(0, Mathf.RoundToInt(_data.BaseDamage * _data.DamageMultiplier)),
+                Damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
                     Element = Element.Poison, AttackName = _data.AttackName, Source = gameObject },
                 Speed = _data.Speed, Range = _data.Range, Radius = _data.Radius, PoisonStacks = _data.PoisonStacks,
                 SkillHit = HitContext,
