@@ -12,15 +12,19 @@ namespace AniWay
 
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
+        private PlayerBuffs _buffs;
+        private bool _buffDone;
         private StageLabRoom _bossRoom;
         private int _roomIndex;
         public int CurrentRoomIndex => _roomIndex;
         public StageLabRoom CurrentRoom => _rooms[_roomIndex];
+        public bool IsChoosingBuff => _buffs != null && _buffs.IsChoosing;
 
         private void Awake()
         {
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
+            _buffs = _player.GetComponent<PlayerBuffs>();
             foreach (StageLabRoom room in _rooms)
                 if (room.Boss != null) _bossRoom = room;
         }
@@ -39,11 +43,19 @@ namespace AniWay
 
         private void OnBossExitApproached(StageLabExit exit, Rigidbody2D body)
         {
-            if (body != _player || !_bossRoom.IsBossHandled || _farewell.IsSelecting ||
+            if (body != _player || !_bossRoom.IsBossHandled || _farewell.IsSelecting || IsChoosingBuff ||
                 _farewell.CompletedStage != 0 || !_party.IsReady || _party.IsGameOver) return;
 
-            // 음식을 주운 뒤 출구 앞에 오면 회복하고, 선택이 끝날 때까지 문은 잠겨 있습니다.
+            // 음식을 주운 뒤 출구 앞에 오면 회복하고, 버프 → 작별 순서로 고릅니다. 선택이 끝날 때까지 문은 잠겨 있습니다.
             _farewell.TryPrepareStageRecovery(1);
+            // 버프 창과 후보군은 플레이어의 PlayerBuffs가 가지고 있습니다. 없으면 바로 작별 창을 엽니다.
+            if (!_buffDone && _buffs != null && _buffs.TryOpenSelection(1, OnBuffChosen)) return;
+            _farewell.TryOpenFarewellSelection(1);
+        }
+
+        private void OnBuffChosen()
+        {
+            _buffDone = true;
             _farewell.TryOpenFarewellSelection(1);
         }
 
