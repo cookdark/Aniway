@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Aniway/Scenes/Title.unity
     guid: 292109e19c3384d1483bd363d49a2fac
   - enabled: 1
+    path: Assets/_Aniway/Scenes/Stage01_Lab.unity
+    guid: 593b2d879df57804d84713117354cb4d
+  - enabled: 1
     path: Assets/_Aniway/Scenes/Test/UI/Test_RunStart.unity
     guid: 21743de9daa2e45ddb28bfc4314d5934
   - enabled: 1

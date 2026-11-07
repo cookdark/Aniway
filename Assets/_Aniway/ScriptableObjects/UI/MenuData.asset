@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MenuData
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.MenuData
   FadeSeconds: 0.25
-  FirstScene: Test_RunStart
+  FirstScene: Stage01_Lab
   Resolutions:
   - {x: 1280, y: 720}
   - {x: 1600, y: 900}
