@@ -305,7 +305,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | `Patterns/` | 패턴 4종. 공통 틀 `BossPatternData`를 상속한다(잡몹 공격과 같은 전략 패턴) |
 | `BarrageDevice`·`GasZone`·`BossHazards` | 탄막 장치, 가스 장판, 그리고 보스가 내놓은 것들을 모아 두는 목록 |
 | `BossPillar`·`BossPillarSet` | 오염 기둥 하나와 기둥 묶음 |
-| `BossPurifyChannel` | 보스전의 E키. 기둥과 기절한 본체를 정화한다 |
+| `BossPurifyChannel` | 보스전의 정화 키(R — 명세서는 E, 팀 결정 대기). 기둥과 기절한 본체를 정화한다 |
 
 **데이터가 흐르는 순서:** 플레이어가 상자에 들어옴 → `BossRoom.StartFight` → 보스 생성 → `BossBrain.IntroRoutine` → `MainLoop` → `BossPatternChooser.Pick` → `PatternRoutine`(`ShowTelegraph` → `Perform` → 회복) → 다시 `MainLoop`.
 
@@ -317,7 +317,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 
 **경직.** 잡몹과 같은 `EnemyStatus`의 게이지를 쓴다. 차면 하던 패턴을 끊지만 돌고 있는 장치와 드론은 그대로다. `BossData`의 칸 두 개로 동작을 바꿀 수 있다. 등장·전환·영구 기절 중에는 게이지를 채우지 않는다.
 
-**기둥과 E키.** 잡몹 정화(`PlayerPurification`)는 잡몹만 보기 때문에, 적 쪽에 `BossPurifyChannel`을 따로 두었다. 플레이어 코드는 고치지 않고 공개된 값만 읽는다. 조건은 잡몹 정화와 같다: 같은 E 입력, 멈춰 있음, 몸 가장자리에서 2m. 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈이면 취소하고, 취소 뒤에는 손을 뗐다 E를 다시 눌러야 시작한다. 보호막이 피해를 다 막아 HP가 안 줄면 이어진다. 기둥은 5초가 걸리고(초당 20%), 끊기면 초당 10%씩 줄고, 끝낸 기둥은 그대로 남는다. 3개를 끝내면 영구 기절이고, 기절한 본체에 E를 1.2초 누르면 정화 완료다.
+**기둥과 정화 키(R — 명세서는 E, 팀 결정 대기).** 잡몹 정화(`PlayerPurification`)는 잡몹만 보기 때문에, 적 쪽에 `BossPurifyChannel`을 따로 두었다. 플레이어 코드는 고치지 않고 공개된 값만 읽는다. 조건은 잡몹 정화와 같다: 같은 R 입력, 멈춰 있음, 몸 가장자리에서 2m. 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈이면 취소하고, 취소 뒤에는 손을 뗐다 R을 다시 눌러야 시작한다. 보호막이 피해를 다 막아 HP가 안 줄면 이어진다. 기둥은 5초가 걸리고(초당 20%), 끊기면 초당 10%씩 줄고, 끝낸 기둥은 그대로 남는다. 3개를 끝내면 영구 기절이고, 기절한 본체에 R을 1.2초 누르면 정화 완료다.
 
 **흰 연결선.** 팀원이 만든 정화 선을 같이 쓴다. `PlayerBase` 몸에 붙은 `LineRenderer` 하나다. 팀원의 표시 코드(실행 순서 130)가 매 프레임 선을 끈 뒤에 `BossPurifyChannel`(200)이 켜고 플레이어와 대상을 잇는다. 그림은 모든 `LateUpdate` 뒤에 그려지므로 마지막에 쓴 값이 보인다. 그래서 정화가 끝나면 따로 끄지 않아도 사라진다.
 
