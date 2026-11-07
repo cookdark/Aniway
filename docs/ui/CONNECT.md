@@ -20,6 +20,7 @@
   - `PlayerBase.prefab`: 메뉴로 복사. `PlayerRemainingBasics_Test`는 그대로
 - `Scripts/UI` 폴더를 화면 코드에 써도 되는지 알려 주세요(빈 폴더를 만든 사람이 플레이어 담당).
 - 2차 키 바꾸기: 바꾼 키를 `PlayerInputReader`의 실행 중 복사본에 넣는 곳이 필요하다.
+- **조작키 목록에 키 이름을 보일 때(설정 창 2차):** 바인딩 경로를 장치 없이 읽는다 — `InputControlPath.ToHumanReadableString(binding.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice)`. Input System에 정해 둔 키 이름(R·Space·Left Shift)이 나온다. `GetBindingDisplayString()`은 쓰지 않는다: 지금 키보드 배열의 글자를 돌려줘서 맥 입력기가 한글이면 R이 'ㄱ'으로 나온다(11/7 보스 안내에서 겪음). `effectivePath`라 바꾼 키(덮어쓰기)도 그대로 반영된다. 예시 코드는 `Enemies/Boss/BossFxData.cs`의 `PurifyKeyName()`.
 - 동물 선택 카드의 이름·속성·HP는 `PlayerAnimalData`(`Animal_*_Test`)에서 읽는다. 에셋 이름이 바뀌면 `ScriptableObjects/UI/Cards/Card_*`의 Animal 칸만 다시 넣으면 된다.
 
 ## 3. 시스템 담당
