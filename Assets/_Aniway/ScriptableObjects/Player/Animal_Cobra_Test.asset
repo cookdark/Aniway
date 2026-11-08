@@ -21,3 +21,10 @@ MonoBehaviour:
   SatietyData: {fileID: 11400000, guid: 739c75c16dd9b7d4a9c6ad6d87e45980, type: 2}
   MoveSpeed: 4.7
   BodyColor: {r: 0.65, g: 0.3, b: 0.85, a: 1}
+  BodyAnimation: {fileID: 9100000, guid: 9d86aa4cd1be44c1a669f20e928ddf13, type: 2}
+  BodyCollision:
+    serializedVersion: 2
+    x: -0.375
+    y: -0.0625
+    width: 0.75
+    height: 0.916667

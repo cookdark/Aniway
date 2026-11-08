@@ -138,6 +138,7 @@ namespace AniWay
                 if (body.file == "Enemy_Temp") continue;   // 옛 시험 적은 구조가 달라 다시 만들지 않는다
                 var data = LoadData(body.file);
                 var prefab = LoadPrefab(body.file);
+                if (prefab.TryGetComponent(out BoxCollider2D _)) continue;
                 var collider = prefab.GetComponent<CircleCollider2D>();
                 if (collider != null && Mathf.Abs(collider.radius - data.BodyRadius) < 0.001f) continue;
                 var sprite = prefab.transform.Find("Body").GetComponent<SpriteRenderer>();

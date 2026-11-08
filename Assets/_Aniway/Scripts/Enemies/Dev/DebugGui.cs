@@ -31,9 +31,11 @@ namespace AniWay
         /// <summary>1m가 화면에서 몇 픽셀인가(정사영 카메라: 화면 높이 = 카메라 Size × 2 m). 예: 1080 ÷ 15 = 72.</summary>
         public static float PixelsPerMeter(Camera cam) => Screen.height / (cam.orthographicSize * 2f);
 
-        /// <summary>몸 중심에서 머리 꼭대기까지(m) = 몸 원(CircleCollider2D)의 반지름. 없으면 0.5.</summary>
+        /// <summary>상태 표시를 놓을 높이. 잡몹은 몸 판정 모양이 달라도 기존 표시 간격을 쓴다.</summary>
         public static float HeadHeight(Component body)
         {
+            if (body is EnemyBrain brain && brain.Data != null && body.TryGetComponent(out BoxCollider2D _))
+                return brain.Data.BodyRadius * Mathf.Abs(body.transform.lossyScale.y);
             var circle = body.GetComponent<CircleCollider2D>();
             return circle != null ? circle.radius * Mathf.Abs(body.transform.lossyScale.y) : 0.5f;
         }

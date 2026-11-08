@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using static AniWay.EnemyTestDataBuilder;
@@ -11,6 +12,7 @@ namespace AniWay
         const string BossDataFolder = Folder + "/Boss";
         const string PrefabFolder = "Assets/_Aniway/Prefabs/Enemies";
         const string BossPrefabFolder = PrefabFolder + "/Boss";
+        const string MotionFolder = "Assets/_Aniway/Animation/Enemies/Researcher";
         const string PurificationPath = "Assets/_Aniway/ScriptableObjects/Player/PlayerPurification_Test.asset";
         const string WaveRulesPath = Folder + "/WaveRules.asset";
         const string RingPath = PrefabFolder + "/SpawnRing.prefab";
@@ -225,13 +227,24 @@ namespace AniWay
             root.AddComponent<CircleCollider2D>().radius = data.BodyRadius;
 
             var body = EnemyTestPrefabBuilder.Child(root, "Body", layer);
-            var bodySprite = EnemyTestPrefabBuilder.AddSprite(body, circle, new Color(0.9f, 0.92f, 0.95f), 0);
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(MotionFolder + "/Researcher.controller");
+            var firstFrame = AssetDatabase.LoadAllAssetsAtPath(MotionFolder + "/Researcher_IdleFront.png")
+                .OfType<Sprite>().FirstOrDefault(sprite => sprite.name == "Researcher_IdleFront_00");
+            var bodySprite = EnemyTestPrefabBuilder.AddSprite(body, firstFrame != null ? firstFrame : circle,
+                firstFrame != null ? Color.white : new Color(0.9f, 0.92f, 0.95f), 0);
             EnemyTestPrefabBuilder.Scale(body, data.BodyRadius * 2f, circle);
+            Animator motionAnimator = null;
+            if (controller != null && firstFrame != null)
+            {
+                motionAnimator = body.AddComponent<Animator>();
+                motionAnimator.runtimeAnimatorController = controller;
+            }
 
             var brain = new SerializedObject(root.AddComponent<BossBrain>());
             brain.FindProperty("_data").objectReferenceValue = data;
             brain.FindProperty("_settings").objectReferenceValue = settings;
             brain.FindProperty("_sprite").objectReferenceValue = bodySprite;
+            brain.FindProperty("_motionAnimator").objectReferenceValue = motionAnimator;
             brain.FindProperty("_targetLayers").intValue = LayerMask.GetMask("Player");
             brain.FindProperty("_wallLayers").intValue = LayerMask.GetMask("Wall");
             var telegraphs = brain.FindProperty("_telegraphs");

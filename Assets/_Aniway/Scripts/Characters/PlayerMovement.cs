@@ -27,6 +27,7 @@ namespace AniWay
         private float _stepDistance;
 
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
+        public Vector2 Velocity => _body != null ? _body.linearVelocity : Vector2.zero;
         public bool IsPerformingAction => _motionOwner != null;
         public bool IsInvulnerable => IsPerformingAction && _motionInvulnerable;
         public float RemainingMotionDistance => Mathf.Max(0f, _remainingTime) * _motionSpeed;

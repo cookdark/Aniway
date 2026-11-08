@@ -8,6 +8,8 @@ namespace AniWay
     {
         [SerializeField] private BoxCollider2D _blocker;
         [SerializeField] private SpriteRenderer _marker;
+        [SerializeField] private Sprite _openSprite;
+        [SerializeField] private Sprite _closedSprite;
         [SerializeField] private bool _startsOpen;
         [SerializeField] private NavGrid _leftGrid;
         [SerializeField] private NavGrid _rightGrid;
@@ -30,7 +32,16 @@ namespace AniWay
         {
             IsOpen = open;
             _blocker.enabled = !open;
-            _marker.color = open ? new Color(0.19f, 0.62f, 0.53f) : new Color(0.62f, 0.37f, 0.18f);
+            Sprite sprite = open ? _openSprite : _closedSprite;
+            if (sprite != null)
+            {
+                _marker.sprite = sprite;
+                _marker.color = Color.white;
+            }
+            else
+            {
+                _marker.color = open ? new Color(0.19f, 0.62f, 0.53f) : new Color(0.62f, 0.37f, 0.18f);
+            }
         }
 
         // 보스 방의 잠긴 출구 앞에서도 작별 선택을 시작할 수 있습니다.
