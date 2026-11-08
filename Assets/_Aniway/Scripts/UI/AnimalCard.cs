@@ -1,33 +1,45 @@
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>동물 카드 한 장. 같은 프리팹을 두 가지로 쓴다.
-    /// 고를 카드: 그림·이름·속성·HP·스킬·습성 + 고른 번호. '이번 판의 적' 카드: 오염된 색의 그림·이름·적 성향(누를 수 없음).
+    /// <summary>동물 카드 한 장(피그마 '동물 카드 컴포넌트'의 가로 카드). 같은 프리팹을 두 가지로 쓴다.
+    /// 고를 카드: 그림·이름·'HP · 이동 ×n · 속성'·기본공격·스킬·습성 + 고른 번호.
+    /// '이번 판의 적' 카드: 오염 색 그림·이름·속성·적 성향(누를 수 없음).
     /// 글자 크기·색·자리는 프리팹에서 바꾸고, 여기서는 내용만 넣는다.</summary>
     [RequireComponent(typeof(Button))]
     public class AnimalCard : MonoBehaviour
     {
         [Header("공통")]
         [SerializeField] Image _portrait;
+        [Tooltip("그림 1px을 카드에서 몇 칸으로 그릴지. 카드와 같이 줄고 늘어서 1080p는 3배·720p는 2배(정수배라 또렷), 900p는 2.5배")]
+        [SerializeField, Min(0.1f)] float _portraitScale = 3f;
         [Tooltip("그림이 있을 때 그림에 곱하는 색(보통 흰색 = 그대로)")]
         [SerializeField] Color _portraitTint = Color.white;
         [SerializeField] TMP_Text _name;
-        [SerializeField] Image _elementBadge;
-        [SerializeField] TMP_Text _element;
+        [Tooltip("'HP 100 · 이동 ×1.0 · 불' 줄. 적 카드는 속성만")]
+        [SerializeField] TMP_Text _stats;
+        [Tooltip("속성 아이콘. 속성 글자 바로 뒤에 붙는다")]
+        [SerializeField] Image _elementIcon;
+        [Tooltip("속성 아이콘 높이(카드 칸). 너비는 그림 비율대로")]
+        [SerializeField, Min(1f)] float _iconHeight = 28f;
+        [Tooltip("'이동 ×n'의 기준 속도(m/s, 시험값): 동물 이동 속도 ÷ 이 값. 동물 데이터가 0이면 몸 기본값인 이 값으로 본다")]
+        [SerializeField, Min(0.1f)] float _baseMoveSpeed = 5f;
 
         [Header("고를 카드")]
-        [Tooltip("HP·스킬·습성 줄을 묶은 오브젝트. 적 카드에서는 숨긴다")]
+        [Tooltip("기본공격·스킬·습성 줄을 묶은 오브젝트. 적 카드에서는 숨긴다")]
         [SerializeField] GameObject _playerOnly;
-        [SerializeField] TMP_Text _hp;
+        [Tooltip("'기본공격 …' 줄. 맨 앞 '기본공격'은 아래 색으로 굵게 붙는다")]
+        [SerializeField] TMP_Text _basicLine;
+        [SerializeField] Color _basicLabelColor = new Color(0.98f, 0.86f, 0.55f);
         [SerializeField] TMP_Text _skillName;
         [SerializeField] TMP_Text _skillLine;
         [SerializeField] TMP_Text _traitName;
         [SerializeField] TMP_Text _traitLine;
-        [Tooltip("고르면 켜는 굵은 테두리")]
+        [Tooltip("고르면 켜는 테두리")]
         [SerializeField] GameObject _selectedBorder;
         [Tooltip("고른 번호(1·2·3) 표시")]
         [SerializeField] GameObject _numberBadge;
@@ -46,8 +58,9 @@ namespace AniWay
         public void Show(AnimalCardData data, ElementPalette palette)
         {
             ShowCommon(data, palette, false);
-            PlayerAnimalData animal = data.Animal;
-            _hp.text = animal.HealthData != null ? animal.HealthData.MaxHp.ToString() : "-";
+            _stats.text = $"HP {Hp(data.Animal)} · 이동 ×{MoveRatio(data.Animal)}{ElementText(data.Animal, palette, " · ")}";
+            PlaceIcon(IconOf(data.Animal, palette));
+            _basicLine.text = $"<b><color=#{ColorUtility.ToHtmlStringRGB(_basicLabelColor)}>기본공격</color></b>  {data.BasicAttackLine}";
             _skillName.text = data.SkillName;
             _skillLine.text = data.SkillLine;
             _traitName.text = data.TraitName;
@@ -59,6 +72,8 @@ namespace AniWay
         public void ShowAsEnemy(AnimalCardData data, ElementPalette palette)
         {
             ShowCommon(data, palette, true);
+            _stats.text = ElementText(data.Animal, palette, "");   // 적 HP는 동물 HP와 다르므로 속성만
+            PlaceIcon(IconOf(data.Animal, palette));
             _enemyStyle.text = data.EnemyStyle;
             SetOrder(0);
             GetComponent<Button>().enabled = false;
@@ -79,17 +94,53 @@ namespace AniWay
         {
             PlayerAnimalData animal = data.Animal;
             _name.text = animal.DisplayName;
-            ElementPalette.Entry element = palette.Find(animal.Element);
-            _element.text = element != null ? element.DisplayName : "";
-            if (element != null) _elementBadge.color = element.Color;
-
             // 그림이 아직 없으면 몸 색 상자로 대신한다. 적이면 오염 색을 곱한다
             _portrait.sprite = data.Portrait;
+            // 크기는 카드 칸으로 정한다 → 카드(화면 배율·적 카드의 절반 배율)와 같이 줄고 늘어 카드 밖으로 넘치지 않는다
+            Vector2 source = data.Portrait != null ? data.Portrait.rect.size : new Vector2(48f, 48f);
+            _portrait.rectTransform.sizeDelta = source * _portraitScale;
             Color color = data.Portrait != null ? _portraitTint : animal.BodyColor;
             _portrait.color = asEnemy ? color * palette.CorruptedTint : color;
-
             _playerOnly.SetActive(!asEnemy);
             _enemyOnly.SetActive(asEnemy);
+        }
+
+        static Sprite IconOf(PlayerAnimalData animal, ElementPalette palette)
+        {
+            ElementPalette.Entry element = palette.Find(animal.Element);
+            return element != null ? element.Icon : null;
+        }
+
+        // 속성 아이콘을 속성 글자 바로 뒤에 붙인다. 글자 길이가 카드마다 달라서 실제로 그려진 글자의 오른쪽 끝을 잰다
+        void PlaceIcon(Sprite icon)
+        {
+            if (_elementIcon == null) return;
+            _elementIcon.gameObject.SetActive(icon != null);
+            if (icon == null) return;
+            _elementIcon.sprite = icon;
+            var rect = (RectTransform)_elementIcon.transform;
+            rect.sizeDelta = new Vector2(_iconHeight * icon.rect.width / icon.rect.height, _iconHeight);
+            _stats.ForceMeshUpdate(true);                                   // 꺼져 있어도 글자 모양을 지금 계산
+            var stats = (RectTransform)_stats.transform;
+            float right = _stats.textInfo.characterCount > 0 ? _stats.textBounds.max.x : -stats.rect.width * 0.5f;
+            const float Gap = 6f;
+            rect.anchoredPosition = new Vector2(stats.anchoredPosition.x + right + Gap + rect.sizeDelta.x * 0.5f, stats.anchoredPosition.y);
+        }
+
+        static string Hp(PlayerAnimalData animal) => animal.HealthData != null ? animal.HealthData.MaxHp.ToString() : "-";
+
+        // 소수 둘째 자리까지, 0은 빼고(1.0 · 0.94 · 1.06). 나라 설정과 상관없이 점(.)을 쓴다
+        string MoveRatio(PlayerAnimalData animal)
+        {
+            float speed = animal.MoveSpeed > 0f ? animal.MoveSpeed : _baseMoveSpeed;
+            return (speed / _baseMoveSpeed).ToString("0.0#", CultureInfo.InvariantCulture);
+        }
+
+        // 속성 이름을 속성 색으로
+        static string ElementText(PlayerAnimalData animal, ElementPalette palette, string prefix)
+        {
+            ElementPalette.Entry element = palette.Find(animal.Element);
+            return element != null ? $"{prefix}<color=#{ColorUtility.ToHtmlStringRGB(element.Color)}>{element.DisplayName}</color>" : "";
         }
     }
 }

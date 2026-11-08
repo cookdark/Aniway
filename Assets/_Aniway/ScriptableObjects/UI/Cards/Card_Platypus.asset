@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Card_Platypus
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
   Animal: {fileID: 11400000, guid: c58ed255460730d4aa2c0a1e89eb25c0, type: 2}
-  Portrait: {fileID: 0}
+  Portrait: {fileID: 21300000, guid: 716d4cc76d1bc4ae49378910cf1c723b, type: 3}
+  BasicAttackLine: "\uC0B0\uD0C4 3\uBC1C, \uAC00\uAE4C\uC6B8\uC218\uB85D \uB9CE\uC774
+    \uB9DE\uC74C"
   SkillName: "\uAC10\uC9C0 \uD30C\uB3D9"
   SkillLine: "\uC8FC\uBCC0 \uD53C\uD574, \uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC7A1\uBAB9\uC740
     \uACF5\uACA9 \uCDE8\uC18C"

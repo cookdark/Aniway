@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f05ef00f3ec4e4110bab772d7a810d19, type: 3}
+  m_Name: MenuSkin
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.MenuSkin
+  TitleBackground: {fileID: 21300000, guid: 8d59db1e5aad84535afc45f4cc64caa5, type: 3}
+  TitlePanel: {fileID: 21300000, guid: 41f28de97a2cc449d8d6b5c2e3378590, type: 3}
+  ButtonNormal: {fileID: 21300000, guid: 138076e2c087e49b385b8ac08f9614b4, type: 3}
+  ButtonHover: {fileID: 21300000, guid: 44571b63de12e40fba342a662b2f57d4, type: 3}
+  ButtonPressed: {fileID: 21300000, guid: 6cb9afb8185b9492ea1eba6ea1798555, type: 3}
+  CardNormal: {fileID: 21300000, guid: 04e3e7f250efe42c6a8f9a7f49f7cd00, type: 3}
+  CardSelected: {fileID: 21300000, guid: 0d1254f5a47e74016bd797765b00eec4, type: 3}
+  CardHover: {fileID: 21300000, guid: 2151d6dd1228c41efa46f049dfee2d41, type: 3}
+  CardBadge: {fileID: 21300000, guid: 980c647661a6c4f28805e85627713372, type: 3}
+  SettingsWindow: {fileID: 21300000, guid: 67a849ac06acc41e2acf6d72991368b4, type: 3}
+  TabSoundNormal: {fileID: 21300000, guid: 6dc78b3de8046407cb6a304cdb7580a8, type: 3}
+  TabSoundSelected: {fileID: 21300000, guid: 4b81840796d1d4d83a71f42a4d9b3e9e, type: 3}
+  TabScreenNormal: {fileID: 21300000, guid: 992d0c0037f4a48c6805eba3f56abe96, type: 3}
+  TabScreenSelected: {fileID: 21300000, guid: 4c8a1632c6d644113a7d93e6711475a7, type: 3}
+  TabKeysNormal: {fileID: 21300000, guid: 4d96443f8e16d48fe9cd0f76f916231a, type: 3}
+  TabKeysSelected: {fileID: 21300000, guid: 01f54f727bc40415787e4257cc83455e, type: 3}
+  ContentSound: {fileID: 21300000, guid: 53f2040fbde024548a3808edb4c732f0, type: 3}
+  ContentScreen: {fileID: 21300000, guid: d39ee839d072b41559a2482ab672f4d1, type: 3}
+  ContentKeys: {fileID: 21300000, guid: d8ca4d4b43de64669a375f25da2e0456, type: 3}
+  SmallButton: {fileID: 21300000, guid: 70bc57bb8edb74051ae1caf9d46bf28f, type: 3}
+  KeyButton: {fileID: 21300000, guid: db018a676cf254162bb18d0072dc1fac, type: 3}
+  ToggleOn: {fileID: 21300000, guid: 9caa2fb02f7174eef883d1c832525d8e, type: 3}
+  ToggleOff: {fileID: 21300000, guid: 521303cbd6b754780acdcc0b840cab9f, type: 3}
+  BottomButton: {fileID: 21300000, guid: ee8dfa73e3e2643be962aff47b65bb95, type: 3}
+  BottomButtonBig: {fileID: 21300000, guid: 9c32b315070704eceb835f1e2e71627e, type: 3}
+  MouseLeft: {fileID: 21300000, guid: 16ed9ee5c5b33469382be98ec8412e90, type: 3}
+  MouseRight: {fileID: 21300000, guid: 1cdeb5d4a78054e6fb83a1d09e766ca8, type: 3}

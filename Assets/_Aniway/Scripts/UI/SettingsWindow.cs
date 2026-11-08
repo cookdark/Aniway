@@ -1,54 +1,87 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>설정 창. 타이틀에서 열고, 나중에 일시정지 화면에서도 같은 창(프리팹)을 연다.
-    /// 열 때 지금 값을 기억 → 바꾸면 바로 반영(소리·화면) → 취소는 연 직전 값으로 되돌림, 확인은 저장(PlayerPrefs) → 초기화는 기본값.
-    /// 플레이 시간 표시를 켜고 끌 수 있다.</summary>
+    /// <summary>설정 창(소리·화면·조작키 탭). 타이틀에서 열고, 나중에 일시정지 화면에서도 같은 창(프리팹)을 연다.
+    /// 열 때 지금 값을 기억 → 바꾸면 바로 반영(소리·화면) → 취소(ESC도 같다)는 연 직전 값으로 되돌림, 확인은 저장(PlayerPrefs) → 초기화는 기본값.
+    /// 음량은 −/+를 누를 때마다 MenuData.VolumeStep만큼, 해상도는 세 버튼 중 하나를 누른다. 플레이 시간 표시를 켜고 끌 수 있다.</summary>
     public class SettingsWindow : MonoBehaviour
     {
         [SerializeField] MenuData _data;
-        [SerializeField] Slider _master;
-        [SerializeField] Slider _sfx;
-        [SerializeField] Slider _bgm;
-        [SerializeField] Button _previousResolution;
-        [SerializeField] Button _nextResolution;
-        [SerializeField] TMP_Text _resolutionLabel;
-        [SerializeField] Button _fullscreenButton;
-        [SerializeField] TMP_Text _fullscreenLabel;
-        [SerializeField] string _fullscreenOnText = "켜짐";
-        [SerializeField] string _fullscreenOffText = "꺼짐";
-        [SerializeField] Button _playTimeButton;
-        [SerializeField] TMP_Text _playTimeLabel;
+        [SerializeField] SettingsTabs _tabs;
+
+        [Header("소리")]
+        [SerializeField] VolumeStepper _master;
+        [SerializeField] VolumeStepper _sfx;
+        [SerializeField] VolumeStepper _bgm;
+
+        [Header("화면")]
+        [Tooltip("MenuData.Resolutions와 같은 순서")]
+        [SerializeField] Button[] _resolutionButtons;
+        [Tooltip("지금 고른 해상도 버튼의 글자색")]
+        [SerializeField] Color _chosenText = new Color(1f, 0.84f, 0.3f);
+        [SerializeField] Color _otherText = new Color(0.78f, 0.75f, 0.7f);
+        [Tooltip("고르지 않은 해상도 버튼 그림에 곱하는 색(살짝 어둡게)")]
+        [SerializeField] Color _otherTint = new Color(0.6f, 0.6f, 0.6f);
+        [SerializeField] OnOffButton _fullscreen;
+        [SerializeField] OnOffButton _playTime;
+
+        [Header("아래 버튼")]
         [SerializeField] Button _resetButton;
         [SerializeField] Button _cancelButton;
         [SerializeField] Button _confirmButton;
+        [Tooltip("누르면 취소와 같다(ESC)")]
+        [SerializeField] InputActionReference _backAction;
 
         SettingsSession _session;
 
         // 창은 꺼진 채로 시작하므로 처음 열 때(켜질 때) 한 번 연결한다
         void Awake()
         {
-            _master.onValueChanged.AddListener(v => Edit(s => { s.Master = v; return s; }));
-            _sfx.onValueChanged.AddListener(v => Edit(s => { s.Sfx = v; return s; }));
-            _bgm.onValueChanged.AddListener(v => Edit(s => { s.Bgm = v; return s; }));
-            _previousResolution.onClick.AddListener(() => Edit(s => { s.Resolution--; return s; }));
-            _nextResolution.onClick.AddListener(() => Edit(s => { s.Resolution++; return s; }));
-            _fullscreenButton.onClick.AddListener(() => Edit(s => { s.Fullscreen = !s.Fullscreen; return s; }));
-            if (_playTimeButton != null)
-                _playTimeButton.onClick.AddListener(() => Edit(s => { s.ShowPlayTime = !s.ShowPlayTime; return s; }));
+            _master.Minus.onClick.AddListener(() => Edit(s => { s.Master = Step(s.Master, -1); return s; }));
+            _master.Plus.onClick.AddListener(() => Edit(s => { s.Master = Step(s.Master, +1); return s; }));
+            _sfx.Minus.onClick.AddListener(() => Edit(s => { s.Sfx = Step(s.Sfx, -1); return s; }));
+            _sfx.Plus.onClick.AddListener(() => Edit(s => { s.Sfx = Step(s.Sfx, +1); return s; }));
+            _bgm.Minus.onClick.AddListener(() => Edit(s => { s.Bgm = Step(s.Bgm, -1); return s; }));
+            _bgm.Plus.onClick.AddListener(() => Edit(s => { s.Bgm = Step(s.Bgm, +1); return s; }));
+            for (int i = 0; i < _resolutionButtons.Length; i++)
+            {
+                int index = i;   // 람다가 바뀌는 i 대신 이 칸의 번호를 기억하게
+                _resolutionButtons[i].onClick.AddListener(() => Edit(s => { s.Resolution = index; return s; }));
+                Vector2Int size = _data.Resolutions[GameSettings.ClampResolution(i, _data)];
+                _resolutionButtons[i].GetComponentInChildren<TMP_Text>().text = $"{size.x}×{size.y}";
+            }
+            _fullscreen.Button.onClick.AddListener(() => Edit(s => { s.Fullscreen = !s.Fullscreen; return s; }));
+            _playTime.Button.onClick.AddListener(() => Edit(s => { s.ShowPlayTime = !s.ShowPlayTime; return s; }));
             _resetButton.onClick.AddListener(ResetValues);
             _cancelButton.onClick.AddListener(Cancel);
             _confirmButton.onClick.AddListener(Confirm);
+        }
+
+        void OnEnable()
+        {
+            if (_backAction != null && _backAction.action != null) _backAction.action.Enable();
+        }
+
+        void OnDisable()
+        {
+            if (_backAction != null && _backAction.action != null) _backAction.action.Disable();
+        }
+
+        void Update()
+        {
+            if (_session != null && _backAction != null && _backAction.action != null && _backAction.action.WasPressedThisFrame()) Cancel();
         }
 
         public void Open()
         {
             _session = new SettingsSession(GameSettings.Load(_data), SettingsValues.Defaults(_data));
             gameObject.SetActive(true);
+            _tabs.Show(0);
             ShowValues();
         }
 
@@ -61,6 +94,14 @@ namespace AniWay
             _session.Editing = values;
             GameSettings.Apply(values, _data);
             ShowValues();
+        }
+
+        // 한 칸(예: 10%) 올리거나 내리고 0~100% 안에 둔다.
+        // 칸 수로 반올림해서, 0.1을 여러 번 더할 때 생기는 아주 작은 오차(0.70000005 같은)가 쌓이지 않게 한다
+        float Step(float volume, int direction)
+        {
+            float step = _data.VolumeStep;
+            return Mathf.Clamp01(Mathf.Round(volume / step + direction) * step);
         }
 
         void ResetValues()
@@ -88,19 +129,22 @@ namespace AniWay
             gameObject.SetActive(false);
         }
 
-        // 막대를 코드로 옮길 때는 알림을 끈다(알림이 다시 Edit를 부르지 않게)
         void ShowValues()
         {
             SettingsValues v = _session.Editing;
-            _master.SetValueWithoutNotify(v.Master);
-            _sfx.SetValueWithoutNotify(v.Sfx);
-            _bgm.SetValueWithoutNotify(v.Bgm);
-            Vector2Int size = _data.Resolutions[v.Resolution];
-            _resolutionLabel.text = $"{size.x} × {size.y}";
-            _previousResolution.interactable = v.Resolution > 0;
-            _nextResolution.interactable = v.Resolution < _data.Resolutions.Length - 1;
-            _fullscreenLabel.text = v.Fullscreen ? _fullscreenOnText : _fullscreenOffText;
-            if (_playTimeLabel != null) _playTimeLabel.text = v.ShowPlayTime ? _fullscreenOnText : _fullscreenOffText;
+            _master.Show(v.Master);
+            _sfx.Show(v.Sfx);
+            _bgm.Show(v.Bgm);
+            for (int i = 0; i < _resolutionButtons.Length; i++) ShowResolution(_resolutionButtons[i], i == v.Resolution);
+            _fullscreen.Show(v.Fullscreen);
+            _playTime.Show(v.ShowPlayTime);
+        }
+
+        // 지금 해상도 버튼은 원래 그림 + 금색 글자, 나머지는 그림을 살짝 어둡게 + 흐린 글자(그림이 없는 임시 상자는 글자색만)
+        void ShowResolution(Button button, bool chosen)
+        {
+            if (button.targetGraphic is Image face && face.sprite != null) face.color = chosen ? Color.white : _otherTint;
+            button.GetComponentInChildren<TMP_Text>().color = chosen ? _chosenText : _otherText;
         }
     }
 }
