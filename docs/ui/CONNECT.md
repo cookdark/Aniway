@@ -25,12 +25,15 @@
 
 ## 3. 시스템 담당
 - **정식 1스테이지 시작 방:** 씬이 생기면 `ScriptableObjects/UI/MenuData`의 **First Scene**에 씬 이름을 넣고, Build Settings에 넣는다.
-- **일시정지:** 설정 창은 프리팹 `Prefabs/UI/SettingsWindow`를 그대로 띄우고 `Open()`을 부르면 된다.
-  - 일시정지 창도 버튼 프리팹 `Prefabs/UI/MenuButton`을 쓰면 테두리·클릭 소리가 같아진다.
-  - 플레이어 입력을 막는 함수는 `PlayerInputReader.SetGameplayBlocked`다.
+- **ESC 일시정지(11/8 만듦):** `PlayerBase` 프리팹의 `PauseMenuHost`가 씬이 시작될 때 `Prefabs/UI/PauseMenu`를 만든다 → 씬에 놓을 것은 없다.
+  - 플레이어 담당 파일은 고치지 않았다. 읽기만 하는 값: `PlayerPartyController.IsGameOver`, `PlayerFarewellController.IsSelecting`, `PlayerBuffs.IsChoosing`. 입력 잠금은 `PlayerInputReader.SetGameplayBlocked`.
+  - 시간을 멈추는(`Time.timeScale = 0`) 새 창을 만들면, `DebugGui`로 그리는 머리 위 막대·피해 숫자·안내 글자가 저절로 숨는다. `GUI.Label` 등을 직접 쓰는 표시는 맨 앞에 `if (DebugGui.Hidden) return;`을 넣는다.
+  - 씬을 넘길 때는 `SceneFader`가 시간을 1로 되돌린다(멈춘 채로 다음 씬이 시작되지 않게).
+- **게임 오버 창(11/8 만듦):** `PlayerPartyController.GameOver` 알림을 듣고 1초 뒤 '게임 오버' 창(다시하기·타이틀로)을 띄운다. 플레이어 담당 파일은 고치지 않았다.
+  - 부탁: `PlayerPartyDisplay`의 '전원 전투 불능 - Play를 다시 시작' 문구는 이제 창에 다시하기가 있으니 '전원 전투 불능'처럼 바꿔 주면 좋겠다(창이 뜨면 숨기는 하지만, 뜨기 전 1초 동안 보인다).
 - **타이틀로 / 다시 시작하기:**
   - 타이틀로: `SceneFader.Load("Title")`. 타이틀이 켜지면 선택이 지워진다.
-  - 다시 시작하기: `RunSetup`을 지우지 말고 `SceneFader.Load(첫 씬)`. 같은 파티·같은 적으로 다시 시작한다.
+  - 다시 시작하기: `RunSetup`을 지우지 말고 `SceneFader.Load(첫 씬)`. 같은 파티·같은 적으로 다시 시작한다. 일시정지의 '다시하기'가 이렇게 한다(`MenuData`의 First Scene·Title Scene).
 - **화면 전환:** 방·스테이지 전환도 `SceneFader.Load`를 쓰면 같은 어두워짐과 1초 측정(PER-004)이 붙는다.
 - **보스전 뒤 음식을 주울 시간**은 적 쪽 `docs/enemy/CONNECT.md` 8장과 같이 정한다.
 
