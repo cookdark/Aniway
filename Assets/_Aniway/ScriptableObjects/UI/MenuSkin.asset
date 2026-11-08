@@ -17,3 +17,7 @@ MonoBehaviour:
   ButtonNormal: {fileID: 21300000, guid: 138076e2c087e49b385b8ac08f9614b4, type: 3}
   ButtonHover: {fileID: 21300000, guid: 44571b63de12e40fba342a662b2f57d4, type: 3}
   ButtonPressed: {fileID: 21300000, guid: 6cb9afb8185b9492ea1eba6ea1798555, type: 3}
+  CardNormal: {fileID: 21300000, guid: 04e3e7f250efe42c6a8f9a7f49f7cd00, type: 3}
+  CardSelected: {fileID: 21300000, guid: 0d1254f5a47e74016bd797765b00eec4, type: 3}
+  CardHover: {fileID: 21300000, guid: 2151d6dd1228c41efa46f049dfee2d41, type: 3}
+  CardBadge: {fileID: 21300000, guid: 980c647661a6c4f28805e85627713372, type: 3}

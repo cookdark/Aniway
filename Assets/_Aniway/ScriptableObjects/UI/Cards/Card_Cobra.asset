@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Card_Cobra
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
   Animal: {fileID: 11400000, guid: 543999c99798b19438dc38bca54cff8b, type: 2}
-  Portrait: {fileID: 0}
+  Portrait: {fileID: 21300000, guid: 3c4b70c75833c4c9db7b0eff8b994ee0, type: 3}
+  BasicAttackLine: "\uC6D0\uAC70\uB9AC \uB2E8\uC77C \uD22C\uC0AC\uCCB4"
   SkillName: "\uB3C5\uB2C8 \uC0AC\uACA9"
   SkillLine: "\uBA40\uB9AC \uB0A0\uC544\uAC00\uB294 \uD55C \uBC1C, \uB9DE\uC740 \uC801\uC5D0\uAC8C
     \uD070 \uD53C\uD574\xB7\uC911\uB3C5"
