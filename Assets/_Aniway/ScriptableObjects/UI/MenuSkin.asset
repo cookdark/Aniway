@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f05ef00f3ec4e4110bab772d7a810d19, type: 3}
+  m_Name: MenuSkin
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.MenuSkin
+  TitleBackground: {fileID: 21300000, guid: 8d59db1e5aad84535afc45f4cc64caa5, type: 3}
+  TitlePanel: {fileID: 21300000, guid: 41f28de97a2cc449d8d6b5c2e3378590, type: 3}
+  ButtonNormal: {fileID: 21300000, guid: 138076e2c087e49b385b8ac08f9614b4, type: 3}
+  ButtonHover: {fileID: 21300000, guid: 44571b63de12e40fba342a662b2f57d4, type: 3}
+  ButtonPressed: {fileID: 21300000, guid: 6cb9afb8185b9492ea1eba6ea1798555, type: 3}
