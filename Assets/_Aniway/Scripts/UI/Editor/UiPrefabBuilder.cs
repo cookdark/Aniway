@@ -16,7 +16,13 @@ namespace AniWay
         const string SettingsPath = Folder + "/SettingsWindow.prefab";
         const string ServicesPath = Folder + "/MenuServices.prefab";
         public static readonly Vector2 ButtonSize = new Vector2(360f, 80f);
-        public static readonly Vector2 CardSize = new Vector2(440f, 420f);
+        public static readonly Vector2 CardSize = new Vector2(440f, 269f);   // 가로 카드: 카드 그림(547×334)과 같은 비율
+        const float ContentRight = 196f;   // 카드 글자의 오른쪽 끝(카드 가운데 기준). 카드 틀 오른쪽 금테(약 208) 안쪽에 12칸 여백
+        static readonly Color NumberCream = new Color(1f, 0.93f, 0.78f);     // 번호 글자(크림색, 어두운 외곽선)
+        static readonly Color HoverGlow = new Color(1f, 1f, 1f, 0.12f);      // 마우스를 올리면 카드 모양 흰 그림을 이만큼 덮어 살짝 밝게(시험값)
+        static readonly Color CardName = new Color(0.98f, 0.86f, 0.55f);    // 이름·기본공격(연한 금색)
+        static readonly Color CardSkill = new Color(1f, 0.6f, 0.25f);       // '스킬'(주황)
+        static readonly Color CardTrait = new Color(0.45f, 0.85f, 1f);      // '습성'(하늘)
         static readonly Color DarkText = new Color(0.08f, 0.09f, 0.12f);
 
         public static GameObject LoadOrCreateButton(TMP_FontAsset font, Sprite frame)
@@ -44,58 +50,127 @@ namespace AniWay
         public static GameObject LoadOrCreateCard(TMP_FontAsset font, Sprite frame)
         {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(CardPath);
-            if (existing != null) return existing;
+            return existing != null ? existing : Save(BuildCard(font, frame, StartScreenSkinner.LoadOrCreateSkin()), CardPath);
+        }
+
+        /// <summary>카드 프리팹을 지금 배치로 다시 만들어 같은 경로에 덮어쓴다(메뉴 '시작 화면 디자인 입히기'). 씬의 카드 연결은 그대로다.</summary>
+        public static GameObject RebuildCard(TMP_FontAsset font, Sprite frame, MenuSkin skin) => Save(BuildCard(font, frame, skin), CardPath);
+
+        // 가로 카드(피그마 '동물 카드 컴포넌트', 440×269): 왼쪽 위 그림, 오른쪽 이름·'HP · 이동 · 속성 아이콘', 아래 기본공격·스킬·습성.
+        // 카드 그림(MenuSkin)이 있으면 평소·고른 카드 그림과 번호 배지 그림을 쓰고, 없으면 상자·노란 테두리로 그린다
+        static GameObject BuildCard(TMP_FontAsset font, Sprite frame, MenuSkin skin)
+        {
             GameObject root = Pressable("AnimalCard", CardSize, UiFactory.Panel, frame);
             Transform t = root.transform;
-            var portrait = UiFactory.Box(t, "Portrait", new Vector2(-110f, 100f), new Vector2(192f, 192f), Color.white);
+            GameObject selected = CardFrames(root, frame, skin);
+            // 그림은 왼쪽 위에 크게. 크기는 카드가 그림마다 정한다(그림 1px = 카드 3칸) → 카드와 같이 줄고 는다
+            var portrait = UiFactory.Box(t, "Portrait", new Vector2(-120f, 48f), new Vector2(144f, 144f), Color.white);
             portrait.raycastTarget = false;
-            portrait.gameObject.AddComponent<PixelArtImage>();
-            var name = Text(t, "Name", "이름", font, 36f, new Vector2(105f, 165f), new Vector2(230f, 44f), true);
-            var badge = UiFactory.Box(t, "ElementBadge", new Vector2(60f, 115f), new Vector2(140f, 34f), Color.white);
-            badge.raycastTarget = false;
-            var element = UiFactory.Label(badge.transform, "Element", "속성", font, 22f, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center, DarkText, true);
-            Fill((RectTransform)element.transform);
+            // 오른쪽 칸: 이름 · 'HP · 이동 · 속성 아이콘' · 기본공격(피그마처럼 그림 옆, 길면 두 줄)
+            var name = Row(t, "Name", "이름", font, 34f, -30f, 100f, ContentRight + 30f, CardName, true);
+            var stats = Row(t, "Stats", "HP · 이동 · 속성", font, 18f, -30f, 66f, ContentRight + 30f - 40f, UiFactory.Text, false);   // 오른쪽 40칸은 아이콘(간격 6 + 폭 최대 34) 자리
+            var icon = UiFactory.Box(t, "ElementIcon", new Vector2(190f, 66f), new Vector2(28f, 28f), Color.white);   // 자리는 카드가 글자 끝에 맞춘다
+            icon.raycastTarget = false;
+            icon.gameObject.SetActive(false);
 
             Transform playerOnly = UiFactory.Stretch(t, "PlayerOnly");
-            Text(playerOnly, "HpLabel", "HP", font, 22f, new Vector2(20f, 70f), new Vector2(60f, 30f), false).color = UiFactory.SubText;
-            var hp = Text(playerOnly, "Hp", "0", font, 28f, new Vector2(110f, 70f), new Vector2(120f, 34f), true);
-            var skillName = Text(playerOnly, "SkillName", "고유 스킬", font, 24f, new Vector2(0f, -25f), new Vector2(400f, 32f), true);
-            var skillLine = Text(playerOnly, "SkillLine", "한 줄 효과", font, 20f, new Vector2(0f, -68f), new Vector2(400f, 52f), false);
-            var traitName = Text(playerOnly, "TraitName", "습성", font, 24f, new Vector2(0f, -112f), new Vector2(400f, 32f), true);
-            var traitLine = Text(playerOnly, "TraitLine", "한 줄 효과", font, 20f, new Vector2(0f, -155f), new Vector2(400f, 52f), false);
+            var basic = UiFactory.Label(playerOnly, "BasicLine", "기본공격", font, 16f, new Vector2((-30f + ContentRight) * 0.5f, 50f - 27f), new Vector2(ContentRight + 30f, 54f),
+                TextAlignmentOptions.TopLeft, UiFactory.Text);
+            basic.textWrappingMode = TextWrappingModes.Normal;   // 넘치면 다음 줄로
+            basic.enableAutoSizing = true;     // 세 줄이 되면 조금 줄여 두 줄 안에
+            basic.fontSizeMin = 12f;
+            basic.fontSizeMax = 16f;
+            // 아래 칸(카드 너비 전체): 스킬 · 습성
+            Row(playerOnly, "SkillLabel", "스킬", font, 17f, -192f, -38f, 44f, CardSkill, true);
+            var skillName = Row(playerOnly, "SkillName", "고유 스킬", font, 17f, -144f, -38f, ContentRight + 144f, UiFactory.Text, true);
+            var skillLine = Row(playerOnly, "SkillLine", "한 줄 효과", font, 15f, -192f, -60f, ContentRight + 192f, UiFactory.SubText, false);
+            Row(playerOnly, "TraitLabel", "습성", font, 17f, -192f, -84f, 44f, CardTrait, true);
+            var traitName = Row(playerOnly, "TraitName", "습성", font, 17f, -144f, -84f, ContentRight + 144f, UiFactory.Text, true);
+            var traitLine = Row(playerOnly, "TraitLine", "한 줄 효과", font, 15f, -192f, -106f, ContentRight + 192f, UiFactory.SubText, false);
 
             Transform enemyOnly = UiFactory.Stretch(t, "EnemyOnly");
-            Text(enemyOnly, "StyleLabel", "적 성향", font, 32f, new Vector2(0f, -20f), new Vector2(400f, 44f), true).color = UiFactory.SubText;
-            var style = Text(enemyOnly, "EnemyStyle", "성향", font, 40f, new Vector2(0f, -95f), new Vector2(400f, 100f), true);
+            Row(enemyOnly, "StyleLabel", "적 성향", font, 22f, -192f, -46f, ContentRight + 192f, UiFactory.SubText, true);
+            var style = Row(enemyOnly, "EnemyStyle", "성향", font, 28f, -192f, -86f, ContentRight + 192f, UiFactory.Text, true);
             enemyOnly.gameObject.SetActive(false);
 
-            GameObject selected = UiFactory.Frame(t, "SelectedBorder", frame, 0.375f, UiFactory.Highlight);   // 굵은 테두리(약 8px)
-            selected.SetActive(false);
-            // 번호는 그림 왼쪽 위 모서리에 붙인다(긴 이름과 겹치지 않게)
-            var numberBadge = UiFactory.Box(t, "NumberBadge", new Vector2(-184f, 174f), new Vector2(64f, 64f), UiFactory.Highlight);
-            numberBadge.raycastTarget = false;
-            var number = UiFactory.Label(numberBadge.transform, "Number", "1", font, 40f, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center, DarkText, true);
-            Fill((RectTransform)number.transform);
-            numberBadge.gameObject.SetActive(false);
+            var (numberBadge, number) = Badge(t, font, skin);
 
             var card = new SerializedObject(root.AddComponent<AnimalCard>());
             Set(card, "_portrait", portrait);
             Set(card, "_name", name);
-            Set(card, "_elementBadge", badge);
-            Set(card, "_element", element);
+            Set(card, "_stats", stats);
+            Set(card, "_elementIcon", icon);
             Set(card, "_playerOnly", playerOnly.gameObject);
-            Set(card, "_hp", hp);
+            Set(card, "_basicLine", basic);
             Set(card, "_skillName", skillName);
             Set(card, "_skillLine", skillLine);
             Set(card, "_traitName", traitName);
             Set(card, "_traitLine", traitLine);
             Set(card, "_selectedBorder", selected);
-            Set(card, "_numberBadge", numberBadge.gameObject);
+            Set(card, "_numberBadge", numberBadge);
             Set(card, "_number", number);
             Set(card, "_enemyOnly", enemyOnly.gameObject);
             Set(card, "_enemyStyle", style);
+            card.FindProperty("_basicLabelColor").colorValue = CardName;
             card.ApplyModifiedPropertiesWithoutUndo();
-            return Save(root, CardPath);
+            return root;
+        }
+
+        // 카드 바탕과 '고른 카드' 표시. 그림이 있으면: 바탕 = 평소 그림, 고르면 금색 틀 그림을 바탕 바로 위(글자 뒤)에 덮는다,
+        // 마우스를 올리면(MenuButton의 HoverBorder) 카드 모양 그대로의 흰 그림(card_hover)을 살짝 덮어 카드 그림만 밝게(투명한 모서리는 그대로).
+        // 그림이 없으면: 상자 + 굵은 노란 테두리
+        static GameObject CardFrames(GameObject root, Sprite frame, MenuSkin skin)
+        {
+            Transform t = root.transform;
+            Transform hover = t.Find("HoverBorder");
+            if (skin.CardNormal == null || skin.CardSelected == null)
+            {
+                GameObject border = UiFactory.Frame(t, "SelectedBorder", frame, 0.375f, UiFactory.Highlight);   // 굵은 테두리(약 8px)
+                border.SetActive(false);
+                return border;
+            }
+            var face = root.GetComponent<Image>();
+            face.sprite = skin.CardNormal;
+            face.color = Color.white;
+            Image picked = UiFactory.Stretch(t, "SelectedBorder").gameObject.AddComponent<Image>();
+            picked.sprite = skin.CardSelected;
+            picked.raycastTarget = false;
+            picked.transform.SetSiblingIndex(0);
+            picked.gameObject.SetActive(false);
+            var glow = hover.GetComponent<Image>();
+            glow.sprite = skin.CardHover;   // 비어 있으면 직사각형으로 덮는다
+            glow.type = Image.Type.Simple;
+            glow.color = HoverGlow;
+            hover.SetSiblingIndex(1);
+            return picked.gameObject;
+        }
+
+        // 고른 번호 배지: 그림이 있으면 badge 그림 + 크림색 숫자(어두운 외곽선), 없으면 노란 네모 + 검은 숫자
+        static (GameObject badge, TMP_Text number) Badge(Transform card, TMP_FontAsset font, MenuSkin skin)
+        {
+            bool art = skin.CardBadge != null;
+            var badge = UiFactory.Box(card, "NumberBadge", art ? new Vector2(-192f, 106f) : new Vector2(-196f, 112f),
+                art ? new Vector2(52f, 52f) : new Vector2(40f, 40f), art ? Color.white : UiFactory.Highlight);
+            badge.sprite = skin.CardBadge;
+            badge.raycastTarget = false;
+            var number = UiFactory.Label(badge.transform, "Number", "1", font, art ? 30f : 28f, Vector2.zero, Vector2.zero,
+                TextAlignmentOptions.Center, art ? NumberCream : DarkText, true);
+            if (art) number.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
+            Fill((RectTransform)number.transform);
+            badge.gameObject.SetActive(false);
+            return (badge.gameObject, number);
+        }
+
+        // 한 줄 글자: 왼쪽 끝 x(left)·가운데 y 기준, 왼쪽 맞춤. 길면 작게 줄여 한 줄에 넣는다
+        static TextMeshProUGUI Row(Transform parent, string name, string text, TMP_FontAsset font, float size, float left, float y, float width, Color color, bool bold)
+        {
+            var label = UiFactory.Label(parent, name, text, font, size, new Vector2(left + width * 0.5f, y), new Vector2(width, size * 1.5f),
+                TextAlignmentOptions.MidlineLeft, color, bold);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = Mathf.Round(size * 0.75f);
+            label.fontSizeMax = size;
+            return label;
         }
 
         public static GameObject LoadOrCreateServices(MenuData data, AudioMixerGroup sfx)
@@ -164,9 +239,6 @@ namespace AniWay
             hover.ApplyModifiedPropertiesWithoutUndo();
             return root;
         }
-
-        static TextMeshProUGUI Text(Transform parent, string name, string text, TMP_FontAsset font, float size, Vector2 position, Vector2 box, bool bold) =>
-            UiFactory.Label(parent, name, text, font, size, position, box, TextAlignmentOptions.TopLeft, UiFactory.Text, bold);
 
         public static void Fill(RectTransform rect)
         {

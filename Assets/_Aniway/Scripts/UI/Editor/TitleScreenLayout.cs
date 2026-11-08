@@ -90,11 +90,12 @@ namespace AniWay
             UiFactory.Label(panel, "Heading", "함께 떠날 동물 3마리를 고르세요", font, 44f, new Vector2(0f, 490f), new Vector2(1800f, 56f), TextAlignmentOptions.Center, UiFactory.Text, true);
             UiFactory.Label(panel, "SubHeading", "고른 순서가 번호키 1·2·3이 됩니다", font, 26f, new Vector2(0f, 448f), new Vector2(1800f, 34f), TextAlignmentOptions.Center, UiFactory.SubText);
 
-            Transform cardGrid = Grid(panel, "Cards", new Vector2(-240f, -5f), new Vector2(1360f, 860f), 3, 1f);
+            Transform cardGrid = Grid(panel, "Cards", new Vector2(-240f, -5f), new Vector2(1360f, 860f), 3, 1f, TextAnchor.MiddleCenter);
             Transform enemyArea = UiFactory.Box(panel, "EnemyArea", new Vector2(700f, -5f), new Vector2(460f, 860f), new Color(0.11f, 0.12f, 0.15f)).transform;
             UiFactory.Label(enemyArea, "EnemyHeading", "이번 판의 적", font, 34f, new Vector2(0f, 395f), new Vector2(440f, 46f), TextAlignmentOptions.Center, UiFactory.Text, true);
             var hint = UiFactory.Label(enemyArea, "EnemyHint", "3마리를 다 고르면 정해진다", font, 22f, new Vector2(0f, 352f), new Vector2(440f, 30f), TextAlignmentOptions.Center, UiFactory.SubText);
-            Transform enemyGrid = Grid(enemyArea, "EnemyCards", new Vector2(0f, -60f), new Vector2(900f, 1300f), 2, 0.5f);
+            Transform enemyGrid = Grid(enemyArea, "EnemyCards", Vector2.zero, Vector2.zero, 2, 0.5f, TextAnchor.MiddleCenter);
+            ArrangeEnemyGrid((RectTransform)enemyGrid);
 
             var cards = new AnimalCard[animals.Length];
             var enemyCards = new AnimalCard[animals.Length];
@@ -125,8 +126,17 @@ namespace AniWay
             screen.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>'이번 판의 적' 카드 묶음을 판(EnemyArea, 460×860)의 제목·안내 아래 남은 공간의 세로 가운데에 둔다.
+        /// 남은 공간: 안내 글자 아래(y 327) ~ 판 아래 여백(y −420) → 가운데 y −46.5, 높이 747(격자는 절반 크기라 1494).</summary>
+        public static void ArrangeEnemyGrid(RectTransform grid)
+        {
+            grid.anchoredPosition = new Vector2(0f, -46.5f);
+            grid.sizeDelta = new Vector2(900f, 1494f);
+            grid.GetComponent<GridLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+        }
+
         // 카드 크기 칸의 격자. scale을 줄이면 격자 전체가 작게 보인다(카드 안의 배치는 그대로)
-        static Transform Grid(Transform parent, string name, Vector2 position, Vector2 size, int columns, float scale)
+        static Transform Grid(Transform parent, string name, Vector2 position, Vector2 size, int columns, float scale, TextAnchor alignment)
         {
             RectTransform rect = UiFactory.Rect(parent, name, position, size);
             rect.localScale = Vector3.one * scale;
@@ -135,7 +145,7 @@ namespace AniWay
             grid.spacing = new Vector2(20f, 20f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = columns;
-            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.childAlignment = alignment;
             return rect;
         }
 

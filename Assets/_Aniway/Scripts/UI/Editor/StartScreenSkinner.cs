@@ -11,13 +11,16 @@ namespace AniWay
     /// <summary>메뉴 'AniWay → 시작 화면 디자인 입히기'(에디터 전용). 그림이 온 만큼 입히고, 없는 것은 임시 상자로 둔다. 다시 눌러도 같은 결과다.
     /// ① 버튼 세 모양(button_normal·hover·pressed)의 크기가 다르면 가장 큰 크기로 가운데 맞춰 투명 여백을 붙인다
     /// → ② MenuSkin의 빈 칸을 UI/Sprites/Start 폴더의 같은 이름 그림으로 채운다(Inspector에서 넣은 그림은 그대로)
-    /// → ③ 버튼 프리팹(MenuButton — 타이틀·설정 창·버프 창이 같이 쓴다)을 그림 바꾸기 방식으로 → ④ Title 씬의 배경과 타이틀 화면을 다시 입힌다.</summary>
+    /// → ③ 버튼 프리팹(MenuButton — 타이틀·설정 창·버프 창이 같이 쓴다)을 그림 바꾸기 방식으로
+    /// → ④ 카드 데이터의 빈 칸(카드용 동물 그림·기본공격 줄)을 채우고 카드 프리팹을 지금 배치로 다시 만든다
+    /// → ⑤ Title 씬의 배경·타이틀 화면을 다시 입히고, 동물 선택 화면은 어둡게 덮는 판과 격자 칸 크기를 맞춘다.</summary>
     static class StartScreenSkinner
     {
         const string Title = "시작 화면 디자인 입히기";
         const string SkinPath = "Assets/_Aniway/ScriptableObjects/UI/MenuSkin.asset";
         static readonly string[] ButtonFiles = { "button_normal", "button_hover", "button_pressed" };
         static readonly Color EmptyBackground = new Color(0.07f, 0.08f, 0.11f);
+        static readonly Color SelectDim = new Color(0f, 0f, 0f, 0.55f);   // 동물 선택 화면: 배경 위 글자가 읽히게(시험값)
 
         [MenuItem("AniWay/" + Title)]
         static void Apply()
@@ -32,8 +35,10 @@ namespace AniWay
             {
                 if (!File.Exists(TitleSceneBuilder.ScenePath)) throw new System.InvalidOperationException("타이틀 씬이 없다. AniWay → 타이틀 화면 만들기를 먼저 누른다");
                 EqualizeButtons();
+                MakeCardHover();
                 MenuSkin skin = LoadOrCreateSkin();
                 ApplyButtonPrefab(skin);
+                ApplyCards(skin);
                 ApplyTitleScene(skin);
                 Debug.Log($"[{Title}] 완료 — 배경 {Has(skin.TitleBackground)} · 판 {Has(skin.TitlePanel)} · 버튼 {Has(skin.ButtonNormal)}/{Has(skin.ButtonHover)}/{Has(skin.ButtonPressed)}", skin);
             }
@@ -61,6 +66,10 @@ namespace AniWay
             changed |= Fill(ref skin.ButtonNormal, ButtonFiles[0]);
             changed |= Fill(ref skin.ButtonHover, ButtonFiles[1]);
             changed |= Fill(ref skin.ButtonPressed, ButtonFiles[2]);
+            changed |= Fill(ref skin.CardNormal, "card_normal");
+            changed |= Fill(ref skin.CardSelected, "card_selected");
+            changed |= Fill(ref skin.CardHover, "card_hover");
+            changed |= Fill(ref skin.CardBadge, "badge_round");
             if (changed)
             {
                 EditorUtility.SetDirty(skin);
@@ -104,6 +113,28 @@ namespace AniWay
             {
                 foreach (Texture2D t in textures) Object.DestroyImmediate(t);
             }
+        }
+
+        // 마우스 올림 덮개: card_normal과 같은 모양(알파 그대로)의 흰 그림. card_normal이 바뀌었을 때만 다시 만든다
+        static void MakeCardHover()
+        {
+            string source = $"{StartArtImporter.Folder}card_normal.png", target = $"{StartArtImporter.Folder}card_hover.png";
+            if (!File.Exists(source)) return;
+            if (File.Exists(target) && File.GetLastWriteTimeUtc(target) >= File.GetLastWriteTimeUtc(source)) return;
+            Texture2D texture = Load(source);
+            try
+            {
+                Color32[] pixels = texture.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, pixels[i].a);
+                texture.SetPixels32(pixels);
+                File.WriteAllBytes(target, texture.EncodeToPNG());
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
+            AssetDatabase.ImportAsset(target);
+            Debug.Log($"[{Title}] card_hover.png를 card_normal 모양으로 만듦(마우스 올림 덮개)");
         }
 
         static Texture2D Load(string path)
@@ -158,8 +189,70 @@ namespace AniWay
             ApplyBackground(background.GetComponent<Image>(), skin);
             var button = AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabBuilder.ButtonPath);
             TitleScreenLayout.BuildTitle(title, UiAssetBuilder.LoadOrCreateFont(), button, select.gameObject, settings, skin);
+            ApplySelectScreen(select);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new System.InvalidOperationException("Title 씬을 저장하지 못했다");
+        }
+
+        // 카드: 데이터의 빈 칸(카드용 그림 portrait_동물.png·기본공격 줄·속성 아이콘)을 채우고, 카드 프리팹을 지금 배치로 다시 만든다
+        static void ApplyCards(MenuSkin skin)
+        {
+            AnimalCardData[] cards = UiAssetBuilder.LoadOrCreateCards();
+            int portraits = 0;
+            foreach (AnimalCardData card in cards)
+            {
+                if (card == null || card.Portrait != null || card.Animal == null) continue;
+                string path = $"{StartArtImporter.PortraitFolder}portrait_{card.Animal.AnimalId.ToLowerInvariant()}.png";
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sprite == null) continue;
+                card.Portrait = sprite;
+                EditorUtility.SetDirty(card);
+                portraits++;
+            }
+            int lines = UiAssetBuilder.FillMissingBasicLines(cards);
+            int icons = FillElementIcons();
+            AssetDatabase.SaveAssets();
+            UiPrefabBuilder.RebuildCard(UiAssetBuilder.LoadOrCreateFont(), UiAssetBuilder.LoadOrCreateFrame(), skin);
+            Debug.Log($"[{Title}] 카드: 그림 {portraits}장 · 기본공격 줄 {lines}개 · 속성 아이콘 {icons}개를 빈 칸에 채움, 카드 프리팹을 다시 만듦(카드 그림 {Has(skin.CardNormal)}/{Has(skin.CardSelected)}, 배지 {Has(skin.CardBadge)})");
+        }
+
+        // 속성 아이콘: ElementPalette의 빈 칸을 Icons/element_속성.png(영어, 소문자)로 채운다
+        static int FillElementIcons()
+        {
+            ElementPalette palette = UiAssetBuilder.LoadOrCreatePalette();
+            int filled = 0;
+            foreach (ElementPalette.Entry entry in palette.Entries)
+            {
+                if (entry.Icon != null) continue;
+                string path = $"{StartArtImporter.Folder}Icons/element_{entry.Element.ToString().ToLowerInvariant()}.png";
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sprite == null) continue;
+                entry.Icon = sprite;
+                filled++;
+            }
+            if (filled > 0) EditorUtility.SetDirty(palette);
+            return filled;
+        }
+
+        // 동물 선택 화면: 배경이 비치되 글자가 읽히게 어두운 판을 맨 뒤에 깔고, 격자 칸을 새 카드 크기로
+        static void ApplySelectScreen(Transform select)
+        {
+            Transform dim = select.Find("Dim");
+            if (dim == null)
+            {
+                dim = UiFactory.Stretch(select, "Dim");
+                dim.gameObject.AddComponent<Image>();
+            }
+            dim.SetSiblingIndex(0);
+            var image = dim.GetComponent<Image>();
+            image.color = SelectDim;
+            image.raycastTarget = false;
+            foreach (GridLayoutGroup grid in select.GetComponentsInChildren<GridLayoutGroup>(true))
+            {
+                grid.cellSize = UiPrefabBuilder.CardSize;
+                if (grid.name == "Cards") grid.childAlignment = TextAnchor.MiddleCenter;   // 낮아진 가로 카드 2줄을 칸 가운데에
+                if (grid.name == "EnemyCards") TitleScreenLayout.ArrangeEnemyGrid((RectTransform)grid.transform);   // 적 카드 묶음을 판 세로 가운데에
+            }
         }
 
         /// <summary>배경: 그림이 있으면 화면을 꽉 덮게(비율은 지키고 넘치는 쪽은 잘림), 없으면 어두운 단색.</summary>

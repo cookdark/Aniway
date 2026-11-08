@@ -14,6 +14,8 @@ namespace AniWay
         public const string MixerPath = "Assets/_Aniway/Audio/MainMixer.mixer";
         public const string FontFilePath = "Assets/_Aniway/UI/Fonts/Pretendard/Pretendard-Regular.otf";
         const string FontAssetPath = "Assets/_Aniway/UI/Fonts/UI_Main.asset";
+        const string OutlineMaterialPath = "Assets/_Aniway/UI/Fonts/UI_Main Outline.mat";
+        static readonly Color OutlineColor = new Color(0.12f, 0.08f, 0.05f);   // 어두운 갈색 외곽선
         const string FramePath = "Assets/_Aniway/UI/Sprites/UI_Frame.png";
         const string ClickPath = "Assets/_Aniway/Audio/UI/Click_Temp.wav";
         const string DataFolder = "Assets/_Aniway/ScriptableObjects/UI";
@@ -29,6 +31,17 @@ namespace AniWay
             ("Roadrunner", "돌풍 모으기", "앞쪽 적을 한곳에 모으고 피해", "칼바람 걸음", "대시가 길어지고, 지나간 적에게 피해", "질주 돌파(치고 빠지기)"),
             ("Platypus", "감지 파동", "주변 피해, 공격 예고 중인 잡몹은 공격 취소", "빈틈 감지", "공격 예고 중인 적을 치면 추가 전기 피해", "중거리 견제·근접 방전"),
             ("Cobra", "독니 사격", "멀리 날아가는 한 발, 맞은 적에게 큰 피해·중독", "맹독 송곳니", "기본 공격마다 중독을 쌓음", "제자리 저격"),
+        };
+
+        // 카드의 '기본공격' 줄: 명세서 SFR-045 표의 형태·특징을 짧게(같은 순서)
+        static readonly (string id, string line)[] BasicAttacks =
+        {
+            ("Fox", "근접 부채꼴, 비교적 빠름"),
+            ("Turtle", "중거리 물방울, 맞으면 작은 범위 피해"),
+            ("Rhino", "넓은 근접 부채꼴, 느리지만 강함"),
+            ("Roadrunner", "짧고 빠른 근접, 4번 맞히면 다음이 최종타"),
+            ("Platypus", "산탄 3발, 가까울수록 많이 맞음"),
+            ("Cobra", "원거리 단일 투사체"),
         };
 
         // 속성 색(SFR-036)은 시험값이다. 디자인이 정해지면 ElementPalette 에셋에서 바꾼다
@@ -93,6 +106,25 @@ namespace AniWay
             return asset;
         }
 
+        /// <summary>외곽선 글자 머티리얼(UI_Main의 프리셋). 글꼴 머티리얼을 그대로 복사해 외곽선만 켠다 → 글꼴을 바꾼 뒤 메뉴를 다시 누르면 새 글꼴로 맞춰진다.</summary>
+        public static Material LoadOrCreateOutlineMaterial(TMP_FontAsset font)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterialPath);
+            if (material == null)
+            {
+                material = new Material(font.material) { name = "UI_Main Outline" };
+                AssetDatabase.CreateAsset(material, OutlineMaterialPath);
+            }
+            material.shader = font.material.shader;
+            material.CopyPropertiesFromMaterial(font.material);
+            material.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.25f);
+            material.SetColor(ShaderUtilities.ID_OutlineColor, OutlineColor);
+            ShaderUtilities.UpdateShaderRatios(material);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         // 디자이너가 새로 만드는 글자도 이 글꼴로 시작하게 TMP 기본 글꼴로 정한다
         static void SetDefaultFont(TMP_FontAsset asset)
         {
@@ -155,9 +187,31 @@ namespace AniWay
                     d.TraitName = c.trait;
                     d.TraitLine = c.traitLine;
                     d.EnemyStyle = c.enemyStyle;
+                    d.BasicAttackLine = BasicLine(c.id);
                 });
             }
             return cards;
+        }
+
+        /// <summary>이미 있는 카드 데이터의 빈 '기본공격' 줄을 채운다(Inspector에서 쓴 글은 그대로). 바꾼 수를 돌려준다.</summary>
+        public static int FillMissingBasicLines(AnimalCardData[] cards)
+        {
+            int filled = 0;
+            for (int i = 0; i < cards.Length && i < Cards.Length; i++)
+            {
+                if (cards[i] == null || !string.IsNullOrEmpty(cards[i].BasicAttackLine)) continue;
+                cards[i].BasicAttackLine = BasicLine(Cards[i].id);
+                EditorUtility.SetDirty(cards[i]);
+                filled++;
+            }
+            return filled;
+        }
+
+        static string BasicLine(string id)
+        {
+            foreach (var row in BasicAttacks)
+                if (row.id == id) return row.line;
+            return "";
         }
 
         /// <summary>동물 → 적 프리팹 표. 적 프리팹 이름은 Enemy_동물 id다.</summary>

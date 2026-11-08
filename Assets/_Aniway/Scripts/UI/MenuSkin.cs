@@ -22,6 +22,16 @@ namespace AniWay
         [Tooltip("button_pressed — 눌렀을 때")]
         public Sprite ButtonPressed;
 
+        [Header("동물 카드 — 두 모양, 글자·그림 없이")]
+        [Tooltip("card_normal — 평소. 마우스를 올리면 코드가 살짝 밝게 덮는다")]
+        public Sprite CardNormal;
+        [Tooltip("card_selected — 고른 카드(금색 틀)")]
+        public Sprite CardSelected;
+        [Tooltip("card_hover — 메뉴가 card_normal에서 만드는 같은 모양의 흰 그림(마우스 올림 덮개). 손으로 고치지 않는다")]
+        public Sprite CardHover;
+        [Tooltip("badge_round — 고른 번호 배지(숫자는 글자로 위에 올린다)")]
+        public Sprite CardBadge;
+
         public bool HasButtonArt => ButtonNormal != null;
     }
 }
