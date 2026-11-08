@@ -43,3 +43,4 @@ MonoBehaviour:
   BuffCardNormal: {fileID: 21300000, guid: e6ee0ddfb0f7345759bfded20de44653, type: 3}
   BuffCardSelected: {fileID: 21300000, guid: 5d897219cd5a640ac96a03930cb65df6, type: 3}
   RecommendFrame: {fileID: 21300000, guid: fa076cd75190f47b68bea99a753615cb, type: 3}
+  PausePanel: {fileID: 21300000, guid: 2319ec8b7fcef41aa9a073f0df38f769, type: 3}

@@ -819,6 +819,7 @@ GameObject:
   - component: {fileID: 7682701129761543257}
   - component: {fileID: 1341758059459914697}
   - component: {fileID: 3861261518511408792}
+  - component: {fileID: 6848066537909639903}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -1834,6 +1835,19 @@ MonoBehaviour:
   _panelPrefab: {fileID: 7122243102214460884, guid: 71d4921d8db064f0b91dfde51c1470c6, type: 3}
   _pools:
   - {fileID: 11400000, guid: 2e7cf7bd2313447a79cf1cafd83c3c03, type: 2}
+--- !u!114 &6848066537909639903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc15694d6b9404e92be7f34f714218de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PauseMenuHost
+  _menuPrefab: {fileID: 177244052893989271, guid: 4ae9eb0972826483bb16a21628ebbf5f, type: 3}
 --- !u!1 &4018473628385039843
 GameObject:
   m_ObjectHideFlags: 0
