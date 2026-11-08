@@ -14,6 +14,8 @@ namespace AniWay
         public string FirstScene = "Test_RunStart";
         [Tooltip("타이틀 씬 이름(일시정지의 '타이틀로'). Build Settings에 들어 있어야 한다")]
         public string TitleScene = "Title";
+        [Tooltip("파티가 모두 쓰러진 뒤 게임 오버 창이 뜰 때까지(초, 게임 시간). 시험값")]
+        [Min(0f)] public float GameOverDelay = 1f;
 
         [Header("화면 설정 (INR-002)")]
         [Tooltip("고를 수 있는 해상도. 모두 16:9")]

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace AniWay
 {
     /// <summary>버프 시험 키(시험 씬 전용). 7 버프 창 열기(후보 2개) · 8 다음 후보 바로 얻기(⇧8 = 후보 전부) · 9 지금 수치를 Console에 · 0 모두 지우기 ·
-    /// − 지금 쓰지 않는 동물 하나 쓰러뜨리기(버프 창 추천 동물이 살아 있는 동물만 보이는지 시험).
+    /// − 동물 하나 쓰러뜨리기: 지금 쓰지 않는 동물부터, 남은 게 지금 동물뿐이면 그 동물까지(추천 동물 거르기·게임 오버 창 시험).
     /// 화면 오른쪽 위에 얻은 버프와 지금 수치를 보여 준다(왼쪽 위는 플레이어 시험 표시 자리). F1~F10·Z/X/C/V/B·플레이어 키(1·2·3 등)와 겹치지 않는다.</summary>
     public class BuffTestKeys : MonoBehaviour
     {
@@ -61,10 +61,12 @@ namespace AniWay
             foreach (BuffData buff in pool.Candidates) _buffs.Add(buff);
         }
 
-        // 지금 쓰지 않는 살아 있는 동물 하나의 HP를 0으로(지금 동물은 그대로 둔다 → 자동 교대가 끼어들지 않게)
+        // 지금 쓰지 않는 살아 있는 동물 하나의 HP를 0으로(지금 동물은 마지막까지 둔다 → 자동 교대가 끼어들지 않게).
+        // 지금 동물만 남았으면 그 동물도 0으로 하고 파티에 알린다(HandleDefeat — 맞아서 쓰러질 때와 같은 길) → 게임 오버
         void KnockOutOne()
         {
             var party = _buffs.GetComponent<PlayerPartyController>();
+            if (party.IsGameOver) return;
             for (int slot = 2; slot >= 0; slot--)
             {
                 PlayerAnimalState state = party.GetState(slot);
@@ -73,7 +75,11 @@ namespace AniWay
                 Debug.Log($"[버프 시험] {slot + 1}번 {state.Data.DisplayName}을(를) 쓰러뜨림 — 버프 창 추천에서 빠져야 한다");
                 return;
             }
-            Debug.Log("[버프 시험] 쓰러뜨릴 동물이 없다(지금 동물만 남음)");
+            PlayerAnimalState current = party.CurrentState;
+            if (current == null || !current.IsPlayable) return;
+            current.LoseHp(current.Hp);
+            party.HandleDefeat();
+            Debug.Log("[버프 시험] 마지막 동물까지 쓰러뜨림 — 잠깐 뒤 게임 오버 창이 떠야 한다");
         }
 
         string StatLines()
@@ -99,7 +105,7 @@ namespace AniWay
             if (Event.current.type != EventType.Repaint || _buffs == null || _buffs.IsChoosing) return;
             float k = DebugGui.Scale;
             string[] lines = (
-                "7 버프 창 · 8 다음 버프(⇧8 전부) · 9 수치를 Console에 · 0 모두 지우기 · − 동물 하나 쓰러뜨리기\n" +
+                "7 버프 창 · 8 다음 버프(⇧8 전부) · 9 수치를 Console에 · 0 모두 지우기 · − 동물 하나 쓰러뜨리기(마지막엔 게임 오버)\n" +
                 "fn+F1 적 만들기 · fn+F2 적 마비 · fn+F3 적 지우기\n" +
                 $"얻은 버프 {_buffs.Owned.Count}개: {OwnedNames()}\n" + StatLines()).Split('\n');
             float width = 1000f * k;

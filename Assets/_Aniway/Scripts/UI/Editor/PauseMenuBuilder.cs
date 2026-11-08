@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace AniWay
 {
     /// <summary>일시정지 창 프리팹을 만들고(같은 경로에 덮어쓰기) PlayerBase 프리팹에 잇는다. 에디터 전용(메뉴 '게임 안 창 디자인 입히기').
-    /// 판 그림(pause_panel) 위에 제목 '게임 메뉴'(글자)와 버튼 4개(타이틀 버튼 그림), 그 위에 설정 창(프리팹 그대로)을 둔다.
+    /// 한 캔버스에 창 두 개: 일시정지(판 + '게임 메뉴' + 버튼 4개)와 게임 오버(같은 판 + '게임 오버' + 버튼 2개). 그 위에 설정 창(프리팹 그대로)을 둔다.
+    /// 버튼은 타이틀 버튼 그림을 다시 쓴다.
     /// 자리는 피그마 'ESC 설정창'(560×646 — 판 그림과 같은 크기)에서 잰 값이고 판 가운데가 (0, 0)이다. 판 그림이 없으면 상자로 그린다.</summary>
     static class PauseMenuBuilder
     {
@@ -15,6 +16,7 @@ namespace AniWay
         static readonly Vector2 TitleCenter = new Vector2(0f, 178f);      // 판 그림 속 어두운 제목 자리
         const float TitleSize = 36f;
         static readonly float[] ButtonY = { 70f, 4f, -62f, -128f };        // 피그마 버튼 자리(간격 66)
+        static readonly float[] GameOverButtonY = { -17f, -83f };          // 버튼 2개를 제목 아래 남은 공간 가운데(−50)에, 같은 간격(시험값)
         static readonly Vector2 ButtonSize = new Vector2(330f, 58f);      // 타이틀 버튼 그림(467×82)을 같은 비율로 줄임(시험값)
         const float ButtonLabelSize = 30f;
         static readonly Vector2 PanelBox = new Vector2(470f, 540f);       // 판 그림이 없을 때
@@ -38,28 +40,17 @@ namespace AniWay
             UiPrefabBuilder.Scaler(root.AddComponent<CanvasScaler>());
             root.AddComponent<GraphicRaycaster>();
 
-            Transform window = UiFactory.Stretch(root.transform, "Window");
-            window.gameObject.AddComponent<Image>().color = Dim;   // 뒤 화면을 어둡게 하고 클릭을 막는다
-            Transform panel = Panel(window, skin);
-            TextMeshProUGUI title = UiFactory.Label(panel, "Title", "게임 메뉴", font, TitleSize, TitleCenter, new Vector2(300f, 50f), TextAlignmentOptions.Center, TitleGold, true);
-            title.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
-            string[] names = { "Resume", "Settings", "Restart", "Title" };
-            string[] labels = { "계속하기", "설정", "다시하기", "타이틀로" };
-            var buttons = new Button[names.Length];
-            for (int i = 0; i < names.Length; i++)
-            {
-                buttons[i] = UiPrefabBuilder.PlaceButton(button, panel, names[i], labels[i], new Vector2(0f, ButtonY[i]), ButtonSize);
-                TMP_Text label = buttons[i].GetComponentInChildren<TMP_Text>();
-                label.fontSize = ButtonLabelSize;
-                label.fontStyle = FontStyles.Bold;
-            }
+            var (window, buttons) = MenuWindow(root.transform, "Window", "게임 메뉴",
+                new[] { "Resume", "Settings", "Restart", "Title" }, new[] { "계속하기", "설정", "다시하기", "타이틀로" }, ButtonY, font, button, skin);
+            var (gameOverWindow, gameOverButtons) = MenuWindow(root.transform, "GameOverWindow", "게임 오버",
+                new[] { "Restart", "Title" }, new[] { "다시하기", "타이틀로" }, GameOverButtonY, font, button, skin);
             // 설정 창: 시작 화면과 같은 프리팹을 일시정지 창 위(같은 캔버스의 마지막 자식)에. 처음엔 꺼 둔다
             var settings = (GameObject)PrefabUtility.InstantiatePrefab(settingsPrefab, root.transform);
             settings.SetActive(false);
 
             var menu = new SerializedObject(root.AddComponent<PauseMenu>());
             UiPrefabBuilder.Set(menu, "_data", data);
-            UiPrefabBuilder.Set(menu, "_window", window.gameObject);
+            UiPrefabBuilder.Set(menu, "_window", window);
             UiPrefabBuilder.Set(menu, "_resume", buttons[0]);
             UiPrefabBuilder.Set(menu, "_settings", buttons[1]);
             UiPrefabBuilder.Set(menu, "_restart", buttons[2]);
@@ -67,9 +58,37 @@ namespace AniWay
             UiPrefabBuilder.Set(menu, "_settingsWindow", settings.GetComponent<SettingsWindow>());
             UiPrefabBuilder.Set(menu, "_pauseAction", TitleSceneBuilder.FindAction("Pause"));
             menu.ApplyModifiedPropertiesWithoutUndo();
-            window.gameObject.SetActive(false);   // 편집 중에 Game 창을 가리지 않게 꺼 둔다(ESC를 누르면 켜진다)
+            var gameOver = new SerializedObject(root.AddComponent<GameOverWindow>());
+            UiPrefabBuilder.Set(gameOver, "_data", data);
+            UiPrefabBuilder.Set(gameOver, "_window", gameOverWindow);
+            UiPrefabBuilder.Set(gameOver, "_restart", gameOverButtons[0]);
+            UiPrefabBuilder.Set(gameOver, "_title", gameOverButtons[1]);
+            gameOver.ApplyModifiedPropertiesWithoutUndo();
+            // 편집 중에 Game 창을 가리지 않게 꺼 둔다(ESC·게임 오버 때 켜진다)
+            window.SetActive(false);
+            gameOverWindow.SetActive(false);
             EnemyTestPrefabBuilder.EnsureFolder(Folder);
             return EnemyTestPrefabBuilder.Save(root, MenuPath);
+        }
+
+        // 창 하나: 화면 전체 검정 90%(뒤를 어둡게 하고 클릭을 막는다) + 판 + 제목 글자(금색, 어두운 외곽선) + 버튼들(위에서부터)
+        static (GameObject window, Button[] buttons) MenuWindow(Transform root, string name, string titleText, string[] names, string[] labels,
+            float[] buttonY, TMP_FontAsset font, GameObject button, MenuSkin skin)
+        {
+            Transform window = UiFactory.Stretch(root, name);
+            window.gameObject.AddComponent<Image>().color = Dim;
+            Transform panel = Panel(window, skin);
+            TextMeshProUGUI title = UiFactory.Label(panel, "Title", titleText, font, TitleSize, TitleCenter, new Vector2(300f, 50f), TextAlignmentOptions.Center, TitleGold, true);
+            title.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
+            var buttons = new Button[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                buttons[i] = UiPrefabBuilder.PlaceButton(button, panel, names[i], labels[i], new Vector2(0f, buttonY[i]), ButtonSize);
+                TMP_Text label = buttons[i].GetComponentInChildren<TMP_Text>();
+                label.fontSize = ButtonLabelSize;
+                label.fontStyle = FontStyles.Bold;
+            }
+            return (window.gameObject, buttons);
         }
 
         // 판 그림이 있으면 원래 크기(560×646)로 화면 가운데에, 없으면 상자 + 금색 테두리
