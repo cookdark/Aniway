@@ -105,7 +105,7 @@ namespace AniWay
 
         /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
         public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, Sprite circle, Sprite square,
-            StatusRules rules)
+            StatusRules rules, Sprite bodyArt = null)
         {
             int layer = Layer("Enemy");
             float radius = data.BodyRadius;                           // 몸 크기는 데이터의 숫자 하나를 쓴다
@@ -119,8 +119,9 @@ namespace AniWay
 
             // 몸 그림은 자식에 둔다: 도약 때 그림만 위로 띄우는 연출을 이 자식이 맡는다
             var body = Child(root, "Body", layer);
-            var bodySprite = AddSprite(body, circle, color, 0);
-            Scale(body, radius * 2f, circle);
+            Sprite sprite = bodyArt != null ? bodyArt : circle;
+            var bodySprite = AddSprite(body, sprite, color, 0);
+            Scale(body, radius * 2f, sprite);
 
             // AttackTelegraph는 Telegraph에, 원·직사각형 그림은 그 아래 Shape에 따로 둔다.
             // 같은 오브젝트에 두면 원·직사각형의 크기(Scale)가 코드가 Telegraph 아래에 만드는 부채꼴(Sector)에도 곱해진다

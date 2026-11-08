@@ -83,7 +83,9 @@ namespace AniWay
                 d.MoveRules = moveRules;
                 d.Attacks = new EnemyAttackData[] { laser };
             });
-            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, new Color(0.75f, 0.78f, 0.82f), circle, square, statusRules);
+            var droneArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/Drone.png");
+            Color tint = droneArt != null ? Color.white : new Color(0.75f, 0.78f, 0.82f);
+            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, tint, circle, square, statusRules, droneArt);
         }
 
         static BossVolleyPattern BuildSyringePattern(Sprite circle)
@@ -211,10 +213,17 @@ namespace AniWay
         {
             var holder = new GameObject("BossPillar");
             var art = EnemyTestPrefabBuilder.Child(holder, "Art", 0);
-            var sprite = EnemyTestPrefabBuilder.AddSprite(art, circle, new Color(0.62f, 0.3f, 0.85f), 0);
-            art.transform.localScale = Vector3.one / circle.bounds.size.x;
+            var pillarArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/PurificationPillar.png");
+            Color dirty = pillarArt != null ? new Color(0.82f, 0.65f, 0.95f) : new Color(0.62f, 0.3f, 0.85f);
+            var sprite = EnemyTestPrefabBuilder.AddSprite(art, pillarArt != null ? pillarArt : circle, dirty, 0);
+            if (pillarArt == null) art.transform.localScale = Vector3.one / circle.bounds.size.x;
             var so = new SerializedObject(holder.AddComponent<BossPillar>());
             so.FindProperty("_sprite").objectReferenceValue = sprite;
+            if (pillarArt != null)
+            {
+                so.FindProperty("_dirtyColor").colorValue = dirty;
+                so.FindProperty("_cleanColor").colorValue = Color.white;
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
             return EnemyTestPrefabBuilder.Save(holder, BossPrefabFolder + "/BossPillar.prefab").GetComponent<BossPillar>();
         }
