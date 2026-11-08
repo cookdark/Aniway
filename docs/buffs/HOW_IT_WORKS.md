@@ -30,7 +30,7 @@
 | `UI/BuffSelectPanel.cs` · `UI/BuffCard.cs` | 버프 창(제목·부제·살아 있는 추천 동물 고르기)과 카드 한 장 |
 | `Buffs/Dev/BuffTestKeys.cs` | 시험 키 7·8·9·0·−와 화면 글자 |
 | `Buffs/Editor/*` | 메뉴 **AniWay → 버프 연결과 시험 씬 만들기**: 데이터 6개·후보군·프리팹 2개(없을 때만) → PlayerBase에 `PlayerBuffs`를 붙이고 칸 채우기(비어 있을 때만) → 시험 씬(덮어쓰기) |
-| `Buffs/Editor/GameWindowSkinner.cs` · `BuffPanelBuilder.cs` · `BuffCardLayout.cs` | 메뉴 **AniWay → 게임 안 창 디자인 입히기**: 그림·데이터 빈 칸 채우기 → 카드·창 프리팹 다시 만들기(6장) |
+| `UI/Editor/GameWindowSkinner.cs` · `Buffs/Editor/BuffPanelBuilder.cs` · `BuffCardLayout.cs` | 메뉴 **AniWay → 게임 안 창 디자인 입히기**: 그림·데이터 빈 칸 채우기 → 카드·창 프리팹 다시 만들기(6장) |
 
 ## 2. 원리
 
@@ -110,7 +110,7 @@
 
 **그림 넣는 곳:** `Assets/_Aniway/UI/Sprites/Game/Buff/` — `buff_title`(빈 제목판)·`buff_card_normal`·`buff_card_selected`(글자 없는 카드 두 장)·`rec_frame`(추천 동물 빈 액자)·`buff_icon_<tough·sharp·quick·strong·cooldown·efficient>`. 가져오기 규칙은 시작 화면 그림과 같다(`StartArtImporter`, Bilinear·압축 없음).
 
-**메뉴 — AniWay → 게임 안 창 디자인 입히기 (`Buffs/Editor/GameWindowSkinner.cs`):** ① `MenuSkin`의 빈 칸을 같은 이름 그림으로 → ② 버프 데이터의 빈 칸(아이콘·분류·추천 동물)을 채움 → ③ 카드·창 프리팹을 지금 배치로 다시 만듦(같은 경로라 PlayerBase 연결은 그대로) → ④ 연결이 끊겼으면 다시 잇는다. 씬은 고치지 않는다.
+**메뉴 — AniWay → 게임 안 창 디자인 입히기 (`UI/Editor/GameWindowSkinner.cs`):** ① `MenuSkin`의 빈 칸을 같은 이름 그림으로 → ② 버프 데이터의 빈 칸(아이콘·분류·추천 동물)을 채움 → ③ 카드·창 프리팹을 지금 배치로 다시 만듦(같은 경로라 PlayerBase 연결은 그대로) → ④ 연결이 끊겼으면 다시 잇는다. 씬은 고치지 않는다.
 
 **크기와 자리:** 받은 그림은 피그마 완성 화면의 약 1/1.45 크기라서, 카드는 1.45배, 제목판은 1.5배로 쓴다. 카드 안 자리는 카드 그림에서 잰 px(아이콘 액자·분류 알약·구분선·'추천' 알약)에 1.45를 곱한다(`BuffCardLayout`).
 
