@@ -18,6 +18,10 @@ namespace AniWay
             _style = null;
         }
 
+        /// <summary>창(일시정지·버프·작별, 일시정지에서 연 설정)이 떠 있으면 true → 머리 위 막대·피해 숫자·안내 글자를 그리지 않는다.
+        /// IMGUI는 모든 캔버스보다 나중에 그려져서, 그리면 창 위에 겹친다. 이 게임에서 시간을 멈추는 것은 이 창들뿐이라 시간이 멈췄는지로 판단한다.</summary>
+        public static bool Hidden => Time.timeScale == 0f;
+
         /// <summary>1080p 기준 크기 → 지금 화면 배율. 예: Game 창 높이가 540이면 0.5.</summary>
         public static float Scale => Screen.height / 1080f;
 
@@ -41,6 +45,7 @@ namespace AniWay
         /// <summary>색 네모 하나(흰 그림에 색을 곱해 그린다).</summary>
         public static void Box(Rect rect, Color color)
         {
+            if (Hidden) return;
             Color old = GUI.color;
             GUI.color = color;
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
@@ -50,6 +55,7 @@ namespace AniWay
         /// <summary>글자. 밝은 배경에서도 읽히게 검은 그림자를 먼저 조금 비켜 그린다. size는 1080p 기준 픽셀.</summary>
         public static void Text(Rect rect, string text, Color color, int size, TextAnchor anchor)
         {
+            if (Hidden) return;
             if (_style == null)
                 _style = new GUIStyle(GUI.skin.label) { wordWrap = false, clipping = TextClipping.Overflow, fontStyle = FontStyle.Bold };
             _style.fontSize = Mathf.Max(8, Mathf.RoundToInt(size * Scale));

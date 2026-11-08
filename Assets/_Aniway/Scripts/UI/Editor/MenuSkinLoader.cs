@@ -5,12 +5,13 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>그림 목록(MenuSkin) 에셋을 불러오거나 처음 한 번 만들고, 빈 칸을 UI/Sprites/Start 폴더의 같은 이름 그림으로 채운다. 에디터 전용.
-    /// Inspector에서 직접 넣은 그림은 그대로 둔다. 설정 창 그림은 Start/Settings, 버프 선택 창 그림은 Game/Buff 폴더에 있다.</summary>
+    /// Inspector에서 직접 넣은 그림은 그대로 둔다. 설정 창 그림은 Start/Settings, 버프 선택 창은 Game/Buff, 일시정지 창은 Game/Pause 폴더에 있다.</summary>
     static class MenuSkinLoader
     {
         const string SkinPath = "Assets/_Aniway/ScriptableObjects/UI/MenuSkin.asset";
         public const string Settings = "Settings/";
         public const string BuffFolder = StartArtImporter.GameFolder + "Buff/";
+        public const string PauseFolder = StartArtImporter.GameFolder + "Pause/";
 
         public static MenuSkin LoadOrCreate()
         {
@@ -35,6 +36,7 @@ namespace AniWay
             changed |= FillAt(ref skin.BuffCardNormal, BuffFolder + "buff_card_normal");
             changed |= FillAt(ref skin.BuffCardSelected, BuffFolder + "buff_card_selected");
             changed |= FillAt(ref skin.RecommendFrame, BuffFolder + "rec_frame");
+            changed |= FillAt(ref skin.PausePanel, PauseFolder + "pause_panel");
             if (changed)
             {
                 EditorUtility.SetDirty(skin);

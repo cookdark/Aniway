@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>메뉴 화면(타이틀·동물 선택·설정)과 게임 안 창(버프 선택)의 그림 목록. 그림이 비어 있으면 임시 상자로 그린다.
+    /// <summary>메뉴 화면(타이틀·동물 선택·설정)과 게임 안 창(버프 선택·일시정지)의 그림 목록. 그림이 비어 있으면 임시 상자로 그린다.
     /// 메뉴 'AniWay → 시작 화면 디자인 입히기'·'게임 안 창 디자인 입히기'가 UI/Sprites/Start·Game 폴더의 같은 이름 그림으로 빈 칸을 채우고 화면에 입힌다.
     /// Inspector에서 그림을 바꾼 뒤 메뉴를 다시 누르면 화면에 반영된다. 자리(배치)는 코드(TitleScreenLayout)에 있다.</summary>
     [CreateAssetMenu(menuName = "AniWay/UI/Menu Skin", fileName = "MenuSkin")]
@@ -61,6 +61,10 @@ namespace AniWay
         public Sprite BuffCardNormal;      // buff_card_normal — 평소 카드(아이콘 액자·분류 알약·구분선·추천 알약 포함)
         public Sprite BuffCardSelected;    // buff_card_selected — 고른 카드(밝은 테)
         public Sprite RecommendFrame;      // rec_frame — 추천 동물 빈 액자
+
+        [Header("일시정지 창 — 제목·버튼 글자는 코드(버튼은 타이틀 버튼 그림을 다시 쓴다)")]
+        [Tooltip("pause_panel — 게임 메뉴 판(제목 글자 없이). 나중에 게임 오버 창도 같은 판을 쓴다")]
+        public Sprite PausePanel;
 
         public bool HasButtonArt => ButtonNormal != null;
     }

@@ -12,6 +12,8 @@ namespace AniWay
         [Min(0.01f)] public float FadeSeconds = 0.25f;
         [Tooltip("동물 선택에서 출발하면 넘어갈 씬 이름. Build Settings에 들어 있어야 한다")]
         public string FirstScene = "Test_RunStart";
+        [Tooltip("타이틀 씬 이름(일시정지의 '타이틀로'). Build Settings에 들어 있어야 한다")]
+        public string TitleScene = "Title";
 
         [Header("화면 설정 (INR-002)")]
         [Tooltip("고를 수 있는 해상도. 모두 16:9")]

@@ -57,7 +57,12 @@ namespace AniWay
                 Debug.LogError($"[전환] 씬 '{sceneName}'이 Build Settings에 없다");
                 return;
             }
-            if (_instance == null) { SceneManager.LoadScene(sceneName); return; }
+            if (_instance == null)
+            {
+                Time.timeScale = 1f;   // 멈춘 채(일시정지 창 등)로 새 씬이 시작되지 않게
+                SceneManager.LoadScene(sceneName);
+                return;
+            }
             if (!_instance._busy) _instance.StartCoroutine(_instance.Run(null, sceneName));
         }
 
@@ -68,7 +73,11 @@ namespace AniWay
             SetCurtain(0f, true);
             yield return Fade(0f, 1f);
             if (change != null) change();
-            if (sceneName != null) yield return LoadScene(sceneName);
+            if (sceneName != null)
+            {
+                Time.timeScale = 1f;   // 어두워지는 동안은 멈춘 채로 두고(일시정지에서 떠날 때), 새 씬을 부르기 직전에 시간을 되돌린다
+                yield return LoadScene(sceneName);
+            }
             yield return Fade(1f, 0f);
             SetCurtain(0f, false);
             _busy = false;
