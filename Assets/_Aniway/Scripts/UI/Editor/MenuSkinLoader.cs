@@ -5,11 +5,12 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>그림 목록(MenuSkin) 에셋을 불러오거나 처음 한 번 만들고, 빈 칸을 UI/Sprites/Start 폴더의 같은 이름 그림으로 채운다. 에디터 전용.
-    /// Inspector에서 직접 넣은 그림은 그대로 둔다. 설정 창 그림은 Start/Settings 폴더에 있다.</summary>
+    /// Inspector에서 직접 넣은 그림은 그대로 둔다. 설정 창 그림은 Start/Settings, 버프 선택 창 그림은 Game/Buff 폴더에 있다.</summary>
     static class MenuSkinLoader
     {
         const string SkinPath = "Assets/_Aniway/ScriptableObjects/UI/MenuSkin.asset";
         public const string Settings = "Settings/";
+        public const string BuffFolder = StartArtImporter.GameFolder + "Buff/";
 
         public static MenuSkin LoadOrCreate()
         {
@@ -30,6 +31,10 @@ namespace AniWay
             changed |= Fill(ref skin.CardHover, "card_hover");
             changed |= Fill(ref skin.CardBadge, "badge_round");
             changed |= FillSettings(skin);
+            changed |= FillAt(ref skin.BuffTitle, BuffFolder + "buff_title");
+            changed |= FillAt(ref skin.BuffCardNormal, BuffFolder + "buff_card_normal");
+            changed |= FillAt(ref skin.BuffCardSelected, BuffFolder + "buff_card_selected");
+            changed |= FillAt(ref skin.RecommendFrame, BuffFolder + "rec_frame");
             if (changed)
             {
                 EditorUtility.SetDirty(skin);
@@ -61,10 +66,13 @@ namespace AniWay
             return changed;
         }
 
-        static bool Fill(ref Sprite slot, string file)
+        static bool Fill(ref Sprite slot, string file) => FillAt(ref slot, StartArtImporter.Folder + file);
+
+        // path: 확장자 뺀 전체 경로
+        static bool FillAt(ref Sprite slot, string path)
         {
             if (slot != null) return false;
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{StartArtImporter.Folder}{file}.png");
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path + ".png");
             if (sprite == null) return false;
             slot = sprite;
             return true;

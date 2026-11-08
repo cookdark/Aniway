@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>시작 화면 그림 폴더의 가져오기 규칙(에디터 전용). Assets/_Aniway/UI/Sprites/Start 아래 PNG를 가져올 때 저절로 적용된다.
+    /// <summary>메뉴·게임 안 창 그림 폴더의 가져오기 규칙(에디터 전용). Assets/_Aniway/UI/Sprites/Start(시작 화면)와 Game(버프 창 등) 아래 PNG를 가져올 때 저절로 적용된다.
     /// Sprite 한 장 · PPU 100(그림 1px = 1920×1080 화면의 1칸) · Bilinear(그려진 그림이라 부드럽게 줄인다) · 압축 없음 · 밉맵 끔 ·
     /// 사각형 메시(Full Rect — 9칸 자르기가 되게). 캐릭터 그림(Art/Characters, Point)과 다르다.
     /// 단, Portraits 폴더(카드용 동물 픽셀 그림)는 Point — 정수배로 키울 때 픽셀이 번지지 않게.
@@ -14,6 +14,7 @@ namespace AniWay
     {
         public const string Folder = "Assets/_Aniway/UI/Sprites/Start/";
         public const string PortraitFolder = Folder + "Portraits/";
+        public const string GameFolder = "Assets/_Aniway/UI/Sprites/Game/";
 
         // 9칸 자르기 경계(왼쪽, 아래, 오른쪽, 위 — 그림 px). 모서리 장식(카드 틀은 약 44×41)보다 조금 크게 잡는다
         static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
@@ -22,11 +23,12 @@ namespace AniWay
         };
 
         // 규칙을 바꾸면 이 숫자를 올린다 → 폴더의 그림을 Unity가 다시 가져온다
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(Folder) || !assetPath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)) return;
+            bool ours = assetPath.StartsWith(Folder) || assetPath.StartsWith(GameFolder);
+            if (!ours || !assetPath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;

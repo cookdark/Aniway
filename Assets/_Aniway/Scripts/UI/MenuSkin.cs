@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace AniWay
 {
-    /// <summary>시작 화면(타이틀·동물 선택·설정)의 그림 목록. 그림이 비어 있으면 임시 상자로 그린다.
-    /// 메뉴 'AniWay → 시작 화면 디자인 입히기'가 UI/Sprites/Start 폴더의 같은 이름 그림으로 빈 칸을 채우고 화면에 입힌다.
+    /// <summary>메뉴 화면(타이틀·동물 선택·설정)과 게임 안 창(버프 선택)의 그림 목록. 그림이 비어 있으면 임시 상자로 그린다.
+    /// 메뉴 'AniWay → 시작 화면 디자인 입히기'·'게임 안 창 디자인 입히기'가 UI/Sprites/Start·Game 폴더의 같은 이름 그림으로 빈 칸을 채우고 화면에 입힌다.
     /// Inspector에서 그림을 바꾼 뒤 메뉴를 다시 누르면 화면에 반영된다. 자리(배치)는 코드(TitleScreenLayout)에 있다.</summary>
     [CreateAssetMenu(menuName = "AniWay/UI/Menu Skin", fileName = "MenuSkin")]
     public class MenuSkin : ScriptableObject
@@ -55,6 +55,12 @@ namespace AniWay
         public Sprite BottomButtonBig;     // bottom_button_big — 확인(없으면 bottom_button)
         public Sprite MouseLeft;           // icon_mouse_left — 조작키 목록의 좌클릭
         public Sprite MouseRight;          // icon_mouse_right — 우클릭
+
+        [Header("버프 선택 창 — 글자 없이(제목·분류·'추천'은 코드가 글자로 올린다)")]
+        public Sprite BuffTitle;           // buff_title — 빈 제목판
+        public Sprite BuffCardNormal;      // buff_card_normal — 평소 카드(아이콘 액자·분류 알약·구분선·추천 알약 포함)
+        public Sprite BuffCardSelected;    // buff_card_selected — 고른 카드(밝은 테)
+        public Sprite RecommendFrame;      // rec_frame — 추천 동물 빈 액자
 
         public bool HasButtonArt => ButtonNormal != null;
     }
