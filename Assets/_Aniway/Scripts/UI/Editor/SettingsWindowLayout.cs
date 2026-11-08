@@ -29,7 +29,9 @@ namespace AniWay
         static readonly Vector2 BottomBox = new Vector2(234f, 53f);
         static readonly Vector2 BottomBigBox = new Vector2(298f, 68f);
 
-        static readonly Color Dim = new Color(0f, 0f, 0f, 0.65f);   // 창 뒤 화면 전체를 덮는 반투명 검정(시험값)
+        // 창 뒤 화면 전체를 덮는 반투명 검정(시험값). 이 프로젝트는 선형 색 공간이라 반투명을 빛의 양으로 섞어서 피그마(감마)보다 옅게 보인다.
+        // 피그마·미리보기의 검정 65%(뒤 밝기 35%)와 같아 보이려면 Unity에서는 90%가 필요하다(0.35^2.2 ≈ 0.1 → 1 − 0.1)
+        static readonly Color DimColor = new Color(0f, 0f, 0f, 0.9f);
         static readonly Color WindowFace = new Color(0.14f, 0.1f, 0.09f);
         static readonly Color SelectedFace = new Color(0.5f, 0.33f, 0.1f);   // 탭 그림이 없을 때 고른 탭
         static readonly Color Gold = new Color(0.86f, 0.6f, 0.26f);
@@ -39,7 +41,7 @@ namespace AniWay
         {
             var root = new GameObject("SettingsWindow", typeof(RectTransform));
             UiPrefabBuilder.Fill((RectTransform)root.transform);
-            root.AddComponent<Image>().color = Dim;   // 뒤 화면을 어둡게 하고 클릭을 막는다
+            Dim(root.transform);
             Transform window = Window(root.transform, font, skin);
             Transform soundPage = SettingsPageLayout.Page(window, "SoundPage", SoundCenter, skin.ContentSound, PageBox);
             Transform screenPage = SettingsPageLayout.Page(window, "ScreenPage", ScreenCenter, skin.ContentScreen, PageBox);
@@ -76,6 +78,13 @@ namespace AniWay
             screen.Fullscreen.Show(data.DefaultFullscreen);
             screen.PlayTime.Show(false);
             return root;
+        }
+
+        // 맨 뒤 자식 'Dim': 화면 전체를 덮는 반투명 검정 → 뒤 화면이 어두워지고, 뒤 버튼이 눌리지 않게 클릭을 막는다(동물 선택 화면의 Dim과 같은 방식)
+        static void Dim(Transform root)
+        {
+            Image dim = UiFactory.Stretch(root, "Dim").gameObject.AddComponent<Image>();
+            dim.color = DimColor;
         }
 
         // 창: 화면 가운데(정수 자리)의 빈 칸 + 자식 그림 'Frame'(제목판 포함, 원래 크기 — 1080p 정수 픽셀에 맞춤).
