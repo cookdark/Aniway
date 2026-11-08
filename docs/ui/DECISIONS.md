@@ -119,3 +119,8 @@
 - **내 결정:** 이것들은 모두 `DebugGui`(공통 시험 표시 도구)로 그리는 IMGUI라서 모든 캔버스 위에 그려진다. `DebugGui`가 **시간이 멈춘 동안(=창이 떠 있는 동안) 그리지 않게** 한 곳만 고친다.
 - **누구 파일인가:** 우리 파일 — `DebugGui`(공통), 적 머리 위 HP 막대·피해 숫자(`EnemyHpBars`), 적 상태 글자(`EnemyStateLabels`). 개발 팀원 파일 — `PlayerBase`의 `PlayerHealthDisplay`(머리 위 HP)·`PlayerPurificationDisplay`('정화 (R 유지)'·음식 안내)·`PlayerPartyDisplay`·`PlayerSkillTestDisplay`·`RemainingSkillTestDisplay`·`PlayerTraitTestDisplay`. 개발 팀원 파일도 모두 `DebugGui`로만 그려서 **고치지 않고** 같이 숨는다.
 - **이유:** 이 게임에서 시간을 멈추는 것은 일시정지·버프·작별 창뿐이라, 창마다 따로 알리지 않아도 된다.
+
+### P6. 게임 오버 때는?
+- **내 결정:** ESC 일시정지는 막고, 파티가 모두 쓰러지면 1초 뒤(시험값, `MenuData`의 Game Over Delay) 게임 오버 창을 띄운다. 일시정지와 같은 판에 제목 '게임 오버', 버튼은 다시하기·타이틀로 두 개. 뜨면 시간을 멈춘다. 게임 오버인지는 개발 팀원 코드의 알림(`PlayerPartyController.GameOver`)을 듣기만 한다. (11/8)
+- **이유:** 보통 게임과 같다. 1초는 마지막 동물이 쓰러지는 모습을 보여 주려고. 나중에 명세서 결과 화면(플레이 시간·작별 기록·처치·정화 수, 피그마 image 49)으로 키울 때 제목과 버튼 사이 빈칸에 넣는다.
+- **겹침 확인:** 개발 팀원의 안내 글자 두 개와 자리가 겹치지 않는다. 왼쪽 위 '전원 전투 불능 - Play를 다시 시작'(`PlayerPartyDisplay`, OnGUI)은 창이 뜨면 시간이 멈춰 숨고, HUD 교대 칸 '파티 전투 불능'(`StageHudParty`, 왼쪽 아래)은 창의 검정 판 뒤로 간다. 다만 'Play를 다시 시작' 문구는 이제 창에 다시하기가 있으니 개발 팀원에게 바꿔 달라고 알린다(그 파일은 고치지 않았다).
