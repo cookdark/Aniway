@@ -11,7 +11,7 @@ namespace AniWay
     static class UiPrefabBuilder
     {
         const string Folder = "Assets/_Aniway/Prefabs/UI";
-        const string ButtonPath = Folder + "/MenuButton.prefab";
+        public const string ButtonPath = Folder + "/MenuButton.prefab";
         const string CardPath = Folder + "/AnimalCard.prefab";
         const string SettingsPath = Folder + "/SettingsWindow.prefab";
         const string ServicesPath = Folder + "/MenuServices.prefab";

@@ -1,0 +1,36 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>시작 화면 그림 폴더의 가져오기 규칙(에디터 전용). Assets/_Aniway/UI/Sprites/Start 아래 PNG를 가져올 때 저절로 적용된다.
+    /// Sprite 한 장 · PPU 100(그림 1px = 1920×1080 화면의 1칸) · Bilinear(그려진 그림이라 부드럽게 줄인다) · 압축 없음 · 밉맵 끔 ·
+    /// 사각형 메시(Full Rect — 9칸 자르기가 되게). 캐릭터 그림(Art/Characters, Point)과 다르다.</summary>
+    public class StartArtImporter : AssetPostprocessor
+    {
+        public const string Folder = "Assets/_Aniway/UI/Sprites/Start/";
+
+        // 규칙을 바꾸면 이 숫자를 올린다 → 폴더의 그림을 Unity가 다시 가져온다
+        public override uint GetVersion() => 1;
+
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(Folder) || !assetPath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 100f;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 4096;
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
+        }
+    }
+}

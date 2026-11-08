@@ -81,11 +81,12 @@ namespace AniWay
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();   // 마우스 클릭·위치를 Input System으로 받는다
             PrefabUtility.InstantiatePrefab(UiPrefabBuilder.LoadOrCreateServices(data, null));
             Transform canvas = BuildCanvas();
-            UiFactory.Stretch(canvas, "Background").gameObject.AddComponent<Image>().color = new Color(0.07f, 0.08f, 0.11f);
+            MenuSkin skin = StartScreenSkinner.LoadOrCreateSkin();
+            StartScreenSkinner.ApplyBackground(UiFactory.Stretch(canvas, "Background").gameObject.AddComponent<Image>(), skin);
             var settingsObject = (GameObject)PrefabUtility.InstantiatePrefab(UiPrefabBuilder.LoadOrCreateSettings(data, font, button), canvas);
             var settings = settingsObject.GetComponent<SettingsWindow>();
             TitleScreenLayout.Build(canvas, font, button, card, settings, data, UiAssetBuilder.LoadOrCreatePalette(),
-                UiAssetBuilder.LoadOrCreateCards(), FindAction("Confirm"), FindAction("Back"));
+                UiAssetBuilder.LoadOrCreateCards(), FindAction("Confirm"), FindAction("Back"), skin);
             settingsObject.transform.SetAsLastSibling();     // 창이 두 화면 위에 그려지게
             settingsObject.SetActive(false);
 

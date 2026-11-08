@@ -6,49 +6,82 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>타이틀 씬의 두 화면(타이틀·동물 선택)의 임시 배치를 만든다. 에디터 전용. 자리는 1920×1080 기준이다.
+    /// <summary>타이틀 씬의 두 화면(타이틀·동물 선택)의 배치를 만든다. 에디터 전용. 자리는 1920×1080 기준(가운데가 0,0)이다.
+    /// 타이틀은 피그마 시안(화면_타이틀)에서 잰 자리에 판과 버튼을 놓고, 그림은 MenuSkin에서 읽는다(없으면 임시 상자).
     /// 카드 6장과 '이번 판의 적' 카드는 격자(GridLayoutGroup)에 넣는다 → 꺼진 카드는 빠지고 나머지가 앞으로 당겨진다.
     /// 적 카드는 같은 카드 프리팹을 격자째 절반 크기로 줄여서 쓴다.</summary>
     static class TitleScreenLayout
     {
+        // 시안(화면_타이틀)에서 잰 자리. 받은 판·버튼 그림을 시안 위에서 맞춰 본 값이라, 1080p에서 그림의 왼쪽 위가 정수 픽셀에 온다
+        static readonly Vector2 PanelCenter = new Vector2(-483.5f, 11.5f);
+        static readonly Vector2 PanelBoxSize = new Vector2(567f, 865f);      // 판 그림이 없을 때 상자 크기
+        static readonly Vector2 LogoCenter = new Vector2(-494f, 225f);       // 판 그림이 없을 때 제목 글자 자리
+        const float ButtonX = -484.5f;
+        const float ButtonGroupY = -140f;     // 시안 버튼 4개 묶음의 가운데(−15.5 ~ −264.5)
+        const float ButtonSpacing = 100f;     // 시안은 4개에 83. 업적(SFR-041, 선택)을 빼서 3개라 100(시험값)
+        static readonly Vector2 ButtonBoxSize = new Vector2(430f, 64f);     // 버튼 그림이 없을 때 크기
+        const float ButtonLabelSize = 44f;    // 시안 글자 너비(약 77px)에 맞춘 Pretendard 굵게 크기. 버튼 프리팹(34)은 버프 창 등과 같이 쓰므로 여기서만 바꾼다
+
         public static void Build(Transform canvas, TMP_FontAsset font, GameObject button, GameObject card, SettingsWindow settings,
-            MenuData data, ElementPalette palette, AnimalCardData[] animals, InputActionReference confirm, InputActionReference back)
+            MenuData data, ElementPalette palette, AnimalCardData[] animals, InputActionReference confirm, InputActionReference back, MenuSkin skin)
         {
             RectTransform title = UiFactory.Stretch(canvas, "TitleScreen");
             RectTransform select = UiFactory.Stretch(canvas, "AnimalSelectScreen");
-            BuildTitle(title, font, button, select.gameObject, settings);
+            BuildTitle(title, font, button, select.gameObject, settings, skin);
             BuildSelect(select, font, button, card, data, palette, animals, confirm, back, title.gameObject);
             select.gameObject.SetActive(false);
         }
 
-        static void BuildTitle(Transform panel, TMP_FontAsset font, GameObject button, GameObject selectScreen, SettingsWindow settings)
+        /// <summary>타이틀 화면: 왼쪽 판(로고 포함) + 버튼 3개(게임 시작·설정·종료). 다시 입힐 때는 예전 배치만 지우고 다시 만든다
+        /// → 화면 오브젝트는 그대로라 다른 화면(동물 선택)이 가리키는 연결이 끊기지 않는다.</summary>
+        public static void BuildTitle(Transform panel, TMP_FontAsset font, GameObject button, GameObject selectScreen, SettingsWindow settings, MenuSkin skin)
         {
-            UiFactory.Label(panel, "GameTitle", "애니웨이", font, 120f, new Vector2(0f, 260f), new Vector2(1200f, 150f), TextAlignmentOptions.Center, UiFactory.Text, true);
-            UiFactory.Label(panel, "GameSubtitle", "AniWay", font, 44f, new Vector2(0f, 170f), new Vector2(800f, 60f), TextAlignmentOptions.Center, UiFactory.SubText);
-            Vector2 size = UiPrefabBuilder.ButtonSize;
-            Button start = UiPrefabBuilder.PlaceButton(button, panel, "StartButton", "게임 시작", new Vector2(0f, 20f), size);
-            Button settingsButton = UiPrefabBuilder.PlaceButton(button, panel, "SettingsButton", "설정", new Vector2(0f, -80f), size);
-            Button achievements = UiPrefabBuilder.PlaceButton(button, panel, "AchievementsButton", "업적", new Vector2(0f, -180f), size);
-            Button quit = UiPrefabBuilder.PlaceButton(button, panel, "QuitButton", "게임 종료", new Vector2(0f, -280f), size);
+            for (int i = panel.childCount - 1; i >= 0; i--) Object.DestroyImmediate(panel.GetChild(i).gameObject);
+            Panel(panel, font, skin);
 
-            // 업적(SFR-041, 선택)은 아직 없다: 회색으로 두고 마우스를 올리면 '준비 중'만 보인다
-            achievements.interactable = false;
-            var hint = UiFactory.Box(achievements.transform, "Hint", new Vector2(320f, 0f), new Vector2(240f, 60f), UiFactory.Panel);
-            hint.raycastTarget = false;
-            var hintText = UiFactory.Label(hint.transform, "Text", "준비 중", font, 28f, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center, UiFactory.Text);
-            UiPrefabBuilder.Fill((RectTransform)hintText.transform);
-            hint.gameObject.SetActive(false);
-            var hover = new SerializedObject(achievements.gameObject.AddComponent<HoverHint>());
-            UiPrefabBuilder.Set(hover, "_hint", hint.gameObject);
-            hover.ApplyModifiedPropertiesWithoutUndo();
+            // 업적은 SFR-041(선택)을 만들 때 이 목록에 한 줄을 더한다
+            var labels = new[] { ("StartButton", "게임 시작"), ("SettingsButton", "설정"), ("QuitButton", "종료") };
+            Vector2 size = skin.HasButtonArt ? NativeSize(skin.ButtonNormal) : ButtonBoxSize;
+            float top = ButtonGroupY + (labels.Length - 1) * 0.5f * ButtonSpacing;
+            var buttons = new Button[labels.Length];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                buttons[i] = UiPrefabBuilder.PlaceButton(button, panel, labels[i].Item1, labels[i].Item2, new Vector2(ButtonX, top - i * ButtonSpacing), size);
+                TMP_Text label = buttons[i].GetComponentInChildren<TMP_Text>();
+                label.fontSize = ButtonLabelSize;
+                label.fontStyle = FontStyles.Bold;
+            }
 
-            var screen = new SerializedObject(panel.gameObject.AddComponent<TitleScreen>());
-            UiPrefabBuilder.Set(screen, "_startButton", start);
-            UiPrefabBuilder.Set(screen, "_settingsButton", settingsButton);
-            UiPrefabBuilder.Set(screen, "_quitButton", quit);
+            var screen = new SerializedObject(GetOrAdd<TitleScreen>(panel.gameObject));
+            UiPrefabBuilder.Set(screen, "_startButton", buttons[0]);
+            UiPrefabBuilder.Set(screen, "_settingsButton", buttons[1]);
+            UiPrefabBuilder.Set(screen, "_quitButton", buttons[2]);
             UiPrefabBuilder.Set(screen, "_selectScreen", selectScreen);
             UiPrefabBuilder.Set(screen, "_settingsWindow", settings);
             screen.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 판 그림이 있으면 그 그림(로고 포함)을 원래 크기로, 없으면 상자 + 제목 글자
+        static void Panel(Transform parent, TMP_FontAsset font, MenuSkin skin)
+        {
+            if (skin.TitlePanel != null)
+            {
+                Image image = UiFactory.Box(parent, "Panel", PanelCenter, NativeSize(skin.TitlePanel), Color.white);
+                image.sprite = skin.TitlePanel;
+                image.raycastTarget = false;
+                return;
+            }
+            UiFactory.Box(parent, "Panel", PanelCenter, PanelBoxSize, UiFactory.Panel).raycastTarget = false;
+            UiFactory.Label(parent, "GameTitle", "AniWay", font, 96f, LogoCenter, new Vector2(540f, 120f), TextAlignmentOptions.Center, UiFactory.Highlight, true);
+        }
+
+        /// <summary>그림 1px = 1920×1080 화면의 1칸(PPU 100, 캔버스 기준 100).</summary>
+        public static Vector2 NativeSize(Sprite sprite) => sprite.rect.size * (100f / sprite.pixelsPerUnit);
+
+        static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var component = go.GetComponent<T>();
+            return component != null ? component : go.AddComponent<T>();
         }
 
         static void BuildSelect(Transform panel, TMP_FontAsset font, GameObject button, GameObject card, MenuData data, ElementPalette palette,
