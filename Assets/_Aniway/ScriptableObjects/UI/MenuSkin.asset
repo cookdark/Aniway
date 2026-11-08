@@ -39,3 +39,7 @@ MonoBehaviour:
   BottomButtonBig: {fileID: 21300000, guid: 9c32b315070704eceb835f1e2e71627e, type: 3}
   MouseLeft: {fileID: 21300000, guid: 16ed9ee5c5b33469382be98ec8412e90, type: 3}
   MouseRight: {fileID: 21300000, guid: 1cdeb5d4a78054e6fb83a1d09e766ca8, type: 3}
+  BuffTitle: {fileID: 21300000, guid: 4a12827127f334612b334e54cf86d92d, type: 3}
+  BuffCardNormal: {fileID: 21300000, guid: e6ee0ddfb0f7345759bfded20de44653, type: 3}
+  BuffCardSelected: {fileID: 21300000, guid: 5d897219cd5a640ac96a03930cb65df6, type: 3}
+  RecommendFrame: {fileID: 21300000, guid: fa076cd75190f47b68bea99a753615cb, type: 3}

@@ -15,6 +15,11 @@ MonoBehaviour:
   DisplayName: "\uD2BC\uD2BC\uD55C \uCCB4\uC9C8"
   Effect: "\uCD5C\uB300 HP \uC99D\uAC00"
   Target: "\uD30C\uD2F0 \uC804\uCCB4"
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 8db04879a5ed24cdfab799adf7329d11, type: 3}
+  Category: 3
+  Recommended:
+  - {fileID: 11400000, guid: 3b434fad2f61eff4fbd55bb44ea99773, type: 2}
+  - {fileID: 11400000, guid: 3ebb557bc6bd83549909e4940d9fdf4b, type: 2}
+  - {fileID: 11400000, guid: 5763b88541b19f8408f81c72d23047a4, type: 2}
   Stat: 0
   Amount: 0.2
