@@ -13,6 +13,8 @@ namespace AniWay
             public Element Element;
             public string DisplayName;
             public Color Color = Color.white;
+            [Tooltip("속성 아이콘(UI/Sprites/Start/Icons/element_속성.png)")]
+            public Sprite Icon;
         }
 
         public Entry[] Entries = new Entry[0];

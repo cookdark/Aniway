@@ -71,6 +71,8 @@ namespace AniWay
 
         // 다른 담당이 듣는 알림. 방(BossRoom)이 Inspector용 이벤트로 넘긴다
         public event Action Weakened, PermanentlyStunned, Killed, Purified, MinionKilled;
+        /// <summary>35% 아래로 내려간 바로 그 순간(1초 무적 전환이 시작될 때). Weakened는 전환이 끝나고 기둥이 생길 때 온다.</summary>
+        public event Action WeakenStarted;
 
         // 격앙 때 패턴 사이 시간에 곱하는 값
         float Haste => _enraged ? 1f / _settings.EnragedSpeed : 1f;
@@ -244,6 +246,7 @@ namespace AniWay
             _health.HpFloor = 0;
             InterruptAll();
             StartCoroutine(TransitionRoutine());
+            WeakenStarted?.Invoke();
         }
 
         IEnumerator TransitionRoutine()

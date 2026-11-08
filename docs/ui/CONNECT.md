@@ -20,16 +20,20 @@
   - `PlayerBase.prefab`: 메뉴로 복사. `PlayerRemainingBasics_Test`는 그대로
 - `Scripts/UI` 폴더를 화면 코드에 써도 되는지 알려 주세요(빈 폴더를 만든 사람이 플레이어 담당).
 - 2차 키 바꾸기: 바꾼 키를 `PlayerInputReader`의 실행 중 복사본에 넣는 곳이 필요하다.
+- **조작키 목록에 키 이름을 보일 때(설정 창 2차):** 바인딩 경로를 장치 없이 읽는다 — `InputControlPath.ToHumanReadableString(binding.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice)`. Input System에 정해 둔 키 이름(R·Space·Left Shift)이 나온다. `GetBindingDisplayString()`은 쓰지 않는다: 지금 키보드 배열의 글자를 돌려줘서 맥 입력기가 한글이면 R이 'ㄱ'으로 나온다(11/7 보스 안내에서 겪음). `effectivePath`라 바꾼 키(덮어쓰기)도 그대로 반영된다. 예시 코드는 `Enemies/Boss/BossFxData.cs`의 `PurifyKeyName()`.
 - 동물 선택 카드의 이름·속성·HP는 `PlayerAnimalData`(`Animal_*_Test`)에서 읽는다. 에셋 이름이 바뀌면 `ScriptableObjects/UI/Cards/Card_*`의 Animal 칸만 다시 넣으면 된다.
 
 ## 3. 시스템 담당
 - **정식 1스테이지 시작 방:** 씬이 생기면 `ScriptableObjects/UI/MenuData`의 **First Scene**에 씬 이름을 넣고, Build Settings에 넣는다.
-- **일시정지:** 설정 창은 프리팹 `Prefabs/UI/SettingsWindow`를 그대로 띄우고 `Open()`을 부르면 된다.
-  - 일시정지 창도 버튼 프리팹 `Prefabs/UI/MenuButton`을 쓰면 테두리·클릭 소리가 같아진다.
-  - 플레이어 입력을 막는 함수는 `PlayerInputReader.SetGameplayBlocked`다.
+- **ESC 일시정지(11/8 만듦):** `PlayerBase` 프리팹의 `PauseMenuHost`가 씬이 시작될 때 `Prefabs/UI/PauseMenu`를 만든다 → 씬에 놓을 것은 없다.
+  - 플레이어 담당 파일은 고치지 않았다. 읽기만 하는 값: `PlayerPartyController.IsGameOver`, `PlayerFarewellController.IsSelecting`, `PlayerBuffs.IsChoosing`. 입력 잠금은 `PlayerInputReader.SetGameplayBlocked`.
+  - 시간을 멈추는(`Time.timeScale = 0`) 새 창을 만들면, `DebugGui`로 그리는 머리 위 막대·피해 숫자·안내 글자가 저절로 숨는다. `GUI.Label` 등을 직접 쓰는 표시는 맨 앞에 `if (DebugGui.Hidden) return;`을 넣는다.
+  - 씬을 넘길 때는 `SceneFader`가 시간을 1로 되돌린다(멈춘 채로 다음 씬이 시작되지 않게).
+- **게임 오버 창(11/8 만듦):** `PlayerPartyController.GameOver` 알림을 듣고 1초 뒤 '게임 오버' 창(다시하기·타이틀로)을 띄운다. 플레이어 담당 파일은 고치지 않았다.
+  - 부탁: `PlayerPartyDisplay`의 '전원 전투 불능 - Play를 다시 시작' 문구는 이제 창에 다시하기가 있으니 '전원 전투 불능'처럼 바꿔 주면 좋겠다(창이 뜨면 숨기는 하지만, 뜨기 전 1초 동안 보인다).
 - **타이틀로 / 다시 시작하기:**
   - 타이틀로: `SceneFader.Load("Title")`. 타이틀이 켜지면 선택이 지워진다.
-  - 다시 시작하기: `RunSetup`을 지우지 말고 `SceneFader.Load(첫 씬)`. 같은 파티·같은 적으로 다시 시작한다.
+  - 다시 시작하기: `RunSetup`을 지우지 말고 `SceneFader.Load(첫 씬)`. 같은 파티·같은 적으로 다시 시작한다. 일시정지의 '다시하기'가 이렇게 한다(`MenuData`의 First Scene·Title Scene).
 - **화면 전환:** 방·스테이지 전환도 `SceneFader.Load`를 쓰면 같은 어두워짐과 1초 측정(PER-004)이 붙는다.
 - **보스전 뒤 음식을 주울 시간**은 적 쪽 `docs/enemy/CONNECT.md` 8장과 같이 정한다.
 

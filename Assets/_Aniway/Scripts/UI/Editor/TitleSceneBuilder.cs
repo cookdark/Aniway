@@ -45,10 +45,10 @@ namespace AniWay
                 UiAssetBuilder.LoadOrCreatePalette();
                 UiAssetBuilder.LoadOrCreateCards();
                 UiAssetBuilder.LoadOrCreateRoster();
-                GameObject button = UiPrefabBuilder.LoadOrCreateButton(font, frame);
+                UiPrefabBuilder.LoadOrCreateButton(font, frame);
                 UiPrefabBuilder.LoadOrCreateCard(font, frame);
                 UiPrefabBuilder.LoadOrCreateServices(data, sfx);
-                UiPrefabBuilder.LoadOrCreateSettings(data, font, button);
+                UiPrefabBuilder.LoadOrCreateSettings(data, font);
                 AssetDatabase.SaveAssets();
 
                 var made = new List<string>();
@@ -81,11 +81,12 @@ namespace AniWay
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();   // 마우스 클릭·위치를 Input System으로 받는다
             PrefabUtility.InstantiatePrefab(UiPrefabBuilder.LoadOrCreateServices(data, null));
             Transform canvas = BuildCanvas();
-            UiFactory.Stretch(canvas, "Background").gameObject.AddComponent<Image>().color = new Color(0.07f, 0.08f, 0.11f);
-            var settingsObject = (GameObject)PrefabUtility.InstantiatePrefab(UiPrefabBuilder.LoadOrCreateSettings(data, font, button), canvas);
+            MenuSkin skin = MenuSkinLoader.LoadOrCreate();
+            StartScreenSkinner.ApplyBackground(UiFactory.Stretch(canvas, "Background").gameObject.AddComponent<Image>(), skin);
+            var settingsObject = (GameObject)PrefabUtility.InstantiatePrefab(UiPrefabBuilder.LoadOrCreateSettings(data, font), canvas);
             var settings = settingsObject.GetComponent<SettingsWindow>();
             TitleScreenLayout.Build(canvas, font, button, card, settings, data, UiAssetBuilder.LoadOrCreatePalette(),
-                UiAssetBuilder.LoadOrCreateCards(), FindAction("Confirm"), FindAction("Back"));
+                UiAssetBuilder.LoadOrCreateCards(), FindAction("Confirm"), FindAction("Back"), skin);
             settingsObject.transform.SetAsLastSibling();     // 창이 두 화면 위에 그려지게
             settingsObject.SetActive(false);
 
@@ -118,7 +119,8 @@ namespace AniWay
             return go.transform;
         }
 
-        static InputActionReference FindAction(string actionName)
+        /// <summary>메뉴 입력(MenuControls)에서 이름으로 행동 연결을 찾는다(Confirm·Back).</summary>
+        public static InputActionReference FindAction(string actionName)
         {
             foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(MenuControlsPath))
                 if (asset is InputActionReference reference && reference.action != null && reference.action.name == actionName) return reference;

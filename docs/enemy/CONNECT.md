@@ -154,3 +154,10 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 - **대시·도약 통과(SFR-049):** 보스와 드론의 몸은 Enemy 층이라 `PlayerMovement`의 통과 처리에 그대로 걸린다.
 - **제안:** 나중에 정화 대상 약속 하나로 합치자. 기둥·보스·잡몹이 같은 약속(시간·진행도·끊기면 줄어드는지)을 지키면 `PlayerPurification` 하나로 처리되고 겹치는 조건이 없어진다. 지금은 시연 일정 때문에 나눠 두었다.
 
+## 11. 보스 연출 (11/7, `feature/boss-fx`)
+- **씬은 고치지 않았다.** 보스 프리팹(`Prefabs/Enemies/Enemy_Researcher.prefab`)에 연출 부품이 붙고, 흔들림은 실행 중에 카메라에 저절로 붙는다. `Stage01_Lab`의 `BossRoom` 연결은 그대로다.
+- **새 알림:** `BossBrain.WeakenStarted` — 35% 아래로 내려간 바로 그 순간(1초 무적 전환 시작). 기존 `Weakened`(`BossRoom.OnBossWeakened`)는 전환이 끝나고 기둥이 생길 때다. HUD 알림 띠에 '약해짐'을 넣고 싶으면 이 알림을 들으면 된다.
+- **카메라 담당:** 카메라를 옮기는 코드는 지금처럼 `LateUpdate`에서 자리를 통째로 정하면 된다. `ScreenShake`(실행 순서 1000)가 그 뒤에 흔들림만 더하고, 다음 프레임 `Update`에서 되돌린다. 카메라 자리를 '지금 자리 + 이동량'처럼 누적해서 옮기는 코드로 바꾸면 알려 주세요.
+- **보스 몸 색:** 흰색 → 탁한 초록회색(SFR-040 오염 색). 값은 `BossFx_Researcher.asset`의 Body Color.
+- **정화 키 글자:** 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로에서 읽는다(입력기가 한글이어도 'R'). 키 이름을 화면에 보일 때는 `GetBindingDisplayString()` 대신 이 방식을 쓰자(`docs/ui/CONNECT.md`). 키 바꾸기 기능이 생기면 `PlayerInputReader`에 '지금 키 이름'을 돌려주는 함수를 부탁할 예정이다.
+

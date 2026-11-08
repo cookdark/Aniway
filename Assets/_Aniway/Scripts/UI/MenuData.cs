@@ -12,6 +12,10 @@ namespace AniWay
         [Min(0.01f)] public float FadeSeconds = 0.25f;
         [Tooltip("동물 선택에서 출발하면 넘어갈 씬 이름. Build Settings에 들어 있어야 한다")]
         public string FirstScene = "Test_RunStart";
+        [Tooltip("타이틀 씬 이름(일시정지의 '타이틀로'). Build Settings에 들어 있어야 한다")]
+        public string TitleScene = "Title";
+        [Tooltip("파티가 모두 쓰러진 뒤 게임 오버 창이 뜰 때까지(초, 게임 시간). 시험값")]
+        [Min(0f)] public float GameOverDelay = 1f;
 
         [Header("화면 설정 (INR-002)")]
         [Tooltip("고를 수 있는 해상도. 모두 16:9")]
@@ -31,6 +35,8 @@ namespace AniWay
         [Range(0f, 1f)] public float DefaultMaster = 0.8f;
         [Range(0f, 1f)] public float DefaultSfx = 0.8f;
         [Range(0f, 1f)] public float DefaultBgm = 0.8f;
+        [Tooltip("설정 창 −/+ 한 번에 바뀌는 음량(0.1 = 10%, 시험값)")]
+        [Range(0.01f, 0.5f)] public float VolumeStep = 0.1f;
         [Tooltip("버튼을 누를 때 나는 소리(SFR-039). 지금은 임시 클릭음")]
         public AudioClip ClickSound;
     }

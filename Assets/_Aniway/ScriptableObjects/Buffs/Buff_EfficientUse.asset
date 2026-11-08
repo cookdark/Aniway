@@ -15,6 +15,10 @@ MonoBehaviour:
   DisplayName: "\uD6A8\uC728\uC801\uC778 \uC18C\uBAA8"
   Effect: "\uC2A4\uD0AC \uD3EC\uB9CC\uAC10 \uBE44\uC6A9 \uAC10\uC18C"
   Target: "\uD30C\uD2F0 \uC804\uCCB4"
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 0f79de028cd2a40d9adc80918c341a5e, type: 3}
+  Category: 2
+  Recommended:
+  - {fileID: 11400000, guid: 543999c99798b19438dc38bca54cff8b, type: 2}
+  - {fileID: 11400000, guid: 3ebb557bc6bd83549909e4940d9fdf4b, type: 2}
   Stat: 5
   Amount: 0.2

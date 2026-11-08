@@ -23,6 +23,7 @@ namespace AniWay
             _settings = settings;
             transform.localScale = Vector3.one * (settings.PillarRadius * 2f);   // 그림은 지름 1m 기준
             Paint();
+            Burst(settings.Fx != null ? settings.Fx.PillarAppearColor : Color.clear);   // 어디에 생겼는지 보이게
         }
 
         /// <summary>발밑에서 기둥 가장자리까지의 거리.</summary>
@@ -45,6 +46,7 @@ namespace AniWay
             IsDone = true;
             Progress = 1f;
             Paint();
+            if (_settings != null) Burst(_settings.Fx != null ? _settings.Fx.PillarDoneColor : Color.clear);
             Completed?.Invoke();
         }
 
@@ -54,6 +56,13 @@ namespace AniWay
             if (IsDone || _settings == null || Progress <= 0f || _lastAdvanceFrame >= Time.frameCount - 1) return;
             Progress = Mathf.Max(0f, Progress - _settings.PillarDecayPerSecond * Time.deltaTime);
             Paint();
+        }
+
+        // 연출 데이터가 있으면 기둥 자리에서 고리가 퍼진다
+        void Burst(Color color)
+        {
+            BossFxData fx = _settings != null ? _settings.Fx : null;
+            if (fx != null) FxBurst.Spawn(fx.RingSprite, transform.position, color, fx.PillarRingRadius, fx.RingSeconds);
         }
 
         void Paint()

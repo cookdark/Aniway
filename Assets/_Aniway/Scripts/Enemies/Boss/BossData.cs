@@ -62,5 +62,7 @@ namespace AniWay
         public PlayerPurificationData Purification;
         [Tooltip("드론 나올 자리를 고를 때의 거리 규칙. 웨이브와 같은 에셋")]
         public WaveRules SpotRules;
+        [Tooltip("보스 연출(몸 색·번쩍임·흔들림·기절 표시·안내 글자)의 값")]
+        public BossFxData Fx;
     }
 }
