@@ -31,6 +31,8 @@ namespace AniWay
         [Range(0f, 1f)] public float DefaultMaster = 0.8f;
         [Range(0f, 1f)] public float DefaultSfx = 0.8f;
         [Range(0f, 1f)] public float DefaultBgm = 0.8f;
+        [Tooltip("설정 창 −/+ 한 번에 바뀌는 음량(0.1 = 10%, 시험값)")]
+        [Range(0.01f, 0.5f)] public float VolumeStep = 0.1f;
         [Tooltip("버튼을 누를 때 나는 소리(SFR-039). 지금은 임시 클릭음")]
         public AudioClip ClickSound;
     }

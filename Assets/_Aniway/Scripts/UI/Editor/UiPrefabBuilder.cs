@@ -50,7 +50,7 @@ namespace AniWay
         public static GameObject LoadOrCreateCard(TMP_FontAsset font, Sprite frame)
         {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(CardPath);
-            return existing != null ? existing : Save(BuildCard(font, frame, StartScreenSkinner.LoadOrCreateSkin()), CardPath);
+            return existing != null ? existing : Save(BuildCard(font, frame, MenuSkinLoader.LoadOrCreate()), CardPath);
         }
 
         /// <summary>카드 프리팹을 지금 배치로 다시 만들어 같은 경로에 덮어쓴다(메뉴 '시작 화면 디자인 입히기'). 씬의 카드 연결은 그대로다.</summary>
@@ -201,11 +201,14 @@ namespace AniWay
             return Save(root, ServicesPath);
         }
 
-        public static GameObject LoadOrCreateSettings(MenuData data, TMP_FontAsset font, GameObject button)
+        public static GameObject LoadOrCreateSettings(MenuData data, TMP_FontAsset font)
         {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPath);
-            return existing != null ? existing : Save(SettingsWindowLayout.Build(data, font, button), SettingsPath);
+            return existing != null ? existing : Save(SettingsWindowLayout.Build(data, font, MenuSkinLoader.LoadOrCreate()), SettingsPath);
         }
+
+        /// <summary>설정 창 프리팹을 지금 배치·그림으로 다시 만들어 같은 경로에 덮어쓴다(메뉴 '시작 화면 디자인 입히기'). 씬의 설정 창 연결은 그대로다.</summary>
+        public static GameObject RebuildSettings(MenuData data, TMP_FontAsset font, MenuSkin skin) => Save(SettingsWindowLayout.Build(data, font, skin), SettingsPath);
 
         /// <summary>1920×1080 기준. 세 해상도가 모두 16:9라 같은 배치가 그대로 줄어든다.</summary>
         public static void Scaler(CanvasScaler scaler)

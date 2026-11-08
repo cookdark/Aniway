@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>에디터 메뉴가 임시 화면을 만들 때 쓰는 도구: 상자·글자·테두리·막대. 자리는 1920×1080 기준(가운데가 0, 0)이다.
+    /// <summary>에디터 메뉴가 임시 화면을 만들 때 쓰는 도구: 상자·글자·테두리. 자리는 1920×1080 기준(가운데가 0, 0)이다.
     /// 여기서 만든 값은 처음 한 번 넣는 값이다. 그 뒤로는 씬·프리팹에서 바꾼다.</summary>
     static class UiFactory
     {
@@ -64,27 +64,6 @@ namespace AniWay
             image.color = color;
             image.raycastTarget = false;
             return image.gameObject;
-        }
-
-        /// <summary>음량 막대. Unity 기본 막대를 만들어 크기·색만 바꾼다.</summary>
-        public static Slider Slider(Transform parent, string name, Vector2 position, Vector2 size)
-        {
-            GameObject go = DefaultControls.CreateSlider(new DefaultControls.Resources());
-            go.name = name;
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            var slider = go.GetComponent<Slider>();
-            slider.minValue = 0f;
-            slider.maxValue = 1f;
-            slider.navigation = new Navigation { mode = Navigation.Mode.None };
-            go.transform.Find("Background").GetComponent<Image>().color = ButtonFace;
-            go.transform.Find("Fill Area/Fill").GetComponent<Image>().color = Highlight;
-            var handle = (RectTransform)go.transform.Find("Handle Slide Area/Handle");
-            handle.sizeDelta = new Vector2(size.y, 0f);
-            handle.GetComponent<Image>().color = Text;
-            return slider;
         }
     }
 }

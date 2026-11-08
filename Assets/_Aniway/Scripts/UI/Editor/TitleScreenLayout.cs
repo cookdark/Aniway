@@ -15,6 +15,9 @@ namespace AniWay
         // 시안(화면_타이틀)에서 잰 자리. 받은 판·버튼 그림을 시안 위에서 맞춰 본 값이라, 1080p에서 그림의 왼쪽 위가 정수 픽셀에 온다
         static readonly Vector2 PanelCenter = new Vector2(-483.5f, 11.5f);
         static readonly Vector2 PanelBoxSize = new Vector2(567f, 865f);      // 판 그림이 없을 때 상자 크기
+        public static readonly Color EnemyAreaColor = new Color(0.11f, 0.12f, 0.15f);   // '이번 판의 적' 판(카드 틀 그림이 없을 때)
+        // 적 카드 크기(고를 카드의 몇 배). 두 장 너비 (440×2 + 20) × 0.45 = 405가 판(460)의 금테 안쪽(약 440)에 여백을 두고 들어가게(시험값)
+        const float EnemyCardScale = 0.45f;
         static readonly Vector2 LogoCenter = new Vector2(-494f, 225f);       // 판 그림이 없을 때 제목 글자 자리
         const float ButtonX = -484.5f;
         const float ButtonGroupY = -140f;     // 시안 버튼 4개 묶음의 가운데(−15.5 ~ −264.5)
@@ -91,10 +94,10 @@ namespace AniWay
             UiFactory.Label(panel, "SubHeading", "고른 순서가 번호키 1·2·3이 됩니다", font, 26f, new Vector2(0f, 448f), new Vector2(1800f, 34f), TextAlignmentOptions.Center, UiFactory.SubText);
 
             Transform cardGrid = Grid(panel, "Cards", new Vector2(-240f, -5f), new Vector2(1360f, 860f), 3, 1f, TextAnchor.MiddleCenter);
-            Transform enemyArea = UiFactory.Box(panel, "EnemyArea", new Vector2(700f, -5f), new Vector2(460f, 860f), new Color(0.11f, 0.12f, 0.15f)).transform;
+            Transform enemyArea = UiFactory.Box(panel, "EnemyArea", new Vector2(700f, -5f), new Vector2(460f, 860f), EnemyAreaColor).transform;
             UiFactory.Label(enemyArea, "EnemyHeading", "이번 판의 적", font, 34f, new Vector2(0f, 395f), new Vector2(440f, 46f), TextAlignmentOptions.Center, UiFactory.Text, true);
             var hint = UiFactory.Label(enemyArea, "EnemyHint", "3마리를 다 고르면 정해진다", font, 22f, new Vector2(0f, 352f), new Vector2(440f, 30f), TextAlignmentOptions.Center, UiFactory.SubText);
-            Transform enemyGrid = Grid(enemyArea, "EnemyCards", Vector2.zero, Vector2.zero, 2, 0.5f, TextAnchor.MiddleCenter);
+            Transform enemyGrid = Grid(enemyArea, "EnemyCards", Vector2.zero, Vector2.zero, 2, EnemyCardScale, TextAnchor.MiddleCenter);
             ArrangeEnemyGrid((RectTransform)enemyGrid);
 
             var cards = new AnimalCard[animals.Length];
@@ -127,11 +130,13 @@ namespace AniWay
         }
 
         /// <summary>'이번 판의 적' 카드 묶음을 판(EnemyArea, 460×860)의 제목·안내 아래 남은 공간의 세로 가운데에 둔다.
-        /// 남은 공간: 안내 글자 아래(y 327) ~ 판 아래 여백(y −420) → 가운데 y −46.5, 높이 747(격자는 절반 크기라 1494).</summary>
+        /// 남은 공간: 안내 글자 아래(y 327) ~ 판 아래 여백(y −420) → 가운데 y −46.5, 높이 747. 격자는 EnemyCardScale배로 작게 보이므로 크기는 그만큼 나눠 준다.
+        /// 다시 입힐 때(메뉴)도 이 함수가 배율을 맞춘다.</summary>
         public static void ArrangeEnemyGrid(RectTransform grid)
         {
+            grid.localScale = Vector3.one * EnemyCardScale;
             grid.anchoredPosition = new Vector2(0f, -46.5f);
-            grid.sizeDelta = new Vector2(900f, 1494f);
+            grid.sizeDelta = new Vector2(900f, 747f / EnemyCardScale);
             grid.GetComponent<GridLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
         }
 

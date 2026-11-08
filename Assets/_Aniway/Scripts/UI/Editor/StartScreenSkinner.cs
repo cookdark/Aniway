@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,14 +11,15 @@ namespace AniWay
 {
     /// <summary>메뉴 'AniWay → 시작 화면 디자인 입히기'(에디터 전용). 그림이 온 만큼 입히고, 없는 것은 임시 상자로 둔다. 다시 눌러도 같은 결과다.
     /// ① 버튼 세 모양(button_normal·hover·pressed)의 크기가 다르면 가장 큰 크기로 가운데 맞춰 투명 여백을 붙인다
-    /// → ② MenuSkin의 빈 칸을 UI/Sprites/Start 폴더의 같은 이름 그림으로 채운다(Inspector에서 넣은 그림은 그대로)
-    /// → ③ 버튼 프리팹(MenuButton — 타이틀·설정 창·버프 창이 같이 쓴다)을 그림 바꾸기 방식으로
+    /// → ② MenuSkin의 빈 칸을 UI/Sprites/Start 폴더의 같은 이름 그림으로 채운다(MenuSkinLoader, Inspector에서 넣은 그림은 그대로)
+    /// → ③ 버튼 프리팹(MenuButton — 타이틀·버프 창이 같이 쓴다)을 그림 바꾸기 방식으로
     /// → ④ 카드 데이터의 빈 칸(카드용 동물 그림·기본공격 줄)을 채우고 카드 프리팹을 지금 배치로 다시 만든다
-    /// → ⑤ Title 씬의 배경·타이틀 화면을 다시 입히고, 동물 선택 화면은 어둡게 덮는 판과 격자 칸 크기를 맞춘다.</summary>
+    /// → ⑤ 설정 창 프리팹을 지금 배치·그림으로 다시 만든다
+    /// → ⑥ Title 씬의 배경·타이틀 화면을 다시 입히고, 동물 선택 화면은 어둡게 덮는 판·격자 칸 크기·'이번 판의 적' 판(카드 틀 늘리기)을 맞춘다.
+    /// 처음에 TMP 공용 설정의 한국어 줄바꿈을 띄어쓰기 단위로 켠다(꺼져 있을 때만).</summary>
     static class StartScreenSkinner
     {
         const string Title = "시작 화면 디자인 입히기";
-        const string SkinPath = "Assets/_Aniway/ScriptableObjects/UI/MenuSkin.asset";
         static readonly string[] ButtonFiles = { "button_normal", "button_hover", "button_pressed" };
         static readonly Color EmptyBackground = new Color(0.07f, 0.08f, 0.11f);
         static readonly Color SelectDim = new Color(0f, 0f, 0f, 0.55f);   // 동물 선택 화면: 배경 위 글자가 읽히게(시험값)
@@ -34,11 +36,14 @@ namespace AniWay
             try
             {
                 if (!File.Exists(TitleSceneBuilder.ScenePath)) throw new System.InvalidOperationException("타이틀 씬이 없다. AniWay → 타이틀 화면 만들기를 먼저 누른다");
+                UseKoreanWordWrap();
                 EqualizeButtons();
                 MakeCardHover();
-                MenuSkin skin = LoadOrCreateSkin();
+                MenuSkin skin = MenuSkinLoader.LoadOrCreate();
                 ApplyButtonPrefab(skin);
                 ApplyCards(skin);
+                UiPrefabBuilder.RebuildSettings(UiAssetBuilder.LoadOrCreateMenuData(), UiAssetBuilder.LoadOrCreateFont(), skin);
+                Debug.Log($"[{Title}] 설정 창 프리팹을 다시 만듦(창 {Has(skin.SettingsWindow)}, 내용 {Has(skin.ContentSound)}/{Has(skin.ContentScreen)}/{Has(skin.ContentKeys)})");
                 ApplyTitleScene(skin);
                 Debug.Log($"[{Title}] 완료 — 배경 {Has(skin.TitleBackground)} · 판 {Has(skin.TitlePanel)} · 버튼 {Has(skin.ButtonNormal)}/{Has(skin.ButtonHover)}/{Has(skin.ButtonPressed)}", skin);
             }
@@ -51,40 +56,15 @@ namespace AniWay
 
         static string Has(Sprite sprite) => sprite != null ? sprite.name : "없음(상자)";
 
-        /// <summary>그림 목록 에셋. 빈 칸은 폴더의 같은 이름 그림으로 채운다.</summary>
-        public static MenuSkin LoadOrCreateSkin()
+        // 한국어 줄바꿈을 띄어쓰기 단위로: TMP 공용 설정(Project Settings → TextMesh Pro → Settings)의 'Use Modern Hangul Line Breaking Rules'.
+        // 꺼져 있으면 한글을 글자 사이 아무 데서나 끊는다('작|은'). 프로젝트의 모든 TMP 글자에 적용된다
+        static void UseKoreanWordWrap()
         {
-            var skin = AssetDatabase.LoadAssetAtPath<MenuSkin>(SkinPath);
-            if (skin == null)
-            {
-                EnemyTestPrefabBuilder.EnsureFolder(Path.GetDirectoryName(SkinPath).Replace('\\', '/'));
-                skin = ScriptableObject.CreateInstance<MenuSkin>();
-                AssetDatabase.CreateAsset(skin, SkinPath);
-            }
-            bool changed = Fill(ref skin.TitleBackground, "title_bg");
-            changed |= Fill(ref skin.TitlePanel, "title_panel");
-            changed |= Fill(ref skin.ButtonNormal, ButtonFiles[0]);
-            changed |= Fill(ref skin.ButtonHover, ButtonFiles[1]);
-            changed |= Fill(ref skin.ButtonPressed, ButtonFiles[2]);
-            changed |= Fill(ref skin.CardNormal, "card_normal");
-            changed |= Fill(ref skin.CardSelected, "card_selected");
-            changed |= Fill(ref skin.CardHover, "card_hover");
-            changed |= Fill(ref skin.CardBadge, "badge_round");
-            if (changed)
-            {
-                EditorUtility.SetDirty(skin);
-                AssetDatabase.SaveAssetIfDirty(skin);
-            }
-            return skin;
-        }
-
-        static bool Fill(ref Sprite slot, string file)
-        {
-            if (slot != null) return false;
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{StartArtImporter.Folder}{file}.png");
-            if (sprite == null) return false;
-            slot = sprite;
-            return true;
+            if (TMP_Settings.instance == null || TMP_Settings.useModernHangulLineBreakingRules) return;
+            TMP_Settings.useModernHangulLineBreakingRules = true;
+            EditorUtility.SetDirty(TMP_Settings.instance);
+            AssetDatabase.SaveAssetIfDirty(TMP_Settings.instance);
+            Debug.Log($"[{Title}] TMP Settings: 한국어 줄바꿈을 띄어쓰기 단위로 켬(Use Modern Hangul Line Breaking Rules)");
         }
 
         // 버튼 세 모양의 크기가 다르면 가장 큰 너비·높이로 가운데 맞춰 투명 여백을 붙인다 → 모양이 바뀔 때 버튼이 움직이지 않는다
@@ -186,10 +166,14 @@ namespace AniWay
             if (background == null || title == null || select == null || settings == null)
                 throw new System.InvalidOperationException("Title 씬의 Canvas 아래 Background·TitleScreen·AnimalSelectScreen·SettingsWindow를 찾지 못했다");
 
+            // 설정 창: 프리팹을 다시 만들었으니 예전 칸(막대 등)에 남은 씬 덮어쓰기를 지우고, 꺼진 채로 두 화면 위에 둔다
+            PrefabUtility.RemoveUnusedOverrides(new[] { settings.gameObject }, InteractionMode.AutomatedAction);
+            settings.gameObject.SetActive(false);
+            settings.transform.SetAsLastSibling();
             ApplyBackground(background.GetComponent<Image>(), skin);
             var button = AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabBuilder.ButtonPath);
             TitleScreenLayout.BuildTitle(title, UiAssetBuilder.LoadOrCreateFont(), button, select.gameObject, settings, skin);
-            ApplySelectScreen(select);
+            ApplySelectScreen(select, skin);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new System.InvalidOperationException("Title 씬을 저장하지 못했다");
         }
@@ -235,7 +219,7 @@ namespace AniWay
         }
 
         // 동물 선택 화면: 배경이 비치되 글자가 읽히게 어두운 판을 맨 뒤에 깔고, 격자 칸을 새 카드 크기로
-        static void ApplySelectScreen(Transform select)
+        static void ApplySelectScreen(Transform select, MenuSkin skin)
         {
             Transform dim = select.Find("Dim");
             if (dim == null)
@@ -253,6 +237,19 @@ namespace AniWay
                 if (grid.name == "Cards") grid.childAlignment = TextAnchor.MiddleCenter;   // 낮아진 가로 카드 2줄을 칸 가운데에
                 if (grid.name == "EnemyCards") TitleScreenLayout.ArrangeEnemyGrid((RectTransform)grid.transform);   // 적 카드 묶음을 판 세로 가운데에
             }
+            Transform enemyArea = select.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "EnemyArea");
+            if (enemyArea != null) ApplyEnemyPanel(enemyArea.GetComponent<Image>(), skin.CardNormal);
+        }
+
+        // '이번 판의 적' 판: 카드 틀(card_normal)을 9칸 자르기로 늘려 쓴다 → 네 모서리 장식은 그대로, 변·가운데만 늘어난다.
+        // 모서리는 카드에서 보이는 크기와 같게: 카드는 그림(547)을 440으로 줄여 쓰므로 같은 비율(547/440)로 작게 그린다
+        static void ApplyEnemyPanel(Image image, Sprite frame)
+        {
+            bool sliced = frame != null && frame.border != Vector4.zero;
+            image.sprite = sliced ? frame : null;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = sliced ? Color.white : TitleScreenLayout.EnemyAreaColor;
+            image.pixelsPerUnitMultiplier = sliced ? frame.rect.width / UiPrefabBuilder.CardSize.x : 1f;
         }
 
         /// <summary>배경: 그림이 있으면 화면을 꽉 덮게(비율은 지키고 넘치는 쪽은 잘림), 없으면 어두운 단색.</summary>

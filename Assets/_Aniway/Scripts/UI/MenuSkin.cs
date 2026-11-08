@@ -32,6 +32,30 @@ namespace AniWay
         [Tooltip("badge_round — 고른 번호 배지(숫자는 글자로 위에 올린다)")]
         public Sprite CardBadge;
 
+        [Header("설정 창 — 탭·내용 상자 그림에는 글자·아이콘·줄이 들어 있다. 코드는 그 위에 버튼만 올린다")]
+        [Tooltip("settings_window — 바깥 창(제목 '설정' 포함)")]
+        public Sprite SettingsWindow;
+        public Sprite TabSoundNormal;      // tab_sound_normal — 소리 탭(아이콘·글자 포함)
+        public Sprite TabSoundSelected;    // tab_sound_selected — 고른 모양(금색)
+        public Sprite TabScreenNormal;     // tab_screen_normal
+        public Sprite TabScreenSelected;   // tab_screen_selected
+        public Sprite TabKeysNormal;       // tab_keys_normal
+        public Sprite TabKeysSelected;     // tab_keys_selected
+        [Tooltip("content_sound — 소리 탭 내용(줄 이름·◆·구분선 포함)")]
+        public Sprite ContentSound;
+        [Tooltip("content_screen — 화면 탭 내용(줄 이름·설명 포함)")]
+        public Sprite ContentScreen;
+        [Tooltip("content_keys — 조작키 탭 내용(줄 이름 13줄·ESC 안내 포함)")]
+        public Sprite ContentKeys;
+        public Sprite SmallButton;         // small_button — −/+ (글자는 코드)
+        public Sprite KeyButton;           // key_button — 키 칸·해상도 버튼
+        public Sprite ToggleOn;            // toggle_on — 켜짐(글자 on은 코드)
+        public Sprite ToggleOff;           // toggle_off — 꺼짐
+        public Sprite BottomButton;        // bottom_button — 세팅 초기화·취소
+        public Sprite BottomButtonBig;     // bottom_button_big — 확인(없으면 bottom_button)
+        public Sprite MouseLeft;           // icon_mouse_left — 조작키 목록의 좌클릭
+        public Sprite MouseRight;          // icon_mouse_right — 우클릭
+
         public bool HasButtonArt => ButtonNormal != null;
     }
 }
