@@ -55,15 +55,16 @@ namespace AniWay
             }
         }
 
-        /// <summary>프리팹 3개를 (여우, 큰길달리기새, 코브라) 순서로 만든다. 색은 눈으로 구분하려고 정한 초기값이다.</summary>
+        /// <summary>프리팹 3개를 (여우, 큰길달리기새, 코브라) 순서로 만든다. 색은 눈으로 구분하려고 정한 초기값이다.
+        /// 이미 애니메이션 프리팹이면 다시 만들지 않는다(동물 그림 담당의 애니메이션·몸 상자를 지우지 않게).</summary>
         public static EnemyBrain[] BuildPrefabs(EnemyProjectile pellet, Sprite circle, Sprite square, StatusRules rules)
         {
             var data = BuildData(pellet);
             return new[]
             {
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Fox", data[0], new Color(1f, 0.48f, 0.18f), circle, square, rules),
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Roadrunner", data[1], new Color(0.7f, 0.93f, 1f), circle, square, rules),
-                EnemyTestPrefabBuilder.BuildEnemy("Enemy_Cobra", data[2], new Color(0.65f, 0.3f, 0.85f), circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Fox", data[0], new Color(1f, 0.48f, 0.18f), circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Roadrunner", data[1], new Color(0.7f, 0.93f, 1f), circle, square, rules),
+                EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Cobra", data[2], new Color(0.65f, 0.3f, 0.85f), circle, square, rules),
             };
         }
 

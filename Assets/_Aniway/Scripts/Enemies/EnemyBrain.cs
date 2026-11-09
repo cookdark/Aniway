@@ -39,6 +39,8 @@ namespace AniWay
         EnemyAttackData _currentAttack;   // 지금 하는 공격(돌진·도약 중엔 넉백을 받지 않는다 — D14)
         Collider2D _passingBody;      // 돌진 중 잠깐 통과하는 몸 (끝나면 되돌린다)
         public EnemyData Data => _data;
+        /// <summary>몸 그림(머리 위 표시의 높이를 잴 때 쓴다). 없을 수 있다.</summary>
+        public SpriteRenderer BodySprite => _sprite;
         public State Current { get; private set; }
         public bool IsBoss => _data != null && _data.IsBoss;
         public bool IsTelegraphing => Current == State.Telegraph;

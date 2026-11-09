@@ -51,11 +51,12 @@ namespace AniWay
                 var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle, square);
                 var rules = EnemyTestDataBuilder.BuildStatusRules();
                 var data = EnemyTestDataBuilder.BuildAll(pellet, waterDrop);
+                // 잡몹은 애니메이션 프리팹이면 다시 만들지 않는다(동물 그림 담당의 애니메이션·몸 상자를 지우지 않게)
                 var enemies = new[]
                 {
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), circle, square, rules),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), circle, square, rules),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), circle, square, rules),
                 };
                 // 시험 보스(초기값): 경직 게이지·자기 속성 면역 확인용. 씬에는 놓지 않고 F1 목록 맨 끝에 둔다(시연 녹화 때 방을 깨끗하게)
                 var boss = EnemyTestPrefabBuilder.BuildEnemy("Enemy_TestBoss", data[3], new Color(1f, 0.35f, 0.25f), circle, square, rules);
