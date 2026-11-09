@@ -12,6 +12,7 @@ namespace AniWay
         public const string Settings = "Settings/";
         public const string BuffFolder = StartArtImporter.GameFolder + "Buff/";
         public const string PauseFolder = StartArtImporter.GameFolder + "Pause/";
+        public const string FarewellFolder = StartArtImporter.GameFolder + "Farewell/";
 
         public static MenuSkin LoadOrCreate()
         {
@@ -37,6 +38,7 @@ namespace AniWay
             changed |= FillAt(ref skin.BuffCardSelected, BuffFolder + "buff_card_selected");
             changed |= FillAt(ref skin.RecommendFrame, BuffFolder + "rec_frame");
             changed |= FillAt(ref skin.PausePanel, PauseFolder + "pause_panel");
+            changed |= FillFarewell(skin);
             if (changed)
             {
                 EditorUtility.SetDirty(skin);
@@ -65,6 +67,29 @@ namespace AniWay
             changed |= Fill(ref skin.BottomButtonBig, Settings + "bottom_button_big");
             changed |= Fill(ref skin.MouseLeft, Settings + "icon_mouse_left");
             changed |= Fill(ref skin.MouseRight, Settings + "icon_mouse_right");
+            return changed;
+        }
+
+        static bool FillFarewell(MenuSkin skin)
+        {
+            const string F = FarewellFolder;
+            bool changed = FillAt(ref skin.FarewellFrame, F + "farewell_frame");
+            changed |= FillAt(ref skin.FarewellSlotNormal, F + "farewell_slot_normal");
+            changed |= FillAt(ref skin.FarewellSlotSelected, F + "farewell_slot_selected");
+            changed |= FillAt(ref skin.FarewellBadge, F + "farewell_badge");
+            changed |= FillAt(ref skin.FarewellBarHp, F + "farewell_bar_hp");
+            changed |= FillAt(ref skin.FarewellBarHunger, F + "farewell_bar_hunger");
+            changed |= FillAt(ref skin.FarewellDevourNormal, F + "farewell_devour_normal");
+            changed |= FillAt(ref skin.FarewellDevourSelected, F + "farewell_devour_selected");
+            changed |= FillAt(ref skin.FarewellReturnNormal, F + "farewell_return_normal");
+            changed |= FillAt(ref skin.FarewellReturnSelected, F + "farewell_return_selected");
+            changed |= FillAt(ref skin.FarewellPillDevour, F + "farewell_pill_devour");
+            changed |= FillAt(ref skin.FarewellPillReturn, F + "farewell_pill_return");
+            changed |= FillAt(ref skin.FarewellPlus, F + "farewell_plus");
+            changed |= FillAt(ref skin.FarewellWarning, F + "farewell_warning");
+            changed |= FillAt(ref skin.FarewellConfirm, F + "farewell_confirm_normal");
+            changed |= FillAt(ref skin.FarewellConfirmPressed, F + "farewell_confirm_pressed");
+            changed |= FillAt(ref skin.FarewellBlessing, F + "Icons/icon_blessing");
             return changed;
         }
 

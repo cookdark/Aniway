@@ -15,10 +15,14 @@ namespace AniWay
 
         [Header("고유 스킬 (SFR-006)")]
         public string SkillName;
+        [Tooltip("스킬 아이콘(작별 창 포식 카드). 메뉴가 UI/Sprites/Game/Farewell/Icons/skill_동물.png로 빈 칸을 채운다")]
+        public Sprite SkillIcon;
         [TextArea] public string SkillLine;
 
         [Header("습성 (SFR-007)")]
         public string TraitName;
+        [Tooltip("습성 아이콘(작별 창 귀향 카드). 메뉴가 Icons/habit_동물.png로 빈 칸을 채운다")]
+        public Sprite TraitIcon;
         [TextArea] public string TraitLine;
 
         [Header("적 버전 (SFR-019)")]
