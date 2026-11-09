@@ -109,17 +109,19 @@ namespace AniWay
             ShowSample(wave, boss, fill, pillars, skin);
         }
 
-        // 정화 게이지: 그림이 아직 없어 예전 자리·모양 그대로(판 색만 HUD 갈색으로)
         static (GameObject panel, Image fill) Purify(Transform root, TMP_FontAsset font, Sprite square)
         {
-            Image panel = UiFactory.Box(root, "Purification", PurifyAt, new Vector2(320f, 70f), HudArt.PanelBrown);
+            var panelSprite = AssetDatabase.LoadAssetAtPath<Sprite>(HudSkinLoader.Folder + "hud_purification_panel.png");
+            Image panel = UiFactory.Box(root, "Purification", PurifyAt, new Vector2(256f, 54f), panelSprite != null ? Color.white : HudArt.PanelBrown);
+            panel.sprite = panelSprite;
             panel.raycastTarget = false;
-            HudArt.Text(panel.transform, "Label", "정화 중", font, 22f, new Vector2(0f, 14f), new Vector2(300f, 30f), false);
-            Image back = UiFactory.Box(panel.transform, "Progress", new Vector2(0f, -12f), new Vector2(296f, 22f), new Color(0.07f, 0.05f, 0.04f, 1f));
+            HudArt.Text(panel.transform, "Label", "정화 중", font, 22f, new Vector2(0f, 9f), new Vector2(232f, 28f), false);
+
+            Image back = UiFactory.Box(panel.transform, "Progress", new Vector2(0f, -12f), new Vector2(232f, 10f), new Color(0.07f, 0.05f, 0.04f));
             back.raycastTarget = false;
-            Image fill = UiFactory.Box(back.transform, "Fill", Vector2.zero, back.rectTransform.sizeDelta, Color.white);
+            Image fill = UiFactory.Box(back.transform, "Fill", Vector2.zero, new Vector2(230f, 8f), Color.white);
             fill.raycastTarget = false;
-            HudArt.Filled(fill, square, new Color(0.28f, 0.73f, 0.78f));
+            HudArt.Filled(fill, square, new Color(0.38f, 0.74f, 0.63f));
             return (panel.gameObject, fill);
         }
 

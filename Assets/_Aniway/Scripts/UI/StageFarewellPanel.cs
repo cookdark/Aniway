@@ -17,6 +17,15 @@ namespace AniWay
         [SerializeField] private Button _consume, _homecoming, _confirm;
         [SerializeField] private TMP_Text _skillPreview, _traitPreview, _message;
 
+        [Tooltip("다음 지역 카드 그림 순서: 숲, 늪, 설산, 사막")]
+        [SerializeField] private Sprite[] _nextRegionArt = new Sprite[0];
+        [SerializeField] private Image _nextRegionCard;
+        [SerializeField] private TMP_Text _nextRegionBoss, _nextRegionTerrain;
+
+        private static readonly string[] NextBossNames = { "오염된 불사조", "오염된 악어", "오염된 북극곰", "오염된 전갈" };
+        private static readonly string[] NextTerrainNames = { "숲", "늪", "설산", "사막" };
+        private readonly int[] _nextRegionChoices = { -1, -1 };
+
         private int _slot = -1;
         private PlayerAnimalStatus? _method;
 
@@ -48,7 +57,30 @@ namespace AniWay
             _slot = -1;
             _method = null;
             _panel.SetActive(_farewell.IsSelecting);
-            if (_farewell.IsSelecting) Refresh();
+            if (!_farewell.IsSelecting) return;
+            ShowNextRegion();
+            Refresh();
+        }
+
+        private void ShowNextRegion()
+        {
+            if (_nextRegionCard == null || _nextRegionBoss == null || _nextRegionTerrain == null) return;
+
+            // 완료한 작별 횟수는 현재 스테이지의 0부터 시작하는 순서다.
+            int stageIndex = _farewell.CompletedStage;
+            if (stageIndex < 0 || stageIndex >= _nextRegionChoices.Length || _nextRegionArt.Length != NextBossNames.Length)
+            {
+                _nextRegionCard.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_nextRegionChoices[stageIndex] < 0)
+                _nextRegionChoices[stageIndex] = stageIndex * 2 + Random.Range(0, 2);
+            int choice = _nextRegionChoices[stageIndex];
+            _nextRegionCard.sprite = _nextRegionArt[choice];
+            _nextRegionCard.gameObject.SetActive(_nextRegionCard.sprite != null);
+            _nextRegionBoss.text = NextBossNames[choice];
+            _nextRegionTerrain.text = $"다음 지형 · {NextTerrainNames[choice]}";
         }
 
         private void SelectAnimal(int slot)

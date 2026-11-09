@@ -208,7 +208,7 @@ namespace AniWay
             _skillElement.transform.parent.gameObject.SetActive(icon != null);
         }
 
-        // 귀향한 동물의 습성 아이콘을 귀향한 순서대로. 아직 없으면 빈 칸 그림만
+        // 귀향으로 습성을 얻은 칸만 표시한다.
         private void ShowHabits()
         {
             int shown = 0;
@@ -216,11 +216,13 @@ namespace AniWay
             {
                 if (record.Method != PlayerAnimalStatus.Returned || shown >= _habitIcons.Length) continue;
                 AnimalCardData card = CardById(record.AnimalId);
-                _habitIcons[shown].sprite = card != null ? card.TraitIcon : null;
-                _habitIcons[shown].enabled = _habitIcons[shown].sprite != null;
-                shown++;
+                Image icon = _habitIcons[shown++];
+                icon.sprite = card != null ? card.TraitIcon : null;
+                icon.enabled = icon.sprite != null;
+                icon.transform.parent.gameObject.SetActive(true);
             }
-            for (int i = shown; i < _habitIcons.Length; i++) _habitIcons[i].enabled = false;
+            for (int i = shown; i < _habitIcons.Length; i++)
+                _habitIcons[i].transform.parent.gameObject.SetActive(false);
         }
 
         // 스킬 → 둥근 스킬 그림. 스킬 이름표(SkillId)가 동물 이름표로 시작한다(FoxFireLeap → Fox) → 그 동물의 카드 데이터
