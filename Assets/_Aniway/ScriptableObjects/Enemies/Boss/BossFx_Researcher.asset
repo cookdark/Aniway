@@ -68,6 +68,6 @@ MonoBehaviour:
   TextSize: 4.5
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   TextHeight: 1.1
-  PopupHeight: 0.55
+  PopupHeight: 1.1
   PopupSeconds: 1.5
   PopupRise: 0.6
