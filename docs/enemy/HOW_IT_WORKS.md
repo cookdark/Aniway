@@ -177,7 +177,7 @@ Recover:   Recovery초 기다림
 
 ## 8. 시험 도구 — `Dev/`
 
-- `TestPlayerDummy`: WASD 이동(Input System `Keyboard.current`) · Space 대시(3m를 0.2초에 — 플레이어 담당의 대시 데이터와 같은 값, 재사용 대기 3초는 명세서 SFR-004) · R로 HP 가득. 대시 중에는 무적이라 맞아도 `TakeDamage`가 false를 돌려주고 몸이 하늘색이 된다. 맞으면 Console에 `[피격]`, 무적으로 피하면 `[회피]`. HP 막대와 대시 준비는 화면 왼쪽 위. 플레이어 담당 코드와는 따로다(그 코드를 쓰지 않는다). 적 시험 씬(`Test_EnemyTypes`·`Test_Enemy`)에서 쓰므로 남긴다.
+- `TestPlayerDummy`: WASD 이동(Input System `Keyboard.current`) · 왼쪽 Shift 대시(팀 조작키와 같다. 3m를 0.2초에 — 플레이어 담당의 대시 데이터와 같은 값, 재사용 대기 3초는 명세서 SFR-004) · R로 HP 가득. 대시 중에는 무적이라 맞아도 `TakeDamage`가 false를 돌려주고 몸이 하늘색이 된다. 맞으면 Console에 `[피격]`, 무적으로 피하면 `[회피]`. HP 막대와 대시 준비는 화면 왼쪽 위. 플레이어 담당 코드와는 따로다(그 코드를 쓰지 않는다). 적 시험 씬(`Test_EnemyTypes`·`Test_Enemy`)에서 쓰므로 남긴다.
 - `EnemyTestSpawner`: F1 마우스 자리에 적 생성(목록 `Enemy Prefabs`를 돌아가며 — 거북이 → 코뿔소 → 오리너구리 → 시험 보스, ⇧+F1은 만들지 않고 다음 종류로 넘긴다. 화면 왼쪽 아래에 다음 F1 종류와 F7 효과가 보인다) · F2 모든 적 1초 마비(예고가 끊기는지 확인) · F3 모든 적 삭제 · F4 모든 적에게 피해 10(Console에 실제로 깎인 HP와 껍질·약해짐·쓰러짐을 적는다) · F5 약해진 적 모두 정화(정화 담당이 생기기 전까지 시험용) · F6 걸 상태 효과 고르기(화상 → 젖음 → 속박 → 넉백 → 마비 → 중독, 처음엔 화상) · F7 고른 효과를 모든 적에게(⇧+F7은 약한 효과, 넉백 방향은 플레이어에게서 멀어지는 쪽). Mac은 먼저 Game 창을 클릭하고 fn+F1처럼 fn을 같이 누른다. 목록이 비어 있으면 예전 칸 `Enemy Prefab` 하나를 쓴다(`Test_Enemy` 씬용). 쓰러진 적은 0.3초 흐려진 뒤 스스로 사라진다(D5).
 - **시험 화면 표시(Game 창 — 녹화용, 11/1):** 씬의 `TestDisplay` 오브젝트 하나에 4개를 붙였다. 모두 IMGUI(`OnGUI` 안에서 그때그때 그리는 Unity 기본 방식)로 그린다 — 시험용이라 가장 간단한 방식을 골랐다. 크기는 1080p 기준으로 적고 화면 높이에 맞춰 늘리거나 줄인다(`DebugGui`).
   - `TestSceneCaption`: 오른쪽 위에 늘 '임시 도형 · 시험 씬 · 플레이어 연결 전'(영상을 완성 화면으로 오해하지 않게). 진짜 플레이어를 놓은 연결 씬(`Scenes/Test/Player/Test_EnemyPlayerLink`)에서는 '임시 도형 · 시험 씬'만 띄운다(`Player Linked` 칸). '영어로' 칸을 켜면 시험 화면 글자가 모두 영어가 된다(한글이 깨져 보일 때).
@@ -306,7 +306,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | `Patterns/` | 패턴 4종. 공통 틀 `BossPatternData`를 상속한다(잡몹 공격과 같은 전략 패턴) |
 | `BarrageDevice`·`GasZone`·`BossHazards` | 탄막 장치, 가스 장판, 그리고 보스가 내놓은 것들을 모아 두는 목록 |
 | `BossPillar`·`BossPillarSet` | 오염 기둥 하나와 기둥 묶음 |
-| `BossPurifyChannel` | 보스전의 정화 키(R — 명세서는 E, 팀 결정 대기). 기둥과 기절한 본체를 정화한다 |
+| `BossPurifyChannel` | 보스전의 정화 키(Space — 11/9 팀이 R에서 바꿈, 명세서는 E). 기둥과 기절한 본체를 정화한다 |
 
 **데이터가 흐르는 순서:** 플레이어가 상자에 들어옴 → `BossRoom.StartFight` → 보스 생성 → `BossBrain.IntroRoutine` → `MainLoop` → `BossPatternChooser.Pick` → `PatternRoutine`(`ShowTelegraph` → `Perform` → 회복) → 다시 `MainLoop`.
 
@@ -318,7 +318,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 
 **경직.** 잡몹과 같은 `EnemyStatus`의 게이지를 쓴다. 차면 하던 패턴을 끊지만 돌고 있는 장치와 드론은 그대로다. `BossData`의 칸 두 개로 동작을 바꿀 수 있다. 등장·전환·영구 기절 중에는 게이지를 채우지 않는다.
 
-**기둥과 정화 키(R — 명세서는 E, 팀 결정 대기).** 잡몹 정화(`PlayerPurification`)는 잡몹만 보기 때문에, 적 쪽에 `BossPurifyChannel`을 따로 두었다. 플레이어 코드는 고치지 않고 공개된 값만 읽는다. 조건은 잡몹 정화와 같다: 같은 R 입력, 멈춰 있음, 몸 가장자리에서 2m. 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈이면 취소하고, 취소 뒤에는 손을 뗐다 R을 다시 눌러야 시작한다. 보호막이 피해를 다 막아 HP가 안 줄면 이어진다. 기둥은 5초가 걸리고(초당 20%), 끊기면 초당 10%씩 줄고, 끝낸 기둥은 그대로 남는다. 3개를 끝내면 영구 기절이고, 기절한 본체에 R을 1.2초 누르면 정화 완료다.
+**기둥과 정화 키(Space — 11/9 팀이 R에서 바꿈, 명세서는 E).** 잡몹 정화(`PlayerPurification`)는 잡몹만 보기 때문에, 적 쪽에 `BossPurifyChannel`을 따로 두었다. 플레이어 코드는 고치지 않고 공개된 값만 읽는다. 조건은 잡몹 정화와 같다: 같은 정화 키 입력, 멈춰 있음, 몸 가장자리에서 2m. 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈이면 취소하고, 취소 뒤에는 손을 뗐다 정화 키를 다시 눌러야 시작한다. 보호막이 피해를 다 막아 HP가 안 줄면 이어진다. 기둥은 5초가 걸리고(초당 20%), 끊기면 초당 10%씩 줄고, 끝낸 기둥은 그대로 남는다. 3개를 끝내면 영구 기절이고, 기절한 본체에 정화 키를 1.2초 누르면 정화 완료다.
 
 **흰 연결선.** 팀원이 만든 정화 선을 같이 쓴다. `PlayerBase` 몸에 붙은 `LineRenderer` 하나다. 팀원의 표시 코드(실행 순서 130)가 매 프레임 선을 끈 뒤에 `BossPurifyChannel`(200)이 켜고 플레이어와 대상을 잇는다. 그림은 모든 `LateUpdate` 뒤에 그려지므로 마지막에 쓴 값이 보인다. 그래서 정화가 끝나면 따로 끄지 않아도 사라진다.
 
@@ -358,8 +358,8 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | 35% 아래로 내려간 순간(1초 무적) | 흰 덮개가 무적 동안 깜빡임 · 화면 흔들림 · 보라 고리 · 머리 위 '약해짐!' |
 | 기둥이 생길 때 / 기둥 하나 완료 | 그 자리에서 보라 고리 / 하늘색 고리 |
 | 격앙(기절 전) | 몸 뒤 붉은 주황 오라가 1초에 한 번 맥박 |
-| 기둥 정화 거리 안 | 그 기둥 위 '[R] 정화', 정화 중이면 '정화 중 nn%' |
-| 영구 기절 | 회색 덮개 · 머리 위 노란 별 3개가 돎 · '기절 / [R] 길게 눌러 정화' · 작은 흔들림·노란 고리 |
+| 기둥 정화 거리 안 | 그 기둥 위 '[Space] 정화'(정화 키 이름), 정화 중이면 '정화 중 nn%' |
+| 영구 기절 | 회색 덮개 · 머리 위 노란 별 3개가 돎 · '기절 / [Space] 길게 눌러 정화' · 작은 흔들림·노란 고리 |
 | 본체 정화 중 | 안내가 '정화 중 nn%', 덮개가 회색 → 하늘색 |
 | 정화 완료 / 처치 | 하늘색 / 보라 고리 2개 · 흔들림 · '정화 완료' / '처치'(처치는 흰 번쩍임과 큰 흔들림) |
 
@@ -376,7 +376,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 
 **고리와 글자 — `Fx/FxBurst.cs`·`Fx/FxText.cs`.** 보스와 따로 떨어진 오브젝트라, 보스가 0.3초 뒤 지워져도 끝까지 보이고 스스로 지워진다. 고리는 처음에 빠르고 끝에서 느리게 퍼진다(1 − (1 − t)²).
 
-**정화 키 글자.** `BossFxData.PurifyKeyName()`이 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로(`<Keyboard>/r`)를 장치 없이 사람이 읽는 글자로 바꾼다(`InputControlPath.ToHumanReadableString`, `OmitDevice`) → 'R'. 기둥 안내와 기절 안내가 같은 함수를 쓴다. `GetBindingDisplayString()`은 지금 키보드 배열의 글자라 맥 입력기가 한글이면 'ㄱ'이 나와서 쓰지 않는다.
+**정화 키 글자.** `BossFxData.PurifyKeyName()`이 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로(`<Keyboard>/space`)를 장치 없이 사람이 읽는 글자로 바꾼다(`InputControlPath.ToHumanReadableString`, `OmitDevice`) → 'Space'. 키를 바꾸면 안내도 저절로 바뀐다(11/9 R → Space). 기둥 안내와 기절 안내가 같은 함수를 쓴다. `GetBindingDisplayString()`은 지금 키보드 배열의 글자라 맥 입력기가 한글이면 'ㄱ'이 나와서 쓰지 않는다.
 
 **수치가 있는 곳.** `ScriptableObjects/Enemies/Boss/BossFx_Researcher.asset`(모두 시험값). `Boss_Researcher.asset`의 **Fx** 칸이 이 에셋을 가리킨다. 고리 그림은 `Art/Enemies/Ring.png`(메뉴가 만듦).
 

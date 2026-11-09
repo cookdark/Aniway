@@ -77,7 +77,7 @@
   - `PlayerDash.CooldownRemaining`, `PlayerSatiety.CanSpend`, `PlayerStatCalculator.CalculateSkillSatietyCost`, `PlayerFoodPouch`, `PlayerBlessings`, `PlayerBuffs.Owned`(버프 아이콘), `PlayerFarewellController.History`(귀향 습성 칸), 습성 부품들(여우불·움츠리기·탄력 공격·강화타)
   - 재사용 대기 원은 전체 대기 시간을 따로 읽지 않는다(남은 시간이 늘어난 순간을 시작으로 본다) → 플레이어 코드에 값을 더할 필요 없다.
 - **스킬 그림:** 스킬 → 동물은 `SkillId`가 동물의 `AnimalId`로 시작하는 것으로 찾는다(`FoxFireLeap` → `Fox`). 새 스킬을 만들면 이 규칙을 지켜 주세요.
-- **키 배지(SPACE·F·Q·마우스):** 입력 설정 에셋 `PlayerControls`의 바인딩 경로(`effectivePath`)를 읽는다. 다음 주 조작키 변경 때 바꾼 키를 `PlayerInputReader`의 실행 중 복사본뿐 아니라 이 에셋의 바인딩 덮어쓰기(override)로도 넣어야 배지가 바뀐다(보스 '[R] 정화' 안내도 같은 에셋을 읽는다).
+- **키 배지(SHIFT·F·Q·마우스):** 입력 설정 에셋 `PlayerControls`의 바인딩 경로(`effectivePath`)를 읽는다. 다음 주 조작키 변경 때 바꾼 키를 `PlayerInputReader`의 실행 중 복사본뿐 아니라 이 에셋의 바인딩 덮어쓰기(override)로도 넣어야 배지가 바뀐다(보스 '[정화 키] 정화' 안내도 같은 에셋을 읽는다).
 - **`DebugGui.Covered`(공용):** 시간은 흐르는데 화면을 덮는 판을 만들면 이 값을 켜 두는 동안 머리 위 막대·피해 숫자·안내 글자(IMGUI)가 숨는다. 지금은 Tab 요약이 쓴다. 시간을 멈추는 창은 지금처럼 저절로 숨는다.
 - **`StageHudPartySlot`:** 새 HUD는 쓰지 않지만 작별 창의 예전 방식 코드(`StageFarewellPanel`의 `_cards`)가 쓰므로 남겨 두었다. `StageHudParty.SkillName`·`ElementName`도 그대로다.
 - **개발자 모드(`StageDeveloperPanel`):** `StageHudParty`를 찾아 글꼴만 가져오므로 그대로 돈다.

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace AniWay
 {
     /// <summary>시험용 플레이어 대역. 진짜 플레이어(팀원 담당)와는 따로이고, 그 코드를 쓰지 않는다. 적 시험 씬(Test_EnemyTypes·Test_Enemy)에서 쓰므로 남긴다.
-    /// WASD 이동 · Space 대시(대시 중 무적 — 맞아도 TakeDamage가 false를 돌려준다) · R 되살리기(HP 가득).
+    /// WASD 이동 · 왼쪽 Shift 대시(팀 조작키와 같게. 대시 중 무적 — 맞아도 TakeDamage가 false를 돌려준다) · R 되살리기(HP 가득).
     /// 맞으면 Console에 적고, HP와 대시 준비는 화면 왼쪽 위에 보인다. 오브젝트에 "Player" 태그와 플레이어 층을 줘야 적이 알아본다.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class TestPlayerDummy : MonoBehaviour, IDamageable
@@ -51,7 +51,7 @@ namespace AniWay
             if (kb.dKey.isPressed) _move.x += 1f;
             _move = _move.normalized;
             if (_move != Vector2.zero) _facing = _move;
-            if (kb.spaceKey.wasPressedThisFrame) TryDash();
+            if (kb.leftShiftKey.wasPressedThisFrame) TryDash();
             if (kb.rKey.wasPressedThisFrame) Hp = _maxHp;
             if (_sprite != null) _sprite.color = IsDashing ? _dashColor : _baseColor;
         }
@@ -111,7 +111,7 @@ namespace AniWay
             if (IsDashing) return en ? "Dashing (invulnerable)" : "대시 중(무적)";
             float wait = _nextDashAt - Time.time;
             if (wait > 0f) return en ? $"Dash in {wait:0.0}s" : $"대시 {wait:0.0}초 뒤";
-            return en ? "Dash ready (Space)" : "대시 준비(Space)";
+            return en ? "Dash ready (Shift)" : "대시 준비(Shift)";
         }
     }
 }

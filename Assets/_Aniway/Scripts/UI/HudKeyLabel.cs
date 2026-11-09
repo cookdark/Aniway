@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace AniWay
 {
-    /// <summary>HUD 키 배지의 글자: 입력 설정(PlayerControls)에서 그 행동에 묶인 키를 읽어 보인다(F · SPACE · Q).
+    /// <summary>HUD 키 배지의 글자: 입력 설정(PlayerControls)에서 그 행동에 묶인 키를 읽어 보인다(F · SHIFT · Q).
     /// 키 이름을 글자로 박아 두지 않아서, 조작키를 바꾸면 배지도 저절로 바뀐다. 마우스 버튼이면 글자 대신 마우스 그림을 켠다.
     /// 키 이름은 바인딩 경로를 사람이 읽는 글자로 바꾼다(키보드 배열과 상관없어서 맥 한글 입력기에서도 'ㄹ'이 아니라 'F').</summary>
     public sealed class HudKeyLabel : MonoBehaviour
@@ -43,9 +43,16 @@ namespace AniWay
             return null;
         }
 
-        /// <summary>바인딩 경로 → 배지 글자(대문자). 예: &lt;Keyboard&gt;/space → SPACE</summary>
-        public static string KeyName(string path) => path == null ? ""
-            : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
+        /// <summary>바인딩 경로 → 배지 글자(대문자). 예: &lt;Keyboard&gt;/space → SPACE, &lt;Keyboard&gt;/leftShift → SHIFT</summary>
+        public static string KeyName(string path)
+        {
+            if (path == null) return "";
+            string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
+            // 'Left Shift'처럼 왼쪽·오른쪽이 붙은 키는 배지가 좁아 앞말을 뗀다(LEFT SHIFT → SHIFT, RIGHT CTRL → CTRL)
+            if (name.StartsWith("LEFT ")) return name.Substring(5);
+            if (name.StartsWith("RIGHT ")) return name.Substring(6);
+            return name;
+        }
 
         public static bool IsMouse(string path) => path != null && path.StartsWith("<Mouse>");
     }

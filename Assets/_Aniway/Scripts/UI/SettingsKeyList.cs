@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace AniWay
 {
     /// <summary>조작키 탭: 입력 설정(PlayerControls)에서 행동마다 지금 키를 읽어 보여 준다. 지금은 보기만 한다(키 바꾸기는 아직 없다).
-    /// 키 이름은 바인딩 경로(&lt;Keyboard&gt;/r)를 장치 이름 없이 사람이 읽는 글자(R)로 바꾼 것 → 맥 입력기가 한글이어도 'ㄱ'이 아니라 R.
+    /// 키 이름은 바인딩 경로(&lt;Keyboard&gt;/f)를 장치 이름 없이 사람이 읽는 글자(F)로 바꾼 것 → 맥 입력기가 한글이어도 'ㄹ'이 아니라 F.
     /// 마우스 왼쪽·오른쪽 버튼은 글자 대신 마우스 그림을 보인다(그림이 없으면 '좌클릭'·'우클릭').</summary>
     public class SettingsKeyList : MonoBehaviour
     {

@@ -55,7 +55,7 @@ namespace AniWay
         public Sprite SkillLock;
         [Tooltip("이름판: 스킬(큰 판)·대시(작은 판)")]
         public Sprite SkillNamePlate, DashNamePlate;
-        [Tooltip("키 배지: 넓은 것(SPACE)·작은 것(Q·마우스), 마우스 그림")]
+        [Tooltip("키 배지: 넓은 것(대시 키)·작은 것(Q·마우스), 마우스 그림")]
         public Sprite KeyBadgeWide, KeyBadgeSmall, KeyMouse;
 
         /// <summary>여정 원 하나. current: 지금 있는 스테이지(노란 테 그림).</summary>
