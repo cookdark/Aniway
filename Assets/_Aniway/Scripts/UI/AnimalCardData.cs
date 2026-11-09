@@ -17,6 +17,8 @@ namespace AniWay
         public string SkillName;
         [Tooltip("스킬 아이콘(작별 창 포식 카드). 메뉴가 UI/Sprites/Game/Farewell/Icons/skill_동물.png로 빈 칸을 채운다")]
         public Sprite SkillIcon;
+        [Tooltip("둥근 스킬 그림(HUD 스킬 원 안). 메뉴 'HUD 디자인 입히기'가 UI/Sprites/Game/Hud/Skills/skill_round_동물.png로 빈 칸을 채운다")]
+        public Sprite SkillRound;
         [TextArea] public string SkillLine;
 
         [Header("습성 (SFR-007)")]

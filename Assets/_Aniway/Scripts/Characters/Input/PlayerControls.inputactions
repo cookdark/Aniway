@@ -204,7 +204,7 @@
                 {
                     "name": "",
                     "id": "adf4e3d4-00ae-458b-bba1-d7df06b6aa97",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -259,7 +259,7 @@
                 {
                     "name": "",
                     "id": "e2179592-9cbe-48f5-b31f-bf62e3ee29cd",
-                    "path": "<Keyboard>/r",
+                    "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",

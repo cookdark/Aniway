@@ -42,6 +42,9 @@ namespace AniWay
         public bool SummaryHeld { get; private set; }
         public int SwapSlotRequested { get; private set; } = -1;
 
+        // 화면 안내용 키 이름(예: "Player/Dash" → "Shift"). 입력 설정의 바인딩을 읽어서 키를 바꾸면 안내 글자도 따라간다.
+        public string KeyName(string actionName) => HudKeyLabel.ShortName(HudKeyLabel.BindingPath(_runtimeActions != null ? _runtimeActions : _inputActions, actionName));
+
         private void OnEnable()
         {
             if (_runtimeActions == null && !CreateRuntimeActions())

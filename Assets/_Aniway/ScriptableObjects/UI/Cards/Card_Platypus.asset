@@ -18,6 +18,7 @@ MonoBehaviour:
     \uB9DE\uC74C"
   SkillName: "\uAC10\uC9C0 \uD30C\uB3D9"
   SkillIcon: {fileID: 21300000, guid: e7c61aa6d86a949c387b69878f015b4b, type: 3}
+  SkillRound: {fileID: 21300000, guid: c2121a3b3095d4f819a962ddee87cf46, type: 3}
   SkillLine: "\uC8FC\uBCC0 \uD53C\uD574, \uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC7A1\uBAB9\uC740
     \uACF5\uACA9 \uCDE8\uC18C"
   TraitName: "\uBE48\uD2C8 \uAC10\uC9C0"

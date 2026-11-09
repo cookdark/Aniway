@@ -34,7 +34,7 @@ develop에 모두 들어 있다. 실제 동작은 5장 순서로 확인한다.
 
 | 키 | 기능 | 키 | 기능 |
 |---|---|---|---|
-| F1 | 마우스 자리에 적 생성(Shift+F1은 다음 종류로) | F6 | 걸 상태 효과 고르기 |
+| F1 | 마우스 자리에 적 생성(Shift+F1은 다음 종류로 — Shift가 대시 키라 시험 대역도 같이 대시한다) | F6 | 걸 상태 효과 고르기 |
 | F2 | 모든 적 마비 1초 | F7 | 고른 효과를 모든 적에게(Shift+F7은 약한 효과) |
 | F3 | 모든 적 삭제 | F8 | 머리 위 상태 글자 켜기·끄기 |
 | F4 | 모든 적에게 피해 10 | F9 | 거리 지도 켜기·끄기 |
@@ -47,9 +47,9 @@ develop에 모두 들어 있다. 실제 동작은 5장 순서로 확인한다.
 ## 5. 연결한 뒤 확인할 순서
 연결 씬 `Scenes/Test/Player/Test_EnemyPlayerLink`에서 확인한다.
 
-1. **시작:** Console에 빨간 오류가 없고, 왼쪽 위에 `플레이어 HP 100/100`과 `대시 준비(Space)`가 보인다.
+1. **시작:** Console에 빨간 오류가 없고, 왼쪽 위에 `플레이어 HP 100/100`과 `대시 준비(…)`가 보인다(괄호 안 키 이름은 개발 팀원 표시 글자).
 2. **적 공격에 HP가 준다:** 코뿔소 곁에 서 있으면 '예고 · 뿔 올려치기' 뒤에 맞아서 `플레이어 HP 94/100`이 된다.
-3. **대시 중에는 안 준다:** 예고가 뜨면 Space로 대시한다. 왼쪽 위가 잠깐 `대시 중(무적)`이 되고 HP는 그대로다. 그 뒤에는 `대시 2.8초 뒤`처럼 재사용 대기가 보인다.
+3. **대시 중에는 안 준다:** 예고가 뜨면 왼쪽 Shift로 대시한다. 왼쪽 위가 잠깐 `대시 중(무적)`이 되고 HP는 그대로다. 그 뒤에는 `대시 2.8초 뒤`처럼 재사용 대기가 보인다.
 4. **좌클릭에 적 피해 숫자가 뜬다:** 코뿔소 1.5m 안에서 좌클릭하면 머리 위에 흰 `10`이 뜨고 HP 바가 준다. 껍질 숨기 중인 거북이는 `2 (껍질)`이 뜬다.
 5. **약해짐:** 코뿔소를 11번 때리면(160 → 50) 35% 눈금 밑으로 내려간다. '멈춤(비틀거림)' 1.5초, HP 바 하늘색, '정화 가능'이 보인다.
 6. **쓰러짐:** 5번 더 때리면 0이 되고 0.3초 흐려지며 사라진다. 그 자리는 막히지 않고 지나갈 수 있다.
@@ -144,11 +144,11 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 
 **진짜 정화 진행 막대는 UI 담당 몫이다(SFR-032).** 잡몹 정화 막대(`PlayerPurificationDisplay`)는 잡몹만 그리고, 시험 표시에는 '본체 정화 nn%' 글자 한 줄만 있다. 위 표의 `IsChanneling`·`Progress`로 만들면 된다.
 
-## 10. 플레이어 담당: 보스전의 정화 키(R)
-- **키:** 지금 실제 정화 키는 **R**(누른 채 유지)이다. 명세서는 E로 적혀 있어 팀 결정을 기다린다. 아래 동작은 키가 바뀌어도 같다(`PlayerInputReader.PurifyHeld`만 읽는다).
+## 10. 플레이어 담당: 보스전의 정화 키(Space)
+- **키:** 지금 실제 정화 키는 **Space**(누른 채 유지)이다(11/9 팀이 R에서 바꿈, 명세서는 E). 아래 동작은 키가 바뀌어도 같다(`PlayerInputReader.PurifyHeld`만 읽는다).
 - **지금 방식:** `PlayerPurification`은 잡몹(`EnemyBrain.All`)만 보고 시간도 1.2초 고정이라 기둥(5초·감소)을 넣을 수 없다. 그래서 플레이어 파일은 고치지 않고 적 쪽 `BossPurifyChannel`이 공개된 값만 읽는다.
 - **읽는 값:** `PlayerInputReader.PurifyHeld`·`MoveInput`·`AttackHeld`, `PlayerMovement.IsPerformingAction`·`Position`, `PlayerSkillController.IsBusy`·`SkillUsed`, `PlayerHealth.HpDamaged`·`IsAlive`, `PlayerPartyController.Swapped`·`SwappedThisFrame`, `PlayerPurification.IsChanneling`, `TurtleShellTrait.ResetIdle`, 정화 데이터의 `Radius`·`Duration`. **이 이름을 바꾸면 알려 주세요.**
-- **겹치는 조건:** 정화 조건을 바꾸면 `BossPurifyChannel`의 `CanChannel`도 같이 바꿔야 한다. 취소 조건(SFR-022)은 잡몹 정화와 같다: 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈. 취소 뒤에는 R을 다시 눌러야 시작한다. 잡몹 정화가 대상을 잡고 있으면 기둥·보스 정화는 시작하지 않는다.
+- **겹치는 조건:** 정화 조건을 바꾸면 `BossPurifyChannel`의 `CanChannel`도 같이 바꿔야 한다. 취소 조건(SFR-022)은 잡몹 정화와 같다: 좌클릭 입력, 스킬 발동(제자리 스킬 포함), 교대, HP 감소, 대상 이탈. 취소 뒤에는 정화 키를 다시 눌러야 시작한다. 잡몹 정화가 대상을 잡고 있으면 기둥·보스 정화는 시작하지 않는다.
 - **흰 연결선:** `PlayerBase` 몸에 바로 붙은 `LineRenderer`(`PlayerPurificationDisplay`의 정화 선)를 같이 쓴다. `PlayerPurificationDisplay`(실행 순서 130)가 끈 뒤에 `BossPurifyChannel`(200)이 켜고 위치를 넣는다. **이 선을 자식 오브젝트로 옮기면 알려 주세요.** 진행 막대는 잡몹 정화만 그리므로 보스 쪽은 9장의 값을 쓴다.
 - **스킬·습성이 보스를 읽는 길:** 잡몹과 같다. 빈틈 감지와 감지 파동은 `ICombatState`(`IsTelegraphing`·`IsBoss`), 감지 파동의 점수는 `IStatusReceiver`(`BossGaugeOverride`), 돌풍 모으기는 `IPullReceiver`(`bossStaggerGauge`)로 받는다. 플레이어 쪽 고칠 것은 없다.
 - **대시·도약 통과(SFR-049):** 보스와 드론의 몸은 Enemy 층이라 `PlayerMovement`의 통과 처리에 그대로 걸린다.
@@ -159,5 +159,5 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 - **새 알림:** `BossBrain.WeakenStarted` — 35% 아래로 내려간 바로 그 순간(1초 무적 전환 시작). 기존 `Weakened`(`BossRoom.OnBossWeakened`)는 전환이 끝나고 기둥이 생길 때다. HUD 알림 띠에 '약해짐'을 넣고 싶으면 이 알림을 들으면 된다.
 - **카메라 담당:** 카메라를 옮기는 코드는 지금처럼 `LateUpdate`에서 자리를 통째로 정하면 된다. `ScreenShake`(실행 순서 1000)가 그 뒤에 흔들림만 더하고, 다음 프레임 `Update`에서 되돌린다. 카메라 자리를 '지금 자리 + 이동량'처럼 누적해서 옮기는 코드로 바꾸면 알려 주세요.
 - **보스 몸 색:** 흰색 → 탁한 초록회색(SFR-040 오염 색). 값은 `BossFx_Researcher.asset`의 Body Color.
-- **정화 키 글자:** 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로에서 읽는다(입력기가 한글이어도 'R'). 키 이름을 화면에 보일 때는 `GetBindingDisplayString()` 대신 이 방식을 쓰자(`docs/ui/CONNECT.md`). 키 바꾸기 기능이 생기면 `PlayerInputReader`에 '지금 키 이름'을 돌려주는 함수를 부탁할 예정이다.
+- **정화 키 글자:** 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로에서 읽는다(입력기가 한글이어도 'Space'). 키 이름을 화면에 보일 때는 `GetBindingDisplayString()` 대신 이 방식을 쓰자(`docs/ui/CONNECT.md`). 키 바꾸기 기능이 생기면 `PlayerInputReader`에 '지금 키 이름'을 돌려주는 함수를 부탁할 예정이다.
 

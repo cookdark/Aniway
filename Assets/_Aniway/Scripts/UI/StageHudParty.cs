@@ -5,14 +5,41 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
+    /// <summary>HUD 아래쪽: 파티 칸 3개(조작 중 칸은 크게, 나머지는 옆으로 밀림) · 축복 판 · 음식 판 · 버프 아이콘 줄 · 상태 한 줄(습성 충전·보호막·무적),
+    /// 오른쪽 아래 습성 칸 2개(귀향으로 얻은 습성) · 대시 원 · 큰 스킬 원(테두리 = 지금 동물 속성) · 보조 스킬 원 2개(앞 = Q로 다음에 고를 스킬, 뒤 = 그다음, 흐리게).
+    /// 매 프레임 끝에 플레이어 부품들을 읽어 그린다(읽기만 하고 게임은 바꾸지 않는다).</summary>
     [DefaultExecutionOrder(220)]
     public sealed class StageHudParty : MonoBehaviour
     {
         [SerializeField] private GameObject _player;
-        [SerializeField] private StageHudPartySlot[] _slots;
-        [SerializeField] private TMP_Text _food, _blessings, _status, _traitsLabel, _dashLabel, _skillLabel, _swapLabel;
-        [SerializeField] private TMP_Text[] _secondarySkills;
-        [SerializeField] private Image _skillFrame;
+        [SerializeField] private HudSkin _skin;
+        [Tooltip("동물 그림을 찾을 카드 데이터(Card_*)")]
+        [SerializeField] private AnimalCardData[] _animals = new AnimalCardData[0];
+        [Header("파티 칸 줄")]
+        [SerializeField] private HudPartySlotView[] _slots = new HudPartySlotView[0];
+        [SerializeField] private RectTransform _blessingPlate;
+        [Tooltip("칸 줄 왼쪽 아래 모서리의 자리(화면 왼쪽 아래 기준)")]
+        [SerializeField] private Vector2 _rowCorner = new Vector2(16f, 36.8f);
+        [SerializeField] private float _slotGap = 15f;
+        [Header("음식·축복·버프·상태")]
+        [SerializeField] private TMP_Text _food, _status;
+        [Tooltip("상태 한 줄 앞의 지금 동물 습성 아이콘(습성이라는 표시)")]
+        [SerializeField] private Image _statusIcon;
+        [SerializeField] private Image[] _blessingDots = new Image[0];
+        [SerializeField] private float _blessingDotSpacing = 20.8f;
+        [Tooltip("버프 아이콘(아래부터 위로). 각 아이콘의 부모가 칸 틀이라, 틀째 켜고 끈다")]
+        [SerializeField] private Image[] _buffIcons = new Image[0];
+        [Header("오른쪽 아래 — 습성 칸·대시·스킬")]
+        [Tooltip("귀향으로 얻은 습성 아이콘(귀향한 순서대로, 최대 2). 각 아이콘의 부모가 빈 칸 그림")]
+        [SerializeField] private Image[] _habitIcons = new Image[0];
+        [SerializeField] private HudSkillSlotView _dashSlot, _mainSkill;
+        [Tooltip("보조 스킬 원: 0 = 앞(Q로 다음에 고를 스킬), 1 = 뒤(그다음, 흐리게). 포식할 때마다 하나씩 보인다")]
+        [SerializeField] private HudSkillSlotView[] _nextSkills = new HudSkillSlotView[0];
+        [Tooltip("큰 스킬 원 테두리(속성 색으로 살짝 물들임)와 그 위 속성 배지의 아이콘")]
+        [SerializeField] private Image _skillRing, _skillElement;
+        [SerializeField] private ElementPalette _palette;
+        [Tooltip("테두리를 속성 색으로 물들이는 정도(0 = 그림 그대로)")]
+        [SerializeField, Range(0f, 1f)] private float _ringTint = 0.35f;
 
         private PlayerPartyController _party;
         private PlayerDash _dash;
@@ -21,6 +48,8 @@ namespace AniWay
         private PlayerStatCalculator _stats;
         private PlayerFoodPouch _pouch;
         private PlayerBlessings _blessingPool;
+        private PlayerBuffs _buffs;
+        private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
         private PlayerShield _shield;
         private PlayerTraits _traits;
@@ -38,6 +67,8 @@ namespace AniWay
             _stats = _player.GetComponent<PlayerStatCalculator>();
             _pouch = _player.GetComponent<PlayerFoodPouch>();
             _blessingPool = _player.GetComponent<PlayerBlessings>();
+            _buffs = _player.GetComponent<PlayerBuffs>();
+            _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
             _shield = _player.GetComponent<PlayerShield>();
             _traits = _player.GetComponent<PlayerTraits>();
@@ -50,17 +81,72 @@ namespace AniWay
         private void LateUpdate()
         {
             if (!_party.IsReady) return;
+            ShowSlots();
+            _food.text = $"음식 {_pouch.Count}/{_pouch.Capacity}";
+            ShowBlessings();
+            ShowBuffs();
+            string traits = TraitText(), status = StatusText();
+            _status.text = traits.Length > 0 && status.Length > 0 ? $"{traits}   {status}" : traits + status;
+            AnimalCardData card = CardOf(_party.CurrentState != null ? _party.CurrentState.Data : null);
+            _statusIcon.sprite = card != null ? card.TraitIcon : null;
+            _statusIcon.enabled = _statusIcon.sprite != null && _status.text.Length > 0;
+            ShowHabits();
+            _dashSlot.Show(_skin.Dash, _dash.CooldownRemaining, false, false);
+            ShowSkills();
+        }
+
+        // 칸 너비를 더해 가며 왼쪽부터 놓는다 → 조작 중 칸이 커지면 뒤 칸이 그만큼 밀린다. 축복 판은 마지막 칸 뒤에
+        private void ShowSlots()
+        {
+            float swapWait = _party.SurvivingCount > 1 && !_party.IsGameOver ? _party.ManualCooldownRemaining : 0f;
+            float x = _rowCorner.x;
             for (int i = 0; i < _slots.Length; i++)
-                _slots[i].Show(i, _party.GetState(i), _party.CurrentSlotIndex == i);
-            _food.text = $"음식 {_pouch.Count}/{_pouch.Capacity}   [F]";
-            _blessings.text = $"축복\n{_blessingPool.Count}/{_blessingPool.Maximum}";
-            _swapLabel.text = _party.IsGameOver ? "파티 전투 불능"
-                : _party.SurvivingCount <= 1 ? "교대할 동물 없음"
-                : _party.ManualCooldownRemaining > 0f ? $"교대 대기 {_party.ManualCooldownRemaining:0.0}초" : "교대 [1 · 2 · 3]";
-            _status.text = StatusText();
-            _traitsLabel.text = TraitText();
-            _dashLabel.text = "대시\n[Space]\n" + (_dash.IsDashing ? "대시 중" : CooldownText(_dash.CooldownRemaining));
-            UpdateSkills();
+            {
+                PlayerAnimalState state = _party.GetState(i);
+                bool current = _party.CurrentSlotIndex == i;
+                _slots[i].Show(i, state, CardOf(state != null ? state.Data : null), current, current ? 0f : swapWait);
+                _slots[i].Rect.anchoredPosition = new Vector2(x, _rowCorner.y);
+                x += _slots[i].Rect.sizeDelta.x + _slotGap;
+            }
+            _blessingPlate.anchoredPosition = new Vector2(x, _rowCorner.y);
+        }
+
+        // 축복: 최대 개수만큼 점을 가운데 맞춰 놓고, 가진 만큼 켜진 그림
+        private void ShowBlessings()
+        {
+            int max = _blessingPool.Maximum;
+            for (int i = 0; i < _blessingDots.Length; i++)
+            {
+                Image dot = _blessingDots[i];
+                dot.gameObject.SetActive(i < max);
+                if (i >= max) continue;
+                dot.sprite = i < _blessingPool.Count ? _skin.BlessingOn : _skin.BlessingOff;
+                Vector2 at = dot.rectTransform.anchoredPosition;
+                dot.rectTransform.anchoredPosition = new Vector2((i - (max - 1) * 0.5f) * _blessingDotSpacing, at.y);
+            }
+        }
+
+        // 얻은 버프의 아이콘을 아래부터 위로(마우스 올림 설명은 정보창 단계에서)
+        private void ShowBuffs()
+        {
+            int owned = _buffs != null ? _buffs.Owned.Count : 0;
+            for (int i = 0; i < _buffIcons.Length; i++)
+            {
+                bool on = i < owned;
+                _buffIcons[i].transform.parent.gameObject.SetActive(on);
+                if (!on) continue;
+                Sprite icon = _buffs.Owned[i].Icon;
+                _buffIcons[i].sprite = icon;
+                _buffIcons[i].enabled = icon != null;
+            }
+        }
+
+        private AnimalCardData CardOf(PlayerAnimalData animal)
+        {
+            if (animal == null) return null;
+            foreach (AnimalCardData card in _animals)
+                if (card != null && card.Animal == animal) return card;
+            return null;
         }
 
         private string StatusText()
@@ -72,7 +158,7 @@ namespace AniWay
                 float remaining = _protection.ProtectionRemaining;
                 text.Append(remaining > 0f ? $"무적 {remaining:0.0}초" : "무적");
             }
-            return text.ToString();
+            return text.ToString().TrimEnd();
         }
 
         private string TraitText()
@@ -92,35 +178,65 @@ namespace AniWay
             return text.ToString().TrimEnd();
         }
 
-        private void UpdateSkills()
+        // 큰 스킬 원: 지금 고른 스킬 그림, 교대 직후 제한이면 자물쇠, 포만감이 모자라면 어둡게. 보조 원: 그다음 스킬들(SFR-011 순서)
+        private void ShowSkills()
         {
-            var selected = _skills.SelectedSkill;
-            Element element = _party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None;
-            _skillFrame.color = ElementColor(element);
-            _skillLabel.text = selected == null ? "스킬 없음"
-                : $"{SkillName(selected)}\n{(_skills.IsConsumedSkill(selected) ? "포식" : "고유")} · {ElementName(element)}\n{SkillState(selected)}\n[우클릭]";
+            PlayerSkillBehaviour selected = _skills.SelectedSkill;
+            bool lowSatiety = selected != null && (_party.IsGameOver || !_satiety.CanSpend(_stats.CalculateSkillSatietyCost(selected.SatietyCost)));
+            _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f, _party.IsSkillLocked, lowSatiety);
+            ShowElement(_party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None);
 
             int count = _skills.SkillCount;
             int current = _skills.SelectedIndex;
-            for (int i = 0; i < _secondarySkills.Length; i++)
+            for (int i = 0; i < _nextSkills.Length; i++)
             {
-                TMP_Text label = _secondarySkills[i];
-                label.transform.parent.gameObject.SetActive(current >= 0 && count > i + 1);
-                if (current < 0 || count <= i + 1) continue;
-                var skill = _skills.GetSkillAt((current + i + 1) % count);
-                string key = i == 1 ? "E" : count == 2 ? "Q / E" : "Q";
-                label.text = $"[{key}] {SkillName(skill)}\n{CooldownText(_skills.GetCooldownRemaining(skill.SkillId))}";
+                bool owned = current >= 0 && count > i + 1;   // 스킬 1·2·3개 → 보조 원 0·1·2개
+                _nextSkills[i].gameObject.SetActive(owned);
+                if (!owned) continue;
+                PlayerSkillBehaviour skill = _skills.GetSkillAt((current + i + 1) % count);
+                _nextSkills[i].Show(SkillIcon(skill), _skills.GetCooldownRemaining(skill.SkillId), false, false);
             }
         }
 
-        private string SkillState(PlayerSkillBehaviour skill)
+        // 테두리는 스킬 종류와 상관없이 지금 조작 중인 동물의 속성: 속성 색으로 살짝 물들이고, 위에 속성 아이콘 배지
+        private void ShowElement(Element element)
         {
-            if (_party.IsGameOver) return "사용 불가";
-            if (_party.IsSkillLocked) return $"잠김 {_party.SkillLockRemaining:0.0}초";
-            if (_skills.IsBusy) return "사용 중";
-            if (_skills.CooldownRemaining > 0f) return CooldownText(_skills.CooldownRemaining);
-            float cost = _stats.CalculateSkillSatietyCost(skill.SatietyCost);
-            return _satiety.CanSpend(cost) ? $"준비 · 비용 {cost:0.#}" : $"포만감 부족 · 비용 {cost:0.#}";
+            ElementPalette.Entry entry = _palette != null ? _palette.Find(element) : null;
+            _skillRing.color = entry != null ? Color.Lerp(Color.white, entry.Color, _ringTint) : Color.white;
+            Sprite icon = _skin.ElementIcon(element);
+            _skillElement.sprite = icon;
+            _skillElement.transform.parent.gameObject.SetActive(icon != null);
+        }
+
+        // 귀향한 동물의 습성 아이콘을 귀향한 순서대로. 아직 없으면 빈 칸 그림만
+        private void ShowHabits()
+        {
+            int shown = 0;
+            foreach (PlayerFarewellRecord record in _farewell.History)
+            {
+                if (record.Method != PlayerAnimalStatus.Returned || shown >= _habitIcons.Length) continue;
+                AnimalCardData card = CardById(record.AnimalId);
+                _habitIcons[shown].sprite = card != null ? card.TraitIcon : null;
+                _habitIcons[shown].enabled = _habitIcons[shown].sprite != null;
+                shown++;
+            }
+            for (int i = shown; i < _habitIcons.Length; i++) _habitIcons[i].enabled = false;
+        }
+
+        // 스킬 → 둥근 스킬 그림. 스킬 이름표(SkillId)가 동물 이름표로 시작한다(FoxFireLeap → Fox) → 그 동물의 카드 데이터
+        private Sprite SkillIcon(PlayerSkillBehaviour skill)
+        {
+            if (skill == null) return null;
+            foreach (AnimalCardData card in _animals)
+                if (card != null && card.Animal != null && skill.SkillId.StartsWith(card.Animal.AnimalId)) return card.SkillRound;
+            return null;
+        }
+
+        private AnimalCardData CardById(string animalId)
+        {
+            foreach (AnimalCardData card in _animals)
+                if (card != null && card.Animal != null && card.Animal.AnimalId == animalId) return card;
+            return null;
         }
 
         public string Summary()
@@ -153,14 +269,6 @@ namespace AniWay
         {
             Element.Fire => "불", Element.Water => "물", Element.Earth => "땅",
             Element.Wind => "바람", Element.Electric => "전기", Element.Poison => "독", _ => "무속성"
-        };
-
-        private static Color ElementColor(Element element) => element switch
-        {
-            Element.Fire => new Color(.86f, .39f, .21f), Element.Water => new Color(.25f, .58f, .91f),
-            Element.Earth => new Color(.68f, .44f, .27f), Element.Wind => new Color(.42f, .7f, .33f),
-            Element.Electric => new Color(.85f, .71f, .23f), Element.Poison => new Color(.66f, .42f, .78f),
-            _ => new Color(.35f, .4f, .45f)
         };
     }
 }

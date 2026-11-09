@@ -68,3 +68,22 @@
   - 방식 버튼에 `FarewellMethodView`가 붙어 있으면 그 부품이 고른 테·아이콘·툴팁을 그리고, 없으면 예전 색 바꾸기.
 - **씬:** 메뉴 **AniWay → 작별 창 새 디자인으로 바꿔 끼우기 (Stage01_Lab)**가 `StageFarewellCanvas`를 새 프리팹으로 바꾸고 `_party`·`_farewell`을 옮겨 넣는다. 씬 변경은 따로 커밋한다.
 - **카드 데이터:** `AnimalCardData`에 `SkillIcon`·`TraitIcon`(그림) 칸을 더했다. 메뉴가 `UI/Sprites/Game/Farewell/Icons/`의 그림으로 채운다.
+
+## 7. 전투 HUD 새 디자인 (11/9) — 모두, 특히 플레이어 담당
+플레이어 담당이 밸런싱 중이라 HUD는 UI 담당(나)이 넘겨받아 시안대로 다시 만들었다. HUD 파일 `StageHudParty`·`StageHudProgress`·`StageHudCombat`은 새 디자인에 맞게 다시 썼고, 게임 상태는 **읽기만** 한다(플레이어·적 코드는 고치지 않았다). 원리는 `HOW_IT_WORKS.md` 10장, 결정은 `DECISIONS.md` H1~H17.
+- **HUD가 읽는 값(이름을 바꾸면 HUD도 같이 고쳐야 한다):**
+  - `PlayerPartyController`: `GetState`·`CurrentSlotIndex`·`CurrentState`·`SurvivingCount`·`ManualCooldownRemaining`(교대 대기)·`IsSkillLocked`(교대 직후 제한)·`IsGameOver`
+  - `PlayerSkillController`: `SelectedSkill`·`SelectedIndex`·`SkillCount`·`GetSkillAt`·`CooldownRemaining`·`GetCooldownRemaining`·`IsConsumedSkill`
+  - `PlayerDash.CooldownRemaining`, `PlayerSatiety.CanSpend`, `PlayerStatCalculator.CalculateSkillSatietyCost`, `PlayerFoodPouch`, `PlayerBlessings`, `PlayerBuffs.Owned`(버프 아이콘), `PlayerFarewellController.History`(귀향 습성 칸), 습성 부품들(여우불·움츠리기·탄력 공격·강화타)
+  - 재사용 대기 원은 전체 대기 시간을 따로 읽지 않는다(남은 시간이 늘어난 순간을 시작으로 본다) → 플레이어 코드에 값을 더할 필요 없다.
+- **스킬 그림:** 스킬 → 동물은 `SkillId`가 동물의 `AnimalId`로 시작하는 것으로 찾는다(`FoxFireLeap` → `Fox`). 새 스킬을 만들면 이 규칙을 지켜 주세요.
+- **키 배지(SHIFT·F·Q·마우스):** 입력 설정 에셋 `PlayerControls`의 바인딩 경로(`effectivePath`)를 읽는다. 다음 주 조작키 변경 때 바꾼 키를 `PlayerInputReader`의 실행 중 복사본뿐 아니라 이 에셋의 바인딩 덮어쓰기(override)로도 넣어야 배지가 바뀐다(보스 '[정화 키] 정화' 안내도 같은 에셋을 읽는다).
+- **키 글자(11/9, 플레이어 담당 파일을 꼭 필요한 줄만 고침):** 팀 키 변경(정화 Space·대시 왼쪽 Shift)에 맞춰, 화면 안내의 키 이름을 글자로 박지 않고 입력 설정에서 읽게 했다. 키를 또 바꿔도 안내가 따라간다.
+  - `PlayerInputReader.KeyName("Player/Dash")` 함수를 더함(→ 'Shift'). 짧은 이름 규칙은 HUD 배지와 같다(`HudKeyLabel.ShortName`, 'Left Shift' → 'Shift').
+  - 이 함수를 쓰게 고친 글자: `PlayerPurificationDisplay`('정화 (Space 유지)'), `PlayerHealthDisplay`('대시 준비(Shift)'), `RemainingSkillTestDisplay`('… / Shift 취소'), `PlayerFarewellTestDisplay`('Shift로 대시하세요'). 각 파일은 `_input` 칸 하나와 그 글자 줄만 바뀌었다.
+- **`DebugGui.Covered`(공용):** 시간은 흐르는데 화면을 덮는 판을 만들면 이 값을 켜 두는 동안 머리 위 막대·피해 숫자·안내 글자(IMGUI)가 숨는다. 지금은 Tab 요약이 쓴다. 시간을 멈추는 창은 지금처럼 저절로 숨는다.
+- **`StageHudPartySlot`:** 새 HUD는 쓰지 않지만 작별 창의 예전 방식 코드(`StageFarewellPanel`의 `_cards`)가 쓰므로 남겨 두었다. `StageHudParty.SkillName`·`ElementName`도 그대로다.
+- **개발자 모드(`StageDeveloperPanel`):** `StageHudParty`를 찾아 글꼴만 가져오므로 그대로 돈다.
+- **알림(고치지 않음):** Play 중에 스크립트가 다시 컴파일되면 `PlayerInputReader.cs:53`·`PlayerAttackPreview.cs:42`(OnEnable)·`:95`(OnDisable)에서 NullReferenceException이 한 번 난다. 다시 불러올 때 `Awake`는 안 불리고 `OnEnable`만 다시 불려서다. 막으려면 `OnEnable`에서 `Awake` 값이 비었는지 확인하면 된다(플레이어 담당 판단).
+- **씬:** 메뉴 **AniWay → HUD 새 디자인으로 바꿔 끼우기 (Stage01_Lab)**가 `StageHudCanvas`를 `Prefabs/UI/StageHud`로 바꾸고 플레이어·방 흐름·보스 방·카메라 연결을 옮겨 넣는다. 씬 변경은 따로 커밋한다.
+- **디자인 담당:** 그림은 `UI/Sprites/Game/Hud/`(둥근 스킬 그림은 `Hud/Skills/`), 그림 목록은 `ScriptableObjects/UI/HudSkin`. 속성별 스킬 테두리 6종과 정화 게이지 그림이 오면 HudSkin에 칸을 더해 넣는다. 메뉴 **AniWay → HUD 디자인 입히기**가 프리팹을 다시 만든다(둥근 스킬 그림은 그려진 부분만 잘라 정사각형으로 맞춘다).

@@ -10,11 +10,13 @@ namespace AniWay
         [SerializeField] private bool _showTrialHud = true;
         private PlayerPurification _purification;
         private PlayerFoodPouch _pouch;
+        private PlayerInputReader _input;
 
         private void Awake()
         {
             _purification = GetComponent<PlayerPurification>();
             _pouch = GetComponent<PlayerFoodPouch>();
+            _input = GetComponent<PlayerInputReader>();
         }
 
         private void LateUpdate()
@@ -40,7 +42,7 @@ namespace AniWay
             DebugGui.Text(new Rect(20f * scale, 365f * scale, 250f * scale, 30f * scale),
                 $"{food} {_pouch.Count}/{_pouch.Capacity}", Color.white, 20, TextAnchor.UpperLeft);
             DebugGui.Text(new Rect(290f * scale, 365f * scale, 400f * scale, 30f * scale),
-                DebugGui.English ? "Purify (hold R)" : "정화 (R 유지)", Color.white, 20, TextAnchor.UpperLeft);
+                DebugGui.English ? $"Purify (hold {_input.KeyName("Player/Purify")})" : $"정화 ({_input.KeyName("Player/Purify")} 유지)", Color.white, 20, TextAnchor.UpperLeft);
             if (!_purification.IsChanneling) return;
 
             var bar = new Rect(Screen.width / 2f - 125f * scale, Screen.height * 0.8f, 250f * scale, 16f * scale);
