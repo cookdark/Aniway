@@ -58,3 +58,13 @@
 - **TextMeshPro:** 새로 만드는 TMP 글자는 기본 글꼴이 `UI_Main`(한글 됨)이다.
 - **`UI/Fonts/UI_Main.asset`은 플레이하면 바뀐다**(쓴 글자를 그때그때 그려 넣는다). 글꼴을 바꾼 게 아니면 커밋하지 말고 되돌린다(GitHub Desktop에서 우클릭 → Discard Changes).
 - **TMP 기본 파일(`Assets/TextMesh Pro/`)은 이 PR(`feature/title-select`)에 들어간다.** 다른 브랜치에서 따로 가져오지(Import) 않는다. 따로 가져오면 같은 파일이 GUID만 달라 합칠 때 충돌한다.
+
+## 6. 작별 창 새 디자인 (11/9) — 플레이어 담당 확인 부탁
+작별 창을 피그마 시안대로 새 프리팹(`Prefabs/UI/FarewellPanel`)으로 만들었다. 동작은 플레이어 담당의 `StageFarewellPanel` 그대로이고, HUD 파일(`StageHud*`)은 고치지 않았다.
+- **`StageFarewellPanel.cs`에서 고친 줄(PR에서 확인 부탁):**
+  - 칸 모양 목록 `_slotViews`(`FarewellSlotView[]`)를 더했다. 연결돼 있으면 `_cards`(HUD 칸) 대신 이것으로 그린다. 비어 있으면 예전처럼 `_cards`를 쓴다 → 예전 씬 창도 그대로 돈다.
+  - 동물 → 카드 데이터 찾기를 `CardOf()` 함수로 뺐다(칸과 미리보기가 같이 씀).
+  - `_skillPreview`·`_traitPreview`가 비어 있어도 되게 했다(새 창은 이 글자 대신 카드의 아이콘·툴팁으로 보인다).
+  - 방식 버튼에 `FarewellMethodView`가 붙어 있으면 그 부품이 고른 테·아이콘·툴팁을 그리고, 없으면 예전 색 바꾸기.
+- **씬:** 메뉴 **AniWay → 작별 창 새 디자인으로 바꿔 끼우기 (Stage01_Lab)**가 `StageFarewellCanvas`를 새 프리팹으로 바꾸고 `_party`·`_farewell`을 옮겨 넣는다. 씬 변경은 따로 커밋한다.
+- **카드 데이터:** `AnimalCardData`에 `SkillIcon`·`TraitIcon`(그림) 칸을 더했다. 메뉴가 `UI/Sprites/Game/Farewell/Icons/`의 그림으로 채운다.
