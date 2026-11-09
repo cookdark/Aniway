@@ -70,6 +70,12 @@ namespace AniWay
             var (homecoming, homecomingView) = FarewellCardLayout.Method(window, "Homecoming", ReturnAt, false, font, skin);
             TMP_Text message = WarningRow(window, font, skin);
             Button confirm = Confirm(window, font, skin);
+            var regionArt = System.Array.ConvertAll(new[]
+            {
+                "farewell_next_region_forest", "farewell_next_region_swamp",
+                "farewell_next_region", "farewell_next_region_desert"
+            }, name => AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + name + ".png"));
+            var (regionCard, regionBoss, regionTerrain) = NextRegion(window, font, regionArt[0]);
 
             var panel = new SerializedObject(root.AddComponent<StageFarewellPanel>());
             UiPrefabBuilder.Set(panel, "_panel", window.gameObject);
@@ -81,12 +87,28 @@ namespace AniWay
             UiPrefabBuilder.Set(panel, "_homecoming", homecoming);
             UiPrefabBuilder.Set(panel, "_confirm", confirm);
             UiPrefabBuilder.Set(panel, "_message", message);
+            BuffCardLayout.SetArray(panel.FindProperty("_nextRegionArt"), regionArt);
+            UiPrefabBuilder.Set(panel, "_nextRegionCard", regionCard);
+            UiPrefabBuilder.Set(panel, "_nextRegionBoss", regionBoss);
+            UiPrefabBuilder.Set(panel, "_nextRegionTerrain", regionTerrain);
             panel.ApplyModifiedPropertiesWithoutUndo();
 
             ShowSample(slotViews, consumeView, homecomingView, animals);
             window.gameObject.SetActive(false);   // 편집 중에 Game 창을 가리지 않게 꺼 둔다(작별을 고를 때 켜진다)
             EnemyTestPrefabBuilder.EnsureFolder(Folder);
             return EnemyTestPrefabBuilder.Save(root, PanelPath);
+        }
+
+        static (Image card, TMP_Text boss, TMP_Text terrain) NextRegion(Transform window, TMP_FontAsset font, Sprite sprite)
+        {
+            if (sprite == null) return (null, null, null);
+            Image card = SettingsPageLayout.ArtImage(window, "NextRegion", new Vector2(-385f, 105f), new Vector2(430f, 166f), sprite);
+            HudArt.Anchor(card.rectTransform, HudArt.BottomRight);
+            UiFactory.Label(card.transform, "Heading", "다음 지역", font, 20f, new Vector2(-150f, 64f), new Vector2(94f, 24f), TextAlignmentOptions.Left, new Color(0.85f, 0.75f, 0.53f), true);
+            UiFactory.Label(card.transform, "BossHeading", "다음 보스", font, 15f, new Vector2(-117f, 32f), new Vector2(136f, 20f), TextAlignmentOptions.Center, new Color(0.78f, 0.72f, 0.62f), true);
+            TMP_Text terrain = UiFactory.Label(card.transform, "TerrainHeading", "다음 지형 · 숲", font, 15f, new Vector2(105f, 32f), new Vector2(156f, 20f), TextAlignmentOptions.Center, new Color(0.78f, 0.72f, 0.62f), true);
+            TMP_Text boss = UiFactory.Label(card.transform, "BossName", "오염된 불사조", font, 17f, new Vector2(-59f, -20f), new Vector2(104f, 24f), TextAlignmentOptions.Left, new Color(0.94f, 0.89f, 0.8f), true);
+            return (card, boss, terrain);
         }
 
         // 섹션 머리: + 아이콘 · 글자 · ◇ · 금색 선(lineRight까지)

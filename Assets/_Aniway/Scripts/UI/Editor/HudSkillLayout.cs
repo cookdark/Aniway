@@ -32,7 +32,8 @@ namespace AniWay
                 habits[i] = HudArt.Child(slot.transform, "Icon", null, Vector2.zero, new Vector2(HabitIcon, HabitIcon));
                 habits[i].color = Color.white;
                 habits[i].preserveAspect = true;
-                habits[i].enabled = false;   // 귀향으로 습성을 얻으면 켜진다
+                habits[i].enabled = false;
+                slot.gameObject.SetActive(false);
             }
 
             var (dash, _) = Circle(root, "Dash", DashAt, HudArt.Size(skin.Dash, new Vector2(126f, 124f)), null, Vector2.zero, null, null, 26f, font);
