@@ -17,9 +17,11 @@ MonoBehaviour:
   BasicAttackLine: "\uC0B0\uD0C4 3\uBC1C, \uAC00\uAE4C\uC6B8\uC218\uB85D \uB9CE\uC774
     \uB9DE\uC74C"
   SkillName: "\uAC10\uC9C0 \uD30C\uB3D9"
+  SkillIcon: {fileID: 21300000, guid: e7c61aa6d86a949c387b69878f015b4b, type: 3}
   SkillLine: "\uC8FC\uBCC0 \uD53C\uD574, \uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC7A1\uBAB9\uC740
     \uACF5\uACA9 \uCDE8\uC18C"
   TraitName: "\uBE48\uD2C8 \uAC10\uC9C0"
+  TraitIcon: {fileID: 21300000, guid: 67b7d5834200e4b1d81137dde95c3411, type: 3}
   TraitLine: "\uACF5\uACA9 \uC608\uACE0 \uC911\uC778 \uC801\uC744 \uCE58\uBA74 \uCD94\uAC00
     \uC804\uAE30 \uD53C\uD574"
   EnemyStyle: "\uC911\uAC70\uB9AC \uACAC\uC81C\xB7\uADFC\uC811 \uBC29\uC804"

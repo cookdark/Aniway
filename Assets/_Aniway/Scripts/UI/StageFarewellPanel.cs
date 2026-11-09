@@ -11,6 +11,8 @@ namespace AniWay
         [SerializeField] private GameObject _panel;
         [SerializeField] private AnimalCardData[] _animals;
         [SerializeField] private StageHudPartySlot[] _cards;
+        [Tooltip("새 디자인 동물 칸. 연결돼 있으면 _cards 대신 이것을 쓴다")]
+        [SerializeField] private FarewellSlotView[] _slotViews = new FarewellSlotView[0];
         [SerializeField] private Button[] _animalButtons;
         [SerializeField] private Button _consume, _homecoming, _confirm;
         [SerializeField] private TMP_Text _skillPreview, _traitPreview, _message;
@@ -65,40 +67,46 @@ namespace AniWay
 
         private void Refresh()
         {
-            for (int i = 0; i < _cards.Length; i++)
+            for (int i = 0; i < _animalButtons.Length; i++)
             {
-                _cards[i].Show(i, _party.GetState(i), i == _slot, "선택");
+                PlayerAnimalState state = _party.GetState(i);
+                if (i < _slotViews.Length) _slotViews[i].Show(i, state, CardOf(state != null ? state.Data : null), i == _slot);
+                else _cards[i].Show(i, state, i == _slot, "선택");
                 _animalButtons[i].interactable = _party.IsPlayable(i);
             }
 
             bool hasAnimal = _slot >= 0 && _party.IsPlayable(_slot);
             PlayerAnimalData animal = hasAnimal ? _party.GetState(_slot).Data : null;
-            AnimalCardData card = null;
-            foreach (AnimalCardData entry in _animals)
-            {
-                if (entry != null && entry.Animal == animal)
-                {
-                    card = entry;
-                    break;
-                }
-            }
+            AnimalCardData card = CardOf(animal);
 
-            _skillPreview.text = card != null ? $"{card.SkillName}\n{card.SkillLine}"
-                : hasAnimal ? StageHudParty.SkillName(_party.GetSlot(_slot).Skill) : "동물을 선택하세요";
-            _traitPreview.text = card != null ? $"{card.TraitName}\n{card.TraitLine}"
-                : hasAnimal ? "선택한 동물의 고유 습성" : "동물을 선택하세요";
-            ShowMethod(_consume, PlayerAnimalStatus.Consumed, hasAnimal);
-            ShowMethod(_homecoming, PlayerAnimalStatus.Returned, hasAnimal);
+            if (_skillPreview != null)
+                _skillPreview.text = card != null ? $"{card.SkillName}\n{card.SkillLine}"
+                    : hasAnimal ? StageHudParty.SkillName(_party.GetSlot(_slot).Skill) : "동물을 선택하세요";
+            if (_traitPreview != null)
+                _traitPreview.text = card != null ? $"{card.TraitName}\n{card.TraitLine}"
+                    : hasAnimal ? "선택한 동물의 고유 습성" : "동물을 선택하세요";
+            ShowMethod(_consume, PlayerAnimalStatus.Consumed, hasAnimal, card);
+            ShowMethod(_homecoming, PlayerAnimalStatus.Returned, hasAnimal, card);
             _confirm.interactable = hasAnimal && _method.HasValue;
             _message.text = _confirm.interactable
                 ? $"{animal.DisplayName} · {(_method == PlayerAnimalStatus.Consumed ? "포식" : "귀향")}\n작별한 동물은 더 이상 조작할 수 없습니다."
                 : "작별한 동물은 더 이상 조작할 수 없습니다.";
         }
 
-        private void ShowMethod(Button button, PlayerAnimalStatus method, bool hasAnimal)
+        private void ShowMethod(Button button, PlayerAnimalStatus method, bool hasAnimal, AnimalCardData card)
         {
             button.interactable = hasAnimal;
-            button.image.color = _method == method ? new Color(.13f, .31f, .37f) : new Color(.10f, .14f, .18f);
+            // 새 디자인 카드면 카드가 아이콘·고른 테·툴팁을 그린다
+            if (button.TryGetComponent(out FarewellMethodView view)) view.Show(hasAnimal ? card : null, _method == method);
+            else button.image.color = _method == method ? new Color(.13f, .31f, .37f) : new Color(.10f, .14f, .18f);
+        }
+
+        private AnimalCardData CardOf(PlayerAnimalData animal)
+        {
+            if (animal == null) return null;
+            foreach (AnimalCardData entry in _animals)
+                if (entry != null && entry.Animal == animal) return entry;
+            return null;
         }
 
         private void Confirm()
