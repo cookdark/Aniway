@@ -68,6 +68,6 @@ namespace AniWay
         public Color WetColor = new Color(0.3f, 0.6f, 1f);
         public Color RootColor = new Color(0.55f, 0.38f, 0.2f);
         public Color ParalyzeColor = new Color(1f, 0.95f, 0.25f);
-        public Color PoisonColor = new Color(0.6f, 0.25f, 0.85f);
+        public Color PoisonColor = new Color(0.35f, 0.9f, 0.38f);
     }
 }
