@@ -44,3 +44,20 @@ MonoBehaviour:
   BuffCardSelected: {fileID: 21300000, guid: 5d897219cd5a640ac96a03930cb65df6, type: 3}
   RecommendFrame: {fileID: 21300000, guid: fa076cd75190f47b68bea99a753615cb, type: 3}
   PausePanel: {fileID: 21300000, guid: 2319ec8b7fcef41aa9a073f0df38f769, type: 3}
+  FarewellFrame: {fileID: 21300000, guid: e8dc9bb2d73a94e8e89629df4db9f595, type: 3}
+  FarewellSlotNormal: {fileID: 21300000, guid: 67cecf225f94848c38e93451cf8dbd81, type: 3}
+  FarewellSlotSelected: {fileID: 21300000, guid: abacbe0e2c35944ea8497afc661aeb08, type: 3}
+  FarewellBadge: {fileID: 21300000, guid: 21eed20b3637a479fbdee43783fe69f4, type: 3}
+  FarewellBarHp: {fileID: 21300000, guid: b777d3397a94a49d7925f09ef81bcc3f, type: 3}
+  FarewellBarHunger: {fileID: 21300000, guid: fe96c8e89588f4a01885c704f16a4b6b, type: 3}
+  FarewellDevourNormal: {fileID: 21300000, guid: 6f407e1fab39c43c797cb965b455ec3a, type: 3}
+  FarewellDevourSelected: {fileID: 21300000, guid: 9453d46bcf1c946038d02d7a6846cc20, type: 3}
+  FarewellReturnNormal: {fileID: 21300000, guid: 367dc16ae856a4d7aa316f5835b84b19, type: 3}
+  FarewellReturnSelected: {fileID: 21300000, guid: a7f4ce858ee114486896365bae4a1da6, type: 3}
+  FarewellPillDevour: {fileID: 21300000, guid: 5c9fa650fc6a54f50bc6c272d280b6cd, type: 3}
+  FarewellPillReturn: {fileID: 21300000, guid: 621b156a1ab4b404cb3da23040b94fef, type: 3}
+  FarewellPlus: {fileID: 21300000, guid: bf41b8ff2d10d4cf7a18fef6777ff600, type: 3}
+  FarewellWarning: {fileID: 21300000, guid: 89d511eb3eb8e45308f3813ff7a6b60e, type: 3}
+  FarewellConfirm: {fileID: 21300000, guid: 2c2ee55375c164f18a76651858c3ac9b, type: 3}
+  FarewellConfirmPressed: {fileID: 21300000, guid: ad0f3ba1891104ff189905bb36dd1c00, type: 3}
+  FarewellBlessing: {fileID: 21300000, guid: 56d0c4f01d97d496d875945f7bedb456, type: 3}

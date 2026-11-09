@@ -16,8 +16,10 @@ MonoBehaviour:
   Portrait: {fileID: 21300000, guid: 3c4b70c75833c4c9db7b0eff8b994ee0, type: 3}
   BasicAttackLine: "\uC6D0\uAC70\uB9AC \uB2E8\uC77C \uD22C\uC0AC\uCCB4"
   SkillName: "\uB3C5\uB2C8 \uC0AC\uACA9"
+  SkillIcon: {fileID: 21300000, guid: 7dcc76955b5ac45e9bf7a1b5b66d5a15, type: 3}
   SkillLine: "\uBA40\uB9AC \uB0A0\uC544\uAC00\uB294 \uD55C \uBC1C, \uB9DE\uC740 \uC801\uC5D0\uAC8C
     \uD070 \uD53C\uD574\xB7\uC911\uB3C5"
   TraitName: "\uB9F9\uB3C5 \uC1A1\uACF3\uB2C8"
+  TraitIcon: {fileID: 21300000, guid: b07524d8327bc42bc9fe0f5acb0036b4, type: 3}
   TraitLine: "\uAE30\uBCF8 \uACF5\uACA9\uB9C8\uB2E4 \uC911\uB3C5\uC744 \uC313\uC74C"
   EnemyStyle: "\uC81C\uC790\uB9AC \uC800\uACA9"
