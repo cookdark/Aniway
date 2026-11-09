@@ -34,6 +34,7 @@ namespace AniWay
         public float LastSlamRadius { get; private set; }
         public bool LastSlamHitWall { get; private set; }
         public event Action Slammed;
+        private Vector2 BodyCenter => _movement.Position + (Vector2)_collider.transform.TransformVector(_collider.offset);
         private void Awake()
         {
             _movement = GetComponent<PlayerMovement>(); _input = GetComponent<PlayerInputReader>(); _aim = GetComponent<PlayerAim>();
@@ -71,14 +72,14 @@ namespace AniWay
             _ready = false; _preparing = false; _charging = true;
             _originalExcludes = _collider.excludeLayers;
             _collider.excludeLayers = _originalExcludes.value | _hits.TargetLayers.value;
-            _changedCollision = true; _previous = _movement.Position;
+            _changedCollision = true; _previous = BodyCenter;
             _protection.Begin(this, _damageMultiplier, true);
             if (!_movement.TryStartMotion(this, _direction, _distance, _distance / _speed, false)) Stop();
         }
         private void FixedUpdate()
         {
             if (!_charging) return;
-            Vector2 current = _movement.Position;
+            Vector2 current = BodyCenter;
             _hits.Sweep(_previous, current, _collider.bounds.size); _previous = current;
             if (_wallPending) { FinishWithSlam(true); return; }
             // 이동 전에 벽까지 거리를 구해 마지막 물리 이동만 짧게 합니다.
@@ -110,7 +111,7 @@ namespace AniWay
         private void FinishWithSlam(bool wall)
         {
             if (!IsBusy) return;
-            if (_charging) _hits.Sweep(_previous, _movement.Position, _collider.bounds.size);
+            if (_charging) _hits.Sweep(_previous, BodyCenter, _collider.bounds.size);
             LastSlamPosition = _movement.Position; LastSlamHitWall = wall;
             Stop(); LastSlamRadius = _hits.Slam(LastSlamPosition, wall); Slammed?.Invoke();
         }

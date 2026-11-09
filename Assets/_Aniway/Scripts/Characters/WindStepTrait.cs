@@ -17,6 +17,8 @@ namespace AniWay
         private Vector2 _previous;
         private bool _tracking;
         private int _damage;
+        private Vector2 BodyCenter => _movement.Position +
+            (_body != null ? (Vector2)_body.transform.TransformVector(_body.offset) : Vector2.zero);
         private void Awake()
         { _dash = GetComponent<PlayerDash>(); _traits = GetComponent<PlayerTraits>(); _movement = GetComponent<PlayerMovement>(); _body = GetComponent<Collider2D>(); }
         private void OnEnable() { _dash.DashStarted += Begin; _dash.DashEnded += End; }
@@ -24,14 +26,14 @@ namespace AniWay
         { if (_dash != null) { _dash.DashStarted -= Begin; _dash.DashEnded -= End; } _tracking = false; _hit.Clear(); }
         private void Begin()
         {
-            _tracking = _traits.HasTrait(PlayerTraitKind.WindStep); _hit.Clear(); _previous = _movement.Position;
+            _tracking = _traits.HasTrait(PlayerTraitKind.WindStep); _hit.Clear(); _previous = BodyCenter;
             if (_tracking) { _damage = Mathf.Max(0, Mathf.RoundToInt(_traits.Data.DashBaseDamage * _traits.Data.DashDamageMultiplier)); Scan(); }
         }
         private void FixedUpdate() { if (_tracking) Scan(); }
         private void End() { if (_tracking) Scan(); _tracking = false; }
         private void Scan()
         {
-            Vector2 current = _movement.Position;
+            Vector2 current = BodyCenter;
             Vector2 size = _body != null ? (Vector2)_body.bounds.size : new Vector2(0.8f, 0.8f);
             var filter = new ContactFilter2D(); filter.SetLayerMask(LayerMask.GetMask("Enemy")); filter.useTriggers = true;
             Vector2 offset = current - _previous;

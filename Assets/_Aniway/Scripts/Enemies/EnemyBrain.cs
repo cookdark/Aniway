@@ -14,6 +14,7 @@ namespace AniWay
         /// <summary>멈춘(Stunned) 이유: 마비 · 약해짐 비틀거림(D17) · 보스 경직 · 돌진 벽 박힘.</summary>
         public enum StunReason { Paralyze, WeakenStagger, BossStagger, WallHit }
         const float TargetSearchInterval = 0.5f;
+        static readonly int Moving = Animator.StringToHash("Moving");
         [SerializeField] EnemyData _data;
         [SerializeField] AttackTelegraph _telegraph;
         [SerializeField] SpriteRenderer _sprite;              // 바라보는 쪽으로 뒤집기용 (없어도 된다)
@@ -22,6 +23,8 @@ namespace AniWay
         /// <summary>살아 있는 적 전부 (개발자 모드·웨이브 판정용). FindObjectsOfType을 매번 부르지 않으려고 직접 관리한다.</summary>
         public static readonly List<EnemyBrain> All = new List<EnemyBrain>();
         Rigidbody2D _rb;
+        Animator _animator;
+        bool _walking;
         Collider2D _body;
         EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
         EnemyHealth _health;
@@ -76,6 +79,7 @@ namespace AniWay
             _body = GetComponent<Collider2D>();
             _status = GetComponent<EnemyStatus>();
             _health = GetComponent<EnemyHealth>();
+            if (_sprite != null) _sprite.TryGetComponent(out _animator);
             if (_data == null || _telegraph == null)
             {
                 Debug.LogError($"{name}: EnemyBrain의 Data·Telegraph를 인스펙터에서 연결해야 한다", this);
@@ -129,6 +133,7 @@ namespace AniWay
             bool beingPurified = _health != null && _health.PurificationSpeed < 1f;
             if (beingPulled) v = pulled;
             else if (_health != null) v *= _health.PurificationSpeed;
+            _walking = walking && !beingPulled && v.sqrMagnitude > 0.0001f;
             // 끌려가거나 정화로 느려진 동안은 끼임으로 세지 않는다
             _chase.WatchStuck(Position, walking && v.sqrMagnitude > 0f && !beingPulled && !beingPurified);
             RigidbodyUtil.SetVelocity(_rb, v);
@@ -261,6 +266,7 @@ namespace AniWay
             SetVisualHeight(0f);
             Current = State.Dead;
             RigidbodyUtil.SetVelocity(_rb, Vector2.zero);     // 부딪힐 몸이 없으니 사라질 때까지 그 자리에 있다
+            if (_animator != null) _animator.enabled = false;
             enabled = false;
         }
 
@@ -292,6 +298,8 @@ namespace AniWay
         void LateUpdate()
         {
             if (_sprite != null && Mathf.Abs(Facing.x) > 0.01f) _sprite.flipX = Facing.x < 0f;
+            if (_animator != null)
+                _animator.SetBool(Moving, _walking && CanWalk() && _rb.linearVelocity.sqrMagnitude > 0.0001f);
         }
 
         // 씬 뷰에서 선택하면 멈춤 거리(노랑)와 공격 사거리(빨강)를 보여 준다

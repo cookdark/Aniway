@@ -16,7 +16,14 @@ namespace AniWay
         [SerializeField] private PlayerSwapData _swapData;
         [SerializeField] private SpriteRenderer _bodyRenderer;
 
+        private static readonly int Moving = Animator.StringToHash("Moving");
         private readonly PlayerAnimalState[] _states = new PlayerAnimalState[3];
+        private Animator _bodyAnimator;
+        private Sprite _defaultBodySprite;
+        private Vector3 _defaultBodyScale;
+        private bool _defaultBodyFlip;
+        private BoxCollider2D _bodyCollider;
+        private Rect _defaultBodyCollision;
         private PlayerInputReader _input;
         private PlayerMovement _movement;
         private PlayerInvulnerability _protection;
@@ -53,6 +60,9 @@ namespace AniWay
             _swapAttack = GetComponent<PlayerSwapAttack>();
             _health = GetComponent<PlayerHealth>();
             _satiety = GetComponent<PlayerSatiety>();
+            _bodyCollider = GetComponent<BoxCollider2D>();
+            if (_bodyCollider != null)
+                _defaultBodyCollision = new Rect(_bodyCollider.offset - _bodyCollider.size * 0.5f, _bodyCollider.size);
             if (_slots.Length != 3 || _swapData == null || _bodyRenderer == null)
             {
                 Debug.LogError("PlayerPartyController: 슬롯 3칸·교대 데이터·몸체 그림을 연결해 주세요.", this);
@@ -60,6 +70,9 @@ namespace AniWay
                 return;
             }
             if (RunSetup.HasSelection) UseRunParty();
+            _defaultBodySprite = _bodyRenderer.sprite;
+            _defaultBodyScale = _bodyRenderer.transform.localScale;
+            _defaultBodyFlip = _bodyRenderer.flipX;
             var ids = new HashSet<string>();
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -112,8 +125,14 @@ namespace AniWay
         // 교대는 조준 갱신 후, 대시·스킬·기본 공격보다 먼저 처리합니다.
         private void LateUpdate()
         {
-            if (!IsReady || IsGameOver || SwappedThisFrame || !_input.isActiveAndEnabled) return;
-            if (_input.SwapSlotRequested >= 0) TryManualSwap(_input.SwapSlotRequested);
+            if (!IsReady || IsGameOver) return;
+            if (!SwappedThisFrame && _input.isActiveAndEnabled && _input.SwapSlotRequested >= 0)
+                TryManualSwap(_input.SwapSlotRequested);
+            if (_bodyAnimator == null || _bodyAnimator.runtimeAnimatorController == null) return;
+
+            Vector2 velocity = _movement.Velocity;
+            _bodyAnimator.SetBool(Moving, velocity.sqrMagnitude > 0.0001f);
+            if (Mathf.Abs(velocity.x) > 0.01f) _bodyRenderer.flipX = velocity.x < 0f;
         }
 
         public PlayerAnimalState GetState(int index) => index >= 0 && index < 3 ? _states[index] : null;
@@ -223,13 +242,41 @@ namespace AniWay
                     skill.enabled = skill == selected.Skill;
             if (_attacks != null) _attacks.SelectAttack(selected.Attack);
             if (_skills != null) _skills.ResetForAnimal(selected.Skill);
-            _bodyRenderer.color = CurrentState.Data.BodyColor;
+            ApplyBodyAnimation(CurrentState.Data);
+            if (_bodyCollider != null)
+            {
+                Rect collision = CurrentState.Data.BodyCollision;
+                if (collision.width <= 0f || collision.height <= 0f) collision = _defaultBodyCollision;
+                _bodyCollider.size = collision.size;
+                _bodyCollider.offset = collision.center;
+            }
             var attackPreview = GetComponent<PlayerAttackPreview>();
             if (attackPreview != null) attackPreview.Hide();
             var leapPreview = GetComponent<FoxLeapPreview>();
             if (leapPreview != null) leapPreview.Clear();
             if (_health != null) _health.NotifyAnimalChanged();
             if (_satiety != null) _satiety.NotifyAnimalChanged();
+        }
+
+        private void ApplyBodyAnimation(PlayerAnimalData animal)
+        {
+            _bodyRenderer.color = animal.BodyTint;
+            RuntimeAnimatorController controller = animal.BodyAnimation;
+            if (controller != null && _bodyAnimator == null)
+                _bodyAnimator = _bodyRenderer.gameObject.AddComponent<Animator>();
+
+            if (_bodyAnimator != null && _bodyAnimator.runtimeAnimatorController != controller)
+            {
+                _bodyAnimator.runtimeAnimatorController = controller;
+                if (controller != null && _bodyAnimator.isActiveAndEnabled) _bodyAnimator.Update(0f);
+            }
+            // 48px짜리 그림을 1m 크기로 표시하고, 기존 시험용 그림은 원래 배율을 씁니다.
+            _bodyRenderer.transform.localScale = controller != null ? Vector3.one : _defaultBodyScale;
+            if (controller == null)
+            {
+                _bodyRenderer.sprite = _defaultBodySprite;
+                _bodyRenderer.flipX = _defaultBodyFlip;
+            }
         }
 
         internal bool TryRecoverAfterStage()
@@ -285,6 +332,8 @@ namespace AniWay
             _movement.CancelCurrentMotion();
             _input.enabled = false;
             _movement.enabled = false;
+            if (_bodyAnimator != null && _bodyAnimator.runtimeAnimatorController != null)
+                _bodyAnimator.SetBool(Moving, false);
             var body = GetComponent<Rigidbody2D>();
             if (body != null)
             {

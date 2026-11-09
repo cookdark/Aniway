@@ -14,7 +14,7 @@ namespace AniWay
         private Color _normalColor;
         private PlayerPartyController _party;
         private Color NormalColor => _party != null && _party.CurrentState != null
-            ? _party.CurrentState.Data.BodyColor : _normalColor;
+            ? _party.CurrentState.Data.BodyTint : _normalColor;
 
         private void Awake()
         {

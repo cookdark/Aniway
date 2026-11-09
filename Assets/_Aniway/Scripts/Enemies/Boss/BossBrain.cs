@@ -12,6 +12,7 @@ namespace AniWay
     public class BossBrain : MonoBehaviour, IEnemyBody, IPullReceiver, ICombatState
     {
         public enum State { Intro, Move, Telegraph, Attack, Recover, Stagger, Transition, Stunned, Dead }
+        enum MotionDirection { Front, Back, Left, Right }
 
         const float TargetSearchInterval = 0.5f;
 
@@ -20,6 +21,7 @@ namespace AniWay
         [Tooltip("예고 그림들. 주사기 3줄처럼 여러 개를 함께 쓴다")]
         [SerializeField] AttackTelegraph[] _telegraphs = new AttackTelegraph[0];
         [SerializeField] SpriteRenderer _sprite;
+        [SerializeField] Animator _motionAnimator;
         [SerializeField] LayerMask _targetLayers;
         [SerializeField] LayerMask _wallLayers;
 
@@ -35,6 +37,9 @@ namespace AniWay
         float _nextTargetSearch;
         float _pendingStagger;
         bool _enraged;
+        MotionDirection _motionDirection;
+        bool _motionWalking;
+        Vector2 _attackFacing;
 
         public State Current { get; private set; }
         public BossRoom Room { get; private set; }
@@ -137,7 +142,32 @@ namespace AniWay
 
         void LateUpdate()
         {
-            if (_sprite != null && Target != null) _sprite.flipX = Target.position.x < transform.position.x;
+            if (_motionAnimator == null)
+            {
+                if (_sprite != null && Target != null) _sprite.flipX = Target.position.x < transform.position.x;
+                return;
+            }
+
+            Vector2 velocity = _rb.linearVelocity;
+            bool walking = Current == State.Move && Target != null && velocity.sqrMagnitude > 0.0001f;
+            Vector2 facing = walking ? velocity : TargetPosition - Position;
+            if (Current == State.Telegraph || Current == State.Attack) facing = _attackFacing;
+
+            MotionDirection direction = _motionDirection;
+            if (facing.sqrMagnitude > 0.0001f)
+            {
+                direction = Mathf.Abs(facing.x) > Mathf.Abs(facing.y)
+                    ? (facing.x < 0f ? MotionDirection.Left : MotionDirection.Right)
+                    : (facing.y > 0f ? MotionDirection.Back : MotionDirection.Front);
+            }
+            if (direction == _motionDirection && walking == _motionWalking) return;
+
+            float progress = walking && _motionWalking
+                ? _motionAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f
+                : 0f;
+            _motionAnimator.Play($"Base Layer.{(walking ? "Walk" : "Idle")}{direction}", 0, progress);
+            _motionDirection = direction;
+            _motionWalking = walking;
         }
 
         IEnumerator IntroRoutine()
@@ -173,6 +203,7 @@ namespace AniWay
         {
             CurrentPattern = pattern;
             Current = State.Telegraph;
+            _attackFacing = TargetPosition - Position;
             BossCast cast = pattern.ShowTelegraph(this);
             yield return new WaitForSeconds(pattern.Telegraph);
             HideTelegraphs();
@@ -249,6 +280,7 @@ namespace AniWay
             if (_body != null) _body.enabled = false;              // 쓰러진 몸이 길을 막지 않게
             Current = State.Dead;
             RigidbodyUtil.SetVelocity(_rb, Vector2.zero);
+            if (_motionAnimator != null) _motionAnimator.enabled = false;
             enabled = false;
         }
 

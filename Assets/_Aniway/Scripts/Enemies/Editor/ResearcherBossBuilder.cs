@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using static AniWay.EnemyTestDataBuilder;
@@ -11,6 +12,7 @@ namespace AniWay
         const string BossDataFolder = Folder + "/Boss";
         const string PrefabFolder = "Assets/_Aniway/Prefabs/Enemies";
         const string BossPrefabFolder = PrefabFolder + "/Boss";
+        const string MotionFolder = "Assets/_Aniway/Animation/Enemies/Researcher";
         const string PurificationPath = "Assets/_Aniway/ScriptableObjects/Player/PlayerPurification_Test.asset";
         const string WaveRulesPath = Folder + "/WaveRules.asset";
         const string RingPath = PrefabFolder + "/SpawnRing.prefab";
@@ -81,7 +83,9 @@ namespace AniWay
                 d.MoveRules = moveRules;
                 d.Attacks = new EnemyAttackData[] { laser };
             });
-            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, new Color(0.75f, 0.78f, 0.82f), circle, square, statusRules);
+            var droneArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/Drone.png");
+            Color tint = droneArt != null ? Color.white : new Color(0.75f, 0.78f, 0.82f);
+            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, tint, circle, square, statusRules, droneArt);
         }
 
         static BossVolleyPattern BuildSyringePattern(Sprite circle)
@@ -209,10 +213,17 @@ namespace AniWay
         {
             var holder = new GameObject("BossPillar");
             var art = EnemyTestPrefabBuilder.Child(holder, "Art", 0);
-            var sprite = EnemyTestPrefabBuilder.AddSprite(art, circle, new Color(0.62f, 0.3f, 0.85f), 0);
-            art.transform.localScale = Vector3.one / circle.bounds.size.x;
+            var pillarArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/PurificationPillar.png");
+            Color dirty = pillarArt != null ? new Color(0.82f, 0.65f, 0.95f) : new Color(0.62f, 0.3f, 0.85f);
+            var sprite = EnemyTestPrefabBuilder.AddSprite(art, pillarArt != null ? pillarArt : circle, dirty, 0);
+            if (pillarArt == null) art.transform.localScale = Vector3.one / circle.bounds.size.x;
             var so = new SerializedObject(holder.AddComponent<BossPillar>());
             so.FindProperty("_sprite").objectReferenceValue = sprite;
+            if (pillarArt != null)
+            {
+                so.FindProperty("_dirtyColor").colorValue = dirty;
+                so.FindProperty("_cleanColor").colorValue = Color.white;
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
             return EnemyTestPrefabBuilder.Save(holder, BossPrefabFolder + "/BossPillar.prefab").GetComponent<BossPillar>();
         }
@@ -229,13 +240,24 @@ namespace AniWay
             root.AddComponent<CircleCollider2D>().radius = data.BodyRadius;
 
             var body = EnemyTestPrefabBuilder.Child(root, "Body", layer);
-            var bodySprite = EnemyTestPrefabBuilder.AddSprite(body, circle, new Color(0.9f, 0.92f, 0.95f), 0);
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(MotionFolder + "/Researcher.controller");
+            var firstFrame = AssetDatabase.LoadAllAssetsAtPath(MotionFolder + "/Researcher_IdleFront.png")
+                .OfType<Sprite>().FirstOrDefault(sprite => sprite.name == "Researcher_IdleFront_00");
+            var bodySprite = EnemyTestPrefabBuilder.AddSprite(body, firstFrame != null ? firstFrame : circle,
+                firstFrame != null ? Color.white : new Color(0.9f, 0.92f, 0.95f), 0);
             EnemyTestPrefabBuilder.Scale(body, data.BodyRadius * 2f, circle);
+            Animator motionAnimator = null;
+            if (controller != null && firstFrame != null)
+            {
+                motionAnimator = body.AddComponent<Animator>();
+                motionAnimator.runtimeAnimatorController = controller;
+            }
 
             var brain = new SerializedObject(root.AddComponent<BossBrain>());
             brain.FindProperty("_data").objectReferenceValue = data;
             brain.FindProperty("_settings").objectReferenceValue = settings;
             brain.FindProperty("_sprite").objectReferenceValue = bodySprite;
+            brain.FindProperty("_motionAnimator").objectReferenceValue = motionAnimator;
             brain.FindProperty("_targetLayers").intValue = LayerMask.GetMask("Player");
             brain.FindProperty("_wallLayers").intValue = LayerMask.GetMask("Wall");
             var telegraphs = brain.FindProperty("_telegraphs");
