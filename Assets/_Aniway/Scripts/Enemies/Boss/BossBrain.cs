@@ -47,6 +47,8 @@ namespace AniWay
         public System.Random Rng { get; private set; }
         public BossPatternData CurrentPattern { get; private set; }
         public EnemyData Data => _data;
+        /// <summary>몸 그림(머리 위 표시의 높이를 잴 때 쓴다). 없을 수 있다.</summary>
+        public SpriteRenderer BodySprite => _sprite;
         public BossData Settings => _settings;
         public EnemyHealth Health => _health;
         public EnemyStatus Status => _status;

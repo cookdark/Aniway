@@ -103,6 +103,19 @@ namespace AniWay
             return Save(root, $"{ProjectileFolder}/{fileName}.prefab");
         }
 
+        /// <summary>BuildEnemy와 같지만, 이미 애니메이션 프리팹(동물 그림 담당이 만든 것 — 몸 판정이 상자)이면 다시 만들지 않고 그대로 돌려준다.
+        /// 다시 만들면 원 그림·원 판정으로 덮어써서 애니메이션·몸 상자가 지워지기 때문이다. 이동 시험 코스 메뉴와 같은 기준이다.</summary>
+        public static EnemyBrain BuildEnemyUnlessAnimated(string fileName, EnemyData data, Color color, Sprite circle, Sprite square, StatusRules rules)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{fileName}.prefab");
+            if (existing != null && existing.TryGetComponent(out BoxCollider2D _) && existing.TryGetComponent(out EnemyBrain brain))
+            {
+                Debug.Log($"[적 프리팹] {fileName}: 애니메이션 프리팹이라 다시 만들지 않음");
+                return brain;
+            }
+            return BuildEnemy(fileName, data, color, circle, square, rules);
+        }
+
         /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
         public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, Sprite circle, Sprite square,
             StatusRules rules, Sprite bodyArt = null)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AniWay
@@ -16,6 +17,7 @@ namespace AniWay
         {
             English = false;
             _style = null;
+            _headTops.Clear();
         }
 
         /// <summary>창(일시정지·버프·작별, 일시정지에서 연 설정)이 떠 있으면 true → 머리 위 막대·피해 숫자·안내 글자를 그리지 않는다.
@@ -35,13 +37,34 @@ namespace AniWay
         /// <summary>1m가 화면에서 몇 픽셀인가(정사영 카메라: 화면 높이 = 카메라 Size × 2 m). 예: 1080 ÷ 15 = 72.</summary>
         public static float PixelsPerMeter(Camera cam) => Screen.height / (cam.orthographicSize * 2f);
 
-        /// <summary>상태 표시를 놓을 높이. 잡몹은 몸 판정 모양이 달라도 기존 표시 간격을 쓴다.</summary>
+        static readonly Dictionary<int, float> _headTops = new Dictionary<int, float>();   // 적마다 지금까지 잰 가장 높은 머리 높이
+
+        /// <summary>몸 중심에서 머리 위끝까지(m) — 머리 위 막대·글자·피해 숫자를 놓는 높이.
+        /// 적·보스는 몸 그림(Body)의 위끝이라 그림 크기를 바꿔도 머리에 붙는다. 그림은 칸(48px) 전체로 재므로, 칸 위 여백이 큰 그림(오리너구리 등)은 막대가 조금 떠 보인다.
+        /// 공중 높이(점프)로 그림이 잠깐 올라가도 따라가지 않게 그림 자기 자리를 기준으로 재고,
+        /// 대기·걷기 그림의 칸 크기가 달라도(여우 걷기 64px) 막대가 오르내리지 않게 지금까지 잰 가장 높은 값을 쓴다.
+        /// 그림이 없으면 몸 원(CircleCollider2D)의 반지름, 그것도 없으면 0.5.</summary>
         public static float HeadHeight(Component body)
         {
-            if (body is EnemyBrain brain && brain.Data != null && body.TryGetComponent(out BoxCollider2D _))
-                return brain.Data.BodyRadius * Mathf.Abs(body.transform.lossyScale.y);
+            SpriteRenderer art = BodyArt(body);
+            if (art != null && art.sprite != null)
+            {
+                float top = art.bounds.max.y - art.transform.position.y;
+                int id = body.gameObject.GetInstanceID();
+                if (_headTops.TryGetValue(id, out float highest) && highest > top) top = highest;
+                _headTops[id] = top;
+                return top;
+            }
             var circle = body.GetComponent<CircleCollider2D>();
             return circle != null ? circle.radius * Mathf.Abs(body.transform.lossyScale.y) : 0.5f;
+        }
+
+        // 같은 오브젝트의 적·보스 두뇌가 가리키는 몸 그림. 피해 숫자는 HP 쪽(EnemyHealth)을 넘기므로 두뇌를 찾아 쓴다
+        static SpriteRenderer BodyArt(Component body)
+        {
+            if (body.TryGetComponent(out EnemyBrain enemy)) return enemy.BodySprite;
+            if (body.TryGetComponent(out BossBrain boss)) return boss.BodySprite;
+            return null;
         }
 
         /// <summary>색 네모 하나(흰 그림에 색을 곱해 그린다).</summary>
