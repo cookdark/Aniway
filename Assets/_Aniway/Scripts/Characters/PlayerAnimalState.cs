@@ -30,7 +30,7 @@ namespace AniWay
 
         public void RestoreHp(int amount)
         {
-            if (IsPlayable && amount > 0) Hp = Mathf.Min(MaxHp, Hp + amount);
+            if (IsPlayable && amount > 0) Hp += Mathf.Min(amount, MaxHp - Hp);
         }
 
         public bool TrySpendSatiety(float amount)

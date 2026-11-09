@@ -25,6 +25,9 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _buffs = _player.GetComponent<PlayerBuffs>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            gameObject.AddComponent<StageDeveloperPanel>().Connect(this, _rooms, _player);
+#endif
             foreach (StageLabRoom room in _rooms)
                 if (room.Boss != null) _bossRoom = room;
         }

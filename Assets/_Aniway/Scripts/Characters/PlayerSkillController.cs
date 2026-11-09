@@ -36,6 +36,10 @@ namespace AniWay
             ? GetCooldownRemaining(_skillBehaviour.SkillId) : 0f;
         public event Action<PlayerSkillBehaviour> SkillUsed;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void ResetDeveloperCooldowns() => _nextUseTimes.Clear();
+#endif
+
         private void Awake()
         {
             _input = GetComponent<PlayerInputReader>();
