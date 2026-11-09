@@ -8,6 +8,8 @@ namespace AniWay
     {
         [SerializeField] private Camera _aimCamera;
         [SerializeField] private Transform _aimPivot;
+        [SerializeField, Tooltip("조준 표시가 현재 동물의 몸 중앙을 기준으로 회전하게 합니다.")]
+        private bool _centerMarkerOnBody;
 
         private PlayerInputReader _input;
         private PlayerMovement _movement;
@@ -49,6 +51,13 @@ namespace AniWay
 
         private void LateUpdate()
         {
+            if (_centerMarkerOnBody && _movement != null)
+            {
+                // 렌더링된 몸 중앙을 따라가므로 이동과 교대 중에도 표시가 몸에 붙습니다.
+                Vector2 center = _movement.VisualAttackOrigin;
+                _aimPivot.position = new Vector3(center.x, center.y, _aimPivot.position.z);
+            }
+
             HasAimTarget = false;
             if (!_input.isActiveAndEnabled || !_input.HasAimInput)
             {
