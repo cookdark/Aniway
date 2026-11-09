@@ -26,6 +26,10 @@ namespace AniWay
         public event Action DashStarted;
         public event Action DashEnded;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void ResetDeveloperCooldown() => _nextDashTime = Time.time;
+#endif
+
         private void Awake()
         {
             _input = GetComponent<PlayerInputReader>();
