@@ -109,7 +109,7 @@ namespace AniWay
                 case "Fox": return "여우: 8초 충전 뒤 기본 공격을 맞혀 보세요. 여우불 추적탄과 최근 피해의 '여우불'을 확인합니다.";
                 case "Turtle": return "거북이: 아무 입력 없이 2초 기다린 뒤 피해 10 버튼으로 무적을 확인하세요. 직접 이동·기본 공격·정화를 시작하면 풀립니다.";
                 case "Rhino": return "코뿔소: 6m 이동해 충전한 뒤 기본 공격을 맞혀 보세요. 원형 충격파와 최근 피해의 '탄력 공격'을 확인합니다.";
-                case "Roadrunner": return "큰길달리기새: 고정 잡몹을 향해 Space로 대시하세요. 경로 피해 '칼바람 걸음'과 약한 넉백을 확인합니다.";
+                case "Roadrunner": return $"큰길달리기새: 고정 잡몹을 향해 {_input.KeyName("Player/Dash")}로 대시하세요. 경로 피해 '칼바람 걸음'과 약한 넉백을 확인합니다.";
                 case "Platypus": return "오리너구리: '긴 예고 잡몹'의 노란 예고 중 기본 공격을 맞혀 보세요. '빈틈 감지' 피해 5가 대상마다 한 번 들어갑니다.";
                 case "Cobra": return "코브라: 고정 잡몹에게 기본 공격을 여러 번 맞혀 보세요. 중독 상태와 지속 피해를 확인합니다.";
                 default: return "";

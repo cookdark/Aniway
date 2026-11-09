@@ -44,13 +44,16 @@ namespace AniWay
         }
 
         /// <summary>바인딩 경로 → 배지 글자(대문자). 예: &lt;Keyboard&gt;/space → SPACE, &lt;Keyboard&gt;/leftShift → SHIFT</summary>
-        public static string KeyName(string path)
+        public static string KeyName(string path) => ShortName(path).ToUpperInvariant();
+
+        /// <summary>바인딩 경로 → 화면 안내용 짧은 키 이름. 예: &lt;Keyboard&gt;/space → Space, &lt;Keyboard&gt;/leftShift → Shift.
+        /// 'Left Shift'처럼 왼쪽·오른쪽이 붙은 키는 앞말을 뗀다(배지·안내 칸이 좁아서). 플레이어 쪽 안내 글자도 이것을 쓴다(PlayerInputReader.KeyName).</summary>
+        public static string ShortName(string path)
         {
             if (path == null) return "";
-            string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
-            // 'Left Shift'처럼 왼쪽·오른쪽이 붙은 키는 배지가 좁아 앞말을 뗀다(LEFT SHIFT → SHIFT, RIGHT CTRL → CTRL)
-            if (name.StartsWith("LEFT ")) return name.Substring(5);
-            if (name.StartsWith("RIGHT ")) return name.Substring(6);
+            string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            if (name.StartsWith("Left ")) return name.Substring(5);
+            if (name.StartsWith("Right ")) return name.Substring(6);
             return name;
         }
 
