@@ -1,29 +1,48 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace AniWay
 {
+    /// <summary>HUD 가운데의 전투 정보: 위쪽 웨이브 판 · 보스 막대(이름·상태, 35% 선) · 오염 기둥 3개, 화면 가운데 방 이름 띠,
+    /// 정화 게이지, 화면 밖 적 화살표(네 방향, 그쪽 적 수).
+    /// 띠는 줄 세우기(큐): 방에 들어가면 방 이름 → 웨이브가 시작되면 '웨이브 n' → 다 깨면 '방 클리어'를 차례로 1.5초씩 보인다.</summary>
     [DefaultExecutionOrder(220)]
     public sealed class StageHudCombat : MonoBehaviour
     {
         [SerializeField] private StageLabFlow _flow;
         [SerializeField] private GameObject _player;
         [SerializeField] private Camera _camera;
-        [SerializeField] private GameObject _wavePanel, _bossPanel, _announcement, _pillarPanel, _purifyPanel;
-        [SerializeField] private TMP_Text _waveText, _bossText, _announcementText;
-        [SerializeField] private Image _bossFill, _purifyFill;
-        [SerializeField] private RectTransform _weakThreshold;
-        [SerializeField] private Image[] _pillarFills;
-        [SerializeField] private TMP_Text[] _edgeLabels;
-        [SerializeField, Min(0f)] private float _announcementSeconds = 1.5f;
+        [SerializeField] private HudSkin _skin;
+        [Header("웨이브")]
+        [SerializeField] private GameObject _wavePanel;
+        [SerializeField] private TMP_Text _waveTitle, _waveDetail;
+        [Header("보스")]
+        [SerializeField] private GameObject _bossPanel, _pillarPanel;
+        [SerializeField] private TMP_Text _bossName;
+        [SerializeField] private Image _bossFill;
+        [Tooltip("35% 선. 보스 막대(Fill)의 자식이라 앵커 x를 약해짐 비율로 두면 그 자리에 선다")]
+        [SerializeField] private RectTransform _weakMarker;
+        [SerializeField] private Image[] _pillars = new Image[0];
+        [Header("방 이름 띠")]
+        [SerializeField] private GameObject _banner;
+        [SerializeField] private TMP_Text _bannerText;
+        [SerializeField, Min(0f)] private float _bannerSeconds = 1.5f;
+        [Header("정화 게이지")]
+        [SerializeField] private GameObject _purifyPanel;
+        [SerializeField] private Image _purifyFill;
+        [Header("화면 밖 적: 왼쪽·오른쪽·위·아래")]
+        [SerializeField] private GameObject[] _edgeMarks = new GameObject[0];
+        [SerializeField] private TMP_Text[] _edgeCounts = new TMP_Text[0];
 
         private readonly int[] _offscreen = new int[4];
+        private readonly Queue<string> _bannerQueue = new Queue<string>();
         private PlayerPurification _purification;
         private StageLabRoom _lastRoom;
         private int _shownWave;
         private bool _shownClear;
-        private float _announcementUntil;
+        private float _bannerUntil;
 
         private void Awake() => _purification = _player.GetComponent<PlayerPurification>();
 
@@ -33,31 +52,24 @@ namespace AniWay
             RoomWaves waves = room.Waves;
             if (_lastRoom != room)
             {
+                // 새 방: 앞 방의 띠는 지우고 방 이름부터 보인다
                 _lastRoom = room;
                 _shownWave = 0;
                 _shownClear = waves != null && waves.IsCleared;
-                _announcementUntil = 0f;
+                _bannerQueue.Clear();
+                _bannerUntil = 0f;
+                Announce(room.DisplayName);
             }
 
             bool active = waves != null && waves.IsStarted && !waves.IsCleared;
             _wavePanel.SetActive(active);
-            if (active)
-            {
-                float? next = waves.NextWaveWarningRemaining;
-                string detail = next.HasValue ? $"  ·  다음 {Mathf.CeilToInt(next.Value)}초" : "";
-                _waveText.text = $"웨이브 {waves.StartedWaves} / {waves.WaveCount}\n남은 적 {waves.RemainingEnemies}{detail}";
-                if (_shownWave != waves.StartedWaves)
-                {
-                    _shownWave = waves.StartedWaves;
-                    Announce($"웨이브 {_shownWave}");
-                }
-            }
+            if (active) ShowWave(waves);
             if (waves != null && waves.IsCleared && !_shownClear)
             {
                 _shownClear = true;
                 Announce("방 클리어");
             }
-            _announcement.SetActive(Time.time < _announcementUntil);
+            ShowBanner();
 
             var boss = room.Boss != null ? room.Boss.Boss : null;
             ShowBoss(boss);
@@ -65,10 +77,30 @@ namespace AniWay
             ShowEdges(room, active);
         }
 
+        private void ShowWave(RoomWaves waves)
+        {
+            _waveTitle.text = $"웨이브 {waves.StartedWaves}/{waves.WaveCount}";
+            float? next = waves.NextWaveWarningRemaining;
+            _waveDetail.text = $"남은 적 {waves.RemainingEnemies}" + (next.HasValue ? $" · 다음 웨이브 {Mathf.CeilToInt(next.Value)}초" : "");
+            if (_shownWave == waves.StartedWaves) return;
+            _shownWave = waves.StartedWaves;
+            Announce($"웨이브 {_shownWave}");
+        }
+
         private void Announce(string label)
         {
-            _announcementText.text = label;
-            _announcementUntil = Time.time + _announcementSeconds;
+            if (!string.IsNullOrEmpty(label)) _bannerQueue.Enqueue(label);
+        }
+
+        // 지금 띠가 끝났고 기다리는 글이 있으면 다음 글을 보인다
+        private void ShowBanner()
+        {
+            if (Time.time >= _bannerUntil && _bannerQueue.Count > 0)
+            {
+                _bannerText.text = _bannerQueue.Dequeue();
+                _bannerUntil = Time.time + _bannerSeconds;
+            }
+            _banner.SetActive(Time.time < _bannerUntil);
         }
 
         private void ShowBoss(BossBrain boss)
@@ -77,15 +109,14 @@ namespace AniWay
             _bossPanel.SetActive(live);
             if (!live) return;
             string state = boss.IsPermanentlyStunned ? " · 기절" : boss.IsEnraged ? " · 격앙" : boss.IsWeakened ? " · 약해짐" : "";
-            _bossText.text = $"{boss.Data.DisplayName}{state}   {boss.Health.Hp}/{boss.Health.MaxHp}";
+            _bossName.text = boss.Data.DisplayName + state;
             _bossFill.fillAmount = boss.Health.Hp / (float)boss.Health.MaxHp;
-            var anchor = new Vector2(boss.Data.WeakenRatio, 0.5f);
-            _weakThreshold.anchorMin = _weakThreshold.anchorMax = anchor;
+            _weakMarker.anchorMin = _weakMarker.anchorMax = new Vector2(boss.Data.WeakenRatio, 0.5f);
             bool pillars = boss.IsWeakened && boss.PillarCount > 0;
             _pillarPanel.SetActive(pillars);
             if (!pillars) return;
-            for (int i = 0; i < _pillarFills.Length; i++)
-                _pillarFills[i].fillAmount = i < boss.PillarCount ? boss.PillarProgress(i) : 0f;
+            for (int i = 0; i < _pillars.Length; i++)
+                _pillars[i].sprite = _skin.Pillar(i < boss.PillarCount ? boss.PillarProgress(i) : 0f);
         }
 
         private void ShowPurify(BossBrain boss)
@@ -97,6 +128,7 @@ namespace AniWay
             if (active) _purifyFill.fillAmount = bossChannel ? channel.Progress : _purification.Progress;
         }
 
+        // 방 안에 있지만 화면 밖에 있는 적을 네 방향으로 센다(왼쪽·오른쪽·위·아래 중 더 많이 벗어난 쪽)
         private void ShowEdges(StageLabRoom room, bool active)
         {
             System.Array.Clear(_offscreen, 0, _offscreen.Length);
@@ -117,11 +149,10 @@ namespace AniWay
                     _offscreen[edge]++;
                 }
             }
-            for (int i = 0; i < _edgeLabels.Length; i++)
+            for (int i = 0; i < _edgeMarks.Length; i++)
             {
-                TMP_Text label = _edgeLabels[i];
-                label.gameObject.SetActive(_offscreen[i] > 0);
-                if (_offscreen[i] > 0) label.text = $"{(i == 0 ? "◀" : i == 1 ? "▶" : i == 2 ? "▲" : "▼")} {_offscreen[i]}";
+                _edgeMarks[i].SetActive(_offscreen[i] > 0);
+                if (_offscreen[i] > 0) _edgeCounts[i].text = _offscreen[i].ToString();
             }
         }
     }
