@@ -41,7 +41,7 @@ namespace AniWay
         private void Show()
         {
             if (!_attack.isActiveAndEnabled || _attack.Data == null) return;
-            Vector3 origin = _outline.transform.InverseTransformPoint(_attack.transform.position);
+            Vector3 origin = _outline.transform.InverseTransformPoint(_movement.VisualAttackOrigin);
             Vector3 offset = (Vector3)(_attack.LastAttackDirection * _attack.LastAttackRange);
             _outline.positionCount = 2;
             _outline.SetPosition(0, origin);

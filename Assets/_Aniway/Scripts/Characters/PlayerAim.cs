@@ -10,14 +10,26 @@ namespace AniWay
         [SerializeField] private Transform _aimPivot;
 
         private PlayerInputReader _input;
+        private PlayerMovement _movement;
 
         public Vector2 AimDirection { get; private set; } = Vector2.right;
+        public Vector2 AttackDirection
+        {
+            get
+            {
+                if (!HasAimTarget || _movement == null) return AimDirection;
+                Vector2 offset = AimWorldPosition - _movement.AttackOrigin;
+                return offset.sqrMagnitude > 0.000001f ? offset.normalized : AimDirection;
+            }
+        }
+
         public Vector2 AimWorldPosition { get; private set; }
         public bool HasAimTarget { get; private set; }
 
         private void Awake()
         {
             _input = GetComponent<PlayerInputReader>();
+            _movement = GetComponent<PlayerMovement>();
             if (_aimCamera == null)
             {
                 _aimCamera = Camera.main;
@@ -54,13 +66,9 @@ namespace AniWay
             AimWorldPosition = ray.GetPoint(distance);
             HasAimTarget = true;
             Vector2 direction = AimWorldPosition - (Vector2)transform.position;
-            if (direction.sqrMagnitude < 0.000001f)
-            {
-                return;
-            }
-
-            AimDirection = direction.normalized;
-            float angle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
+            if (direction.sqrMagnitude >= 0.000001f) AimDirection = direction.normalized;
+            Vector2 attackDirection = AttackDirection;
+            float angle = Mathf.Atan2(attackDirection.y, attackDirection.x) * Mathf.Rad2Deg;
 
             // 물리 몸체는 돌리지 않고, 표시용 자식만 회전시킵니다.
             _aimPivot.rotation = Quaternion.Euler(0f, 0f, angle);

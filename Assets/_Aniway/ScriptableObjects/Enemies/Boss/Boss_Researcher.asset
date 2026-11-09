@@ -35,7 +35,7 @@ MonoBehaviour:
   StaggerClearsHazards: 0
   PillarPrefab: {fileID: 4742948066912967216, guid: d26ead414377e407482560129515e57f, type: 3}
   PillarPurifySeconds: 5
-  PillarDecayPerSecond: 0.1
+  PillarDecayPerSecond: 0.07
   PillarRadius: 0.45
   Purification: {fileID: 11400000, guid: 5fd41f6d31fe4e2ba29a71be369e6df6, type: 2}
   SpotRules: {fileID: 11400000, guid: 8fc4e6904c6fa4b07babed57dd432313, type: 2}

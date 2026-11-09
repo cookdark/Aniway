@@ -61,7 +61,7 @@ namespace AniWay
                 return;
             }
 
-            Vector3 origin = _outline.transform.InverseTransformPoint(attack.transform.position);
+            Vector3 origin = _outline.transform.InverseTransformPoint(_movement.VisualAttackOrigin);
             Vector2 direction = attack.LastAttackDirection;
             float facing = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             float angle = Mathf.Clamp(attack.Data.ArcAngle, 1f, 360f);

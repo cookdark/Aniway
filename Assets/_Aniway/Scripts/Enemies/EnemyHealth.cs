@@ -21,11 +21,16 @@ namespace AniWay
         /// <summary>HP가 줄 때마다 보내는 알림(얼마나·어떻게 깎였나, 깎인 뒤 HP). HP 바·피해 숫자 같은 표시는 이것만 듣는다(관찰자 패턴) —
         /// 이 컴포넌트는 누가 듣는지 모르므로, 표시를 진짜 UI로 바꿔도 적 코드는 그대로다.</summary>
         public event System.Action<EnemyDamageReport> DamageReported;
+        internal static event System.Action<EnemyDamageReport> AnyDamageReported;
         // 처치·정화의 공통 종료 신호입니다. 음식은 이 신호를 듣고 별도로 떨어집니다.
         public static event System.Action<EnemyHealth, bool> Resolved;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetResolved() => Resolved = null;
+        static void ResetEvents()
+        {
+            Resolved = null;
+            AnyDamageReported = null;
+        }
 
         IEnemyBody _brain;
         MonoBehaviour _purificationOwner;
@@ -92,11 +97,12 @@ namespace AniWay
             // 막기 중이면 피해를 줄인다(반올림). 예: 10 × 0.2 = 2
             bool guarded = IsGuarding;
             int amount = guarded ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
+            int before = Hp;
             Hp = Mathf.Max(HpFloor, Hp - amount);
             // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)
             AfterHpChange(new EnemyDamageReport
             {
-                Amount = amount,
+                Amount = Mathf.Max(0, before - Hp),
                 AttackName = info.AttackName,
                 Type = guarded ? EnemyDamageReport.Kind.Guarded : EnemyDamageReport.Kind.Direct,
             });
@@ -139,7 +145,8 @@ namespace AniWay
             report.Hp = Hp;
             report.MaxHp = MaxHp;
             report.Weakened = IsWeakened;
-            DamageReported?.Invoke(report);   // 듣는 표시가 없으면 아무 일도 없다
+            DamageReported?.Invoke(report);
+            AnyDamageReported?.Invoke(report);
             OnDamaged.Invoke();
             if (Hp == 0)
             {

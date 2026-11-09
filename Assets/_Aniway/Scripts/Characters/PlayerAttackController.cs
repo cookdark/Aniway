@@ -56,7 +56,7 @@ namespace AniWay
 
             // 공격 속도 버프는 기본 공격 간격만 줄입니다(습성 충전·재사용 대기는 그대로).
             float interval = Mathf.Max(0.01f, _stats.CalculateAttackInterval(_attackBehaviour.AttackInterval));
-            if (_attackBehaviour.TryAttack(_aim.AimDirection))
+            if (_attackBehaviour.TryAttack(_aim.AttackDirection))
             {
                 _nextAttackTime = Time.time + interval;
             }

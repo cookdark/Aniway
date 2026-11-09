@@ -23,12 +23,20 @@ namespace AniWay
 
         public static EnemyProjectile Get(EnemyProjectile prefab)
         {
+            // 씬을 다시 열면 루트와 탄이 함께 파괴됩니다. 그 씬의 풀도 새로 만듭니다.
+            if (_root == null)
+            {
+                _pools.Clear();
+                _prefabOf.Clear();
+                _root = new GameObject("적 투사체 풀").transform;
+            }
+
             if (!_pools.TryGetValue(prefab, out var pool))
             {
                 pool = new ObjectPool<EnemyProjectile>(
                     createFunc: () =>
                     {
-                        var p = Object.Instantiate(prefab, Root());
+                        var p = Object.Instantiate(prefab, _root);
                         _prefabOf[p] = prefab;
                         return p;
                     },
@@ -47,12 +55,6 @@ namespace AniWay
             if (p == null || !p.gameObject.activeSelf) return; // 이미 돌려준 것
             if (_prefabOf.TryGetValue(p, out var prefab) && _pools.TryGetValue(prefab, out var pool)) pool.Release(p);
             else Object.Destroy(p.gameObject);
-        }
-
-        static Transform Root()
-        {
-            if (_root == null) _root = new GameObject("적 투사체 풀").transform;
-            return _root;
         }
     }
 }

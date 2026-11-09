@@ -19,7 +19,7 @@ MonoBehaviour:
   IsBoss: 0
   BodyRadius: 0.28
   MoveRules: {fileID: 11400000, guid: c4ebd66dab7504ce6a33c7c9dd6ead96, type: 2}
-  DropsFood: 1
+  DropsFood: 0
   StopDistance: 6
   RetreatDistance: 3
   SpawnGrace: 0.5

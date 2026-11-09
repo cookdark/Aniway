@@ -27,6 +27,10 @@ namespace AniWay
         private float _stepDistance;
 
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
+        // 동물마다 교대 시 적용되는 몸 판정의 중심을 공격에 사용합니다.
+        public Vector2 AttackOffset => _bodyCollider != null ? transform.TransformVector(_bodyCollider.offset) : Vector2.zero;
+        public Vector2 AttackOrigin => Position + AttackOffset;
+        public Vector2 VisualAttackOrigin => (Vector2)transform.position + AttackOffset;
         public Vector2 Velocity => _body != null ? _body.linearVelocity : Vector2.zero;
         public bool IsPerformingAction => _motionOwner != null;
         public bool IsInvulnerable => IsPerformingAction && _motionInvulnerable;

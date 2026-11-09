@@ -45,8 +45,8 @@ namespace AniWay
         public override bool TryUse(Vector2 targetPosition)
         {
             if (!CanUse(targetPosition)) return false;
-            Vector2 offset = targetPosition - _movement.Position;
-            _direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : _aim.AimDirection;
+            Vector2 offset = targetPosition - _movement.AttackOrigin;
+            _direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : _aim.AttackDirection;
             _pending = new CobraProjectileShot
             {
                 Damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
@@ -63,7 +63,7 @@ namespace AniWay
             if (!_input.isActiveAndEnabled || _input.GameplayBlocked || (_health != null && !_health.IsAlive)) { CancelPreparation(); return; }
             if (Time.time < _fireAt) return;
             _preparing = false;
-            if (_pool.Fire(_pending, _movement.Position, _direction)) Fired?.Invoke();
+            if (_pool.Fire(_pending, _movement.AttackOrigin, _direction)) Fired?.Invoke();
             _pending = default;
         }
         private void CancelForMotion(MonoBehaviour owner) => CancelPreparation();

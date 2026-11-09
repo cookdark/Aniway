@@ -129,10 +129,10 @@
 | 경직이 공격을 끊음 | 켬 (시험값) | `Boss_Researcher` |
 | 경직 게이지 감소 | 0 (시험값) | `StatusRules` |
 | 보스 음식 | 처치·정화 모두 1개, 그 자리에 떨어짐 (시험값) | `Enemy_Researcher` Drops Food |
-| 드론 처치 음식 | 1개, 그 자리에 떨어짐 (시험값) | `Enemy_Drone` Drops Food |
+| 드론 처치 음식 | 없음 | `Enemy_Drone` Drops Food |
 | 드론 | HP 40 · 이동 3 · 반지름 0.28 · 3~6m · 소환 대기 8초 (시험값) | `Enemy_Drone` · `Pattern_Drones` |
 | 기둥 거리 | 가장자리 2m (시험값, 잡몹 정화 거리를 읽음) | `PlayerPurification_Test` |
-| 기둥 시간 | 3개 · 5초(초당 20%) · 끊기면 초당 10% 감소 (초기값) | `Boss_Researcher` |
+| 기둥 시간 | 3개 · 5초(초당 20%) · 끊기면 초당 7%p 감소 (밸런스 시험값) | `Boss_Researcher` |
 | 본체 정화 | 1.2초 (초기값, 플레이어 담당의 정화 데이터를 읽음) | `PlayerPurification_Test` |
 | 경직 게이지 | 30·40·20, 약한 효과 절반, 100에서 1.5초, 다음 1.5배 (초기값) | `StatusRules` |
 | 플레이어 스킬의 경직 점수 | 돌풍 모으기 10 · 감지 파동 20(예고 중일 때만) (시험값, 플레이어 담당) | `WindGather_Test` · `PlatypusPulse_Test` |

@@ -46,37 +46,42 @@ namespace AniWay
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
 
-        // 싸움에서 빠진 적(쓰러짐·정화·삭제)은 목록에서 빼고, 새로 나타난 적은 피해 알림을 듣기 시작한다(구독)
+        // 잡몹은 머리 위 HP 바를, 보스를 포함한 적은 공통 피해 숫자를 표시합니다.
+        void OnEnable() => EnemyHealth.AnyDamageReported += OnDamageReported;
+
+        // 싸움에서 빠진 적은 목록에서 빼고, 새로 나타난 잡몹의 HP 바를 추가합니다.
         void Update()
         {
             _watched.RemoveAll(w => w.Brain == null || !EnemyBrain.All.Contains(w.Brain));
             foreach (var brain in EnemyBrain.All)
             {
-                if (Find(brain) != null) continue;
+                if (brain == null || brain.gameObject.scene != gameObject.scene || Find(brain) != null) continue;
                 var health = brain.GetComponent<EnemyHealth>();
-                if (health == null) continue;
-                health.DamageReported += OnDamageReported;
-                _watched.Add(new Watched { Brain = brain, Health = health });
+                if (health == null || !health.IsAlive) continue;
+                _watched.Add(new Watched { Brain = brain, Health = health,
+                    Ratio = (float)health.Hp / health.MaxHp, Weakened = health.IsWeakened });
             }
             _popups.RemoveAll(p => Time.time - p.Born > _numberSeconds);
         }
 
         void OnDisable()
         {
-            foreach (var w in _watched)
-                if (w.Health != null) w.Health.DamageReported -= OnDamageReported;
+            EnemyHealth.AnyDamageReported -= OnDamageReported;
             _watched.Clear();
+            _popups.Clear();
         }
 
         // 피해 알림을 받으면: 바의 길이·색을 바꾸고, 머리 위에 숫자를 띄운다
         void OnDamageReported(EnemyDamageReport report)
         {
+            if (report.Enemy.gameObject.scene != gameObject.scene) return;
             foreach (var w in _watched)
             {
                 if (w.Health != report.Enemy) continue;
                 w.Ratio = (float)report.Hp / report.MaxHp;
                 w.Weakened = report.Weakened;
             }
+            if (report.Amount <= 0) return;
             Vector2 at = report.Enemy.Position + new Vector2(Random.Range(-_numberSpread, _numberSpread), DebugGui.HeadHeight(report.Enemy));
             _popups.Add(new Popup { At = at, Text = NumberText(report), Color = NumberColor(report), Born = Time.time });
         }
