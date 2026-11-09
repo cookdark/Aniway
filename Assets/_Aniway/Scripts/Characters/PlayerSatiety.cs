@@ -29,6 +29,21 @@ namespace AniWay
             _currentSatiety = Mathf.Clamp(_satietyData.InitialSatiety, 0f, Maximum);
         }
 
+        private void Update()
+        {
+            if (_party == null || !_party.IsReady || _party.IsGameOver || Time.deltaTime <= 0f) return;
+
+            // 교대에 맞춰 이번 프레임의 조작 슬롯에만 빠른 소모율을 적용합니다.
+            int activeSlot = _party.CurrentSlotIndex;
+            for (int i = 0; i < 3; i++)
+            {
+                PlayerAnimalState animal = _party.GetState(i);
+                if (animal == null) continue;
+                float rate = i == activeSlot ? _satietyData.ActiveDrainPerSecond : _satietyData.ReserveDrainPerSecond;
+                if (animal.DrainSatiety(rate * Time.deltaTime) && i == activeSlot) Changed?.Invoke();
+            }
+        }
+
         public bool CanSpend(float amount)
         {
             return isActiveAndEnabled && (Animal == null || Animal.IsPlayable) && Current > 0f && amount >= 0f && Current >= amount;

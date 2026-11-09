@@ -10,5 +10,10 @@ namespace AniWay
         [Min(0f)]
         [Tooltip("이번 한 마리 시험은 100으로 시작합니다. 현재 포만감은 이 에셋에 저장하지 않습니다.")]
         public float InitialSatiety = 100f;
+
+        [Min(0f), Tooltip("조작 중인 동물이 게임 시간 1초마다 잃는 포만감입니다.")]
+        public float ActiveDrainPerSecond = 0.5f;
+        [Min(0f), Tooltip("대기 중인 동물이 게임 시간 1초마다 잃는 포만감입니다.")]
+        public float ReserveDrainPerSecond = 0.2f;
     }
 }

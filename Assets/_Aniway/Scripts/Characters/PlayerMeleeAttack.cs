@@ -44,7 +44,7 @@ namespace AniWay
                 return false;
             }
 
-            LastAttackPosition = _movement.Position;
+            LastAttackPosition = _movement.AttackOrigin;
             LastAttackDirection = direction.normalized;
 
             // 공통 검색이 같은 IDamageable을 한 번만 넣으므로 콜라이더 수와 관계없이 한 번 때립니다.

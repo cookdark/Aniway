@@ -80,6 +80,7 @@ namespace AniWay
                 d.StopDistance = 6f;
                 d.RetreatDistance = 3f;
                 d.WeakenRatio = 0f;
+                d.DropsFood = false;
                 d.MoveRules = moveRules;
                 d.Attacks = new EnemyAttackData[] { laser };
             });
@@ -179,6 +180,7 @@ namespace AniWay
                 ResetToDefaults(s);
                 s.Patterns = patterns;
                 s.PillarPrefab = pillar;
+                s.PillarDecayPerSecond = 0.07f;
                 s.Purification = purification;
                 s.SpotRules = spotRules;
                 s.Fx = fx;

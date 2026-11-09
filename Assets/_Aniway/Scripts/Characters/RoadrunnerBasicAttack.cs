@@ -66,7 +66,7 @@ namespace AniWay
             // 최종타의 증가분을 분리합니다. 버프 같은 다른 피해 증가분과는 곱하지 않고 더합니다.
             float increase = LastAttackIsFinisher ? Mathf.Max(0f, _attackData.FinisherMultiplier - 1f) : 0f;
             LastAttackDamage = _stats.CalculateBasicDamage(_attackData.Damage, 1f + increase);
-            LastAttackPosition = _movement.Position;
+            LastAttackPosition = _movement.AttackOrigin;
             LastAttackDirection = direction.normalized;
             LastAttackRange = Mathf.Max(0.01f, _attackData.Range);
             // 피해 처리 중 교대가 일어나면 이전 공격의 결과로 새 타수를 쌓지 않습니다.

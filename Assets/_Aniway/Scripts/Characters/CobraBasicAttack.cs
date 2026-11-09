@@ -45,7 +45,7 @@ namespace AniWay
             if (_party != null && (!_party.IsReady || _party.IsGameOver ||
                 _party.CurrentSlot == null || _party.CurrentSlot.Attack != this)) return false;
 
-            LastAttackPosition = _movement.Position; LastAttackDirection = direction.normalized;
+            LastAttackPosition = _movement.AttackOrigin; LastAttackDirection = direction.normalized;
             var shot = new CobraProjectileShot
             {
                 Damage = new DamageInfo { Amount = _stats.CalculateBasicDamage(_attackData.Damage), Element = Element.Poison,

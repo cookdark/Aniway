@@ -40,6 +40,13 @@ namespace AniWay
             return true;
         }
 
+        internal bool DrainSatiety(float amount)
+        {
+            if (!IsPlayable || Satiety <= 0f || amount <= 0f) return false;
+            Satiety = Mathf.Max(0f, Satiety - amount);
+            return true;
+        }
+
         public void RestoreSatiety(float amount)
         {
             if (amount > 0f) Satiety = Mathf.Min(MaximumSatiety, Satiety + amount);
