@@ -65,7 +65,8 @@ namespace AniWay
         {
             if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
                 !isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || !_aim.isActiveAndEnabled ||
-                _dashData == null || CooldownRemaining > 0f)
+                _dashData == null || CooldownRemaining > 0f ||
+                (_movement.BossEffects != null && _movement.BossEffects.BlocksMovement))
             {
                 return false;
             }

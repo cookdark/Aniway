@@ -111,7 +111,7 @@ namespace AniWay
 
         public bool TryUseSelectedSkill()
         {
-            if (_input.GameplayBlocked) return false;
+            if (_input.GameplayBlocked || (_movement.BossEffects != null && _movement.BossEffects.BlocksSkill)) return false;
             PlayerSkillBehaviour skill = _skillBehaviour;
             // 진행 중 재입력은 새 사용이 아니므로 비용과 대기를 추가하지 않습니다.
             if (IsBusy)

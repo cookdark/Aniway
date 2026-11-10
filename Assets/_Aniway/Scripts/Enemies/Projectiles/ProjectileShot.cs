@@ -15,6 +15,8 @@ namespace AniWay
         public GameObject Source;              // 누가 쐈나(피해 정보에 넣는다)
         public LayerMask TargetLayers;
         public LayerMask WallLayers;
+        public BossPlayerEffect BossEffect;
+        public float BossEffectSeconds;
         public Transform Target;               // 유도할 대상. 직진이면 비어도 된다
     }
 }

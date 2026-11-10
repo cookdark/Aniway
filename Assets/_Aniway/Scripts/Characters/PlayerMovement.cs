@@ -26,6 +26,7 @@ namespace AniWay
         private Vector2 _stepDirection;
         private float _stepDistance;
 
+        public PlayerBossEffects BossEffects { get; private set; }
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
         // 동물마다 교대 시 적용되는 몸 판정의 중심을 공격에 사용합니다.
         public Vector2 AttackOffset => _bodyCollider != null ? transform.TransformVector(_bodyCollider.offset) : Vector2.zero;
@@ -60,6 +61,7 @@ namespace AniWay
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
+            BossEffects = GetComponent<PlayerBossEffects>();
             if (_movementData == null)
             {
                 Debug.LogError("PlayerMovement: 이동 데이터 에셋을 연결해 주세요.", this);
@@ -77,6 +79,7 @@ namespace AniWay
             float duration, bool invulnerable, bool passThroughEnemies = false)
         {
             if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || IsPerformingAction ||
+                (BossEffects != null && BossEffects.BlocksMovement) ||
                 owner == null || !owner.isActiveAndEnabled || direction.sqrMagnitude < 0.000001f ||
                 distance <= 0f || duration <= 0f)
             {
@@ -159,7 +162,8 @@ namespace AniWay
             PlayerAnimalState animal = _party != null ? _party.CurrentState : null;
             float animalSpeed = animal != null ? animal.Data.MoveSpeed : 0f;
             float baseSpeed = animalSpeed > 0f ? animalSpeed : _movementData.MoveSpeed;
-            ApplyControlledVelocity(direction * _stats.CalculateMoveSpeed(baseSpeed));
+            float statusSpeed = BossEffects != null ? BossEffects.MoveMultiplier : 1f;
+            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed));
         }
 
         private void ApplyControlledVelocity(Vector2 velocity)

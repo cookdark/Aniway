@@ -12,6 +12,7 @@ namespace AniWay
         [Tooltip("예고 시간. 0.4초보다 작게는 저장되지 않는다")]
         public float Telegraph = 0.8f;
         public float Active = 0.2f;
+        [Min(0f)] public float ReuseSeconds;
         [Tooltip("공격 뒤 멈춰 있는 시간. 격앙 때 짧아진다")]
         public float Recover = 0.6f;
 

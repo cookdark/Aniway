@@ -16,6 +16,7 @@ namespace AniWay
         const float SpawnPointGizmoRadius = 0.4f;
 
         [SerializeField] WaveRules _rules;
+        [SerializeField] EnemyDifficulty _stageDifficulty;
         [Tooltip("웨이브마다 마릿수. 칸 수가 곧 웨이브 수다")]
         [SerializeField, Min(1)] int[] _waveCounts = { 3, 4 };
         [Tooltip("이 방에 나오는 적 3종. 동물 선택을 거쳐 오면 아래 표로 안 고른 3종의 적으로 바뀐다. 씬을 바로 플레이하면 이 값 그대로")]
@@ -171,6 +172,7 @@ namespace AniWay
             for (int i = 0; i < spots.Count; i++)
             {
                 EnemyBrain enemy = Instantiate(foes[i], spots[i], Quaternion.identity);
+                enemy.ApplySpawnDifficulty(_stageDifficulty);
                 _alive.Add(enemy.GetComponent<EnemyHealth>());
                 Log($"웨이브 {wave + 1}/{WaveCount}: {enemy.Data.DisplayName} {spots[i]}");
             }

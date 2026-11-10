@@ -74,7 +74,7 @@ namespace AniWay
         // 격앙(기절 전)일 때만: 1초에 AuraPulsePerSecond번 커졌다 작아지고, 클 때 진해진다
         void UpdateAura(float now)
         {
-            bool on = _boss.IsEnraged && !_boss.IsPermanentlyStunned;
+            bool on = _boss.IsEnraged && !_boss.IsPermanentlyStunned && !_boss.IsBurrowed;
             _aura.gameObject.SetActive(on);
             if (!on) return;
             float pulse = 0.5f + 0.5f * Mathf.Sin(now * Mathf.PI * 2f * _fx.AuraPulsePerSecond);

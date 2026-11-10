@@ -44,6 +44,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerDash _dash;
         private PlayerSkillController _skills;
+        private PlayerBossEffects _bossEffects;
         private PlayerSatiety _satiety;
         private PlayerStatCalculator _stats;
         private PlayerFoodPouch _pouch;
@@ -63,6 +64,7 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _dash = _player.GetComponent<PlayerDash>();
             _skills = _player.GetComponent<PlayerSkillController>();
+            _bossEffects = _player.GetComponent<PlayerBossEffects>();
             _satiety = _player.GetComponent<PlayerSatiety>();
             _stats = _player.GetComponent<PlayerStatCalculator>();
             _pouch = _player.GetComponent<PlayerFoodPouch>();
@@ -152,6 +154,7 @@ namespace AniWay
         private string StatusText()
         {
             var text = new StringBuilder();
+            if (_bossEffects != null) _bossEffects.AppendStatus(text);
             if (_shield != null && _shield.Total > 0) text.Append($"보호막 {_shield.Total}   ");
             if (_protection.IsInvulnerable)
             {
@@ -183,7 +186,7 @@ namespace AniWay
         {
             PlayerSkillBehaviour selected = _skills.SelectedSkill;
             bool lowSatiety = selected != null && (_party.IsGameOver || !_satiety.CanSpend(_stats.CalculateSkillSatietyCost(selected.SatietyCost)));
-            _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f, _party.IsSkillLocked, lowSatiety);
+            _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f, _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety);
             ShowElement(_party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None);
 
             int count = _skills.SkillCount;

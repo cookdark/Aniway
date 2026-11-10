@@ -66,6 +66,12 @@ namespace AniWay
         public bool IsSuperArmor => false;
         public bool IsTelegraphing => Current == State.Telegraph;
         public bool IsWeakened { get; private set; }
+        public bool IsBurrowed { get; private set; }
+        private BossPurifyChannel _purifyChannel;
+        private Vector2 _stillCenter;
+        private float _stillSince;
+        public float StationarySeconds => _purifyChannel != null && _purifyChannel.IsChannelingPillar
+            ? 0f : Time.time - _stillSince;
         public bool IsEnraged => _enraged;
         public bool IsPermanentlyStunned => Current == State.Stunned;
         public int PillarCount => _pillars.Count;
@@ -85,6 +91,8 @@ namespace AniWay
             _body = GetComponent<Collider2D>();
             _health = GetComponent<EnemyHealth>();
             _status = GetComponent<EnemyStatus>();
+            _purifyChannel = GetComponent<BossPurifyChannel>();
+            _stillSince = Time.time;
             if (_data == null || _settings == null || _data.BodyRadius <= 0f || _data.MoveRules == null)
             {
                 Debug.LogError($"{name}: BossBrain의 데이터가 비어 있다. 메뉴 AniWay → 연구원 보스 시험 씬 만들기를 누른다", this);
@@ -117,6 +125,14 @@ namespace AniWay
         void Update()
         {
             if (Target == null && Time.time >= _nextTargetSearch) FindTarget();
+            if (Target == null) return;
+            Vector2 offset = TargetPosition - _stillCenter;
+            if (Mathf.Abs(offset.x) > 1f || Mathf.Abs(offset.y) > 1f ||
+                (_purifyChannel != null && _purifyChannel.IsChannelingPillar))
+            {
+                _stillCenter = TargetPosition;
+                _stillSince = Time.time;
+            }
         }
 
         void FindTarget()
@@ -204,10 +220,11 @@ namespace AniWay
         IEnumerator PatternRoutine(BossPatternData pattern)
         {
             CurrentPattern = pattern;
+            _chooser.MarkUsed(pattern);
             Current = State.Telegraph;
             _attackFacing = TargetPosition - Position;
             BossCast cast = pattern.ShowTelegraph(this);
-            yield return new WaitForSeconds(pattern.Telegraph);
+            yield return new WaitForSeconds(Mathf.Max(EnemyAttackData.MinTelegraph, pattern.Telegraph));
             HideTelegraphs();
 
             Current = State.Attack;
@@ -298,6 +315,34 @@ namespace AniWay
             _hazards.AddMinion(health);
         }
 
+        internal Vector2 FindEmergence(Vector2 target)
+        {
+            if (Physics2D.OverlapCircle(target, _data.BodyRadius, _wallLayers) == null) return target;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 candidate = target + MathUtil.Rotate(Vector2.right, i * 45f) * _data.BodyRadius;
+                if (Physics2D.OverlapCircle(candidate, _data.BodyRadius, _wallLayers) == null &&
+                    Physics2D.Linecast(target, candidate, _wallLayers).collider == null) return candidate;
+            }
+            return Position;
+        }
+
+        internal void EmergeAt(Vector2 position)
+        {
+            _rb.position = position;
+            transform.position = position;
+            SetBurrow(false);
+        }
+
+        internal void SetBurrow(bool hidden)
+        {
+            if (IsBurrowed == hidden) return;
+            IsBurrowed = hidden;
+            Protect(hidden);
+            _body.enabled = !hidden;
+            if (_sprite != null) _sprite.enabled = !hidden;
+        }
+
         void Protect(bool on)
         {
             _health.Invulnerable = on;
@@ -307,6 +352,7 @@ namespace AniWay
         void InterruptAll()
         {
             StopAllCoroutines();
+            SetBurrow(false);
             HideTelegraphs();
             CurrentPattern = null;
             _pendingStagger = 0f;

@@ -26,6 +26,7 @@ namespace AniWay
         bool _needsRelease;
 
         public bool IsChanneling => _pillar != null || _onBody;
+        public bool IsChannelingPillar => _pillar != null;
         /// <summary>안내 글자용: 정화 중인 기둥, 아니면 플레이어의 정화 거리 안에 있는 끝나지 않은 기둥(없으면 null).</summary>
         public BossPillar PillarInReach => _pillar != null ? _pillar
             : enabled && _movement != null && _boss.Health.IsAlive && !_boss.IsPermanentlyStunned
@@ -102,7 +103,7 @@ namespace AniWay
 
         // 잡몹 정화의 조건과 같다
         bool CanChannel() =>
-            _health.IsAlive && _input.isActiveAndEnabled && _movement.isActiveAndEnabled && !_party.SwappedThisFrame && !_input.AttackHeld &&
+            _health.IsAlive && (_movement.BossEffects == null || !_movement.BossEffects.BlocksMovement) && _input.isActiveAndEnabled && _movement.isActiveAndEnabled && !_party.SwappedThisFrame && !_input.AttackHeld &&
             _input.MoveInput == Vector2.zero && !_movement.IsPerformingAction && (_skills == null || !_skills.IsBusy) &&
             (_purification == null || !_purification.IsChanneling);
 

@@ -5,20 +5,36 @@ namespace AniWay
     [DefaultExecutionOrder(150)]
     public sealed class StageLabFlow : MonoBehaviour
     {
+        public const int StageCount = 3;
+        public const int RoomsPerStage = 4;
+        private static readonly string[] StageNames = { "실험실", "늪", "사막" };
+
         [SerializeField] private StageLabRoom[] _rooms;
         [SerializeField] private Rigidbody2D _player;
         [SerializeField] private Camera _camera;
         [SerializeField, Min(1f)] private float _viewHalfHeight = 5.625f;
+        [SerializeField] private StageRunResult _result;
 
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
         private PlayerBuffs _buffs;
         private bool _buffDone;
-        private StageLabRoom _bossRoom;
         private int _roomIndex;
         public int CurrentRoomIndex => _roomIndex;
+        public int StageNumber => _roomIndex / RoomsPerStage + 1;
+        public int RoomInStage => _roomIndex % RoomsPerStage;
         public StageLabRoom CurrentRoom => _rooms[_roomIndex];
         public bool IsChoosingBuff => _buffs != null && _buffs.IsChoosing;
+        public bool IsRunComplete { get; private set; }
+        public string StageName => StageNames[StageNumber - 1];
+        public BossRoom CurrentStageBoss => BossRoomAt(StageNumber).Boss;
+        public bool? Outcome(int stage)
+        {
+            StageLabRoom room = BossRoomAt(stage);
+            return room.IsBossHandled ? room.IsBossPurified : null;
+        }
+
+        private StageLabRoom BossRoomAt(int stage) => _rooms[stage * RoomsPerStage - 1];
 
         private void Awake()
         {
@@ -28,32 +44,43 @@ namespace AniWay
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<StageDeveloperPanel>().Connect(this, _rooms, _player);
 #endif
-            foreach (StageLabRoom room in _rooms)
-                if (room.Boss != null) _bossRoom = room;
         }
 
         private void OnEnable()
         {
-            if (_bossRoom != null) _bossRoom.Exit.Approached += OnBossExitApproached;
+            for (int stage = 1; stage <= StageCount; stage++)
+                BossRoomAt(stage).Exit.Approached += OnBossExitApproached;
             _farewell.Completed += OnFarewellCompleted;
         }
 
         private void OnDisable()
         {
-            if (_bossRoom != null) _bossRoom.Exit.Approached -= OnBossExitApproached;
+            for (int stage = 1; stage <= StageCount; stage++)
+                BossRoomAt(stage).Exit.Approached -= OnBossExitApproached;
             if (_farewell != null) _farewell.Completed -= OnFarewellCompleted;
         }
 
         private void OnBossExitApproached(StageLabExit exit, Rigidbody2D body)
         {
-            if (body != _player || !_bossRoom.IsBossHandled || _farewell.IsSelecting || IsChoosingBuff ||
-                _farewell.CompletedStage != 0 || !_party.IsReady || _party.IsGameOver) return;
+            int stage = StageNumber;
+            StageLabRoom room = BossRoomAt(stage);
+            if (body != _player || exit != room.Exit || !room.IsBossHandled || _farewell.IsSelecting || IsChoosingBuff ||
+                _farewell.CompletedStage != stage - 1 || !_party.IsReady || _party.IsGameOver || IsRunComplete) return;
 
-            // 음식을 주운 뒤 출구 앞에 오면 회복하고, 버프 → 작별 순서로 고릅니다. 선택이 끝날 때까지 문은 잠겨 있습니다.
-            _farewell.TryPrepareStageRecovery(1);
-            // 버프 창과 후보군은 플레이어의 PlayerBuffs가 가지고 있습니다. 없으면 바로 작별 창을 엽니다.
-            if (!_buffDone && _buffs != null && _buffs.TryOpenSelection(1, OnBuffChosen)) return;
-            _farewell.TryOpenFarewellSelection(1);
+            if (stage == StageCount)
+            {
+                IsRunComplete = true;
+                int seeds = 0;
+                for (int i = 1; i <= StageCount; i++)
+                    if (Outcome(i) == true) seeds++;
+                _result.Open(_party.CurrentState.Data.DisplayName, seeds);
+                return;
+            }
+
+            // 버프가 연결된 스테이지만 후보를 먼저 보여 줍니다.
+            _farewell.TryPrepareStageRecovery(stage);
+            if (stage == 1 && !_buffDone && _buffs != null && _buffs.TryOpenSelection(stage, OnBuffChosen)) return;
+            _farewell.TryOpenFarewellSelection(stage);
         }
 
         private void OnBuffChosen()
@@ -62,10 +89,7 @@ namespace AniWay
             _farewell.TryOpenFarewellSelection(1);
         }
 
-        private void OnFarewellCompleted(PlayerFarewellRecord record)
-        {
-            if (record.Stage == 1 && _bossRoom != null) _bossRoom.OpenExit();
-        }
+        private void OnFarewellCompleted(PlayerFarewellRecord record) => BossRoomAt(record.Stage).OpenExit();
 
         private void LateUpdate()
         {

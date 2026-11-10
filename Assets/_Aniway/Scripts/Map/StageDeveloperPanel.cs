@@ -25,6 +25,7 @@ namespace AniWay
         private Button _weakenMobs, _purifyMobs, _weakenBoss, _finishPillar, _finishBoss;
         private BossBrain _boss;
         private bool _open;
+        private int _menuStage;
         private float _previousTimeScale;
 
         internal void Connect(StageLabFlow flow, StageLabRoom[] rooms, Rigidbody2D body)
@@ -51,7 +52,12 @@ namespace AniWay
 
         private void Open()
         {
-            if (_canvas == null) BuildView();
+            if (_canvas == null || _menuStage != _flow.StageNumber)
+            {
+                if (_canvas != null) Destroy(_canvas.gameObject);
+                _menuStage = _flow.StageNumber;
+                BuildView();
+            }
             _previousTimeScale = Time.timeScale;
             _input.SetGameplayBlocked(this, true);
             Time.timeScale = 0f;
@@ -213,10 +219,11 @@ namespace AniWay
             Text(panel, "개발자 모드 · F11", 311f, 56f, 42f);
             _status = Text(panel, "", 217f, 119f, 28f);
             Text(panel, "방 바로 이동", 128f, 42f, 27f);
-            for (int i = 0; i < _rooms.Length - 1; i++)
+            int offset = (_menuStage - 1) * StageLabFlow.RoomsPerStage;
+            for (int i = 0; i < StageLabFlow.RoomsPerStage; i++)
             {
-                StageLabRoom room = _rooms[i];
-                AddButton(panel, room.DisplayName, 250f * (i - (_rooms.Length - 2) * .5f), 72f, () => JumpTo(room));
+                StageLabRoom room = _rooms[offset + i];
+                AddButton(panel, room.DisplayName, 250f * (i - 1.5f), 72f, () => JumpTo(room));
             }
 
             AddButton(panel, "HP·포만감 회복", -375f, -22f, RestoreParty);
