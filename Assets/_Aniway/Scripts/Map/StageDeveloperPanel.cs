@@ -15,13 +15,13 @@ namespace AniWay
         private Rigidbody2D _body;
         private PlayerPartyController _party;
         private PlayerInputReader _input;
-        private PlayerMovement _movement;
         private PlayerInvulnerability _protection;
         private PlayerDash _dash;
         private PlayerSkillController _skills;
         private Canvas _canvas;
         private TMP_FontAsset _font;
         private TMP_Text _status;
+        private Button _travelSwamp, _travelDesert;
         private Button _weakenMobs, _purifyMobs, _weakenBoss, _finishPillar, _finishBoss;
         private BossBrain _boss;
         private bool _open;
@@ -35,7 +35,6 @@ namespace AniWay
             _body = body;
             _party = body.GetComponent<PlayerPartyController>();
             _input = body.GetComponent<PlayerInputReader>();
-            _movement = body.GetComponent<PlayerMovement>();
             _protection = body.GetComponent<PlayerInvulnerability>();
             _dash = body.GetComponent<PlayerDash>();
             _skills = body.GetComponent<PlayerSkillController>();
@@ -89,11 +88,14 @@ namespace AniWay
         private void JumpTo(StageLabRoom room)
         {
             // 판정을 건너뛰어 문을 열지 않습니다. 도착 지점의 기존 트리거가 방을 시작합니다.
-            _movement.CancelCurrentMotion();
-            _body.position = room.Arrival;
-            _body.transform.position = room.Arrival;
-            Physics2D.SyncTransforms();
+            _flow.MovePlayerForDeveloper(room);
             Close();
+        }
+
+        private void TravelToStage(int stage)
+        {
+            Close();
+            _flow.BeginDeveloperTravel(stage);
         }
 
         private void RestoreParty()
@@ -179,6 +181,8 @@ namespace AniWay
                 canPurify |= health.CanBePurified;
             }
 
+            _travelSwamp.interactable = _flow.CanTravelForDeveloper(2);
+            _travelDesert.interactable = _flow.CanTravelForDeveloper(3);
             _weakenMobs.interactable = canWeaken;
             _purifyMobs.interactable = canPurify;
             bool bossAlive = _boss != null && _boss.Health.IsAlive;
@@ -213,29 +217,33 @@ namespace AniWay
             Image dim = Box(root.transform, "Backdrop", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, .65f));
             dim.rectTransform.anchorMin = Vector2.zero;
             dim.rectTransform.anchorMax = Vector2.one;
-            RectTransform panel = Box(dim.transform, "Panel", Vector2.zero, new Vector2(1100f, 700f),
+            RectTransform panel = Box(dim.transform, "Panel", Vector2.zero, new Vector2(1100f, 820f),
                 new Color(.08f, .11f, .16f)).rectTransform;
 
-            Text(panel, "개발자 모드 · F11", 311f, 56f, 42f);
-            _status = Text(panel, "", 217f, 119f, 28f);
-            Text(panel, "방 바로 이동", 128f, 42f, 27f);
+            Text(panel, "개발자 모드 · F11", 371f, 56f, 42f);
+            _status = Text(panel, "", 277f, 119f, 28f);
+            Text(panel, "현재 스테이지 방 이동", 188f, 42f, 27f);
             int offset = (_menuStage - 1) * StageLabFlow.RoomsPerStage;
             for (int i = 0; i < StageLabFlow.RoomsPerStage; i++)
             {
                 StageLabRoom room = _rooms[offset + i];
-                AddButton(panel, room.DisplayName, 250f * (i - 1.5f), 72f, () => JumpTo(room));
+                AddButton(panel, room.DisplayName, 250f * (i - 1.5f), 132f, () => JumpTo(room));
             }
 
-            AddButton(panel, "HP·포만감 회복", -375f, -22f, RestoreParty);
-            AddButton(panel, "대시·스킬 쿨 초기화", -125f, -22f, ResetCooldowns);
-            AddButton(panel, "시험 무적 전환", 125f, -22f, ToggleProtection);
-            AddButton(panel, "스테이지 다시 시작", 375f, -22f, Restart);
-            _weakenMobs = AddButton(panel, "현재 방 잡몹 약화", -125f, -104f, () => HandleMobs(false));
-            _purifyMobs = AddButton(panel, "약해진 잡몹 정화", 125f, -104f, () => HandleMobs(true));
-            _weakenBoss = AddButton(panel, "보스 약화", -250f, -186f, () => DamageBoss(false));
-            _finishPillar = AddButton(panel, "기둥 하나 정화", 0f, -186f, () => { _boss.Pillars.CompleteNext(); Refresh(); });
-            _finishBoss = AddButton(panel, "약화된 보스 처치", 250f, -186f, () => DamageBoss(true));
-            AddButton(panel, "닫기 · F11", 0f, -282f, Close);
+            Text(panel, "전투 생략 · 버프와 작별은 직접 선택", 75f, 38f, 25f);
+            _travelSwamp = AddButton(panel, "2스테이지 · 늪", -125f, 26f, () => TravelToStage(2));
+            _travelDesert = AddButton(panel, "3스테이지 · 사막", 125f, 26f, () => TravelToStage(3));
+
+            AddButton(panel, "HP·포만감 회복", -375f, -62f, RestoreParty);
+            AddButton(panel, "대시·스킬 쿨 초기화", -125f, -62f, ResetCooldowns);
+            AddButton(panel, "시험 무적 전환", 125f, -62f, ToggleProtection);
+            AddButton(panel, "스테이지 다시 시작", 375f, -62f, Restart);
+            _weakenMobs = AddButton(panel, "현재 방 잡몹 약화", -125f, -144f, () => HandleMobs(false));
+            _purifyMobs = AddButton(panel, "약해진 잡몹 정화", 125f, -144f, () => HandleMobs(true));
+            _weakenBoss = AddButton(panel, "보스 약화", -250f, -226f, () => DamageBoss(false));
+            _finishPillar = AddButton(panel, "기둥 하나 정화", 0f, -226f, () => { _boss.Pillars.CompleteNext(); Refresh(); });
+            _finishBoss = AddButton(panel, "약화된 보스 처치", 250f, -226f, () => DamageBoss(true));
+            AddButton(panel, "닫기 · F11", 0f, -332f, Close);
         }
 
         private Button AddButton(Transform parent, string label, float x, float y, UnityEngine.Events.UnityAction action)

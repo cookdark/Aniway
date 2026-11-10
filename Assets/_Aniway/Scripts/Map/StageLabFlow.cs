@@ -20,6 +20,9 @@ namespace AniWay
         private PlayerBuffs _buffs;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private int _developerDestination;
+#endif
         public int CurrentRoomIndex => _roomIndex;
         public int StageNumber => _roomIndex / RoomsPerStage + 1;
         public int RoomInStage => _roomIndex % RoomsPerStage;
@@ -77,6 +80,11 @@ namespace AniWay
                 return;
             }
 
+            OpenStageRewards(stage);
+        }
+
+        private void OpenStageRewards(int stage)
+        {
             // 버프가 연결된 스테이지만 후보를 먼저 보여 줍니다.
             _farewell.TryPrepareStageRecovery(stage);
             if (!_buffDone[stage - 1] && _buffs != null && _buffs.TryOpenSelection(stage, () => OnBuffChosen(stage))) return;
@@ -91,8 +99,58 @@ namespace AniWay
 
         private void OnFarewellCompleted(PlayerFarewellRecord record) => BossRoomAt(record.Stage).OpenExit();
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool CanTravelForDeveloper(int targetStage) =>
+            targetStage > StageNumber && targetStage <= StageCount &&
+            _developerDestination == 0 && !IsRunComplete && _party.IsReady && !_party.IsGameOver &&
+            !_farewell.IsSelecting && !IsChoosingBuff;
+
+        internal void BeginDeveloperTravel(int targetStage)
+        {
+            if (CanTravelForDeveloper(targetStage)) _developerDestination = targetStage;
+        }
+
+        internal void MovePlayerForDeveloper(StageLabRoom room)
+        {
+            _player.GetComponent<PlayerMovement>().CancelCurrentMotion();
+            _player.position = room.Arrival;
+            _player.transform.position = room.Arrival;
+            Physics2D.SyncTransforms();
+        }
+
+        private void ContinueDeveloperTravel()
+        {
+            if (_developerDestination == 0 || _farewell.IsSelecting || IsChoosingBuff) return;
+
+            int stage = _farewell.CompletedStage + 1;
+            if (stage >= _developerDestination)
+            {
+                MovePlayerForDeveloper(_rooms[(_developerDestination - 1) * RoomsPerStage]);
+                _developerDestination = 0;
+                return;
+            }
+
+            // 건너뛴 전투를 닫고 실제 보상과 작별 창을 순서대로 엽니다.
+            int start = (stage - 1) * RoomsPerStage;
+            for (int i = start; i < start + RoomsPerStage - 1; i++)
+                _rooms[i].Waves?.SkipForDeveloper();
+
+            StageLabRoom bossRoom = BossRoomAt(stage);
+            if (!bossRoom.IsBossHandled)
+            {
+                bossRoom.Boss.SkipForDeveloper();
+                bossRoom.MarkBossHandled();
+            }
+
+            OpenStageRewards(stage);
+        }
+#endif
+
         private void LateUpdate()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            ContinueDeveloperTravel();
+#endif
             // 몸체가 화면에 그려지는 보간 위치에 맞춰 카메라와 방 표시를 갱신합니다.
             Vector2 position = _player.transform.position;
             _roomIndex = 0;

@@ -113,6 +113,22 @@ namespace AniWay
             StartCoroutine(Run());
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void SkipForDeveloper()
+        {
+            if (IsCleared) return;
+            StopAllCoroutines();
+            foreach (EnemyHealth enemy in _alive)
+                if (enemy != null && enemy.IsAlive) Destroy(enemy.gameObject);
+            _alive.Clear();
+            _pending = 0;
+            IsStarted = true;
+            StartedWaves = WaveCount;
+            IsCleared = true;
+            OnRoomCleared.Invoke();
+        }
+#endif
+
         // 방 하나의 전체 흐름. 코루틴이라 위에서 아래로 시간 순서대로 읽으면 된다
         IEnumerator Run()
         {
