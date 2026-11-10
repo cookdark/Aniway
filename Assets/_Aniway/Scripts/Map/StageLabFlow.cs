@@ -18,7 +18,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
         private PlayerBuffs _buffs;
-        private bool _buffDone;
+        private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
         public int CurrentRoomIndex => _roomIndex;
         public int StageNumber => _roomIndex / RoomsPerStage + 1;
@@ -79,14 +79,14 @@ namespace AniWay
 
             // 버프가 연결된 스테이지만 후보를 먼저 보여 줍니다.
             _farewell.TryPrepareStageRecovery(stage);
-            if (stage == 1 && !_buffDone && _buffs != null && _buffs.TryOpenSelection(stage, OnBuffChosen)) return;
+            if (!_buffDone[stage - 1] && _buffs != null && _buffs.TryOpenSelection(stage, () => OnBuffChosen(stage))) return;
             _farewell.TryOpenFarewellSelection(stage);
         }
 
-        private void OnBuffChosen()
+        private void OnBuffChosen(int stage)
         {
-            _buffDone = true;
-            _farewell.TryOpenFarewellSelection(1);
+            _buffDone[stage - 1] = true;
+            _farewell.TryOpenFarewellSelection(stage);
         }
 
         private void OnFarewellCompleted(PlayerFarewellRecord record) => BossRoomAt(record.Stage).OpenExit();

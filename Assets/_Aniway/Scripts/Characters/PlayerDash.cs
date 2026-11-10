@@ -14,20 +14,44 @@ namespace AniWay
         private PlayerAim _aim;
         private PlayerMovement _movement;
         private PlayerStatCalculator _stats;
-        private float _nextDashTime;
+        private float _nextDashTime, _queuedCooldown;
+        private int _spentCharges;
+        private bool _reserveActive;
+        private PlayerBuffs _buffs;
         private PlayerPartyController _party;
         private PlayerTraits _traits;
         private PlayerSkillController _skills;
 
         public PlayerDashData Data => _dashData;
         public bool IsDashing => _movement != null && _movement.IsMotionOwnedBy(this);
-        public float CooldownRemaining => Mathf.Max(0f, _nextDashTime - Time.time);
+        public int MaxCharges => _buffs != null && _buffs.Find(BuffStat.ReserveDash) != null ? 2 : 1;
+        public int AvailableCharges
+        {
+            get
+            {
+                RefreshCharges();
+                return _reserveActive ? 2 - _spentCharges : Time.time < _nextDashTime ? 0 : 1;
+            }
+        }
+        public float RechargeRemaining
+        {
+            get
+            {
+                RefreshCharges();
+                return Mathf.Max(0f, _nextDashTime - Time.time);
+            }
+        }
+        public float CooldownRemaining => AvailableCharges > 0 ? 0f : RechargeRemaining;
         public Vector2 LastDashDirection { get; private set; }
         public event Action DashStarted;
         public event Action DashEnded;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal void ResetDeveloperCooldown() => _nextDashTime = Time.time;
+        internal void ResetDeveloperCooldown()
+        {
+            _nextDashTime = Time.time;
+            _spentCharges = 0;
+        }
 #endif
 
         private void Awake()
@@ -39,6 +63,7 @@ namespace AniWay
             _party = GetComponent<PlayerPartyController>();
             _traits = GetComponent<PlayerTraits>();
             _skills = GetComponent<PlayerSkillController>();
+            _buffs = GetComponent<PlayerBuffs>();
             if (_dashData == null)
             {
                 Debug.LogError("PlayerDash: 대시 데이터 에셋을 연결해 주세요.", this);
@@ -65,7 +90,7 @@ namespace AniWay
         {
             if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
                 !isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || !_aim.isActiveAndEnabled ||
-                _dashData == null || CooldownRemaining > 0f ||
+                _dashData == null || AvailableCharges == 0 ||
                 (_movement.BossEffects != null && _movement.BossEffects.BlocksMovement))
             {
                 return false;
@@ -83,9 +108,27 @@ namespace AniWay
             if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true)) return false;
 
             LastDashDirection = direction.normalized;
-            _nextDashTime = Time.time + cooldown;
+            if (!_reserveActive || _spentCharges == 0) _nextDashTime = Time.time + cooldown;
+            else _queuedCooldown = cooldown;
+            if (_reserveActive) _spentCharges++;
             DashStarted?.Invoke();
             return true;
+        }
+
+        private void RefreshCharges()
+        {
+            bool reserve = MaxCharges == 2;
+            if (reserve != _reserveActive)
+            {
+                _reserveActive = reserve;
+                _spentCharges = reserve && Time.time < _nextDashTime ? 1 : 0;
+            }
+            // 두 번째 충전의 회복은 첫 번째 회복이 끝난 시각부터 계산합니다.
+            while (_spentCharges > 0 && Time.time >= _nextDashTime)
+            {
+                _spentCharges--;
+                if (_spentCharges > 0) _nextDashTime += _queuedCooldown;
+            }
         }
 
         private void OnMotionEnded(MonoBehaviour owner)

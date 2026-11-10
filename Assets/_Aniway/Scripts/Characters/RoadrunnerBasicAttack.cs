@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerHealth _health;
         private PlayerTraits _traits;
+        private PlayerStageBuffEffects _buffEffects;
         private PlayerPartyController _party;
         private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
@@ -38,6 +39,7 @@ namespace AniWay
 
         private void Awake()
         {
+            _buffEffects = GetComponent<PlayerStageBuffEffects>();
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
             _traits = GetComponent<PlayerTraits>();
@@ -83,7 +85,7 @@ namespace AniWay
                 AttackName = LastAttackIsFinisher ? _attackData.AttackName + " 최종타" : _attackData.AttackName,
                 Source = gameObject,
             };
-            PlayerBasicAttackContext context = _traits != null ? _traits.BeginBasicAttack() : null;
+            PlayerBasicAttackContext context = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage, 1f + increase);
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
@@ -95,6 +97,7 @@ namespace AniWay
             if (hit && comboVersion == _comboVersion)
                 _normalSwings = LastAttackIsFinisher ? 0 : _normalSwings + 1;
             // 빗나가도 공격 표시와 공격 간격은 적용합니다. 상태 효과는 요청하지 않습니다.
+            context?.FinishMelee(LastAttackPosition, LastAttackDirection, info.Amount);
             AttackPerformed?.Invoke();
             return true;
         }

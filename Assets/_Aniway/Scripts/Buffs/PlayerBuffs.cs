@@ -21,6 +21,9 @@ namespace AniWay
         private PlayerStatCalculator _stats;
         private PlayerPartyController _party;
         private BuffSelectPanel _panel;
+        private PlayerStageBuffEffects _effects;
+
+        internal BuffData Find(BuffStat stat) => _owned.Find(buff => buff.Stat == stat);
 
         public IReadOnlyList<BuffData> Owned => _owned;
         public bool IsChoosing => _panel != null && _panel.IsOpen;
@@ -36,6 +39,12 @@ namespace AniWay
                 case BuffStat.SkillPower:
                 case BuffStat.SkillCooldown:
                 case BuffStat.SkillCost:
+                case BuffStat.SplitShot:
+                case BuffStat.FollowThrough:
+                case BuffStat.SkillCombo:
+                case BuffStat.ReserveDash:
+                case BuffStat.ShieldPulse:
+                case BuffStat.VenomBurst:
                     return true;
                 default:
                     return false;
@@ -46,6 +55,7 @@ namespace AniWay
         {
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
+            _effects = GetComponent<PlayerStageBuffEffects>();
         }
 
         // 파티가 Awake에서 동물 상태를 만든 뒤에 한 번 맞춘다(목록이 씬을 넘어 이어질 때를 위해)
@@ -86,6 +96,7 @@ namespace AniWay
         public void Clear()
         {
             _owned.Clear();
+            if (_effects != null) _effects.Clear();
             Apply();
         }
 
@@ -118,7 +129,9 @@ namespace AniWay
                 case BuffStat.SkillPower: return $"스킬 위력 +{_stats.SkillPowerBonus:0%}";
                 case BuffStat.SkillCooldown: return $"스킬 재사용 대기 ×{_stats.SkillCooldownMultiplier:0.00}";
                 case BuffStat.SkillCost: return $"스킬 포만감 비용 ×{_stats.SkillSatietyCostMultiplier:0.00}";
-                default: return stat.ToString();
+                default:
+                    var buff = Find(stat);
+                    return buff != null ? buff.Description : "없음";
             }
         }
 

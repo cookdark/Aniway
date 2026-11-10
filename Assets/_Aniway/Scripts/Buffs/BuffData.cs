@@ -21,15 +21,36 @@ namespace AniWay
         public BuffStat Stat;
         [Tooltip("크기. 0.2 = 20%")]
         [Range(0f, 1f)] public float Amount = 0.2f;
+        [Min(0)] public int BonusDamage;
+        [Min(0f)] public float Radius;
+        [Range(0f, 360f)] public float Angle;
+        [Min(0f)] public float Cooldown;
 
         /// <summary>줄이는 버프(재사용 대기·포만감 비용)인지. 카드에 −로 보인다.</summary>
         public bool Lowers => Stat == BuffStat.SkillCooldown || Stat == BuffStat.SkillCost;
 
         /// <summary>카드에 보일 수치. 예: +20%, −15%</summary>
-        public string AmountText => $"{(Lowers ? "−" : "+")}{Mathf.RoundToInt(Amount * 100f)}%";
+        private string PercentText => $"{(Lowers ? "−" : "+")}{Mathf.RoundToInt(Amount * 100f)}%";
 
         /// <summary>카드 설명: 효과 + 수치. 예: 최대 HP 증가 +20%</summary>
-        public string Description => $"{Effect} {AmountText}";
+        public string AmountText => Stat switch
+        {
+            BuffStat.SplitShot or BuffStat.FollowThrough => $"{Amount:0%}",
+            BuffStat.ReserveDash => "2회",
+            BuffStat.ShieldPulse or BuffStat.VenomBurst => $"{BonusDamage}",
+            _ => PercentText,
+        };
+
+        public string Description => Stat switch
+        {
+            BuffStat.SplitShot => $"{Effect} · 탄 피해 {AmountText}",
+            BuffStat.FollowThrough => $"{Effect} · 피해 {AmountText} · 범위 {Radius:0.#}m",
+            BuffStat.SkillCombo => $"{Effect} · 피해 {AmountText}",
+            BuffStat.ReserveDash => $"{Effect} · 최대 {AmountText}",
+            BuffStat.ShieldPulse => $"{Effect} · 피해 {AmountText} · 반경 {Radius:0.#}m",
+            BuffStat.VenomBurst => $"{Effect} · 피해 {AmountText} · 재사용 {Cooldown:0.#}초",
+            _ => $"{Effect} {AmountText}",
+        };
 
         /// <summary>카드 분류 알약 안의 글자</summary>
         public string CategoryName => Category switch

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1beae0b6ed3134c4fb16fc783d8b1eb5, type: 3}
+  m_Name: BuffPool_Stage2
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.StageBuffPool
+  Stage: 2
+  OfferCount: 2
+  Candidates:
+  - {fileID: 11400000, guid: 4316f2f5e14b42640bd30507bca07458, type: 2}
+  - {fileID: 11400000, guid: 2a0425bfb7c67d445a7b1257e144f488, type: 2}
+  - {fileID: 11400000, guid: f371db2d476396d45805b66d25a74939, type: 2}
+  - {fileID: 11400000, guid: 21df77f3b2fd8254d8d63db9988d0f91, type: 2}
+  - {fileID: 11400000, guid: b5cf7d538e1974d4b906395490cec9f0, type: 2}
+  - {fileID: 11400000, guid: ddd7813b409578d408bd8fa99dfca9c7, type: 2}

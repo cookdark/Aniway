@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerHealth _health;
         private PlayerTraits _traits;
+        private PlayerStageBuffEffects _buffEffects;
         private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
 
@@ -25,6 +26,7 @@ namespace AniWay
 
         private void Awake()
         {
+            _buffEffects = GetComponent<PlayerStageBuffEffects>();
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
             _traits = GetComponent<PlayerTraits>();
@@ -57,7 +59,7 @@ namespace AniWay
                 AttackName = _attackData.AttackName,
                 Source = gameObject,
             };
-            PlayerBasicAttackContext context = _traits != null ? _traits.BeginBasicAttack() : null;
+            PlayerBasicAttackContext context = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage);
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
@@ -66,6 +68,7 @@ namespace AniWay
             }
 
             // 기본 공격 자체는 상태 효과를 만들지 않고, 명시된 습성만 별도로 적용합니다.
+            context?.FinishMelee(LastAttackPosition, LastAttackDirection, info.Amount);
             AttackPerformed?.Invoke();
             return true;
         }

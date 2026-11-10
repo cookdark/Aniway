@@ -50,6 +50,7 @@ namespace AniWay
         private PlayerFoodPouch _pouch;
         private PlayerBlessings _blessingPool;
         private PlayerBuffs _buffs;
+        private PlayerStageBuffEffects _stageBuffEffects;
         private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
         private PlayerShield _shield;
@@ -70,6 +71,7 @@ namespace AniWay
             _pouch = _player.GetComponent<PlayerFoodPouch>();
             _blessingPool = _player.GetComponent<PlayerBlessings>();
             _buffs = _player.GetComponent<PlayerBuffs>();
+            _stageBuffEffects = _player.GetComponent<PlayerStageBuffEffects>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
             _shield = _player.GetComponent<PlayerShield>();
@@ -155,6 +157,14 @@ namespace AniWay
         {
             var text = new StringBuilder();
             if (_bossEffects != null) _bossEffects.AppendStatus(text);
+            if (_stageBuffEffects != null && _stageBuffEffects.ComboReady) text.Append("스킬 연계 준비   ");
+            if (_dash.MaxCharges > 1)
+            {
+                int charges = _dash.AvailableCharges;
+                text.Append(charges < _dash.MaxCharges
+                    ? $"대시 {charges}/{_dash.MaxCharges} · 충전 {_dash.RechargeRemaining:0.0}초   "
+                    : $"대시 {charges}/{_dash.MaxCharges}   ");
+            }
             if (_shield != null && _shield.Total > 0) text.Append($"보호막 {_shield.Total}   ");
             if (_protection.IsInvulnerable)
             {
