@@ -21,6 +21,7 @@ namespace AniWay
         public BossRoom Boss => _boss;
 
         public bool IsBossHandled { get; private set; }
+        public bool IsBossPurified { get; private set; }
 
         public void LockDoors() => SetDoors(false);
         public void OpenDoors() => SetDoors(true);
@@ -29,6 +30,12 @@ namespace AniWay
         {
             IsBossHandled = true;
             if (_entrance != null) _entrance.SetOpen(true);
+        }
+
+        public void MarkBossPurified()
+        {
+            IsBossPurified = true;
+            MarkBossHandled();
         }
 
         public void OpenExit()

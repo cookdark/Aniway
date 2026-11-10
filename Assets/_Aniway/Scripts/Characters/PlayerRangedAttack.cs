@@ -14,6 +14,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerSkillController _skills;
         private PlayerTraits _traits;
+        private PlayerStageBuffEffects _buffEffects;
         private PlayerStatCalculator _stats;
         public PlayerRangedAttackData Data => _attackData;
         public override float AttackInterval => _attackData != null ? _attackData.AttackInterval : 0f;
@@ -23,6 +24,7 @@ namespace AniWay
 
         private void Awake()
         {
+            _buffEffects = GetComponent<PlayerStageBuffEffects>();
             _movement = GetComponent<PlayerMovement>(); _pool = GetComponent<PlayerBasicProjectilePool>();
             _health = GetComponent<PlayerHealth>(); _party = GetComponent<PlayerPartyController>();
             _skills = GetComponent<PlayerSkillController>(); _traits = GetComponent<PlayerTraits>();
@@ -51,7 +53,7 @@ namespace AniWay
                 Speed = _attackData.Speed, Range = _attackData.Range, Radius = _attackData.Radius,
                 SplashRadius = Mathf.Max(0f, _attackData.SplashRadius), SplashPreviewDuration = _attackData.SplashPreviewDuration,
                 Color = _attackData.ProjectileColor,
-                BasicAttack = _traits != null ? _traits.BeginBasicAttack() : null,
+                BasicAttack = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage),
             };
             int count = Mathf.Clamp(_attackData.ProjectileCount, 1, 32);
             float spread = Mathf.Clamp(_attackData.SpreadAngle, 0f, 360f);
@@ -62,6 +64,14 @@ namespace AniWay
                 _pool.Fire(shot, LastAttackPosition, pelletDirection);
             }
             // 산탄이 여러 발이어도 입력의 반복 간격과 공격 알림은 한 번만 처리합니다.
+            if (_buffEffects != null && _buffEffects.TryGetSplitShot(shot.Damage.Amount, out int extraDamage, out Quaternion turn))
+            {
+                shot.Damage.Amount = extraDamage;
+                shot.Damage.AttackName = "갈라지는 탄환";
+                shot.BasicAttack = null;
+                shot.SplashRadius = 0f;
+                _pool.Fire(shot, LastAttackPosition, turn * LastAttackDirection);
+            }
             AttackPerformed?.Invoke();
             return true;
         }

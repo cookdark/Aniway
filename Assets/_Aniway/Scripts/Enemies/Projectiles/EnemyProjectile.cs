@@ -80,13 +80,17 @@ namespace AniWay
 
             var target = other.GetComponentInParent<IDamageable>();
             if (target == null || !target.IsAlive) return;
-            target.TakeDamage(new DamageInfo
+            var damage = new DamageInfo
             {
                 Amount = _shot.Damage,
                 Element = _shot.Element,
                 AttackName = _shot.AttackName,
                 Source = _shot.Source,
-            });
+            };
+            if (_shot.BossEffect != BossPlayerEffect.None)
+                PlayerBossEffects.Hit(target, damage, _shot.BossEffect, _shot.BossEffectSeconds, 0f);
+            else
+                target.TakeDamage(damage);
             Finish();
         }
 

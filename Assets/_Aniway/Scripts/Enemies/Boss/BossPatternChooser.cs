@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using UnityEngine;
+
 namespace AniWay
 {
     /// <summary>패턴 고르기: 비중을 더해 무작위로 뽑는 가중치 추첨.
@@ -6,6 +9,12 @@ namespace AniWay
     {
         readonly System.Random _rng;
         BossPatternData _last;
+        readonly Dictionary<BossPatternData, float> _nextUse = new Dictionary<BossPatternData, float>();
+
+        public void MarkUsed(BossPatternData pattern)
+        {
+            if (pattern.ReuseSeconds > 0f) _nextUse[pattern] = Time.time + pattern.ReuseSeconds;
+        }
 
         /// <summary>시험 키로 고정한 패턴. 비어 있으면 평소처럼 뽑는다.</summary>
         public BossPatternData Forced;
@@ -17,7 +26,9 @@ namespace AniWay
         {
             BossData data = boss.Settings;
             if (Forced != null) return Forced.CanUse(boss) ? Forced : null;
-            BossPatternData picked = Draw(boss, distance, data, _last) ?? Draw(boss, distance, data, null);
+            BossPatternData picked = IsUsable(data.PriorityPattern, boss, _last)
+                ? data.PriorityPattern : Draw(boss, distance, data, _last);
+            if (picked == null && data.AllowRepeatWhenAlone) picked = Draw(boss, distance, data, null);
             if (picked != null) _last = picked;
             return picked;
         }
@@ -41,8 +52,9 @@ namespace AniWay
             return lastUsable;
         }
 
-        static bool IsUsable(BossPatternData pattern, BossBrain boss, BossPatternData banned) =>
-            pattern != null && pattern != banned && pattern.CanUse(boss);
+        bool IsUsable(BossPatternData pattern, BossBrain boss, BossPatternData banned) =>
+            pattern != null && pattern != banned && (!_nextUse.TryGetValue(pattern, out float next) || Time.time >= next) &&
+            pattern.CanUse(boss);
 
         static float WeightOf(BossPatternData pattern, float distance, BossData data)
         {

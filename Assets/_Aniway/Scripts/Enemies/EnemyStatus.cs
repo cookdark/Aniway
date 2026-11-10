@@ -218,6 +218,8 @@ namespace AniWay
             _body.color = c;
         }
 
+        public bool IsPoisoned => _poisonStacks > 0 && Time.time < _poisonUntil;
+
         bool IsActive(StatusEffect effect, float now)
         {
             switch (effect)

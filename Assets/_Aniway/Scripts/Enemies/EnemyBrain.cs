@@ -65,7 +65,16 @@ namespace AniWay
         /// <summary>돌진·도약처럼 몸이 움직이는 공격을 하는 중 — 넉백을 받지 않는다(D14, 밸런스표 초기값).</summary>
         public bool IsSuperArmor => Current == State.Attack && _currentAttack != null && _currentAttack.MovesBody;
         /// <summary>공격 피해에 곱하는 난이도 배율. 보스 공격에는 곱하지 않는다.</summary>
-        public float DamageMultiplier => _data.IsBoss || _data.Difficulty == null ? 1f : _data.Difficulty.DamageMultiplier;
+        private EnemyDifficulty _spawnDifficulty;
+        internal EnemyDifficulty Difficulty => _spawnDifficulty != null ? _spawnDifficulty : _data.Difficulty;
+        public float DamageMultiplier => _data.IsBoss || Difficulty == null ? 1f : Difficulty.DamageMultiplier;
+
+        internal void ApplySpawnDifficulty(EnemyDifficulty difficulty)
+        {
+            if (difficulty == null) return;
+            _spawnDifficulty = difficulty;
+            GetComponent<EnemyHealth>().RefreshSpawnHp();
+        }
 
         bool IsRooted => _status != null && _status.IsRooted;
         bool IsWeakened => _health != null && _health.IsWeakened;

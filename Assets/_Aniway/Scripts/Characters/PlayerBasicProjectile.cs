@@ -67,7 +67,7 @@ namespace AniWay
                         foreach (IDamageable target in _splashTargets)
                         {
                             if (ReferenceEquals(target, victim)) continue;
-                            DealDamage(target);
+                            DealDamage(target, direct: false);
                         }
                         ShowSplash(impact);
                         return;
@@ -79,10 +79,10 @@ namespace AniWay
             if (_traveled >= _shot.Range) Finish();
         }
 
-        private void DealDamage(IDamageable target)
+        private void DealDamage(IDamageable target, bool direct = true)
         {
             if (target is Object obj && obj == null) return;
-            if (target.IsAlive) PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, target, _shot.Damage);
+            if (target.IsAlive) PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, target, _shot.Damage, direct);
         }
 
         private void ShowSplash(Vector2 center)

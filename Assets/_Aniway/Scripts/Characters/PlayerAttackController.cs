@@ -46,6 +46,7 @@ namespace AniWay
         private void LateUpdate()
         {
             // 모든 동물이 같은 유지 입력을 사용하고, 실제 공격 모양만 다르게 실행합니다.
+            if (_movement.BossEffects != null && _movement.BossEffects.BlocksAttack) return;
             if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
                 (_skills != null && _skills.IsBusy) || _movement.IsPerformingAction || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_input.AttackHeld || Time.time < _nextAttackTime ||

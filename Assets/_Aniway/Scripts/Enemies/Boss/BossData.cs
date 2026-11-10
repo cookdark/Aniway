@@ -27,6 +27,10 @@ namespace AniWay
 
         [Header("패턴 고르기")]
         public BossPatternData[] Patterns = new BossPatternData[0];
+        [Tooltip("거리 같은 별도 조건을 충족하면 먼저 실행할 기믹입니다.")]
+        public BossPatternData PriorityPattern;
+        [Tooltip("다른 패턴을 쓸 수 없을 때 같은 패턴을 다시 고를지 정합니다.")]
+        public bool AllowRepeatWhenAlone = true;
         [Tooltip("플레이어가 이 거리(m)보다 가까우면 '가까울 때' 패턴의 비중이 늘어난다")]
         public float NearDistance = 3.5f;
         [Tooltip("플레이어가 이 거리(m)보다 멀면 '멀 때' 패턴의 비중이 늘어난다")]

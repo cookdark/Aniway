@@ -8,6 +8,7 @@ namespace AniWay
     {
         readonly List<GameObject> _things = new List<GameObject>();
         readonly List<EnemyHealth> _minions = new List<EnemyHealth>();
+        readonly List<EnemyProjectile> _projectiles = new List<EnemyProjectile>();
 
         public BarrageDevice Device;
         /// <summary>이 시각이 지나야 다시 소환할 수 있다.</summary>
@@ -24,7 +25,16 @@ namespace AniWay
             }
         }
 
-        public void Add(GameObject thing) => _things.Add(thing);
+        public void Add(GameObject thing)
+        {
+            _things.RemoveAll(item => item == null);
+            _things.Add(thing);
+        }
+
+        public void AddProjectile(EnemyProjectile projectile)
+        {
+            if (!_projectiles.Contains(projectile)) _projectiles.Add(projectile);
+        }
         public void AddMinion(EnemyHealth minion) => _minions.Add(minion);
 
         /// <summary>모두 없앤다. 드론도 그냥 지우므로 음식이 떨어지지 않는다.</summary>
@@ -36,6 +46,8 @@ namespace AniWay
             foreach (EnemyHealth minion in _minions)
                 if (minion != null) Object.Destroy(minion.gameObject);
             _minions.Clear();
+            foreach (EnemyProjectile projectile in _projectiles) ProjectilePool.Release(projectile);
+            _projectiles.Clear();
             Device = null;
         }
     }

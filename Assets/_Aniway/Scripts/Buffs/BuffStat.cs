@@ -10,5 +10,11 @@ namespace AniWay
         SkillPower,     // 스킬의 직접 피해·보호막량 증가
         SkillCooldown,  // 스킬 재사용 대기 감소
         SkillCost,      // 스킬 포만감 비용 감소
+        SplitShot,
+        FollowThrough,
+        SkillCombo,
+        ReserveDash,
+        ShieldPulse,
+        VenomBurst,
     }
 }

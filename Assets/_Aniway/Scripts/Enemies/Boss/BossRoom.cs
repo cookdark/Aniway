@@ -85,6 +85,17 @@ namespace AniWay
             OnBossStarted.Invoke();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void SkipForDeveloper()
+        {
+            enabled = false;
+            if (Boss == null) return;
+            Boss.OnDied();
+            Destroy(Boss.gameObject);
+            Boss = null;
+        }
+#endif
+
         // 빈 오브젝트는 Scene 창에 안 보인다 → 이 방을 고르면 자리를 색 원으로 보여 준다(장치 빨강·기둥 보라·드론 노랑)
         void OnDrawGizmosSelected()
         {

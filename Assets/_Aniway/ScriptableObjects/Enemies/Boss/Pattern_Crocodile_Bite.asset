@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac07a6e7cf6f4f8ca0cadbaf05ce58f8, type: 3}
+  m_Name: Pattern_Crocodile_Bite
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossAreaPattern
+  PatternName: "\uBB3C\uC5B4\uB72F\uAE30"
+  Telegraph: 0.65
+  Active: 0.2
+  ReuseSeconds: 2
+  Recover: 0.6
+  Weight: 1
+  PreferNear: 0
+  PreferFar: 0
+  Shape: 1
+  Damage: 20
+  Radius: 2.35
+  HalfAngle: 55
+  ScatterDistance: 3
+  MinimumDistance: 0
+  MaximumDistance: 2.35
+  StillSeconds: 0
+  Burrow: 0
+  Effect: 0
+  EffectSeconds: 0
+  SecondaryEffect: 0
+  Lob: {fileID: 0}
+  Zone: {fileID: 0}
+  ZoneRadius: 1.5
+  ZoneSeconds: 4
+  ZoneDamagePerTick: 0
+  ZoneEffect: 0
+  ZoneSpeedMultiplier: 0.75
+  ZoneColor: {r: 0.36, g: 0.28, b: 0.16, a: 0.45}

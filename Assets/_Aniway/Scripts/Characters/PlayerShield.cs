@@ -9,6 +9,7 @@ namespace AniWay
     {
         private readonly List<PlayerShieldLayer> _layers = new List<PlayerShieldLayer>();
         public event Action Changed;
+        public event Action<UnityEngine.Object> Granted;
         public int Total
         {
             get { RemoveExpired(); int total = 0; foreach (var layer in _layers) total += layer.Amount; return total; }
@@ -19,6 +20,7 @@ namespace AniWay
             RemoveExpired();
             _layers.Add(new PlayerShieldLayer { Amount = amount, ExpiresAt = Time.time + duration, Source = source });
             Changed?.Invoke();
+            Granted?.Invoke(source);
         }
         public int Absorb(int damage)
         {
