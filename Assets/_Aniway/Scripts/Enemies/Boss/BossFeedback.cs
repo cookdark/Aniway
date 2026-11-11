@@ -6,13 +6,14 @@ namespace AniWay
     /// <summary>보스 연출. 보스의 알림과 상태를 '듣고 읽기만' 해서 도형·글자로 보여 준다(보스 행동은 바꾸지 않는다 — 관찰자).
     /// 35% 순간: 무적 1초 동안 흰 덮개 깜빡임·흔들림·보라 고리·'약해짐!' / 격앙: 몸 뒤 붉은 오라 맥박 / 기둥 가까이: '[정화 키] 정화' /
     /// 영구 기절: 회색 덮개·도는 별·'기절 [정화 키] 길게 눌러 정화' / 본체 정화 중: 덮개가 하늘색으로 / 정화 완료·처치: 고리·흔들림·글자.
-    /// 몸 색 자체는 상태 효과 색(EnemyStatus)이 매 프레임 칠하므로 건드리지 않고, 몸 앞뒤에 따로 둔 도형만 바꾼다. 수치는 BossFxData에 있다.</summary>
+    /// 몸 색 자체는 상태 효과 색(EnemyStatus)이 매 프레임 칠하므로 건드리지 않고, 몸 앞뒤에 따로 둔 그림만 바꾼다. 수치는 BossFxData에 있다.
+    /// 덮개는 몸 모양 그대로의 실루엣(SpriteFlash)이다. 전투 연출 데이터가 비어 있을 때만 예전처럼 둥근 원(_overlay)에 칠한다.</summary>
     [RequireComponent(typeof(BossBrain))]
     public class BossFeedback : MonoBehaviour
     {
         [Tooltip("몸 뒤 오라(격앙)")]
         [SerializeField] SpriteRenderer _aura;
-        [Tooltip("몸 위 덮개(번쩍임·기절·정화 진행)")]
+        [Tooltip("몸 위 둥근 덮개(번쩍임·기절·정화 진행). 몸 모양 덮개를 쓸 수 없을 때만 쓴다")]
         [SerializeField] SpriteRenderer _overlay;
         [Tooltip("머리 위 별들의 부모(기절)")]
         [SerializeField] Transform _stunMark;
@@ -22,6 +23,7 @@ namespace AniWay
         BossBrain _boss;
         BossPurifyChannel _channel;
         BossFxData _fx;
+        SpriteFlash _flash;   // 몸 모양 덮개. 없으면 둥근 원 덮개에 칠한다
         string _key;
         string _stunLabel;
         float _flashUntil;
@@ -45,6 +47,8 @@ namespace AniWay
             GetComponent<EnemyStatus>().SetBaseColor(_fx.BodyColor);
             _key = _fx.PurifyKeyName();
             _stunLabel = $"<color=#{ColorUtility.ToHtmlStringRGB(_fx.StarColor)}>{_fx.StunText}</color>\n";
+            _flash = _fx.CombatFx != null ? SpriteFlash.On(_boss.BodySprite, _fx.CombatFx.FlashMaterial) : null;
+            if (_flash != null) _overlay.gameObject.SetActive(false);   // 몸 모양 덮개를 쓰면 둥근 원은 늘 꺼 둔다
             _boss.WeakenStarted += OnWeakenStarted;
             _boss.PermanentlyStunned += OnStunned;
             _boss.Killed += OnKilled;
@@ -98,7 +102,14 @@ namespace AniWay
                 float progress = IsPurifyingBody ? _channel.Progress : 0f;
                 c = Color.Lerp(_fx.StunTint, _fx.CleanColor, progress);
             }
-            _overlay.color = c;
+            Paint(c);
+        }
+
+        // 몸 모양 덮개가 있으면 그쪽에 '계속 칠하는 색'으로 준다 → 그동안은 맞음 번쩍임이 겹치지 않는다
+        void Paint(Color c)
+        {
+            if (_flash != null) _flash.SetTint(c);
+            else _overlay.color = c;
         }
 
         // 기절한 동안 별 StarCount개가 머리 위에서 납작한 원(위에서 비스듬히 본 모양)을 그리며 돈다
@@ -190,7 +201,7 @@ namespace AniWay
         void HideAll()
         {
             _aura.gameObject.SetActive(false);
-            _overlay.color = Color.clear;
+            Paint(Color.clear);
             _stunMark.gameObject.SetActive(false);
             _prompt.gameObject.SetActive(false);
         }

@@ -16,6 +16,8 @@ namespace AniWay
         public Sprite DiscSprite;
         [Tooltip("기절 별 그림(네모를 45° 돌려 마름모로 쓴다)")]
         public Sprite StarSprite;
+        [Tooltip("흰 실루엣 재질을 읽어 올 전투 연출 데이터(재질은 한곳에만 둔다). 비어 있으면 몸 위 덮개를 예전처럼 둥근 원으로 그린다")]
+        public CombatFxData CombatFx;
         public TMP_FontAsset Font;
         [Tooltip("정화 키 이름을 읽어 올 입력 설정(PlayerControls)")]
         public InputActionAsset Controls;
