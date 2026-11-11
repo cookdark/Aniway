@@ -821,6 +821,8 @@ GameObject:
   - component: {fileID: 3861261518511408792}
   - component: {fileID: 6848066537909639903}
   - component: {fileID: 3163640957847637372}
+  - component: {fileID: 2924229482519997484}
+  - component: {fileID: 6820310819733908649}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -1862,9 +1864,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5e5df84f6579409494e3203e5ec7b41c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerStageBuffEffects
   _outline: {fileID: 1862660682992073253}
+--- !u!114 &2924229482519997484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b83c382fd48a43ebbfc528db17aaeaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.HitFeedback
+  _fx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
+--- !u!114 &6820310819733908649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92711dab1cac048d8b0a6ea293678250, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwapFeedback
+  _fx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
 --- !u!1 &4018473628385039843
 GameObject:
   m_ObjectHideFlags: 0

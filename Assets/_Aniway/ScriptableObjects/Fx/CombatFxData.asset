@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1eeca4ad955543ef95c8d62ffc31480, type: 3}
+  m_Name: CombatFxData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.CombatFxData
+  FlashMaterial: {fileID: 2100000, guid: 85e64038dec89455bb43c7ce6b22d3ab, type: 2}
+  HitFlashColor: {r: 1, g: 1, b: 1, a: 0.9}
+  HitFlashSeconds: 0.08
+  HitSquash: {x: 1.15, y: 0.85}
+  HitSquashSeconds: 0.12
+  SwapFlashColor: {r: 1, g: 1, b: 1, a: 0.9}
+  SwapFlashSeconds: 0.1
+  SwapPopScale: 1.25
+  SwapPopSeconds: 0.15

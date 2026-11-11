@@ -15,6 +15,7 @@ MonoBehaviour:
   RingSprite: {fileID: 4004708080983207187, guid: c9dd445683de545249833cf93570b779, type: 3}
   DiscSprite: {fileID: -2413806693520163455, guid: 8c796ef0abd99479d8f48660dde83a4d, type: 3}
   StarSprite: {fileID: 7482667652216324306, guid: 73fc71ec1463a4a3681ad391b7af7b90, type: 3}
+  CombatFx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
   Font: {fileID: 11400000, guid: e02e0e53860534296a9a7eafe7cf5548, type: 2}
   Controls: {fileID: -944628639613478452, guid: 87ae93d88fad6f540aae66f21f72bc31, type: 3}
   PurifyAction: Player/Purify
