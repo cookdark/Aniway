@@ -65,7 +65,7 @@ namespace AniWay
                 if (target is UnityEngine.Object obj && obj == null) continue;
                 if (!target.IsAlive) continue;
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-                if (target.TakeDamage(cast.Damage) && cast.HitContext != null)
+                if (PlayerSkillHitContext.Deal(cast.HitContext, target, cast.Damage) && cast.HitContext != null)
                     cast.HitContext.Apply(target, LastCenter, preparing);
             }
             BurstPerformed?.Invoke();

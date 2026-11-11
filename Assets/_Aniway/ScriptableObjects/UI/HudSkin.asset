@@ -55,7 +55,7 @@ MonoBehaviour:
   ElementElectric: {fileID: 21300000, guid: 46e941613adb942a69cb9910f8cd94fd, type: 3}
   ElementPoison: {fileID: 21300000, guid: 1001a0000148f403098de2256d19f924, type: 3}
   FoodPlate: {fileID: 21300000, guid: a7f8d99420b634d5fbf6229949161b14, type: 3}
-  FoodIcon: {fileID: 21300000, guid: 5194da5cda5e6401aa7b849a5672de26, type: 3}
+  FoodIcon: {fileID: 21300000, guid: d9f6761c8b9c3134385384d039694f76, type: 3}
   FoodKey: {fileID: 21300000, guid: e572873e0325f44d181428306fe12243, type: 3}
   BlessingPlate: {fileID: 21300000, guid: d99ab72e1b61e4556b04275110866566, type: 3}
   BlessingOn: {fileID: 21300000, guid: 8e79f669014aa477199468d0b99ba4d0, type: 3}
@@ -65,6 +65,12 @@ MonoBehaviour:
   Dash: {fileID: 21300000, guid: bfa90496a4b554835aaaafe8a93308fe, type: 3}
   SkillRing: {fileID: 21300000, guid: 5c99d1957e5ee4fd4bbc9d6f62947116, type: 3}
   SkillRingEmpty: {fileID: 21300000, guid: f737bf788ced546189ff480a5db72fdd, type: 3}
+  SkillRingFire: {fileID: 21300000, guid: 39fdccbcd985b7e4dbc42febb8a95dd6, type: 3}
+  SkillRingWater: {fileID: 21300000, guid: 96eed9a25c364074aaf8e44ec6dd426a, type: 3}
+  SkillRingWind: {fileID: 21300000, guid: 9f5f11d25e0ad1f4688e8876e283ca89, type: 3}
+  SkillRingEarth: {fileID: 21300000, guid: 546c17b6735f7b94fa9dc4c49de0172a, type: 3}
+  SkillRingPoison: {fileID: 21300000, guid: d5a2e7d952157554eb21098805cee133, type: 3}
+  SkillRingElectric: {fileID: 21300000, guid: 52f49cd4c64129548b712f4bac1552e8, type: 3}
   RingSmall: {fileID: 21300000, guid: 1f31f170570464138aa96aa69e1c0e53, type: 3}
   SkillLock: {fileID: 21300000, guid: 4062f69b1b02a48c4a5edc064d53a5bf, type: 3}
   SkillNamePlate: {fileID: 21300000, guid: 2a0af5b96042a4087bd2c0a3d95eedbf, type: 3}

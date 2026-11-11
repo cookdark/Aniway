@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
   Animal: {fileID: 11400000, guid: 3b434fad2f61eff4fbd55bb44ea99773, type: 2}
   Portrait: {fileID: 21300000, guid: 35ddd541b037b45f48f2aacb841b3a4b, type: 3}
+  CorruptedPortrait: {fileID: 21300000, guid: aa9377b5668989846b15d2fe8b377fcb, type: 3}
   BasicAttackLine: "\uADFC\uC811 \uBD80\uCC44\uAF34, \uBE44\uAD50\uC801 \uBE60\uB984"
   SkillName: "\uC5EC\uC6B0\uBD88 \uB3C4\uC57D"
   SkillIcon: {fileID: 21300000, guid: 15e44d466bd104d2ca3be8614d4f81f5, type: 3}

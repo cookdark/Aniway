@@ -5,17 +5,33 @@ namespace AniWay
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class PlayerFoodPickup : MonoBehaviour
     {
+        [SerializeField] private Sprite _foodArt, _purificationArt;
         private SpriteRenderer _sprite;
+        private Sprite _fallbackArt;
         private float _availableAt;
 
-        private void Awake() => _sprite = GetComponent<SpriteRenderer>();
+        private void Awake()
+        {
+            _sprite = GetComponent<SpriteRenderer>();
+            _fallbackArt = _sprite.sprite;
+        }
 
         public void Place(Vector2 position, bool purified, PlayerFoodData data)
         {
             transform.position = position;
-            // 고기는 네모, 열매는 마름모로 표시합니다.
-            transform.rotation = Quaternion.Euler(0f, 0f, purified ? 45f : 0f);
-            _sprite.color = purified ? data.BerryColor : data.MeatColor;
+            Sprite art = purified && _purificationArt != null ? _purificationArt : _foodArt;
+            if (art != null)
+            {
+                _sprite.sprite = art;
+                transform.rotation = Quaternion.identity;
+                _sprite.color = Color.white;
+            }
+            else
+            {
+                _sprite.sprite = _fallbackArt;
+                transform.rotation = Quaternion.Euler(0f, 0f, purified ? 45f : 0f);
+                _sprite.color = purified ? data.BerryColor : data.MeatColor;
+            }
             _availableAt = Time.time + data.PickupDelay;
         }
 

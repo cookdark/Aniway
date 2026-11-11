@@ -13,6 +13,7 @@ namespace AniWay
         [Tooltip("화상·중독 숫자 색을 몸 색과 같게 쓰려고 상태 효과 규칙에서 읽는다")]
         [SerializeField] StatusRules _rules;
         [Header("HP 바 (초기값)")]
+        [SerializeField] Texture2D _frame, _fill;
         [SerializeField] Vector2 _barSize = new Vector2(1.2f, 0.14f);          // m
         [SerializeField] float _barAboveHead = 0.25f;                            // 머리 꼭대기에서 바 가운데까지(m)
         [SerializeField] Color _barColor = new Color(0.9f, 0.3f, 0.3f);
@@ -88,7 +89,7 @@ namespace AniWay
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || DebugGui.Hidden) return;
             var cam = Camera.main;
             if (cam == null) return;
             float ppm = DebugGui.PixelsPerMeter(cam);
@@ -103,10 +104,30 @@ namespace AniWay
             Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
             Vector2 size = _barSize * ppm;
             var full = new Rect(center - size * 0.5f, size);
-            DebugGui.Box(full, new Color(0f, 0f, 0f, 0.65f));
-            Rect fill = full;
-            fill.width *= Mathf.Clamp01(w.Ratio);
-            DebugGui.Box(fill, w.Weakened ? _purifiableColor : _barColor);
+            if (_frame != null && _fill != null)
+            {
+                float width = full.width / .825f;
+                float height = width * _frame.height / _frame.width;
+                GUI.DrawTexture(new Rect(full.x - width * .089f, center.y - height * .5f, width, height), _frame);
+                full.height = height * .556f;
+                full.y = center.y - full.height * .5f + height * .003f;
+                float ratio = Mathf.Clamp01(w.Ratio);
+                Rect fill = new Rect(full.x, full.y, full.width * ratio, full.height);
+                if (ratio > 0f)
+                {
+                    Color previous = GUI.color;
+                    GUI.color = w.Weakened ? _purifiableColor : _barColor;
+                    GUI.DrawTextureWithTexCoords(fill, _fill, new Rect(0f, 0f, ratio, 1f), true);
+                    GUI.color = previous;
+                }
+            }
+            else
+            {
+                DebugGui.Box(full, new Color(0f, 0f, 0f, 0.65f));
+                Rect fill = full;
+                fill.width *= Mathf.Clamp01(w.Ratio);
+                DebugGui.Box(fill, w.Weakened ? _purifiableColor : _barColor);
+            }
 
             float k = DebugGui.Scale;
             float notchX = full.x + full.width * w.Brain.Data.WeakenRatio;

@@ -29,8 +29,11 @@ namespace AniWay
         static void ResetEvents()
         {
             Resolved = null;
+            AnyResolved = null;
             AnyDamageReported = null;
         }
+
+        internal static event System.Action<EnemyHealth, bool> AnyResolved;
 
         IEnemyBody _brain;
         MonoBehaviour _purificationOwner;
@@ -169,6 +172,7 @@ namespace AniWay
             _leaving = true;
             _purificationOwner = null;
             _brain.OnDied();
+            AnyResolved?.Invoke(this, purified);
             if (_brain.Data.DropsFood) Resolved?.Invoke(this, purified);   // 음식은 이 신호 한 번에 1개 떨어진다
             notice.Invoke();
             StartCoroutine(FadeOut());

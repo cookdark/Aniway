@@ -45,6 +45,20 @@ namespace AniWay
                 case BuffStat.ReserveDash:
                 case BuffStat.ShieldPulse:
                 case BuffStat.VenomBurst:
+                case BuffStat.LightStep:
+                case BuffStat.SlowHunger:
+                case BuffStat.HeartyMeal:
+                case BuffStat.PurificationReward:
+                case BuffStat.QuickDodge:
+                case BuffStat.Ricochet:
+                case BuffStat.FocusedHunt:
+                case BuffStat.ControlOpening:
+                case BuffStat.HuntingFlow:
+                case BuffStat.LongThreat:
+                case BuffStat.ClosePressure:
+                case BuffStat.AlternatingSkills:
+                case BuffStat.PurificationCounter:
+                case BuffStat.OverflowShield:
                     return true;
                 default:
                     return false;
@@ -115,6 +129,8 @@ namespace AniWay
             _stats.SetSkillMultipliers(1f - Total(BuffStat.SkillCooldown), 1f - Total(BuffStat.SkillCost));
             _stats.SetCombatMultipliers(1f + Total(BuffStat.MaxHp), Total(BuffStat.BasicDamage),
                 1f + Total(BuffStat.AttackSpeed), Total(BuffStat.SkillPower));
+            _stats.SetMovementMultipliers(1f + Total(BuffStat.LightStep), 1f,
+                Mathf.Max(.1f, 1f - Total(BuffStat.QuickDodge)));
             _party.SetMaxHpMultiplier(_stats.MaxHpMultiplier);
         }
 

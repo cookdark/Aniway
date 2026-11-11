@@ -9,5 +9,6 @@ namespace AniWay
         public float Speed, Range, Radius, SplashRadius, SplashPreviewDuration;
         public Color Color;
         public PlayerBasicAttackContext BasicAttack;
+        internal IDamageable IgnoreTarget;
     }
 }

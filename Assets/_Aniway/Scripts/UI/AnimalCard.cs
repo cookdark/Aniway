@@ -19,6 +19,12 @@ namespace AniWay
         [SerializeField, Min(0.1f)] float _portraitScale = 3f;
         [Tooltip("그림이 있을 때 그림에 곱하는 색(보통 흰색 = 그대로)")]
         [SerializeField] Color _portraitTint = Color.white;
+        [SerializeField] Sprite _corruptedFrame;
+        [SerializeField] Color _corruptedName = new Color(.72f, .52f, .83f);
+        Image _face;
+        Sprite _normalFrame;
+        Color _normalName;
+        Vector2 _portraitAt;
         [SerializeField] TMP_Text _name;
         [Tooltip("'HP 100 · 이동 ×1.0 · 불' 줄. 적 카드는 속성만")]
         [SerializeField] TMP_Text _stats;
@@ -52,7 +58,35 @@ namespace AniWay
 
         public event Action<AnimalCard> Clicked;
 
-        void Awake() => GetComponent<Button>().onClick.AddListener(() => Clicked?.Invoke(this));
+        void Awake()
+        {
+            var button = GetComponent<Button>();
+            CacheAppearance(button);
+            button.onClick.AddListener(() => Clicked?.Invoke(this));
+        }
+
+        void CacheAppearance(Button button)
+        {
+            if (_face != null) return;
+            _face = button.image;
+            _normalFrame = _face.sprite;
+            _normalName = _name.color;
+            _portraitAt = _portrait.rectTransform.anchoredPosition;
+        }
+
+        public void SetCorrupted(AnimalCardData data, ElementPalette palette, int number, bool corrupted)
+        {
+            var button = GetComponent<Button>();
+            CacheAppearance(button);
+            button.interactable = !corrupted;
+            _face.sprite = corrupted && _corruptedFrame != null ? _corruptedFrame : _normalFrame;
+            _name.text = corrupted ? $"실험체 {number:00}" : data.Animal.DisplayName;
+            _name.color = corrupted ? _corruptedName : _normalName;
+            var portrait = corrupted && data.CorruptedPortrait != null ? data.CorruptedPortrait : data.Portrait;
+            SetPortrait(portrait, portrait != null ? _portraitTint : data.Animal.BodyColor,
+                corrupted && data.CorruptedPortrait == null ? palette.CorruptedTint : Color.white,
+                corrupted && data.CorruptedPortrait != null);
+        }
 
         /// <summary>고를 카드로 보인다.</summary>
         public void Show(AnimalCardData data, ElementPalette palette)
@@ -92,17 +126,28 @@ namespace AniWay
 
         void ShowCommon(AnimalCardData data, ElementPalette palette, bool asEnemy)
         {
+            CacheAppearance(GetComponent<Button>());
             PlayerAnimalData animal = data.Animal;
             _name.text = animal.DisplayName;
             // 그림이 아직 없으면 몸 색 상자로 대신한다. 적이면 오염 색을 곱한다
-            _portrait.sprite = data.Portrait;
-            // 크기는 카드 칸으로 정한다 → 카드(화면 배율·적 카드의 절반 배율)와 같이 줄고 늘어 카드 밖으로 넘치지 않는다
-            Vector2 source = data.Portrait != null ? data.Portrait.rect.size : new Vector2(48f, 48f);
-            _portrait.rectTransform.sizeDelta = source * _portraitScale;
-            Color color = data.Portrait != null ? _portraitTint : animal.BodyColor;
-            _portrait.color = asEnemy ? color * palette.CorruptedTint : color;
+            SetPortrait(data.Portrait, data.Portrait != null ? _portraitTint : animal.BodyColor,
+                asEnemy ? palette.CorruptedTint : Color.white, false);
             _playerOnly.SetActive(!asEnemy);
             _enemyOnly.SetActive(asEnemy);
+        }
+
+        void SetPortrait(Sprite sprite, Color color, Color tint, bool cropped)
+        {
+            _portrait.sprite = sprite;
+            Vector2 source = sprite != null ? sprite.rect.size : new Vector2(48f, 48f);
+            float scale = cropped ? Mathf.Min(140f / source.x, 120f / source.y) : _portraitScale;
+            Vector2 size = source * scale;
+            _portrait.rectTransform.sizeDelta = size;
+            // 여백을 잘라낸 오염 초상도 48px 기본 초상의 발밑에 맞춥니다.
+            Vector2 position = _portraitAt;
+            if (cropped) position.y += size.y * .5f - 24f * _portraitScale;
+            _portrait.rectTransform.anchoredPosition = position;
+            _portrait.color = color * tint;
         }
 
         static Sprite IconOf(PlayerAnimalData animal, ElementPalette palette)

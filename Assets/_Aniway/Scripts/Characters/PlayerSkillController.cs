@@ -18,6 +18,9 @@ namespace AniWay
         private PlayerAim _aim;
         private PlayerMovement _movement;
         private PlayerSatiety _satiety;
+        private PlayerBuffs _buffs;
+        private PlayerSkillBehaviour _castingSkill;
+        private int _castKills;
         private PlayerStatCalculator _stats;
         private PlayerSkillBehaviour _lastUsedSkill;
         private PlayerPartyController _party;
@@ -46,6 +49,7 @@ namespace AniWay
             _aim = GetComponent<PlayerAim>();
             _movement = GetComponent<PlayerMovement>();
             _satiety = GetComponent<PlayerSatiety>();
+            _buffs = GetComponent<PlayerBuffs>();
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
             if (_skillBehaviour == null && _party == null)
@@ -109,6 +113,28 @@ namespace AniWay
             return true;
         }
 
+        public float GetSatietyCost(PlayerSkillBehaviour skill)
+        {
+            float cost = _stats.CalculateSkillSatietyCost(skill.SatietyCost);
+            var buff = _buffs != null ? _buffs.Find(BuffStat.AlternatingSkills) : null;
+            return buff != null && _lastUsedSkill != null && _lastUsedSkill != skill
+                ? cost * (1f - Mathf.Clamp01(buff.Amount)) : cost;
+        }
+
+        internal void RewardDirectKill()
+        {
+            var buff = _buffs != null ? _buffs.Find(BuffStat.HuntingFlow) : null;
+            if (buff == null) return;
+            if (_castingSkill != null)
+            {
+                _castKills++;
+                return;
+            }
+            if (_lastUsedSkill == null) return;
+            string id = _lastUsedSkill.SkillId;
+            _nextUseTimes[id] = Time.time + GetCooldownRemaining(id) * (1f - buff.Amount);
+        }
+
         public bool TryUseSelectedSkill()
         {
             if (_input.GameplayBlocked || (_movement.BossEffects != null && _movement.BossEffects.BlocksSkill)) return false;
@@ -131,23 +157,33 @@ namespace AniWay
 
             bool consumed = IsConsumedSkill(skill);
             if (consumed && !CanInheritSkills) return false;
-            float cost = _stats.CalculateSkillSatietyCost(skill.SatietyCost);
+            float cost = GetSatietyCost(skill);
             float cooldown = _stats.CalculateSkillCooldown(skill.Cooldown);
             Vector2 target = _aim.AimWorldPosition;
             if (!_satiety.CanSpend(cost) || !skill.CanUse(target)) return false;
 
             // 시작 전에 비용을 확보하고, 동작 시작에 실패하면 즉시 돌려줍니다.
             if (!_satiety.TrySpend(cost)) return false;
-            PlayerSkillHitContext context = consumed && _party.CurrentState != null
-                ? new PlayerSkillHitContext(_party.CurrentState.Data.Element, gameObject, _farewellData.ConsumedPoisonStacks, _farewellData.ConsumedPullDuration) : null;
+            bool hasElement = consumed && _party.CurrentState != null;
+            var hunt = _buffs != null ? _buffs.Find(BuffStat.HuntingFlow) : null;
+            PlayerSkillHitContext context = hasElement
+                ? new PlayerSkillHitContext(_party.CurrentState.Data.Element, gameObject, _farewellData.ConsumedPoisonStacks, _farewellData.ConsumedPullDuration)
+                : hunt != null ? new PlayerSkillHitContext(Element.None, gameObject, 0) : null;
+            if (context != null && hunt != null) context.OnDirectKill = RewardDirectKill;
             skill.SetHitContext(context);
-            if (!skill.TryUse(target))
+
+            _castingSkill = skill;
+            _castKills = 0;
+            bool started = skill.TryUse(target);
+            _castingSkill = null;
+            if (!started)
             {
                 _satiety.Restore(cost);
                 return false;
             }
 
             _lastUsedSkill = skill;
+            if (hunt != null && _castKills > 0) cooldown *= Mathf.Pow(1f - hunt.Amount, _castKills);
             _nextUseTimes[skill.SkillId] = Time.time + cooldown;
             SkillUsed?.Invoke(skill);
             return true;

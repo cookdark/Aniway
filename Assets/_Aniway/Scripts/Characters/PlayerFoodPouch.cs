@@ -15,6 +15,8 @@ namespace AniWay
         private PlayerInputReader _input;
         private PlayerMovement _movement;
         private PlayerPartyController _party;
+        private PlayerBuffs _buffs;
+        private PlayerShield _shield;
         private ObjectPool<PlayerFoodPickup> _pool;
         private readonly List<PlayerFoodPickup> _drops = new List<PlayerFoodPickup>();
 
@@ -26,6 +28,8 @@ namespace AniWay
             _input = GetComponent<PlayerInputReader>();
             _movement = GetComponent<PlayerMovement>();
             _party = GetComponent<PlayerPartyController>();
+            _buffs = GetComponent<PlayerBuffs>();
+            _shield = GetComponent<PlayerShield>();
             if (_data == null || _pickupPrefab == null) return;
             _pool = new ObjectPool<PlayerFoodPickup>(() => Instantiate(_pickupPrefab),
                 pickup => pickup.gameObject.SetActive(true),
@@ -78,7 +82,31 @@ namespace AniWay
         {
             if (Count == 0) return;
             int survivors = _party.SurvivingCount;
-            if (survivors == 0 || !_party.TryFeedSurvivingAnimals(_data.TotalSatietyRecovery / survivors)) return;
+            if (survivors == 0) return;
+
+            float bonus = _buffs != null ? _buffs.Total(BuffStat.HeartyMeal) : 0f;
+            float share = _data.TotalSatietyRecovery * (1f + bonus) / survivors;
+            int shieldAmount = 0;
+            var overflowBuff = _buffs != null ? _buffs.Find(BuffStat.OverflowShield) : null;
+            if (overflowBuff != null && _shield != null && _shield.isActiveAndEnabled)
+            {
+                float overflow = 0f;
+                for (int i = 0; i < RunSetup.PartySize; i++)
+                {
+                    var animal = _party.GetState(i);
+                    if (animal != null && animal.IsPlayable)
+                        overflow += Mathf.Max(0f, share - (animal.MaximumSatiety - animal.Satiety));
+                }
+                shieldAmount = Mathf.Min(overflowBuff.BonusDamage, Mathf.FloorToInt(overflow * overflowBuff.Amount));
+            }
+
+            bool fed = _party.TryFeedSurvivingAnimals(share);
+            if (!fed && shieldAmount <= 0) return;
+            if (shieldAmount > 0)
+            {
+                _shield.RemoveSource(this);
+                _shield.Grant(shieldAmount, overflowBuff.Cooldown, this);
+            }
             Count--;
         }
 

@@ -70,12 +70,9 @@ namespace AniWay
             var (homecoming, homecomingView) = FarewellCardLayout.Method(window, "Homecoming", ReturnAt, false, font, skin);
             TMP_Text message = WarningRow(window, font, skin);
             Button confirm = Confirm(window, font, skin);
-            var regionArt = System.Array.ConvertAll(new[]
-            {
-                "farewell_next_region_forest", "farewell_next_region_swamp",
-                "farewell_next_region", "farewell_next_region_desert"
-            }, name => AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + name + ".png"));
-            var (regionCard, regionBoss, regionTerrain) = NextRegion(window, font, regionArt[0]);
+            var swamp = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_swamp.png");
+            var desert = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_desert.png");
+            var (regionCard, regionBoss, regionTerrain) = NextRegion(window, font, swamp != null ? swamp : desert);
 
             var panel = new SerializedObject(root.AddComponent<StageFarewellPanel>());
             UiPrefabBuilder.Set(panel, "_panel", window.gameObject);
@@ -87,7 +84,8 @@ namespace AniWay
             UiPrefabBuilder.Set(panel, "_homecoming", homecoming);
             UiPrefabBuilder.Set(panel, "_confirm", confirm);
             UiPrefabBuilder.Set(panel, "_message", message);
-            BuffCardLayout.SetArray(panel.FindProperty("_nextRegionArt"), regionArt);
+            UiPrefabBuilder.Set(panel, "_swampPreview", swamp);
+            UiPrefabBuilder.Set(panel, "_desertPreview", desert);
             UiPrefabBuilder.Set(panel, "_nextRegionCard", regionCard);
             UiPrefabBuilder.Set(panel, "_nextRegionBoss", regionBoss);
             UiPrefabBuilder.Set(panel, "_nextRegionTerrain", regionTerrain);
@@ -106,8 +104,8 @@ namespace AniWay
             HudArt.Anchor(card.rectTransform, HudArt.BottomRight);
             UiFactory.Label(card.transform, "Heading", "다음 지역", font, 20f, new Vector2(-150f, 64f), new Vector2(94f, 24f), TextAlignmentOptions.Left, new Color(0.85f, 0.75f, 0.53f), true);
             UiFactory.Label(card.transform, "BossHeading", "다음 보스", font, 15f, new Vector2(-117f, 32f), new Vector2(136f, 20f), TextAlignmentOptions.Center, new Color(0.78f, 0.72f, 0.62f), true);
-            TMP_Text terrain = UiFactory.Label(card.transform, "TerrainHeading", "다음 지형 · 숲", font, 15f, new Vector2(105f, 32f), new Vector2(156f, 20f), TextAlignmentOptions.Center, new Color(0.78f, 0.72f, 0.62f), true);
-            TMP_Text boss = UiFactory.Label(card.transform, "BossName", "오염된 불사조", font, 17f, new Vector2(-59f, -20f), new Vector2(104f, 24f), TextAlignmentOptions.Left, new Color(0.94f, 0.89f, 0.8f), true);
+            TMP_Text terrain = UiFactory.Label(card.transform, "TerrainHeading", "다음 지형 · 늪", font, 15f, new Vector2(105f, 32f), new Vector2(156f, 20f), TextAlignmentOptions.Center, new Color(0.78f, 0.72f, 0.62f), true);
+            TMP_Text boss = UiFactory.Label(card.transform, "BossName", "오염된 악어", font, 17f, new Vector2(-59f, -20f), new Vector2(104f, 24f), TextAlignmentOptions.Left, new Color(0.94f, 0.89f, 0.8f), true);
             return (card, boss, terrain);
         }
 

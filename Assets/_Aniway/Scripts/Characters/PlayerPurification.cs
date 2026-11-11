@@ -122,7 +122,10 @@ namespace AniWay
             StopChannel();
             // 적 코드가 이미 처리된 대상을 거절합니다. 보상은 성공한 경우에만 지급합니다.
             if (!target.Purify()) return;
-            _party.HealSurvivingAnimals(_data.PartyHealing);
+            var buffs = GetComponent<PlayerBuffs>();
+            var reward = buffs != null ? buffs.Find(BuffStat.PurificationReward) : null;
+            _party.HealSurvivingAnimals(_data.PartyHealing + (reward != null ? reward.BonusDamage : 0));
+            GetComponent<PlayerStageBuffEffects>()?.ChargePurificationCounter();
         }
 
         private void StopChannel()

@@ -100,7 +100,7 @@ namespace AniWay
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || ReferenceEquals(target, _health)) continue;
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-                if (target.TakeDamage(_lastDamageInfo) && _landingContext != null)
+                if (PlayerSkillHitContext.Deal(_landingContext, target, _lastDamageInfo) && _landingContext != null)
                     _landingContext.Apply(target, LastLandingPosition, preparing);
             }
             // 고유 도약은 기존 효과를 유지하고, 포식 도약만 시작 당시의 추가 속성을 적용합니다.

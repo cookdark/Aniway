@@ -46,7 +46,6 @@ namespace AniWay
         private PlayerSkillController _skills;
         private PlayerBossEffects _bossEffects;
         private PlayerSatiety _satiety;
-        private PlayerStatCalculator _stats;
         private PlayerFoodPouch _pouch;
         private PlayerBlessings _blessingPool;
         private PlayerBuffs _buffs;
@@ -67,7 +66,6 @@ namespace AniWay
             _skills = _player.GetComponent<PlayerSkillController>();
             _bossEffects = _player.GetComponent<PlayerBossEffects>();
             _satiety = _player.GetComponent<PlayerSatiety>();
-            _stats = _player.GetComponent<PlayerStatCalculator>();
             _pouch = _player.GetComponent<PlayerFoodPouch>();
             _blessingPool = _player.GetComponent<PlayerBlessings>();
             _buffs = _player.GetComponent<PlayerBuffs>();
@@ -195,9 +193,12 @@ namespace AniWay
         private void ShowSkills()
         {
             PlayerSkillBehaviour selected = _skills.SelectedSkill;
-            bool lowSatiety = selected != null && (_party.IsGameOver || !_satiety.CanSpend(_stats.CalculateSkillSatietyCost(selected.SatietyCost)));
-            _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f, _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety);
-            ShowElement(_party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None);
+            bool lowSatiety = selected != null && (_party.IsGameOver || !_satiety.CanSpend(_skills.GetSatietyCost(selected)));
+            Element element = _party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None;
+            Sprite ring = _skin.SkillElementRing(element);
+            _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f,
+                _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety, ring);
+            ShowElement(element, ring != null);
 
             int count = _skills.SkillCount;
             int current = _skills.SelectedIndex;
@@ -212,10 +213,10 @@ namespace AniWay
         }
 
         // 테두리는 스킬 종류와 상관없이 지금 조작 중인 동물의 속성: 속성 색으로 살짝 물들이고, 위에 속성 아이콘 배지
-        private void ShowElement(Element element)
+        private void ShowElement(Element element, bool hasRing)
         {
             ElementPalette.Entry entry = _palette != null ? _palette.Find(element) : null;
-            _skillRing.color = entry != null ? Color.Lerp(Color.white, entry.Color, _ringTint) : Color.white;
+            _skillRing.color = !hasRing && entry != null ? Color.Lerp(Color.white, entry.Color, _ringTint) : Color.white;
             Sprite icon = _skin.ElementIcon(element);
             _skillElement.sprite = icon;
             _skillElement.transform.parent.gameObject.SetActive(icon != null);

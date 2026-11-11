@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -8,16 +9,12 @@ namespace AniWay
 {
     /// <summary>타이틀 씬의 두 화면(타이틀·동물 선택)의 배치를 만든다. 에디터 전용. 자리는 1920×1080 기준(가운데가 0,0)이다.
     /// 타이틀은 피그마 시안(화면_타이틀)에서 잰 자리에 판과 버튼을 놓고, 그림은 MenuSkin에서 읽는다(없으면 임시 상자).
-    /// 카드 6장과 '이번 판의 적' 카드는 격자(GridLayoutGroup)에 넣는다 → 꺼진 카드는 빠지고 나머지가 앞으로 당겨진다.
-    /// 적 카드는 같은 카드 프리팹을 격자째 절반 크기로 줄여서 쓴다.</summary>
+    /// 카드 여섯 장을 3열 2행 격자에 배치한다.</summary>
     static class TitleScreenLayout
     {
         // 시안(화면_타이틀)에서 잰 자리. 받은 판·버튼 그림을 시안 위에서 맞춰 본 값이라, 1080p에서 그림의 왼쪽 위가 정수 픽셀에 온다
         static readonly Vector2 PanelCenter = new Vector2(-483.5f, 11.5f);
         static readonly Vector2 PanelBoxSize = new Vector2(567f, 865f);      // 판 그림이 없을 때 상자 크기
-        public static readonly Color EnemyAreaColor = new Color(0.11f, 0.12f, 0.15f);   // '이번 판의 적' 판(카드 틀 그림이 없을 때)
-        // 적 카드 크기(고를 카드의 몇 배). 두 장 너비 (440×2 + 20) × 0.45 = 405가 판(460)의 금테 안쪽(약 440)에 여백을 두고 들어가게(시험값)
-        const float EnemyCardScale = 0.45f;
         static readonly Vector2 LogoCenter = new Vector2(-494f, 225f);       // 판 그림이 없을 때 제목 글자 자리
         const float ButtonX = -484.5f;
         const float ButtonGroupY = -140f;     // 시안 버튼 4개 묶음의 가운데(−15.5 ~ −264.5)
@@ -90,36 +87,25 @@ namespace AniWay
         static void BuildSelect(Transform panel, TMP_FontAsset font, GameObject button, GameObject card, MenuData data, ElementPalette palette,
             AnimalCardData[] animals, InputActionReference confirm, InputActionReference back, GameObject titleScreen)
         {
-            UiFactory.Label(panel, "Heading", "함께 떠날 동물 3마리를 고르세요", font, 44f, new Vector2(0f, 490f), new Vector2(1800f, 56f), TextAlignmentOptions.Center, UiFactory.Text, true);
-            UiFactory.Label(panel, "SubHeading", "고른 순서가 번호키 1·2·3이 됩니다", font, 26f, new Vector2(0f, 448f), new Vector2(1800f, 34f), TextAlignmentOptions.Center, UiFactory.SubText);
+            UiFactory.Label(panel, "Heading", "함께 탈출할 동물 셋을 고르세요", font, 52f, new Vector2(0f, 484f),
+                new Vector2(1760f, 65f), TextAlignmentOptions.Center, new Color(.94f, .74f, .35f), true);
+            var count = UiFactory.Label(panel, "SubHeading", "0 / 3 · 카드를 눌러 선택하세요", font, 28f, new Vector2(0f, 421f),
+                new Vector2(1600f, 46f), TextAlignmentOptions.Center, UiFactory.SubText);
 
-            Transform cardGrid = Grid(panel, "Cards", new Vector2(-240f, -5f), new Vector2(1360f, 860f), 3, 1f, TextAnchor.MiddleCenter);
-            Transform enemyArea = UiFactory.Box(panel, "EnemyArea", new Vector2(700f, -5f), new Vector2(460f, 860f), EnemyAreaColor).transform;
-            UiFactory.Label(enemyArea, "EnemyHeading", "이번 판의 적", font, 34f, new Vector2(0f, 395f), new Vector2(440f, 46f), TextAlignmentOptions.Center, UiFactory.Text, true);
-            var hint = UiFactory.Label(enemyArea, "EnemyHint", "3마리를 다 고르면 정해진다", font, 22f, new Vector2(0f, 352f), new Vector2(440f, 30f), TextAlignmentOptions.Center, UiFactory.SubText);
-            Transform enemyGrid = Grid(enemyArea, "EnemyCards", Vector2.zero, Vector2.zero, 2, EnemyCardScale, TextAnchor.MiddleCenter);
-            ArrangeEnemyGrid((RectTransform)enemyGrid);
-
+            Transform cardGrid = Grid(panel, "Cards", new Vector2(0f, -8f), new Vector2(1380f, 565f), 3, 1.28f, TextAnchor.MiddleCenter);
             var cards = new AnimalCard[animals.Length];
-            var enemyCards = new AnimalCard[animals.Length];
-            for (int i = 0; i < animals.Length; i++)
-            {
-                cards[i] = PlaceCard(card, cardGrid, "Card_" + i);
-                enemyCards[i] = PlaceCard(card, enemyGrid, "EnemyCard_" + i);
-            }
+            for (int i = 0; i < animals.Length; i++) cards[i] = PlaceCard(card, cardGrid, "Card_" + i);
 
-            Vector2 size = UiPrefabBuilder.ButtonSize;
-            Button backButton = UiPrefabBuilder.PlaceButton(button, panel, "BackButton", "타이틀로", new Vector2(-780f, -485f), size);
-            Button random = UiPrefabBuilder.PlaceButton(button, panel, "RandomButton", "무작위", new Vector2(-360f, -485f), size);
-            Button depart = UiPrefabBuilder.PlaceButton(button, panel, "DepartButton", "출발", new Vector2(700f, -485f), size);
+            Button backButton = UiPrefabBuilder.PlaceButton(button, panel, "BackButton", "타이틀로(Esc)", new Vector2(465f, -471f), new Vector2(360f, 79f));
+            Button random = UiPrefabBuilder.PlaceButton(button, panel, "RandomButton", "무작위", new Vector2(-465f, -471f), new Vector2(360f, 79f));
+            Button depart = UiPrefabBuilder.PlaceButton(button, panel, "DepartButton", "출발(Enter)", new Vector2(0f, -471f), new Vector2(530f, 79f));
 
             var screen = new SerializedObject(panel.gameObject.AddComponent<AnimalSelectScreen>());
             UiPrefabBuilder.Set(screen, "_data", data);
             UiPrefabBuilder.Set(screen, "_palette", palette);
-            SetArray(screen.FindProperty("_animals"), animals);
+            SetArray(screen.FindProperty("_animals"), InDisplayOrder(animals));
             SetArray(screen.FindProperty("_cards"), cards);
-            SetArray(screen.FindProperty("_enemyCards"), enemyCards);
-            UiPrefabBuilder.Set(screen, "_enemyHint", hint.gameObject);
+            UiPrefabBuilder.Set(screen, "_selectionCount", count);
             UiPrefabBuilder.Set(screen, "_randomButton", random);
             UiPrefabBuilder.Set(screen, "_backButton", backButton);
             UiPrefabBuilder.Set(screen, "_departButton", depart);
@@ -129,25 +115,19 @@ namespace AniWay
             screen.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>'이번 판의 적' 카드 묶음을 판(EnemyArea, 460×860)의 제목·안내 아래 남은 공간의 세로 가운데에 둔다.
-        /// 남은 공간: 안내 글자 아래(y 327) ~ 판 아래 여백(y −420) → 가운데 y −46.5, 높이 747. 격자는 EnemyCardScale배로 작게 보이므로 크기는 그만큼 나눠 준다.
-        /// 다시 입힐 때(메뉴)도 이 함수가 배율을 맞춘다.</summary>
-        public static void ArrangeEnemyGrid(RectTransform grid)
+        static AnimalCardData[] InDisplayOrder(AnimalCardData[] animals)
         {
-            grid.localScale = Vector3.one * EnemyCardScale;
-            grid.anchoredPosition = new Vector2(0f, -46.5f);
-            grid.sizeDelta = new Vector2(900f, 747f / EnemyCardScale);
-            grid.GetComponent<GridLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            string[] ids = { "Roadrunner", "Fox", "Cobra", "Turtle", "Rhino", "Platypus" };
+            return ids.Select(id => System.Array.Find(animals, card => card.Animal.AnimalId == id)).ToArray();
         }
 
-        // 카드 크기 칸의 격자. scale을 줄이면 격자 전체가 작게 보인다(카드 안의 배치는 그대로)
         static Transform Grid(Transform parent, string name, Vector2 position, Vector2 size, int columns, float scale, TextAnchor alignment)
         {
             RectTransform rect = UiFactory.Rect(parent, name, position, size);
             rect.localScale = Vector3.one * scale;
             var grid = rect.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = UiPrefabBuilder.CardSize;
-            grid.spacing = new Vector2(20f, 20f);
+            grid.spacing = new Vector2(28f, 24f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = columns;
             grid.childAlignment = alignment;

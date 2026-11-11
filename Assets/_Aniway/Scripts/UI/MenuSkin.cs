@@ -27,6 +27,7 @@ namespace AniWay
         public Sprite CardNormal;
         [Tooltip("card_selected — 고른 카드(금색 틀)")]
         public Sprite CardSelected;
+        public Sprite CardCorrupted;
         [Tooltip("card_hover — 메뉴가 card_normal에서 만드는 같은 모양의 흰 그림(마우스 올림 덮개). 손으로 고치지 않는다")]
         public Sprite CardHover;
         [Tooltip("badge_round — 고른 번호 배지(숫자는 글자로 위에 올린다)")]

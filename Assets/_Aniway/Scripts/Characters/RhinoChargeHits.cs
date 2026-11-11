@@ -54,7 +54,7 @@ namespace AniWay
             if (target is UnityEngine.Object obj && obj == null) return;
             if (!target.IsAlive) return;
             bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-            if (!target.TakeDamage(info) || !target.IsAlive) return;
+            if (!PlayerSkillHitContext.Deal(_skillHit, target, info) || !target.IsAlive) return;
             if (_rooted.Add(target) && target is Component component)
             {
                 var receiver = component.GetComponentInParent<IStatusReceiver>();

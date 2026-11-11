@@ -97,6 +97,11 @@ namespace AniWay
 
             var card = new SerializedObject(root.AddComponent<AnimalCard>());
             Set(card, "_portrait", portrait);
+            Set(card, "_corruptedFrame", skin.CardCorrupted);
+            var cardButton = root.GetComponent<Button>();
+            var colors = cardButton.colors;
+            colors.disabledColor = Color.white;
+            cardButton.colors = colors;
             Set(card, "_name", name);
             Set(card, "_stats", stats);
             Set(card, "_elementIcon", icon);

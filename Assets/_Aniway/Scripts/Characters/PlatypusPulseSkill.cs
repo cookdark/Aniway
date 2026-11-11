@@ -40,7 +40,7 @@ namespace AniWay
                 // 피해로 약해짐 비틀거림이 발생해도, 적중 직전의 예고 상태를 기준으로 합니다.
                 bool preparing = combat != null && combat.IsTelegraphing;
                 bool boss = combat != null && combat.IsBoss;
-                if (!target.TakeDamage(info) || !target.IsAlive) continue;
+                if (!PlayerSkillHitContext.Deal(context, target, info) || !target.IsAlive) continue;
                 if (preparing && component != null)
                 {
                     var receiver = component.GetComponentInParent<IStatusReceiver>();

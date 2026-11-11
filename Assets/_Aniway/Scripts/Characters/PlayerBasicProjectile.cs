@@ -49,7 +49,7 @@ namespace AniWay
                 Collider2D hit = _hits[i].collider;
                 bool wall = (_walls.value & (1 << hit.gameObject.layer)) != 0;
                 var target = wall ? null : hit.GetComponentInParent<IDamageable>();
-                if (!wall && (target == null || !target.IsAlive)) continue;
+                if (!wall && (target == null || !target.IsAlive || ReferenceEquals(target, _shot.IgnoreTarget))) continue;
                 if (_hits[i].distance > distance || (_hits[i].distance == distance && !wall)) continue;
                 nearest = hit; victim = target; distance = _hits[i].distance;
             }
@@ -59,7 +59,8 @@ namespace AniWay
                 IsFlying = false; _collider.enabled = false;
                 if (victim != null)
                 {
-                    DealDamage(victim);
+                    if (DealDamage(victim, projectileDistance: _traveled + distance))
+                        _shot.BasicAttack?.TryRicochet(victim, impact, _shot.Damage, _shot.Speed, _shot.Radius, Color.green, _walls);
                     if (_shot.SplashRadius > 0f)
                     {
                         // 폭발은 직격을 제외합니다. 다중 콜라이더도 같은 대상은 한 번만 처리합니다.
@@ -79,10 +80,11 @@ namespace AniWay
             if (_traveled >= _shot.Range) Finish();
         }
 
-        private void DealDamage(IDamageable target, bool direct = true)
+        private bool DealDamage(IDamageable target, bool direct = true, float? projectileDistance = null)
         {
-            if (target is Object obj && obj == null) return;
-            if (target.IsAlive) PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, target, _shot.Damage, direct);
+            if (target is Object obj && obj == null) return false;
+            return target.IsAlive &&
+                PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, target, _shot.Damage, direct, projectileDistance);
         }
 
         private void ShowSplash(Vector2 center)

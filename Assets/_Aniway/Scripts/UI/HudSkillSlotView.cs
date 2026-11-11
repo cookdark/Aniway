@@ -27,11 +27,12 @@ namespace AniWay
         private float _lastRemaining, _cooldownStart;
 
         /// <summary>icon: 원 안 그림(없으면 빈 원). cooldown: 남은 재사용 대기(초). locked: 교대 직후 사용 제한. lowSatiety: 포만감이 모자라 못 쓴다.</summary>
-        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety)
+        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null)
         {
             _icon.sprite = icon;
             _icon.enabled = icon != null;
-            if (_ring != null && _ringFull != null) _ring.sprite = icon != null || _ringEmpty == null ? _ringFull : _ringEmpty;
+            if (_ring != null)
+                _ring.sprite = icon != null ? (ringArt != null ? ringArt : _ringFull) : (_ringEmpty != null ? _ringEmpty : _ringFull);
             if (_lock != null) _lock.SetActive(locked && icon != null);
 
             // 다른 스킬로 바뀌었거나 남은 시간이 늘었다 = 대기가 새로 시작됐다 → 그때의 남은 시간이 '처음'

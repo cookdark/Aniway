@@ -11,6 +11,7 @@ namespace AniWay
         [SerializeField, Tooltip("파티가 없는 단독 시험용 포만감입니다. 파티 값은 슬롯 표시에서 확인합니다.")]
         private float _currentSatiety;
         private PlayerPartyController _party;
+        private PlayerBuffs _buffs;
         private PlayerAnimalState Animal => _party != null && _party.IsReady ? _party.CurrentState : null;
 
         public float Maximum => Animal != null ? Animal.MaximumSatiety : (_satietyData != null ? Mathf.Max(0f, _satietyData.Maximum) : 0f);
@@ -20,6 +21,7 @@ namespace AniWay
         private void Awake()
         {
             _party = GetComponent<PlayerPartyController>();
+            _buffs = GetComponent<PlayerBuffs>();
             if (_satietyData == null)
             {
                 Debug.LogError("PlayerSatiety: 포만감 기본 데이터 에셋을 연결해 주세요.", this);
@@ -35,12 +37,13 @@ namespace AniWay
 
             // 교대에 맞춰 이번 프레임의 조작 슬롯에만 빠른 소모율을 적용합니다.
             int activeSlot = _party.CurrentSlotIndex;
+            float drain = _buffs != null ? 1f - Mathf.Clamp01(_buffs.Total(BuffStat.SlowHunger)) : 1f;
             for (int i = 0; i < 3; i++)
             {
                 PlayerAnimalState animal = _party.GetState(i);
                 if (animal == null) continue;
                 float rate = i == activeSlot ? _satietyData.ActiveDrainPerSecond : _satietyData.ReserveDrainPerSecond;
-                if (animal.DrainSatiety(rate * Time.deltaTime) && i == activeSlot) Changed?.Invoke();
+                if (animal.DrainSatiety(rate * drain * Time.deltaTime) && i == activeSlot) Changed?.Invoke();
             }
         }
 

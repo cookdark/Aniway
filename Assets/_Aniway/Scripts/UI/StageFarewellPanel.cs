@@ -17,14 +17,9 @@ namespace AniWay
         [SerializeField] private Button _consume, _homecoming, _confirm;
         [SerializeField] private TMP_Text _skillPreview, _traitPreview, _message;
 
-        [Tooltip("다음 지역 카드 그림 순서: 숲, 늪, 설산, 사막")]
-        [SerializeField] private Sprite[] _nextRegionArt = new Sprite[0];
+        [SerializeField] private Sprite _swampPreview, _desertPreview;
         [SerializeField] private Image _nextRegionCard;
         [SerializeField] private TMP_Text _nextRegionBoss, _nextRegionTerrain;
-
-        private static readonly string[] NextBossNames = { "오염된 불사조", "오염된 악어", "오염된 북극곰", "오염된 전갈" };
-        private static readonly string[] NextTerrainNames = { "숲", "늪", "설산", "사막" };
-        private readonly int[] _nextRegionChoices = { -1, -1 };
 
         private int _slot = -1;
         private PlayerAnimalStatus? _method;
@@ -66,21 +61,17 @@ namespace AniWay
         {
             if (_nextRegionCard == null || _nextRegionBoss == null || _nextRegionTerrain == null) return;
 
-            // 완료한 작별 횟수는 현재 스테이지의 0부터 시작하는 순서다.
-            int stageIndex = _farewell.CompletedStage;
-            if (stageIndex < 0 || stageIndex >= _nextRegionChoices.Length || _nextRegionArt.Length != NextBossNames.Length)
+            // 작별을 확정하기 전이라 완료 횟수는 현재 스테이지보다 하나 작습니다.
+            var (art, boss, terrain) = _farewell.CompletedStage switch
             {
-                _nextRegionCard.gameObject.SetActive(false);
-                return;
-            }
-
-            if (_nextRegionChoices[stageIndex] < 0)
-                _nextRegionChoices[stageIndex] = stageIndex * 2 + Random.Range(0, 2);
-            int choice = _nextRegionChoices[stageIndex];
-            _nextRegionCard.sprite = _nextRegionArt[choice];
-            _nextRegionCard.gameObject.SetActive(_nextRegionCard.sprite != null);
-            _nextRegionBoss.text = NextBossNames[choice];
-            _nextRegionTerrain.text = $"다음 지형 · {NextTerrainNames[choice]}";
+                0 => (_swampPreview, "오염된 악어", "늪"),
+                1 => (_desertPreview, "오염된 전갈", "사막"),
+                _ => (null, "", ""),
+            };
+            _nextRegionCard.sprite = art;
+            _nextRegionCard.gameObject.SetActive(art != null);
+            _nextRegionBoss.text = boss;
+            _nextRegionTerrain.text = $"다음 지형 · {terrain}";
         }
 
         private void SelectAnimal(int slot)

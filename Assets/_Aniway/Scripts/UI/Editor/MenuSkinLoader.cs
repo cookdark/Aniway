@@ -30,6 +30,7 @@ namespace AniWay
             changed |= Fill(ref skin.ButtonPressed, "button_pressed");
             changed |= Fill(ref skin.CardNormal, "card_normal");
             changed |= Fill(ref skin.CardSelected, "card_selected");
+            changed |= Fill(ref skin.CardCorrupted, "card_corrupted");
             changed |= Fill(ref skin.CardHover, "card_hover");
             changed |= Fill(ref skin.CardBadge, "badge_round");
             changed |= FillSettings(skin);

@@ -7,7 +7,7 @@ namespace AniWay
 {
     /// <summary>작별 창의 카드 두 종류를 만든다(창 전체는 FarewellPanelBuilder). 에디터 전용.
     /// 동물 칸: 칸 그림 + 고른 테 + 번호 배지 + 동물 그림 + 이름 + HP·포만감 막대(빈 바탕은 어둡게) + 상태 글자.
-    /// 방식 카드: 카드 그림 + 고른 테 + 제목 + 알약 + 아이콘·이름 + '+' + 즉시 보상 + 툴팁.
+    /// 방식 카드: 제목·공통 보상이 포함된 카드 그림 위에 동물별 아이콘·이름과 툴팁을 올린다.
     /// 자리는 피그마 '작별 선택창'(1920×1080)에서 잰 값이고 카드 가운데가 (0, 0)이다. 그림은 받은 크기의 ArtScale배.</summary>
     static class FarewellCardLayout
     {
@@ -23,9 +23,7 @@ namespace AniWay
         static readonly Color HungerTextDark = new Color(0.16f, 0.08f, 0.02f);   // 포만감 숫자 처음 색(노란 막대 위). 이후 색은 FarewellSlotView가 채움 정도로 바꾼다
         static readonly Color BadgeNumber = new Color(0.25f, 0.13f, 0.05f);
         // 방식 카드
-        static readonly Vector2 TitleAt = new Vector2(204f, 94f);
-        static readonly Vector2 PillAt = new Vector2(209f, 25f);
-        const float IconSize = 64f;
+        const float IconSize = 100f;
         static readonly Color DisabledTint = new Color(0.45f, 0.45f, 0.45f, 1f);   // 동물을 고르기 전에는 어둡게
         static readonly Color SmallText = new Color(0.92f, 0.9f, 0.86f);
         // 툴팁: 동물 칸 그림(어두운 바탕 + 금테)을 9칸 자르기로 늘려 쓴다(시험값)
@@ -77,29 +75,20 @@ namespace AniWay
             Button button = Pressable(parent, name, position, Size(normal, new Vector2(730f, 357f)), normal);
             Transform t = button.transform;
             GameObject selected = Overlay(t, "SelectedLook", picked, Size(picked, new Vector2(730f, 357f)));
-            TMP_Text title = Label(t, "Title", consume ? "포식" : "귀향", font, 54f, TitleAt, new Vector2(300f, 70f), TextAlignmentOptions.Center, UiFactory.Text, true);
-            title.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
-            Sprite pillArt = consume ? skin.FarewellPillDevour : skin.FarewellPillReturn;
-            Image pill = SettingsPageLayout.ArtImage(t, "Pill", PillAt, Size(pillArt, new Vector2(250f, 50f)), pillArt);
-            Label(pill.transform, "Text", consume ? "고유 스킬 획득" : "습성 전원 계승", font, 20f, Vector2.zero, pill.rectTransform.sizeDelta, TextAlignmentOptions.Center, UiFactory.Text, true);
+            if (normal == null)
+            {
+                Label(t, "Title", consume ? "포식" : "귀향", font, 54f, new Vector2(0f, 88f), new Vector2(300f, 70f),
+                    TextAlignmentOptions.Center, UiFactory.Text, true);
+                Label(t, "Reward", consume ? "포만감 최대 회복" : "축복 1개 추가", font, 20f, new Vector2(155f, -48f),
+                    new Vector2(210f, 60f), TextAlignmentOptions.Center, SmallText, true);
+            }
 
-            // 아이콘 줄: 포식 = [스킬 아이콘·이름] + '남은 동물 전원 포만감 최대 회복', 귀향 = [습성 아이콘·이름] + [축복 아이콘·'축복 1개 추가']
-            Vector2 iconAt = consume ? new Vector2(122f, -57f) : new Vector2(149.5f, -52f);
+            Vector2 iconAt = consume ? new Vector2(-91f, -55f) : new Vector2(-132f, -46f);
             Image icon = SettingsPageLayout.ArtImage(t, "Icon", iconAt, Vector2.one * IconSize, null);
             icon.color = Color.white;   // 그림은 동물을 고르면 들어온다. 그림 없이 만들면 임시 상자 색(어두운 갈색)이 남아 그림까지 어둡게 곱해지므로 흰색으로
             icon.preserveAspect = true;
-            TMP_Text iconName = Label(t, "IconName", "", font, 14f, iconAt + new Vector2(0f, -44f), new Vector2(140f, 22f), TextAlignmentOptions.Center, SmallText, false);
-            Vector2 plusAt = consume ? new Vector2(182f, -57f) : new Vector2(207.5f, -50f);
-            SettingsPageLayout.ArtImage(t, "Plus", plusAt, Size(skin.FarewellPlus, new Vector2(23f, 23f)), skin.FarewellPlus);
-            if (consume)
-                Label(t, "Reward", "남은 동물 전원\n포만감 최대 회복", font, 18f, new Vector2(204f + 90f, -57f), new Vector2(180f, 50f), TextAlignmentOptions.Left, SmallText, true);
-            else
-            {
-                Vector2 blessingAt = new Vector2(263.5f, -52f);
-                Image blessing = SettingsPageLayout.ArtImage(t, "Blessing", blessingAt, Vector2.one * IconSize, skin.FarewellBlessing);
-                blessing.preserveAspect = true;
-                Label(t, "BlessingName", "축복 1개 추가", font, 14f, blessingAt + new Vector2(0f, -44f), new Vector2(140f, 22f), TextAlignmentOptions.Center, SmallText, false);
-            }
+            TMP_Text iconName = Label(t, "IconName", "", font, 17f, iconAt + new Vector2(0f, -58f), new Vector2(170f, 24f),
+                TextAlignmentOptions.Center, SmallText, false);
             var (tooltip, tooltipText) = Tooltip(t, font, Size(normal, new Vector2(730f, 357f)), skin.FarewellSlotNormal);
 
             var view = button.gameObject.AddComponent<FarewellMethodView>();
