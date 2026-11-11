@@ -10,6 +10,7 @@ namespace AniWay
         public PlayerAnimalData Animal;
         [Tooltip("카드용 픽셀 그림(UI/Sprites/Start/Portraits). 비어 있으면 동물 데이터의 몸 색 상자를 보여 준다")]
         public Sprite Portrait;
+        public Sprite CorruptedPortrait;
         [Header("기본 공격 (SFR-045)")]
         public string BasicAttackLine;
 

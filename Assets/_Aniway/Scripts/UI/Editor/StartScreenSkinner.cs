@@ -22,7 +22,6 @@ namespace AniWay
         const string Title = "시작 화면 디자인 입히기";
         static readonly string[] ButtonFiles = { "button_normal", "button_hover", "button_pressed" };
         static readonly Color EmptyBackground = new Color(0.07f, 0.08f, 0.11f);
-        static readonly Color SelectDim = new Color(0f, 0f, 0f, 0.55f);   // 동물 선택 화면: 배경 위 글자가 읽히게(시험값)
 
         [MenuItem("AniWay/" + Title)]
         static void Apply()
@@ -173,7 +172,7 @@ namespace AniWay
             ApplyBackground(background.GetComponent<Image>(), skin);
             var button = AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabBuilder.ButtonPath);
             TitleScreenLayout.BuildTitle(title, UiAssetBuilder.LoadOrCreateFont(), button, select.gameObject, settings, skin);
-            ApplySelectScreen(select, skin);
+            ApplySelectScreen(select);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new System.InvalidOperationException("Title 씬을 저장하지 못했다");
         }
@@ -219,7 +218,7 @@ namespace AniWay
         }
 
         // 동물 선택 화면: 배경이 비치되 글자가 읽히게 어두운 판을 맨 뒤에 깔고, 격자 칸을 새 카드 크기로
-        static void ApplySelectScreen(Transform select, MenuSkin skin)
+        static void ApplySelectScreen(Transform select)
         {
             Transform dim = select.Find("Dim");
             if (dim == null)
@@ -229,27 +228,13 @@ namespace AniWay
             }
             dim.SetSiblingIndex(0);
             var image = dim.GetComponent<Image>();
-            image.color = SelectDim;
+            image.color = new Color(.115f, .128f, .14f);
             image.raycastTarget = false;
             foreach (GridLayoutGroup grid in select.GetComponentsInChildren<GridLayoutGroup>(true))
             {
                 grid.cellSize = UiPrefabBuilder.CardSize;
-                if (grid.name == "Cards") grid.childAlignment = TextAnchor.MiddleCenter;   // 낮아진 가로 카드 2줄을 칸 가운데에
-                if (grid.name == "EnemyCards") TitleScreenLayout.ArrangeEnemyGrid((RectTransform)grid.transform);   // 적 카드 묶음을 판 세로 가운데에
+                if (grid.name == "Cards") grid.childAlignment = TextAnchor.MiddleCenter;
             }
-            Transform enemyArea = select.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "EnemyArea");
-            if (enemyArea != null) ApplyEnemyPanel(enemyArea.GetComponent<Image>(), skin.CardNormal);
-        }
-
-        // '이번 판의 적' 판: 카드 틀(card_normal)을 9칸 자르기로 늘려 쓴다 → 네 모서리 장식은 그대로, 변·가운데만 늘어난다.
-        // 모서리는 카드에서 보이는 크기와 같게: 카드는 그림(547)을 440으로 줄여 쓰므로 같은 비율(547/440)로 작게 그린다
-        static void ApplyEnemyPanel(Image image, Sprite frame)
-        {
-            bool sliced = frame != null && frame.border != Vector4.zero;
-            image.sprite = sliced ? frame : null;
-            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
-            image.color = sliced ? Color.white : TitleScreenLayout.EnemyAreaColor;
-            image.pixelsPerUnitMultiplier = sliced ? frame.rect.width / UiPrefabBuilder.CardSize.x : 1f;
         }
 
         /// <summary>배경: 그림이 있으면 화면을 꽉 덮게(비율은 지키고 넘치는 쪽은 잘림), 없으면 어두운 단색.</summary>

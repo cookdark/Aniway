@@ -50,6 +50,18 @@ namespace AniWay
         public Sprite Dash;
         [Tooltip("큰 스킬 원 테두리(가운데가 뚫려 있다)와 스킬이 없을 때의 빈 원")]
         public Sprite SkillRing, SkillRingEmpty;
+        public Sprite SkillRingFire, SkillRingWater, SkillRingWind, SkillRingEarth, SkillRingPoison, SkillRingElectric;
+
+        public Sprite SkillElementRing(Element element) => element switch
+        {
+            Element.Fire => SkillRingFire,
+            Element.Water => SkillRingWater,
+            Element.Wind => SkillRingWind,
+            Element.Earth => SkillRingEarth,
+            Element.Poison => SkillRingPoison,
+            Element.Electric => SkillRingElectric,
+            _ => null,
+        };
         [Tooltip("보조 스킬 원 테두리(가운데가 뚫려 있다)")]
         public Sprite RingSmall;
         public Sprite SkillLock;

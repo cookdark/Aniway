@@ -20,6 +20,15 @@ namespace AniWay
             _pullDuration = Mathf.Max(0f, pullDuration);
         }
 
+        internal System.Action OnDirectKill { get; set; }
+
+        internal static bool Deal(PlayerSkillHitContext context, IDamageable target, DamageInfo info)
+        {
+            if (!target.TakeDamage(info)) return false;
+            if (!target.IsAlive) context?.OnDirectKill?.Invoke();
+            return true;
+        }
+
         public static bool IsTelegraphing(IDamageable target)
         {
             if (!(target is Component component) || component == null) return false;
@@ -30,7 +39,7 @@ namespace AniWay
         // 피해나 원래 효과로 예고가 끊어져도 적중 직전 상태를 사용합니다.
         public void Apply(IDamageable target, Vector2 origin, bool wasTelegraphing = false)
         {
-            if (target == null || (target is Object obj && obj == null) || !target.IsAlive) return;
+            if (_element == Element.None || target == null || (target is Object obj && obj == null) || !target.IsAlive) return;
             if (!(target is Component component)) return;
             if (_element == Element.Electric && !wasTelegraphing) return;
             if (!_affected.Add(target)) return;

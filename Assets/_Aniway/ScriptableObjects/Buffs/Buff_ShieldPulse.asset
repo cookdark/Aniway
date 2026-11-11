@@ -16,7 +16,7 @@ MonoBehaviour:
   Effect: "\uC2A4\uD0AC\uB85C \uBCF4\uD638\uB9C9\uC744 \uC5BB\uC73C\uBA74 \uC8FC\uBCC0
     \uACF5\uACA9 \uD30C\uB3D9"
   Target: "\uD30C\uD2F0 \uC804\uCCB4"
-  Icon: {fileID: 21300000, guid: 8db04879a5ed24cdfab799adf7329d11, type: 3}
+  Icon: {fileID: 21300000, guid: 5b7ba6d17682bc842b3c7c2da7b88375, type: 3}
   Category: 3
   Recommended:
   - {fileID: 11400000, guid: 6b7c021ff4b8dc4429f36e3c5f670a1f, type: 2}

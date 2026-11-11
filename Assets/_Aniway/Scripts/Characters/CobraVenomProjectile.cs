@@ -6,6 +6,7 @@ namespace AniWay
     public sealed class CobraVenomProjectile : MonoBehaviour
     {
         private Rigidbody2D _body;
+        private SpriteRenderer _visual;
         private CobraProjectilePool _pool;
         private CobraProjectileShot _shot;
         private Vector2 _direction;
@@ -15,7 +16,11 @@ namespace AniWay
         public bool IsFlying { get; private set; }
         public Vector2 Direction => _direction;
         public float Traveled => _traveled;
-        private void Awake() => _body = GetComponent<Rigidbody2D>();
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody2D>();
+            _visual = GetComponentInChildren<SpriteRenderer>();
+        }
 
         public void Launch(CobraProjectilePool pool, CobraProjectileShot shot, Vector2 position,
             Vector2 direction, LayerMask targets, LayerMask walls)
@@ -47,7 +52,13 @@ namespace AniWay
             if (nearest != null)
             {
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(victim);
-                bool accepted = victim != null && PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, victim, _shot.Damage);
+                bool accepted = victim != null && (_shot.SkillHit != null
+                    ? PlayerSkillHitContext.Deal(_shot.SkillHit, victim, _shot.Damage)
+                    : PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, victim, _shot.Damage,
+                        projectileDistance: _traveled + distance));
+                if (accepted)
+                    _shot.BasicAttack?.TryRicochet(victim, _body.position + _direction * distance,
+                        _shot.Damage, _shot.Speed, _shot.Radius, _visual != null ? _visual.color : Color.green, _walls);
                 // 기본 공격 습성과 독니 사격의 중독을 구분해 한 번씩만 처리합니다.
                 if (accepted && victim.IsAlive && _shot.PoisonStacks > 0)
                 {

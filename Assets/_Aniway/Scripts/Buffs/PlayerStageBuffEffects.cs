@@ -11,15 +11,24 @@ namespace AniWay
         private PlayerSkillController _skills;
         private PlayerShield _shield;
         private PlayerMovement _movement;
+        private PlayerBasicProjectilePool _projectiles;
         private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private LayerMask _enemyLayers;
         private float _nextVenomAt, _hideAt;
-        private int _comboVersion;
+        private int _comboVersion, _counterVersion, _focusHits;
+        private float _focusUntil;
+        private IDamageable _focusTarget;
+        private bool _counterReady;
+        internal int CounterVersion => _counterReady ? _counterVersion : 0;
         public bool ComboReady { get; private set; }
         internal int ComboVersion => ComboReady ? _comboVersion : 0;
         internal bool UsesHitEffects => ComboReady || _buffs.Find(BuffStat.FollowThrough) != null ||
-            _buffs.Find(BuffStat.VenomBurst) != null;
+            _buffs.Find(BuffStat.VenomBurst) != null || _counterReady ||
+            _buffs.Find(BuffStat.Ricochet) != null || _buffs.Find(BuffStat.FocusedHunt) != null ||
+            _buffs.Find(BuffStat.ControlOpening) != null || _buffs.Find(BuffStat.HuntingFlow) != null ||
+            _buffs.Find(BuffStat.LongThreat) != null || _buffs.Find(BuffStat.ClosePressure) != null;
+        internal Vector2 AttackOrigin => _movement.AttackOrigin;
         internal float BasicDamageBonus => _stats.BasicDamageBonus;
 
         private void Awake()
@@ -28,6 +37,7 @@ namespace AniWay
             _skills = GetComponent<PlayerSkillController>();
             _shield = GetComponent<PlayerShield>();
             _movement = GetComponent<PlayerMovement>();
+            _projectiles = GetComponent<PlayerBasicProjectilePool>();
             _stats = GetComponent<PlayerStatCalculator>();
             _enemyLayers = LayerMask.GetMask("Enemy");
         }
@@ -53,6 +63,9 @@ namespace AniWay
         internal void Clear()
         {
             ComboReady = false;
+            _counterReady = false;
+            _focusTarget = null;
+            _focusHits = 0;
             _nextVenomAt = 0f;
             if (_outline != null) _outline.enabled = false;
         }
@@ -74,6 +87,88 @@ namespace AniWay
         internal void ConsumeCombo(int version)
         {
             if (version != 0 && version == ComboVersion) ComboReady = false;
+        }
+
+        internal void ChargePurificationCounter()
+        {
+            if (_counterReady || _buffs.Find(BuffStat.PurificationCounter) == null) return;
+            _counterVersion++;
+            _counterReady = true;
+        }
+
+        internal float CounterBonus(int version) => version != 0 && version == CounterVersion
+            ? _buffs.Total(BuffStat.PurificationCounter) : 0f;
+
+        internal void ConsumeCounter(int version)
+        {
+            if (version != 0 && version == CounterVersion) _counterReady = false;
+        }
+
+        internal float FocusBonus(IDamageable target)
+        {
+            var buff = _buffs.Find(BuffStat.FocusedHunt);
+            return buff != null && ReferenceEquals(_focusTarget, target) && Time.time < _focusUntil
+                ? Mathf.Min(_focusHits, buff.BonusDamage) * buff.Amount : 0f;
+        }
+
+        internal void RegisterFocus(IDamageable target)
+        {
+            var buff = _buffs.Find(BuffStat.FocusedHunt);
+            if (buff == null) return;
+            bool continuing = ReferenceEquals(_focusTarget, target) && Time.time < _focusUntil;
+            _focusHits = continuing ? Mathf.Min(buff.BonusDamage, _focusHits + 1) : 1;
+            _focusTarget = target.IsAlive ? target : null;
+            _focusUntil = Time.time + buff.Cooldown;
+        }
+
+        internal float SituationBonus(IDamageable target, float distance, bool projectile)
+        {
+            float result = 0f;
+            var longThreat = _buffs.Find(BuffStat.LongThreat);
+            if (projectile && longThreat != null && distance >= longThreat.Radius) result += longThreat.Amount;
+            var closePressure = _buffs.Find(BuffStat.ClosePressure);
+            if (closePressure != null && distance <= closePressure.Radius) result += closePressure.Amount;
+            var opening = _buffs.Find(BuffStat.ControlOpening);
+            if (opening != null && target is Component body)
+            {
+                var status = body.GetComponentInParent<EnemyStatus>();
+                var boss = body.GetComponentInParent<BossBrain>();
+                if ((status != null && status.IsControlled) || (boss != null && boss.Current == BossBrain.State.Stagger))
+                    result += opening.Amount;
+            }
+            return result;
+        }
+
+        internal void RewardDirectKill() => _skills?.RewardDirectKill();
+
+        internal bool TryRicochet(IDamageable previous, Vector2 impact, DamageInfo damage,
+            float speed, float radius, Color color, LayerMask walls)
+        {
+            var buff = _buffs.Find(BuffStat.Ricochet);
+            if (buff == null || _projectiles == null) return false;
+            var targets = new List<IDamageable>();
+            HitScan.Circle(impact, buff.Radius, _enemyLayers, targets);
+            IDamageable nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (var target in targets)
+            {
+                if (ReferenceEquals(previous, target) || !target.IsAlive) continue;
+                Vector2 offset = target.Position - impact;
+                float distance = offset.sqrMagnitude;
+                if (distance <= .000001f || distance >= best ||
+                    Physics2D.Linecast(impact, target.Position, walls).collider != null) continue;
+                nearest = target;
+                best = distance;
+            }
+            if (nearest == null) return false;
+            damage.Amount = Mathf.Max(1, Mathf.RoundToInt(damage.Amount * buff.Amount));
+            damage.AttackName = buff.DisplayName;
+            var shot = new PlayerBasicProjectileShot
+            {
+                Damage = damage, Speed = speed, Radius = radius, Range = buff.Radius,
+                Color = color, IgnoreTarget = previous,
+            };
+            return _projectiles.Fire(shot, impact, nearest.Position - impact);
         }
 
         internal bool TryGetSplitShot(int originalDamage, out int damage, out Quaternion turn)

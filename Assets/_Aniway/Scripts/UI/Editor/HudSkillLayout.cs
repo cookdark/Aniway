@@ -57,7 +57,8 @@ namespace AniWay
             element.preserveAspect = true;
             Plate(root, "SkillName", skin.SkillNamePlate, SkillPlateAt, new Vector2(130f, 47f), "스킬", font);
             Image mouseBadge = HudArt.Art(root, "SkillKey", skin.KeyBadgeSmall, HudArt.BottomRight, SkillKeyAt, new Vector2(41f, 25f));
-            Image mouse = HudArt.Child(mouseBadge.transform, "Mouse", skin.KeyMouse, Vector2.zero, new Vector2(11f, 16f));
+            Image mouse = HudArt.Child(mouseBadge.transform, "Mouse", skin.KeyMouse, Vector2.zero, new Vector2(12f, 16f));
+            mouse.preserveAspect = true;
             HudPartyLayout.KeyBadge(mouseBadge, font, controls, "Player/Skill", 14f, mouse.gameObject);
 
             BuffCardLayout.SetArray(party.FindProperty("_habitIcons"), habits);
