@@ -22,12 +22,15 @@ namespace AniWay
         [SerializeField] private Color _lowSatietyIcon = new Color(0.45f, 0.45f, 0.45f, 1f);
         [SerializeField] private Color _lowSatietyText = new Color(1f, 0.42f, 0.36f);
         [SerializeField] private Color _secondsText = new Color(0.97f, 0.95f, 0.9f);
+        [Tooltip("잠겼을 때 남은 초를 자물쇠 아래 이 높이에 쓴다(원 가운데 = 0)")]
+        [SerializeField] private float _lockSecondsY = -44f;
 
         private Sprite _lastIcon;
         private float _lastRemaining, _cooldownStart;
 
-        /// <summary>icon: 원 안 그림(없으면 빈 원). cooldown: 남은 재사용 대기(초). locked: 교대 직후 사용 제한. lowSatiety: 포만감이 모자라 못 쓴다.</summary>
-        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null)
+        /// <summary>icon: 원 안 그림(없으면 빈 원). cooldown: 남은 재사용 대기(초). locked: 교대 직후 사용 제한. lowSatiety: 포만감이 모자라 못 쓴다.
+        /// lockSeconds: 잠김이 풀리기까지 남은 초(모르면 0 — 자물쇠만 보인다).</summary>
+        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null, float lockSeconds = 0f)
         {
             _icon.sprite = icon;
             _icon.enabled = icon != null;
@@ -46,8 +49,10 @@ namespace AniWay
 
             bool dim = lowSatiety && !cooling && !locked && icon != null;
             _icon.color = dim ? _lowSatietyIcon : Color.white;
-            _seconds.text = locked ? "" : cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
+            bool lockTimer = locked && lockSeconds > 0f && icon != null;
+            _seconds.text = lockTimer ? $"{lockSeconds:0.0}" : locked ? "" : cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
             _seconds.color = dim ? _lowSatietyText : _secondsText;
+            _seconds.rectTransform.anchoredPosition = new Vector2(0f, lockTimer ? _lockSecondsY : 0f);   // 자물쇠 그림을 가리지 않게 아래로
         }
     }
 }

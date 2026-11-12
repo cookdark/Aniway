@@ -7,7 +7,7 @@ namespace AniWay
     /// <summary>HUD 아래 왼쪽의 파티 칸 하나: 번호 배지 · 동물 그림 · 이름 · 속성 아이콘 · HP 막대 · 포만감 막대 · 상태 표시.
     /// 조작 중인 칸은 큰 칸 그림, 나머지는 보통 칸 그림이다. 칸 안 부품은 조작 중 칸 크기로 한 벌 만들어 두고(_body),
     /// 보통 칸에서는 묶음째 줄인다(보통 칸 너비 ÷ 큰 칸 너비 ≈ 0.835) — 시안의 보통 칸 부품이 그 비율로 작아서다.
-    /// 무엇을 보일지는 StageHudParty가 정해서 넘긴다.</summary>
+    /// 무엇을 보일지는 StageHudParty가 정해서 넘긴다. 지난번과 비교해 바뀐 순간(조작 칸이 됨 · 쓰러짐)에는 칸 덮개를 잠깐 반짝인다.</summary>
     public sealed class HudPartySlotView : MonoBehaviour
     {
         [SerializeField] private HudSkin _skin;
@@ -31,6 +31,14 @@ namespace AniWay
         [SerializeField] private Color _hungerTextOnBar = new Color(0.16f, 0.08f, 0.02f);
         [SerializeField] private Color _hungerTextOnEmpty = new Color(0.95f, 0.95f, 0.97f);
         [SerializeField] private Color _starvedText = new Color(1f, 0.35f, 0.3f);
+        [Header("반짝임 — 교대해 들어온 칸 · 쓰러진 칸")]
+        [SerializeField] private Color _swapInFlash = new Color(1f, 1f, 1f, 0.6f);
+        [SerializeField] private Color _defeatFlash = new Color(1f, 0.25f, 0.2f, 0.6f);
+        [SerializeField, Min(0.01f)] private float _flashSeconds = 0.25f;
+
+        private bool _shown, _wasCurrent, _wasDefeated;
+        private Color _flashColor;
+        private float _flashStart = float.NegativeInfinity;
 
         public RectTransform Rect => (RectTransform)transform;
 
@@ -60,14 +68,46 @@ namespace AniWay
 
             string status = StatusText(state.Status);
             bool waiting = status.Length == 0 && swapWait > 0f;
+            bool defeated = state.Status == PlayerAnimalStatus.Defeated;
+            DetectChange(current, defeated);
             _status.text = status;
-            _status.color = state.Status == PlayerAnimalStatus.Defeated ? _defeatedText : _farewellText;
+            _status.color = defeated ? _defeatedText : _farewellText;
             _wait.text = waiting ? $"{swapWait:0.0}초" : "";
-            _shade.color = state.Status == PlayerAnimalStatus.Defeated ? _defeatedShade
+            _shade.color = WithFlash(defeated ? _defeatedShade
                 : status.Length > 0 ? _farewellShade
-                : waiting ? _waitShade : Color.clear;
+                : waiting ? _waitShade : Color.clear);
             _bars.SetActive(status.Length == 0);
             if (status.Length == 0) ShowBars(state);
+        }
+
+        // 지난번과 비교해 바뀐 순간에만 반짝인다: 조작 칸이 됐다 → 흰빛, 쓰러졌다 → 빨강.
+        // 처음 보일 때는 비교할 것이 없고, 시간이 멈춘 동안(작별 창에서 동물이 떠나 바뀜)은 반짝이지 않는다
+        private void DetectChange(bool current, bool defeated)
+        {
+            if (_shown && Time.timeScale > 0f)
+            {
+                if (current && !_wasCurrent) StartFlash(_swapInFlash);
+                if (defeated && !_wasDefeated) StartFlash(_defeatFlash);
+            }
+            _shown = true;
+            _wasCurrent = current;
+            _wasDefeated = defeated;
+        }
+
+        private void StartFlash(Color color)
+        {
+            _flashColor = color;
+            _flashStart = Time.unscaledTime;
+        }
+
+        // 원래 덮개 색에서 반짝임 색으로 갔다가 _flashSeconds 동안 원래 색으로 돌아온다
+        private Color WithFlash(Color shade)
+        {
+            float left = 1f - (Time.unscaledTime - _flashStart) / _flashSeconds;
+            if (left <= 0f) return shade;
+            // 덮개가 없던 칸(투명)은 검게 어두워지지 않게, 반짝임 색에서 투명도만 빼 간다
+            Color from = shade.a > 0f ? shade : new Color(_flashColor.r, _flashColor.g, _flashColor.b, 0f);
+            return Color.Lerp(from, _flashColor, Mathf.Min(1f, left));
         }
 
         // HP는 흰 글자. 포만감은 막대가 반 넘게 차 있으면 어두운 글자(밝은 노란 막대 위), 아니면 밝은 글자, 0이면 빨간 '0 · 고갈'

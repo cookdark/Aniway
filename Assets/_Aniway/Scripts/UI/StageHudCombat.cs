@@ -7,7 +7,8 @@ namespace AniWay
 {
     /// <summary>HUD 가운데의 전투 정보: 위쪽 웨이브 판 · 보스 막대(이름·상태, 35% 선) · 오염 기둥 3개, 화면 가운데 방 이름 띠,
     /// 정화 게이지, 화면 밖 적 화살표(네 방향, 그쪽 적 수).
-    /// 띠는 줄 세우기(큐): 방에 들어가면 방 이름 → 웨이브가 시작되면 '웨이브 n' → 다 깨면 '방 클리어'를 차례로 1.5초씩 보인다.</summary>
+    /// 띠는 줄 세우기(큐): 방에 들어가면 방 이름 → 웨이브가 시작되면 '웨이브 n' → 다 깨면 '방 클리어'를 차례로 1.5초씩 보인다.
+    /// 자동 교대(동물이 쓰러져 바뀜)만은 줄을 서지 않고 떠 있는 띠를 끊고 바로 이유를 보인다 — 교대 순간에 '왜'가 보여야 해서다.</summary>
     [DefaultExecutionOrder(220)]
     public sealed class StageHudCombat : MonoBehaviour
     {
@@ -29,6 +30,8 @@ namespace AniWay
         [SerializeField] private GameObject _banner;
         [SerializeField] private TMP_Text _bannerText;
         [SerializeField, Min(0f)] private float _bannerSeconds = 1.5f;
+        [Tooltip("자동 교대 띠. {0} = 쓰러진 동물, {1} = 들어온 동물")]
+        [SerializeField] private string _autoSwapText = "{0} 전투 불능 → {1}";
         [Header("정화 게이지")]
         [SerializeField] private GameObject _purifyPanel;
         [SerializeField] private Image _purifyFill;
@@ -39,12 +42,36 @@ namespace AniWay
         private readonly int[] _offscreen = new int[4];
         private readonly Queue<string> _bannerQueue = new Queue<string>();
         private PlayerPurification _purification;
+        private PlayerPartyController _party;
         private StageLabRoom _lastRoom;
         private int _shownWave;
         private bool _shownClear;
         private float _bannerUntil;
 
-        private void Awake() => _purification = _player.GetComponent<PlayerPurification>();
+        private void Awake()
+        {
+            _purification = _player.GetComponent<PlayerPurification>();
+            _party = _player.GetComponent<PlayerPartyController>();
+        }
+
+        private void OnEnable() => _party.Swapped += OnSwapped;
+
+        private void OnDisable() => _party.Swapped -= OnSwapped;
+
+        // 자동 교대만: 떠 있는 띠를 끊고 바로 보인다(줄 서 있던 띠는 그 뒤에 차례로)
+        private void OnSwapped(int previous, int index, bool automatic)
+        {
+            if (!automatic) return;
+            _bannerText.text = string.Format(_autoSwapText, AnimalName(previous), AnimalName(index));
+            _bannerUntil = Time.time + _bannerSeconds;
+            _banner.SetActive(true);
+        }
+
+        private string AnimalName(int index)
+        {
+            PlayerAnimalState state = _party.GetState(index);
+            return state != null ? state.Data.DisplayName : "";
+        }
 
         private void LateUpdate()
         {

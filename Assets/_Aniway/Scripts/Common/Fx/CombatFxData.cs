@@ -26,5 +26,21 @@ namespace AniWay
         [Tooltip("교대 순간의 크기 배율(가로·세로 같이)")]
         public float SwapPopScale = 1.25f;
         public float SwapPopSeconds = 0.15f;
+
+        [Header("교대 공격 — 터진 자리의 연기와 범위 고리")]
+        [Tooltip("발밑 연기(메뉴가 만든 파티클 프리팹). 비우면 연기 없이")]
+        public ParticleSystem SwapSmoke;
+        [Tooltip("퍼지는 고리 그림(가운데가 빈 원)과 옅은 원 그림")]
+        public Sprite RingSprite;
+        public Sprite DiscSprite;
+        [Tooltip("고리가 교대 공격 반지름까지 퍼지는 시간(초). 색은 들어온 동물의 속성 색")]
+        public float SwapRingSeconds = 0.3f;
+        [Tooltip("고리 안을 채우는 옅은 원의 진하기")]
+        [Range(0f, 1f)] public float SwapDiscAlpha = 0.25f;
+
+        [Header("자동 교대(쓰러져서 바뀜) — 아주 약한 화면 흔들림")]
+        public float AutoSwapShakeSeconds = 0.15f;
+        [Tooltip("흔들림 크기(m). 보스 약해짐은 0.25")]
+        public float AutoSwapShakeAmplitude = 0.06f;
     }
 }

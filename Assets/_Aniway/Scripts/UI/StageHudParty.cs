@@ -197,7 +197,7 @@ namespace AniWay
             Element element = _party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None;
             Sprite ring = _skin.SkillElementRing(element);
             _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f,
-                _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety, ring);
+                _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety, ring, _party.SkillLockRemaining);
             ShowElement(element, ring != null);
 
             int count = _skills.SkillCount;
