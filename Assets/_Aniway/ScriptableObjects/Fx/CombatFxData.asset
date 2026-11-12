@@ -21,3 +21,10 @@ MonoBehaviour:
   SwapFlashSeconds: 0.1
   SwapPopScale: 1.25
   SwapPopSeconds: 0.15
+  SwapSmoke: {fileID: 3412349462175833829, guid: a4786cc06d2a344439f2c987f9a18e78, type: 3}
+  RingSprite: {fileID: 4004708080983207187, guid: c9dd445683de545249833cf93570b779, type: 3}
+  DiscSprite: {fileID: -2413806693520163455, guid: 8c796ef0abd99479d8f48660dde83a4d, type: 3}
+  SwapRingSeconds: 0.3
+  SwapDiscAlpha: 0.25
+  AutoSwapShakeSeconds: 0.15
+  AutoSwapShakeAmplitude: 0.06

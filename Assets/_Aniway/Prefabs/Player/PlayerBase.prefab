@@ -1893,6 +1893,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwapFeedback
   _fx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
+  _palette: {fileID: 11400000, guid: 7ca0172cd6f164f4388ac0ae5ff8f01f, type: 2}
 --- !u!1 &4018473628385039843
 GameObject:
   m_ObjectHideFlags: 0
