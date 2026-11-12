@@ -36,21 +36,25 @@ namespace AniWay
             _icon.enabled = icon != null;
             if (_ring != null)
                 _ring.sprite = icon != null ? (ringArt != null ? ringArt : _ringFull) : (_ringEmpty != null ? _ringEmpty : _ringFull);
-            if (_lock != null) _lock.SetActive(locked && icon != null);
-
             // 다른 스킬로 바뀌었거나 남은 시간이 늘었다 = 대기가 새로 시작됐다 → 그때의 남은 시간이 '처음'
             if (icon != _lastIcon || cooldown > _lastRemaining + 0.01f) _cooldownStart = cooldown;
             _lastIcon = icon;
             _lastRemaining = cooldown;
             bool cooling = icon != null && cooldown > 0f && _cooldownStart > 0f;
+
+            // 잠김과 재사용 대기가 같이 걸리면 더 오래 남은 쪽 하나만 보인다: 대기가 길면 가운데 숫자만, 잠김이 길면 자물쇠와 그 아래 초만.
+            // 잠김이 얼마나 남았는지 모르면(lockSeconds 0 — 보스 효과) 자물쇠를 보인다
+            bool showLock = locked && icon != null && !(cooling && lockSeconds > 0f && cooldown > lockSeconds);
+            bool showCooling = cooling && !showLock;
+            if (_lock != null) _lock.SetActive(showLock);
             _cooldown.sprite = icon;
-            _cooldown.enabled = cooling;
-            if (cooling) _cooldown.fillAmount = Mathf.Clamp01(cooldown / _cooldownStart);
+            _cooldown.enabled = showCooling;
+            if (showCooling) _cooldown.fillAmount = Mathf.Clamp01(cooldown / _cooldownStart);
 
             bool dim = lowSatiety && !cooling && !locked && icon != null;
             _icon.color = dim ? _lowSatietyIcon : Color.white;
-            bool lockTimer = locked && lockSeconds > 0f && icon != null;
-            _seconds.text = lockTimer ? $"{lockSeconds:0.0}" : locked ? "" : cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
+            bool lockTimer = showLock && lockSeconds > 0f;
+            _seconds.text = lockTimer ? $"{lockSeconds:0.0}" : showLock ? "" : showCooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
             _seconds.color = dim ? _lowSatietyText : _secondsText;
             _seconds.rectTransform.anchoredPosition = new Vector2(0f, lockTimer ? _lockSecondsY : 0f);   // 자물쇠 그림을 가리지 않게 아래로
         }

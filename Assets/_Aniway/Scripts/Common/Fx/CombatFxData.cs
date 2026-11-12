@@ -38,6 +38,13 @@ namespace AniWay
         [Tooltip("고리 안을 채우는 옅은 원의 진하기")]
         [Range(0f, 1f)] public float SwapDiscAlpha = 0.25f;
 
+        [Header("스킬 시전 — 원래 속성 색 파티클 + 지금 동물 속성 색 고리")]
+        [Tooltip("시전 파티클(메뉴가 만든 프리팹). 색은 쓸 때마다 스킬의 원래 속성 색으로 칠한다. 비우면 파티클 없이")]
+        public ParticleSystem CastSparks;
+        [Tooltip("지금 동물 속성 색 고리의 끝 반지름(m)과 퍼지는 시간(초)")]
+        public float CastRingRadius = 1.2f;
+        public float CastRingSeconds = 0.25f;
+
         [Header("자동 교대(쓰러져서 바뀜) — 아주 약한 화면 흔들림")]
         public float AutoSwapShakeSeconds = 0.15f;
         [Tooltip("흔들림 크기(m). 보스 약해짐은 0.25")]

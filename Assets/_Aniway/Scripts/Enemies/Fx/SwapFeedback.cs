@@ -66,8 +66,7 @@ namespace AniWay
         Color ElementColor()
         {
             PlayerAnimalState state = _party.CurrentState;
-            ElementPalette.Entry entry = _palette != null && state != null ? _palette.Find(state.Data.Element) : null;
-            return entry != null ? entry.Color : Color.white;
+            return _palette != null && state != null ? _palette.ColorOf(state.Data.Element) : Color.white;
         }
     }
 }

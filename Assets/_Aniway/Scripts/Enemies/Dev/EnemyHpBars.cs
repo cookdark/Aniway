@@ -7,7 +7,8 @@ namespace AniWay
     /// 적 코드는 이 표시를 모른다. 이 표시가 EnemyHealth의 피해 알림(DamageReported)을 '듣기'만 한다(관찰자 패턴) →
     /// 진짜 HP 바로 바꿀 때 이 파일만 바꾸면 되고 적 코드는 그대로다.
     /// HP 바: 35% 자리에 흰 눈금, 그 밑으로 내려가면 '정화 가능' 색(명세서 SFR-032).
-    /// 피해 숫자: 직접 피해 = 흰색 · 껍질로 줄어든 피해 = '2 (껍질)' · 상태 효과 피해 = 효과 이름 + 그 효과 색(화상·중독·벽 충돌).</summary>
+    /// 피해 숫자: 직접 피해 = 흰색 · 껍질로 줄어든 피해 = '2 (껍질)' · 껍질에 다 막힘 = '막힘' · 상태 효과 피해 = 효과 이름 + 그 효과 색(화상·중독·벽 충돌).
+    /// 플레이어가 잃은 HP도 플레이어 머리 위에 빨간 숫자로 띄운다(PlayerHealth.HpDamaged를 듣는다). 숫자는 생길 때 '톡' 튀고 포물선으로 떠오른다.</summary>
     public class EnemyHpBars : MonoBehaviour
     {
         [Tooltip("화상·중독 숫자 색을 몸 색과 같게 쓰려고 상태 효과 규칙에서 읽는다")]
@@ -23,7 +24,13 @@ namespace AniWay
         [SerializeField] float _numberSeconds = 0.9f;                            // 보이는 시간
         [SerializeField] float _numberRise = 0.8f;                               // 그동안 떠오르는 높이(m)
         [SerializeField] float _numberSpread = 0.3f;                             // 겹치지 않게 좌우로 흩는 폭(m)
-        [SerializeField] Color _guardedColor = new Color(0.6f, 0.8f, 1f);        // 껍질로 줄어든 직접 피해
+        [SerializeField] Color _guardedColor = new Color(0.6f, 0.8f, 1f);        // 껍질로 줄어든 직접 피해 · '막힘'
+        [SerializeField] Color _playerHitColor = new Color(1f, 0.35f, 0.3f);     // 플레이어가 잃은 HP
+        [Tooltip("생긴 순간 글자 크기 배율 → PopSeconds 동안 1배로 줄어 '톡' 튄다")]
+        [SerializeField] float _popScale = 1.5f;
+        [SerializeField] float _popSeconds = 0.1f;
+        [Tooltip("보이는 동안 옆으로 흘러가는 거리(m). 왼쪽·오른쪽은 숫자마다 무작위")]
+        [SerializeField] float _numberDrift = 0.35f;
         [SerializeField] Color _wallHitColor = new Color(1f, 0.45f, 0.45f);      // 넉백 벽 충돌
 
         // 지켜보는 적 하나: 피해 알림을 듣기 시작한 적과, 마지막 알림으로 정한 바의 길이·색
@@ -42,13 +49,23 @@ namespace AniWay
             public string Text;
             public Color Color;
             public float Born;
+            public float Side;            // 옆으로 흘러가는 쪽: −1 왼쪽, +1 오른쪽
         }
 
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
+        PlayerHealth _player;
+        PlayerPartyController _party;
 
         // 잡몹은 머리 위 HP 바를, 보스를 포함한 적은 공통 피해 숫자를 표시합니다.
-        void OnEnable() => EnemyHealth.AnyDamageReported += OnDamageReported;
+        void OnEnable()
+        {
+            EnemyHealth.AnyDamageReported += OnDamageReported;
+            _player = FindAnyObjectByType<PlayerHealth>();   // 시험 씬에 따라 플레이어가 없을 수 있다(더미)
+            if (_player == null) return;
+            _party = _player.GetComponent<PlayerPartyController>();
+            _player.HpDamaged += OnPlayerDamaged;
+        }
 
         // 싸움에서 빠진 적은 목록에서 빼고, 새로 나타난 잡몹의 HP 바를 추가합니다.
         void Update()
@@ -68,6 +85,7 @@ namespace AniWay
         void OnDisable()
         {
             EnemyHealth.AnyDamageReported -= OnDamageReported;
+            if (_player != null) _player.HpDamaged -= OnPlayerDamaged;
             _watched.Clear();
             _popups.Clear();
         }
@@ -82,9 +100,27 @@ namespace AniWay
                 w.Ratio = (float)report.Hp / report.MaxHp;
                 w.Weakened = report.Weakened;
             }
-            if (report.Amount <= 0) return;
-            Vector2 at = report.Enemy.Position + new Vector2(Random.Range(-_numberSpread, _numberSpread), DebugGui.HeadHeight(report.Enemy));
-            _popups.Add(new Popup { At = at, Text = NumberText(report), Color = NumberColor(report), Born = Time.time });
+            // 껍질에 다 막혀 0이면 '막힘', 그 밖의 0(개발자 모드에서 HP를 올림)은 띄우지 않는다
+            bool blocked = report.Type == EnemyDamageReport.Kind.Guarded && report.Amount <= 0;
+            if (report.Amount <= 0 && !blocked) return;
+            string text = blocked ? (DebugGui.English ? "blocked" : "막힘") : NumberText(report);
+            AddPopup(report.Enemy.Position, DebugGui.HeadHeight(report.Enemy), text, NumberColor(report));
+        }
+
+        // 플레이어 머리 = 몸 그림의 위끝(그림이 없으면 0.5m)
+        void OnPlayerDamaged(int lost)
+        {
+            SpriteRenderer body = _party != null ? _party.BodyRenderer : null;
+            Vector2 at = _player.transform.position;
+            float head = body != null ? body.bounds.max.y - at.y : 0.5f;
+            AddPopup(at, head, lost.ToString(), _playerHitColor);
+        }
+
+        // 겹치지 않게 좌우로 조금 흩어 놓고, 흘러갈 쪽을 무작위로 고른다
+        void AddPopup(Vector2 position, float head, string text, Color color)
+        {
+            Vector2 at = position + new Vector2(Random.Range(-_numberSpread, _numberSpread), head);
+            _popups.Add(new Popup { At = at, Text = text, Color = color, Born = Time.time, Side = Random.value < 0.5f ? -1f : 1f });
         }
 
         void OnGUI()
@@ -104,13 +140,14 @@ namespace AniWay
             Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
             Vector2 size = _barSize * ppm;
             var full = new Rect(center - size * 0.5f, size);
-            if (_frame != null && _fill != null)
+            bool art = _frame != null && _fill != null;
+            Rect frame = art ? FrameRect(full, center.y) : full;
+            if (DebugGui.InCoveredArea(frame)) return;   // HUD 띠와 겹치면 막대 전체(틀·채움·눈금·글자)를 그리지 않는다
+            if (art)
             {
-                float width = full.width / .825f;
-                float height = width * _frame.height / _frame.width;
-                GUI.DrawTexture(new Rect(full.x - width * .089f, center.y - height * .5f, width, height), _frame);
-                full.height = height * .556f;
-                full.y = center.y - full.height * .5f + height * .003f;
+                GUI.DrawTexture(frame, _frame);
+                full.height = frame.height * .556f;
+                full.y = center.y - full.height * .5f + frame.height * .003f;
                 float ratio = Mathf.Clamp01(w.Ratio);
                 Rect fill = new Rect(full.x, full.y, full.width * ratio, full.height);
                 if (ratio > 0f)
@@ -139,13 +176,27 @@ namespace AniWay
             }
         }
 
-        // 시간이 지날수록 위로 떠오르고(0 → _numberRise), 끝으로 갈수록 빨리 흐려진다(투명도 1 − t²)
+        // 막대 틀 그림의 자리: 틀 안쪽 홈(막대)이 틀 너비의 82.5%이고 왼쪽에서 8.9% 들어가 있다
+        Rect FrameRect(Rect bar, float centerY)
+        {
+            float width = bar.width / .825f;
+            float height = width * _frame.height / _frame.width;
+            return new Rect(bar.x - width * .089f, centerY - height * .5f, width, height);
+        }
+
+        // 톡: 생긴 뒤 _popSeconds 동안 _popScale배에서 1배로 줄어든다.
+        // 포물선: 옆으로는 일정하게(_numberDrift × t), 위로는 처음 빠르고 끝에서 느리게(_numberRise × (1 − (1 − t)²)) → 길이 위로 볼록한 곡선이 된다.
+        // 끝으로 갈수록 빨리 흐려진다(투명도 1 − t²)
         void DrawPopup(Camera cam, Popup p)
         {
-            float t = Mathf.Clamp01((Time.time - p.Born) / _numberSeconds);
+            float age = Time.time - p.Born;
+            float t = Mathf.Clamp01(age / _numberSeconds);
+            float pop = Mathf.Lerp(_popScale, 1f, Mathf.Clamp01(age / Mathf.Max(0.01f, _popSeconds)));
+            float rise = 1f - (1f - t) * (1f - t);
+            Vector2 offset = new Vector2(p.Side * _numberDrift * t, _numberRise * rise);
             Color c = p.Color;
             c.a = 1f - t * t;
-            DebugGui.TextAt(DebugGui.ToGui(cam, p.At + Vector2.up * (_numberRise * t)), p.Text, c, _fontSize);
+            DebugGui.TextAt(DebugGui.ToGui(cam, p.At + offset), p.Text, c, Mathf.RoundToInt(_fontSize * pop));
         }
 
         Watched Find(EnemyBrain brain)

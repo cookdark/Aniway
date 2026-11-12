@@ -8,7 +8,8 @@ namespace AniWay
     /// <summary>HUD 가운데의 전투 정보: 위쪽 웨이브 판 · 보스 막대(이름·상태, 35% 선) · 오염 기둥 3개, 화면 가운데 방 이름 띠,
     /// 정화 게이지, 화면 밖 적 화살표(네 방향, 그쪽 적 수).
     /// 띠는 줄 세우기(큐): 방에 들어가면 방 이름 → 웨이브가 시작되면 '웨이브 n' → 다 깨면 '방 클리어'를 차례로 1.5초씩 보인다.
-    /// 자동 교대(동물이 쓰러져 바뀜)만은 줄을 서지 않고 떠 있는 띠를 끊고 바로 이유를 보인다 — 교대 순간에 '왜'가 보여야 해서다.</summary>
+    /// 자동 교대(동물이 쓰러져 바뀜)만은 줄을 서지 않고 떠 있는 띠를 끊고 바로 이유를 보인다 — 교대 순간에 '왜'가 보여야 해서다.
+    /// 띠가 떠 있는 동안은 띠 자리를 DebugGui에 알린다 → 띠와 겹치는 적 머리 위 표시(IMGUI — 캔버스보다 위에 그려진다)는 그리지 않는다.</summary>
     [DefaultExecutionOrder(220)]
     public sealed class StageHudCombat : MonoBehaviour
     {
@@ -41,6 +42,8 @@ namespace AniWay
 
         private readonly int[] _offscreen = new int[4];
         private readonly Queue<string> _bannerQueue = new Queue<string>();
+        private readonly Vector3[] _bannerCorners = new Vector3[4];
+        private Canvas _canvas;
         private PlayerPurification _purification;
         private PlayerPartyController _party;
         private StageLabRoom _lastRoom;
@@ -52,11 +55,16 @@ namespace AniWay
         {
             _purification = _player.GetComponent<PlayerPurification>();
             _party = _player.GetComponent<PlayerPartyController>();
+            _canvas = _banner.GetComponentInParent<Canvas>().rootCanvas;
         }
 
         private void OnEnable() => _party.Swapped += OnSwapped;
 
-        private void OnDisable() => _party.Swapped -= OnSwapped;
+        private void OnDisable()
+        {
+            _party.Swapped -= OnSwapped;
+            DebugGui.CoveredArea = Rect.zero;
+        }
 
         // 자동 교대만: 떠 있는 띠를 끊고 바로 보인다(줄 서 있던 띠는 그 뒤에 차례로)
         private void OnSwapped(int previous, int index, bool automatic)
@@ -128,6 +136,22 @@ namespace AniWay
                 _bannerUntil = Time.time + _bannerSeconds;
             }
             _banner.SetActive(Time.time < _bannerUntil);
+            ShareBannerArea();
+        }
+
+        // 띠의 화면 자리를 IMGUI 좌표(왼쪽 위 0, 아래로 y 증가)로 바꿔 DebugGui에 알린다. 띠가 없으면 Rect.zero
+        private void ShareBannerArea()
+        {
+            if (!_banner.activeSelf)
+            {
+                DebugGui.CoveredArea = Rect.zero;
+                return;
+            }
+            ((RectTransform)_banner.transform).GetWorldCorners(_bannerCorners);   // 왼쪽 아래 · 왼쪽 위 · 오른쪽 위 · 오른쪽 아래
+            Camera cam = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(cam, _bannerCorners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(cam, _bannerCorners[2]);
+            DebugGui.CoveredArea = Rect.MinMaxRect(min.x, Screen.height - max.y, max.x, Screen.height - min.y);
         }
 
         private void ShowBoss(BossBrain boss)

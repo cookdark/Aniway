@@ -27,5 +27,12 @@ namespace AniWay
                 if (entry.Element == element) return entry;
             return null;
         }
+
+        /// <summary>속성 색. 팔레트에 없는 속성(없음 등)이면 흰색.</summary>
+        public Color ColorOf(Element element)
+        {
+            Entry entry = Find(element);
+            return entry != null ? entry.Color : Color.white;
+        }
     }
 }
