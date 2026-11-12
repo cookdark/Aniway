@@ -26,5 +26,8 @@ MonoBehaviour:
   DiscSprite: {fileID: -2413806693520163455, guid: 8c796ef0abd99479d8f48660dde83a4d, type: 3}
   SwapRingSeconds: 0.3
   SwapDiscAlpha: 0.25
+  CastSparks: {fileID: 6337444568867930192, guid: 99098d354d4e143118d91f010292f56c, type: 3}
+  CastRingRadius: 1.2
+  CastRingSeconds: 0.25
   AutoSwapShakeSeconds: 0.15
   AutoSwapShakeAmplitude: 0.06

@@ -823,6 +823,7 @@ GameObject:
   - component: {fileID: 3163640957847637372}
   - component: {fileID: 2924229482519997484}
   - component: {fileID: 6820310819733908649}
+  - component: {fileID: 7988880471901322469}
   m_Layer: 6
   m_Name: PlayerBase
   m_TagString: Player
@@ -1892,6 +1893,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92711dab1cac048d8b0a6ea293678250, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwapFeedback
+  _fx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
+  _palette: {fileID: 11400000, guid: 7ca0172cd6f164f4388ac0ae5ff8f01f, type: 2}
+--- !u!114 &7988880471901322469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ed4304d1f2e74b19a994c45f16eca1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.CastFeedback
   _fx: {fileID: 11400000, guid: 445c1eb52cac449359f7f7263865d30d, type: 2}
   _palette: {fileID: 11400000, guid: 7ca0172cd6f164f4388ac0ae5ff8f01f, type: 2}
 --- !u!1 &4018473628385039843
