@@ -46,6 +46,7 @@ namespace AniWay
         public bool IsSkillLocked => Time.time < _skillLockedUntil;
         public float SkillLockRemaining => Mathf.Max(0f, _skillLockedUntil - Time.time);
         public float ManualCooldownRemaining => Mathf.Max(0f, _nextManualSwapTime - Time.time);
+        public SpriteRenderer BodyRenderer => _bodyRenderer;   // 연출(번쩍임·찌그러뜨림)이 몸 그림을 찾을 때 씁니다.
         public event Action<int, int, bool> Swapped;
         public event Action StateChanged;
         public event Action GameOver;
