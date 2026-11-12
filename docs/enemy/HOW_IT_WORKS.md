@@ -400,9 +400,13 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | 교대(손·자동 모두) | 들어온 동물이 0.1초 하얗게 번쩍 + 1.25배에서 0.15초에 원래 크기로 '펑' |
 | 교대 공격이 터짐(손·자동) | 발밑에 회색 네모 연기 8개(0.5초, 살짝 떠오름) + 교대 공격 반지름(2m)까지 퍼지는 고리와 옅은 원 — 색은 들어온 동물의 속성 색 |
 | HUD 파티 칸 | 들어온 칸이 0.25초 흰빛, 쓰러진 칸은 빨갛게 반짝 |
-| HUD 큰 스킬 원(교대 직후 1초 잠김) | 자물쇠 아래에 남은 초 '0.8' |
+| HUD 큰 스킬 원(교대 직후 1초 잠김) | 자물쇠 아래에 남은 초 '0.8'. 재사용 대기와 같이 걸리면 **더 오래 남은 쪽 하나만**(대기가 길면 가운데 숫자, 잠김이 길면 자물쇠+초) |
 | 자동 교대(쓰러져 바뀜)만 | 가운데 띠 '코뿔소 전투 불능 → 거북이'(떠 있던 띠를 끊고 바로) + 아주 약한 화면 흔들림(0.06m, 0.15초) |
 | 작별 창에서 동물이 떠나 바뀜 | 없음(시간이 멈춰 있다) |
+| 스킬 시전 | 몸 앞에서 네모 14개가 튐(**스킬의 원래 속성 색**) + 1.2m 고리(**지금 동물의 속성 색**) — 포식 스킬이면 두 색이 같이 보인다 |
+| 피해 숫자(적·플레이어) | 생길 때 1.5배에서 0.1초에 1배로 '톡', 옆으로 흘러가며 포물선으로 떠오름. 플레이어가 잃은 HP는 빨간 숫자(새로) |
+| 껍질에 다 막혀 0 | 머리 위 하늘색 '막힘' |
+| HUD 가운데 띠가 떠 있는 동안 | 띠와 겹치는 적 머리 위 막대·숫자·글자는 그리지 않음(띠가 읽히게) |
 
 **흰 실루엣 — `SpriteFlash.cs` + `Art/Fx/SpriteFlash.shader`.** SpriteRenderer 색은 그림 색에 '곱하기'라서 하얗게 밝힐 수 없다(흰색 × 갈색 = 갈색). 그래서 몸 그림 위에 같은 그림을 한 장 더 겹치고(자식 `FlashOverlay`, 정렬 = 몸 + 1), 그 덮개만 '그림의 모양(투명도)만 쓰고 색은 한 가지'인 셰이더로 그린다.
 - 셰이더는 URP 기본 스프라이트 셰이더와 같고 마지막 한 줄만 다르다: 기본 `색 = 렌더러 색 × 그림 색` → 여기 `색 = 렌더러 색, 투명도 = 렌더러 투명도 × 그림 투명도`.
@@ -419,11 +423,17 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 
 **자동 교대 띠 — `UI/StageHudCombat.cs`.** 띠는 줄 세우기(큐)인데, 자동 교대만 줄을 서지 않고 떠 있는 띠를 끊는다(결정 B1). 교대 순간에 '왜'가 보여야 해서다. 줄 서 있던 띠(웨이브 n·방 클리어)는 그 뒤에 차례로 나온다.
 
+**띠 위의 머리 위 표시 — `Dev/DebugGui.cs`의 `CoveredArea`.** 머리 위 막대·피해 숫자·상태 글자는 IMGUI라 모든 캔버스보다 **나중에(위에)** 그려진다. 그래서 띠가 떠 있는 동안 `StageHudCombat`이 띠의 화면 네모를 `DebugGui.CoveredArea`에 알리고, `DebugGui.Box`·`Text`는 그 네모와 겹치는 것만 건너뛴다(글자는 칸이 아니라 실제 글자 크기로 잰다). HP 막대는 틀 그림까지 한 덩어리로 판단한다. 화면 전체를 덮는 판(Tab 요약)은 예전처럼 `Covered`로 모두 숨긴다.
+
+**스킬 시전 — `Fx/CastFeedback.cs`.** `PlayerSkillController.SkillUsed`를 듣는다. 스킬의 원래 속성은 파티 칸(동물과 그 동물의 스킬이 짝)에서 찾는다 — 포식으로 떠난 동물의 칸도 남아 있어서다. 파티클 프리팹(`Prefabs/Fx/CastSparks.prefab`)은 저절로 시작하지 않게 만들어 두고, 복제한 뒤 색을 칠하고 `Play()`한다. 파티클 프리팹 두 개는 같은 메뉴 도구(`Editor/ParticleBurstBuilder.cs`)가 값만 달리해서 만든다.
+
+**피해 숫자 '톡' — `Dev/EnemyHpBars.cs`.** 옆으로는 일정하게(흘러갈 쪽은 숫자마다 무작위), 위로는 처음 빠르고 끝에서 느리게 움직여서 길이 포물선이 된다. 플레이어 숫자는 `PlayerHealth.HpDamaged`(실제로 잃은 HP)를 듣는다 — 보호막에 다 막히면 뜨지 않는다.
+
 **관찰자.** 두 부품 모두 알림만 듣는다 — 맞음 `PlayerHealth.HitAccepted`·`EnemyHealth.AnyDamageReported`(종류가 Direct·Guarded일 때만), 교대 `PlayerPartyController.Swapped`. 전투 규칙 코드는 연출을 모른다. 개발 팀원 파일은 `PlayerPartyController`에 몸 그림을 읽는 한 줄(`BodyRenderer`)만 더했다.
 
 **데이터가 흐르는 순서.** 적이 맞음: `EnemyHealth.TakeDamage` → `AfterHpChange` → `AnyDamageReported` → `HitFeedback.OnEnemyHit`(Status면 끝) → `SpriteFlash.On(몸).Flash(...)` + `SquashPunch.On(몸).Play(...)` → 다음 `LateUpdate`들이 덮개 색과 크기를 그린다. 교대: `PlayerPartyController.SwapTo` → `ApplyCurrentAnimal`(몸 크기 새로) → `PlayerSwapAttack.Perform` → `AttackPerformed` → `SwapFeedback.OnAttack`(연기·고리) → `Swapped` → `SwapFeedback.OnSwapped`(`Rebase` → 번쩍 + 펑, 자동이면 흔들림)·`StageHudCombat.OnSwapped`(자동이면 띠). HUD 칸 반짝임과 잠김 초는 다음 `LateUpdate`에 `StageHudParty`가 칸을 그리며 정한다.
 
-**수치가 있는 곳.** `ScriptableObjects/Fx/CombatFxData.asset`(모두 시험값 — 번쩍임·찌그러짐·고리·흔들림), 연기는 `Prefabs/Fx/SwapSmoke.prefab`, HUD 반짝임 색·시간과 자물쇠 초 높이는 HUD 프리팹의 칸·원 Inspector, 띠 글자는 `StageHudCombat`의 **Auto Swap Text**. 보스 연출 데이터 `BossFx_*`의 **Combat Fx** 칸이 이 에셋을 가리킨다(재질을 한 곳에만 둔다).
+**수치가 있는 곳.** `ScriptableObjects/Fx/CombatFxData.asset`(모두 시험값 — 번쩍임·찌그러짐·고리·흔들림·시전 고리), 연기·시전 파티클은 `Prefabs/Fx/SwapSmoke.prefab`·`CastSparks.prefab`, 피해 숫자의 톡·흘러감·플레이어 숫자 색은 씬의 `EnemyHpBars`, HUD 반짝임 색·시간과 자물쇠 초 높이는 HUD 프리팹의 칸·원 Inspector, 띠 글자는 `StageHudCombat`의 **Auto Swap Text**. 보스 연출 데이터 `BossFx_*`의 **Combat Fx** 칸이 이 에셋을 가리킨다(재질을 한 곳에만 둔다).
 
 **만드는 법.** 메뉴 **AniWay → 전투 연출 입히기**(`Editor/CombatFxBuilder.cs`): 재질 2개(`Art/Fx/SpriteFlash.mat`·`SpriteFlash_Fallback.mat`) → `CombatFxData` → 보스 연출 데이터의 빈 칸 채우기 → `PlayerBase.prefab`에 `HitFeedback`·`SwapFeedback`을 붙이고 데이터를 잇는다. 다시 눌러도 같은 결과이고, 빈 칸만 채운다. 덮개(`FlashOverlay`)는 실행 중에 처음 맞을 때 생기므로 적 프리팹은 고치지 않는다.
 
