@@ -11,6 +11,7 @@ namespace AniWay
         public static bool English;
 
         static GUIStyle _style;   // 글자 모양(크기·정렬·색). OnGUI 안에서 처음 쓸 때 만든다
+        static readonly GUIContent _content = new GUIContent();   // 글자 크기를 잴 때 쓴다(매번 새로 만들지 않게)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -27,9 +28,20 @@ namespace AniWay
         /// <summary>시간은 흐르지만 화면을 덮는 판(HUD의 Tab 요약)이 떠 있는 동안 true. 판을 여닫는 코드가 켜고 끈다.</summary>
         public static bool Covered { get; set; }
 
+        /// <summary>화면 일부만 덮는 판(HUD 가운데 띠)이 있는 자리(IMGUI 좌표). 이 자리와 겹치는 네모·글자만 그리지 않는다.
+        /// 판을 보이는 코드가 매 프레임 정하고, 판이 없으면 Rect.zero(넓이 0 = 덮는 자리 없음).</summary>
+        public static Rect CoveredArea { get; set; }
+
         // 플레이를 다시 시작할 때 지난 판의 값이 남지 않게
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCovered() => Covered = false;
+        static void ResetCovered()
+        {
+            Covered = false;
+            CoveredArea = Rect.zero;
+        }
+
+        /// <summary>이 네모가 덮인 자리(CoveredArea)와 겹치나. 겹치면 그리지 않는다.</summary>
+        public static bool InCoveredArea(Rect rect) => CoveredArea.width > 0f && CoveredArea.Overlaps(rect);
 
         /// <summary>1080p 기준 크기 → 지금 화면 배율. 예: Game 창 높이가 540이면 0.5.</summary>
         public static float Scale => Screen.height / 1080f;
@@ -77,7 +89,7 @@ namespace AniWay
         /// <summary>색 네모 하나(흰 그림에 색을 곱해 그린다).</summary>
         public static void Box(Rect rect, Color color)
         {
-            if (Hidden) return;
+            if (Hidden || InCoveredArea(rect)) return;
             Color old = GUI.color;
             GUI.color = color;
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
@@ -92,13 +104,32 @@ namespace AniWay
                 _style = new GUIStyle(GUI.skin.label) { wordWrap = false, clipping = TextClipping.Overflow, fontStyle = FontStyle.Bold };
             _style.fontSize = Mathf.Max(8, Mathf.RoundToInt(size * Scale));
             _style.alignment = anchor;
+            // 칸(rect)은 넉넉하게 잡혀 있으므로, 글자가 실제로 차지하는 네모로 덮인 자리와 겹치는지 본다
+            _content.text = text;
+            if (InCoveredArea(Place(rect, _style.CalcSize(_content), anchor))) return;
 
             Rect shadow = rect;
             shadow.position += Vector2.one * Mathf.Max(1f, 2f * Scale);
-            _style.normal.textColor = new Color(0f, 0f, 0f, color.a * 0.8f);
+            SetTextColor(new Color(0f, 0f, 0f, color.a * 0.8f));
             GUI.Label(shadow, text, _style);
-            _style.normal.textColor = color;
+            SetTextColor(color);
             GUI.Label(rect, text, _style);
+        }
+
+        // 글자 색을 모든 상태에 같이 넣는다. 보통 상태만 바꾸면 마우스(조준점)가 글자 위에 있을 때 기본 모양의 흰 글자로 바뀔 수 있다
+        static void SetTextColor(Color color)
+        {
+            _style.normal.textColor = color;
+            _style.hover.textColor = color;
+            _style.active.textColor = color;
+            _style.focused.textColor = color;
+        }
+
+        // 정렬(TextAnchor: 위왼쪽 0 … 아래오른쪽 8, 3개씩 한 줄)에 따라 글자가 칸 안 어디에 놓이는지: 왼·가운데·오른 × 위·가운데·아래
+        static Rect Place(Rect box, Vector2 size, TextAnchor anchor)
+        {
+            int column = (int)anchor % 3, row = (int)anchor / 3;
+            return new Rect(box.x + (box.width - size.x) * column * 0.5f, box.y + (box.height - size.y) * row * 0.5f, size.x, size.y);
         }
 
         /// <summary>IMGUI 좌표 한 점을 가운데로 하는 글자.</summary>

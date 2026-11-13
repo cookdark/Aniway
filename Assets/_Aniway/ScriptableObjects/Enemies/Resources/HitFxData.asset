@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33c5022f80ddf45f19fe9d85fd3b8600, type: 3}
+  m_Name: HitFxData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.HitFxData
+  FlashMaterial: {fileID: 2100000, guid: 85e64038dec89455bb43c7ce6b22d3ab, type: 2}
+  FlashColor: {r: 1, g: 1, b: 1, a: 0.9}
+  FlashSeconds: 0.08
+  Squash: {x: 1.15, y: 0.85}
+  SquashSeconds: 0.12

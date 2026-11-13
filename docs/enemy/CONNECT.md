@@ -161,3 +161,13 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 - **보스 몸 색:** 흰색 → 탁한 초록회색(SFR-040 오염 색). 값은 `BossFx_Researcher.asset`의 Body Color.
 - **정화 키 글자:** 입력 설정(`PlayerControls`)의 `Player/Purify` 바인딩 경로에서 읽는다(입력기가 한글이어도 'Space'). 키 이름을 화면에 보일 때는 `GetBindingDisplayString()` 대신 이 방식을 쓰자(`docs/ui/CONNECT.md`). 키 바꾸기 기능이 생기면 `PlayerInputReader`에 '지금 키 이름'을 돌려주는 함수를 부탁할 예정이다.
 
+
+## 12. 맞음 연출·피해 표시 (11/12, `feature/hit-feedback`) — 모두, 특히 플레이어 담당
+원리는 `HOW_IT_WORKS.md` 15장, 결정은 `DECISIONS.md` P1~P6. 전투 규칙 코드·씬·프리팹은 고치지 않았고, 연출 부품이 알림을 **듣기만** 한다.
+- **플레이어 담당 파일:** `PlayerPartyController`에 몸 그림을 읽는 한 줄(`BodyRenderer`)만 더했다. 플레이어가 맞으면 몸이 하얗게 번쩍이고 살짝 찌그러진다.
+- **스스로 생기는 부품:** 플레이를 시작하면 'HitFeedback (맞음 연출 · 자동 생성)'이 DontDestroyOnLoad 아래에 하나 생긴다. 씬에 넣지 않아도 된다. 데이터는 `ScriptableObjects/Enemies/Resources/HitFxData.asset`(Resources 폴더 — 이름으로 읽으므로 **파일 이름·폴더를 바꾸지 말 것**).
+- **연출이 듣고 읽는 것(이름을 바꾸면 연출도 같이 고쳐야 한다):** `EnemyHealth.AnyDamageReported`(종류 Direct·Guarded·Status) · `EnemyBrain`/`BossBrain.BodySprite` · `BossBrain.SetBurrow`가 끄는 몸 그림(`enabled`) · `PlayerHealth.HitAccepted`(플레이어 번쩍임)·`HpDamaged`(플레이어 빨간 숫자) · `PlayerPartyController.BodyRenderer`·`Swapped`(교대하면 찌그러짐이 원래 크기를 다시 잼) · 플레이어 몸 충돌 상자(숫자 높이).
+- **플레이어 몸 크기:** 교대 때 `ApplyCurrentAnimal`이 몸 그림 크기를 정한 **뒤에** `Swapped`를 보내는 지금 순서를 지켜 주세요. 순서가 바뀌면 교대 직후 맞았을 때 크기가 어긋날 수 있다.
+- **새 적을 만들 때:** 몸 그림(SpriteRenderer)을 두뇌의 Sprite 칸에 연결하면 번쩍임이 저절로 붙는다. 몸 그림이 루트에 있으면 번쩍임만 하고 찌그러뜨리지 않는다(충돌 크기가 바뀌지 않게).
+- **`DebugGui.CoveredArea`(공용):** 화면 일부를 덮는 판(HUD 가운데 띠)이 떠 있는 동안 그 자리와 겹치는 머리 위 막대·피해 숫자·글자(IMGUI)를 그리지 않는다. 화면 전체를 덮는 판은 예전처럼 `Covered`.
+- **수치:** 번쩍임·찌그러뜨림은 `HitFxData`, 숫자의 톡·흘러감·플레이어 숫자 색은 씬의 `EnemyHpBars`(모두 시험값).
