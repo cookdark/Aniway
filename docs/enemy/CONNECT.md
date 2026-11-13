@@ -171,3 +171,12 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 - **새 적을 만들 때:** 몸 그림(SpriteRenderer)을 두뇌의 Sprite 칸에 연결하면 번쩍임이 저절로 붙는다. 몸 그림이 루트에 있으면 번쩍임만 하고 찌그러뜨리지 않는다(충돌 크기가 바뀌지 않게).
 - **`DebugGui.CoveredArea`(공용):** 화면 일부를 덮는 판(HUD 가운데 띠)이 떠 있는 동안 그 자리와 겹치는 머리 위 막대·피해 숫자·글자(IMGUI)를 그리지 않는다. 화면 전체를 덮는 판은 예전처럼 `Covered`.
 - **수치:** 번쩍임·찌그러뜨림은 `HitFxData`, 숫자의 톡·흘러감·플레이어 숫자 색은 씬의 `EnemyHpBars`(모두 시험값).
+
+## 13. 2·3스테이지 보스 조정 (11/13, `feature/boss-tuning`) — 개발 팀원(플레이어·보스) 확인 부탁
+원리는 `HOW_IT_WORKS.md` 16장, 결정은 `DECISIONS.md` T1~T5. 팀 확인을 받은 내용이다.
+- **HP만 바꿈:** `Enemy_Crocodile` 1260, `Enemy_Scorpion` 1470. 그림·몸 크기 등 다른 칸은 그대로다(그림은 개발 팀원이 넣을 예정).
+- **`PlayerHealth`(플레이어 담당 파일):** 틱 피해 길 `TakeTickDamage(DamageInfo)`와 알림 `TickDamaged(int)`를 더했다. `TakeDamage`와 같은 처리(무적·보호막·축복·쓰러짐)를 하되 `HitAccepted`·`HpDamaged`는 보내지 않는다. **시간마다 조금씩 주는 피해(중독·장판 등)를 새로 만들면 `TakeTickDamage`를 써 주세요** — 그래야 정화가 끊기지 않는다.
+- **바꾼 호출:** `PlayerBossEffects` 중독 틱(131행 근처)과 `Hit(..., tick)` 새 칸, `BossGroundZone`(독 장판 `tick: true`), `GasZone`(가스 대체 피해).
+- **거북이 '움츠리기'(`TurtleShellTrait`):** 코드는 안 바꿨지만, 틱이 `HitAccepted`에서 빠져서 중독 중에도 2초 가만히 있으면 움츠러든다(명세서 "공격을 받지 않은 상태로 2초"와 같음). 다르게 하고 싶으면 `TickDamaged`도 들으면 된다.
+- **독침:** `Pattern_Scorpion_Sting` 따라오는 시간 2초·회전 35°/초(시험값).
+- **개발자 패널:** '건너뛴 보스: 처치 ↔ 정화' 토글(`StageLabFlow.DeveloperSkipAsPurified`), `StageLabFlow`의 `?.` → `!= null`.

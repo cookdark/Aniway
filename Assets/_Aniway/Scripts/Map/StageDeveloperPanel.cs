@@ -21,7 +21,7 @@ namespace AniWay
         private Canvas _canvas;
         private TMP_FontAsset _font;
         private TMP_Text _status;
-        private Button _travelSwamp, _travelDesert;
+        private Button _travelSwamp, _travelDesert, _skipMode;
         private Button _weakenMobs, _purifyMobs, _weakenBoss, _finishPillar, _finishBoss;
         private BossBrain _boss;
         private bool _open;
@@ -183,6 +183,7 @@ namespace AniWay
 
             _travelSwamp.interactable = _flow.CanTravelForDeveloper(2);
             _travelDesert.interactable = _flow.CanTravelForDeveloper(3);
+            _skipMode.GetComponentInChildren<TMP_Text>().text = _flow.DeveloperSkipAsPurified ? "건너뛴 보스: 정화" : "건너뛴 보스: 처치";
             _weakenMobs.interactable = canWeaken;
             _purifyMobs.interactable = canPurify;
             bool bossAlive = _boss != null && _boss.Health.IsAlive;
@@ -233,6 +234,7 @@ namespace AniWay
             Text(panel, "전투 생략 · 버프와 작별은 직접 선택", 75f, 38f, 25f);
             _travelSwamp = AddButton(panel, "2스테이지 · 늪", -125f, 26f, () => TravelToStage(2));
             _travelDesert = AddButton(panel, "3스테이지 · 사막", 125f, 26f, () => TravelToStage(3));
+            _skipMode = AddButton(panel, "", 375f, 26f, () => { _flow.DeveloperSkipAsPurified = !_flow.DeveloperSkipAsPurified; Refresh(); });
 
             AddButton(panel, "HP·포만감 회복", -375f, -62f, RestoreParty);
             AddButton(panel, "대시·스킬 쿨 초기화", -125f, -62f, ResetCooldowns);

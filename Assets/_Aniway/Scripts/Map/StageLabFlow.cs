@@ -102,6 +102,9 @@ namespace AniWay
         private void OnFarewellCompleted(PlayerFarewellRecord record) => BossRoomAt(record.Stage).OpenExit();
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // 개발자 이동으로 건너뛴 보스를 정화로 기록할지(정화 엔딩 시험용). 끄면 처치로 기록합니다.
+        internal bool DeveloperSkipAsPurified { get; set; }
+
         internal bool CanTravelForDeveloper(int targetStage) =>
             targetStage > StageNumber && targetStage <= StageCount &&
             _developerDestination == 0 && !IsRunComplete && _party.IsReady && !_party.IsGameOver &&
@@ -135,13 +138,14 @@ namespace AniWay
             // 건너뛴 전투를 닫고 실제 보상과 작별 창을 순서대로 엽니다.
             int start = (stage - 1) * RoomsPerStage;
             for (int i = start; i < start + RoomsPerStage - 1; i++)
-                _rooms[i].Waves?.SkipForDeveloper();
+                if (_rooms[i].Waves != null) _rooms[i].Waves.SkipForDeveloper();   // 시작 방은 웨이브가 없다
 
             StageLabRoom bossRoom = BossRoomAt(stage);
             if (!bossRoom.IsBossHandled)
             {
                 bossRoom.Boss.SkipForDeveloper();
-                bossRoom.MarkBossHandled();
+                if (DeveloperSkipAsPurified) bossRoom.MarkBossPurified();   // 정화의 씨앗 +1
+                else bossRoom.MarkBossHandled();
             }
 
             OpenStageRewards(stage);

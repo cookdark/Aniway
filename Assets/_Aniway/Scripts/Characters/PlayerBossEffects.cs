@@ -63,13 +63,15 @@ namespace AniWay
             _rootUntil = 0f;
         }
 
+        // tick: 장판처럼 시간마다 주는 피해면 true → 맞음이 아니라 정화를 끊지 않는다(PlayerHealth.TakeTickDamage)
         internal static void Hit(IDamageable target, DamageInfo damage, BossPlayerEffect effect,
-            float seconds, float secondary, bool applyOnZeroDamage = false)
+            float seconds, float secondary, bool applyOnZeroDamage = false, bool tick = false)
         {
             if (!(target is PlayerHealth health) || !health.IsAlive) return;
             var status = health.GetComponent<PlayerBossEffects>();
             int slot = status != null ? status._party.CurrentSlotIndex : -1;
-            bool accepted = damage.Amount > 0 ? health.TakeDamage(damage) : applyOnZeroDamage && !health.IsInvulnerable;
+            bool accepted = damage.Amount > 0 ? (tick ? health.TakeTickDamage(damage) : health.TakeDamage(damage))
+                : applyOnZeroDamage && !health.IsInvulnerable;
             if (accepted && effect != BossPlayerEffect.None && status != null &&
                 slot == status._party.CurrentSlotIndex && health.IsAlive)
                 status.Apply(effect, seconds, secondary);
@@ -128,7 +130,7 @@ namespace AniWay
                 int damage = Mathf.Min(_poisonStacks[slot], animal.Hp - 1);
                 if (damage <= 0) continue;
                 if (slot == _party.CurrentSlotIndex)
-                    _health.TakeDamage(new DamageInfo { Amount = damage, AttackName = "중독", Element = Element.Poison });
+                    _health.TakeTickDamage(new DamageInfo { Amount = damage, AttackName = "중독", Element = Element.Poison });
                 else
                     animal.LoseHp(damage);
             }
