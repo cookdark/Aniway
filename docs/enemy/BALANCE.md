@@ -122,6 +122,16 @@
 | 패턴 사이 이동 | 0.7~1.2초 (시험값) | `Boss_Researcher` |
 | 패턴 비중 | 주사기 3 · 나머지 2 · 3.5m 안 가스통 ×2 · 7m 밖 주사기 ×2 (시험값) | `Pattern_*` · `Boss_Researcher` |
 | 패턴 수치 | 예고·공격·회복, 탄, 장치, 드론 전부 (시험값) | `Pattern_*` · `Attack_*` |
+
+## 4-1. 2·3스테이지 보스 (11/13 조정 — 악어·전갈은 개발 팀원이 만듦)
+명세서에 수치가 없다(2스테이지 13주차 전·3스테이지 14주차 전 결정 항목). 아래는 팀 확인을 받은 **시험값**이다. 나머지 패턴 값은 개발 팀원의 시험값 그대로다(`Pattern_Crocodile_*`·`Pattern_Scorpion_*`).
+
+| 항목 | 이전 → 이후 | 어디에 | 이유 |
+|---|---|---|---|
+| 악어 HP | 360 → **1260** | `Enemy_Crocodile` Max Hp | 연구원 1050 × 잡몹 2스테이지 배율 1.2 |
+| 전갈 HP | 420 → **1470** | `Enemy_Scorpion` Max Hp | 연구원 1050 × 잡몹 3스테이지 배율 1.4 |
+| 독침 따라오는 시간 | 5 → **2초** | `Pattern_Scorpion_Sting` Flight Seconds | 사거리 45m → 18m(예고 선 16m와 비슷하게) |
+| 독침 회전 속도 | 85 → **35°/초** | `Pattern_Scorpion_Sting` Turn Rate | 예고 선에서 6m 지점까지 약 1.2m만 벗어남(85면 1초에 약 5.5m) |
 | 가스 피해 | 착탄 15 · 장판 2m 4초 · 중독 1중첩 · 중독을 못 받으면 1초마다 1 (시험값) | `Pattern_GasCan` · `Attack_ResearcherGasCan` |
 | 35% 멈춤 | 큰 피해도 35% 바로 아래(367)에서 멈춤 (시험값) | `EnemyHealth.HpFloor` |
 | 전환 무적 | 1초 (시험값) | `Boss_Researcher` |

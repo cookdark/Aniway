@@ -40,7 +40,7 @@ namespace AniWay
             };
             foreach (IDamageable target in _hits)
                 PlayerBossEffects.Hit(target, damage, _data.ZoneEffect, interval * 1.5f,
-                    _data.ZoneSpeedMultiplier, applyOnZeroDamage: true);
+                    _data.ZoneSpeedMultiplier, applyOnZeroDamage: true, tick: true);   // 장판 피해는 틱(정화를 끊지 않는다)
         }
     }
 }

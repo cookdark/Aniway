@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
   DisplayName: "\uC624\uC5FC\uB41C \uC545\uC5B4"
   Element: 0
-  MaxHp: 360
+  MaxHp: 1260
   MoveSpeed: 4.3
   IsBoss: 1
   BodyRadius: 0.8
