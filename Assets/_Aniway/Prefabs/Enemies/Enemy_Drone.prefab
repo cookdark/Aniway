@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 7050551258219464852}
   - component: {fileID: 218002784046337995}
   - component: {fileID: 2478440650412773907}
+  - component: {fileID: 5021685676560974314}
   m_Layer: 7
   m_Name: Enemy_Drone
   m_TagString: Untagged
@@ -379,7 +380,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 02e55c343fd440d3941d9c2566557bc1, type: 3}
+  m_Sprite: {fileID: 205235708, guid: 99d4688039d0ed041ba0ae2f9c3a2169, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -389,3 +390,15 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &5021685676560974314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2264203136983630515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55104eaaf49dbcb4985c42fa32e54f86, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.GuardDroneVisual

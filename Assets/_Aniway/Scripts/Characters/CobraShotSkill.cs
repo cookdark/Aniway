@@ -53,6 +53,7 @@ namespace AniWay
                     Element = Element.Poison, AttackName = _data.AttackName, Source = gameObject },
                 Speed = _data.Speed, Range = _data.Range, Radius = _data.Radius, PoisonStacks = _data.PoisonStacks,
                 SkillHit = HitContext,
+                IsFangShot = true,
             };
             _fireAt = Time.time + Mathf.Max(0f, _data.PreparationDuration); _preparing = true;
             return true;

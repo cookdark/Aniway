@@ -39,10 +39,45 @@ namespace AniWay
         [Header("코브라")]
         [Tooltip("독니 사격 준비 — 독이 모인다")]
         public FxSlot CobraFangCharge = new FxSlot();
-        [Tooltip("독니 사격 비행 — 날아가는 독니(반복)")]
+        [Tooltip("독니 사격 비행 — 끝 프레임을 충돌할 때까지 유지")]
         public FxSlot CobraFangFlight = new FxSlot();
         [Tooltip("독니가 부딪힘 — 독 폭발")]
         public FxSlot CobraFangImpact = new FxSlot();
+        public FxSlot CobraBasicFlight = new FxSlot();
+        public FxSlot CobraVenomStacks = new FxSlot();
+        public FxSlot CobraPoisonDot = new FxSlot();
+
+        [Header("큰길달리기새")]
+        public FxSlot WindThrust = new FxSlot();
+        public FxSlot WindFinisher = new FxSlot();
+        public FxSlot WindGather = new FxSlot();
+        public FxSlot WindImpact = new FxSlot();
+        public FxSlot WindTrail = new FxSlot();
+        public FxSlot WindHit = new FxSlot();
+
+        [Header("거북이")]
+        public FxSlot TurtleBasicAttack = new FxSlot();
+        public FxSlot TurtleShieldCreate = new FxSlot();
+        public FxSlot TurtleShieldHit = new FxSlot();
+        public FxSlot TurtleShieldBreak = new FxSlot();
+        public FxSlot TurtlePassiveRipple = new FxSlot();
+        public FxSlot TurtleEnemyHit = new FxSlot();
+
+        [Header("오리너구리")]
+        public FxSlot PlatypusFlight = new FxSlot();
+        public FxSlot PlatypusImpact = new FxSlot();
+        public FxSlot PlatypusDetectionWave = new FxSlot();
+        public FxSlot PlatypusAttackCancel = new FxSlot();
+        public FxSlot PlatypusParalysis = new FxSlot();
+        public FxSlot PlatypusWeaknessSense = new FxSlot();
+
+        [Header("속박 연출")]
+        public FxSlot RhinoBindRocks = new FxSlot();
+
+        [Header("경비 드론")]
+        public FxSlot DroneSpawn = new FxSlot();
+        public FxSlot DroneMove = new FxSlot();
+        public FxSlot DroneDestroy = new FxSlot();
 
         [Header("공통")]
         [Tooltip("근접 베기를 놓는 거리 = 공격 사거리 × 이 비율(몸에서 공격 방향으로)")]

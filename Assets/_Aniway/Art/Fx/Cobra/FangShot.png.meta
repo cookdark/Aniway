@@ -139,8 +139,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 69
-        height: 33
+        width: 73
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -159,10 +159,10 @@ TextureImporter:
       name: FangShot_01
       rect:
         serializedVersion: 2
-        x: 69
+        x: 73
         y: 0
-        width: 69
-        height: 33
+        width: 73
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -181,10 +181,10 @@ TextureImporter:
       name: FangShot_02
       rect:
         serializedVersion: 2
-        x: 138
+        x: 146
         y: 0
-        width: 69
-        height: 33
+        width: 73
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -203,10 +203,10 @@ TextureImporter:
       name: FangShot_03
       rect:
         serializedVersion: 2
-        x: 207
+        x: 219
         y: 0
-        width: 69
-        height: 33
+        width: 73
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -225,10 +225,10 @@ TextureImporter:
       name: FangShot_04
       rect:
         serializedVersion: 2
-        x: 276
+        x: 292
         y: 0
-        width: 69
-        height: 33
+        width: 73
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -239,72 +239,6 @@ TextureImporter:
       bones: []
       spriteID: d747503637cba43e98ab204dcaa1c127
       internalID: 917723651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FangShot_05
-      rect:
-        serializedVersion: 2
-        x: 345
-        y: 0
-        width: 69
-        height: 33
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 803a5e106004d42d5a70af9d4d12da62
-      internalID: 1310366915
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FangShot_06
-      rect:
-        serializedVersion: 2
-        x: 414
-        y: 0
-        width: 69
-        height: 33
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2b6a55c93446643ae9f90dc76e1d3e0d
-      internalID: 1507219657
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FangShot_07
-      rect:
-        serializedVersion: 2
-        x: 483
-        y: 0
-        width: 69
-        height: 33
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 63b0b8c2d6cd248849c0c85b382a4db9
-      internalID: -839759036
       vertices: []
       indices: 
       edges: []
@@ -328,9 +262,6 @@ TextureImporter:
       FangShot_02: -307127858
       FangShot_03: 119586095
       FangShot_04: 917723651
-      FangShot_05: 1310366915
-      FangShot_06: 1507219657
-      FangShot_07: -839759036
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

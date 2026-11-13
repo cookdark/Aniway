@@ -187,8 +187,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -207,10 +207,10 @@ TextureImporter:
       name: FangCharge_01
       rect:
         serializedVersion: 2
-        x: 59
+        x: 71
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -229,10 +229,10 @@ TextureImporter:
       name: FangCharge_02
       rect:
         serializedVersion: 2
-        x: 118
+        x: 142
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -251,10 +251,10 @@ TextureImporter:
       name: FangCharge_03
       rect:
         serializedVersion: 2
-        x: 177
+        x: 213
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -273,10 +273,10 @@ TextureImporter:
       name: FangCharge_04
       rect:
         serializedVersion: 2
-        x: 236
+        x: 284
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -295,10 +295,10 @@ TextureImporter:
       name: FangCharge_05
       rect:
         serializedVersion: 2
-        x: 295
+        x: 355
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -317,10 +317,10 @@ TextureImporter:
       name: FangCharge_06
       rect:
         serializedVersion: 2
-        x: 354
+        x: 426
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -339,10 +339,10 @@ TextureImporter:
       name: FangCharge_07
       rect:
         serializedVersion: 2
-        x: 413
+        x: 497
         y: 0
-        width: 59
-        height: 58
+        width: 71
+        height: 35
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

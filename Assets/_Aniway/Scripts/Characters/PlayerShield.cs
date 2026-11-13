@@ -10,6 +10,7 @@ namespace AniWay
         private readonly List<PlayerShieldLayer> _layers = new List<PlayerShieldLayer>();
         public event Action Changed;
         public event Action<UnityEngine.Object> Granted;
+        internal event Action TurtleShieldDamaged;
         public int Total
         {
             get { RemoveExpired(); int total = 0; foreach (var layer in _layers) total += layer.Amount; return total; }
@@ -37,13 +38,16 @@ namespace AniWay
             // 끝나는 시간이 빠른 보호막부터 사용합니다. 다른 보호막의 시각은 바꾸지 않습니다.
             _layers.Sort((a, b) => a.ExpiresAt.CompareTo(b.ExpiresAt));
             int remaining = damage;
+            bool turtleShieldUsed = false;
             foreach (var layer in _layers)
             {
                 int used = Mathf.Min(layer.Amount, remaining); layer.Amount -= used; remaining -= used;
+                if (used > 0 && layer.Source is TurtleShieldSkill) turtleShieldUsed = true;
                 if (remaining == 0) break;
             }
             _layers.RemoveAll(layer => layer.Amount <= 0);
             if (remaining != damage) Changed?.Invoke();
+            if (turtleShieldUsed) TurtleShieldDamaged?.Invoke();
             return remaining;
         }
         public void RemoveSource(UnityEngine.Object source)

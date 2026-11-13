@@ -14,6 +14,7 @@ namespace AniWay
         private int _slamDamage, _wallDamage;
         private float _radius, _wallRadius;
         public LayerMask TargetLayers => _targetLayers;
+        internal event System.Action<Vector2> RootApplied;
         private PlayerSkillHitContext _skillHit;
         private PlayerStatCalculator _stats;
         private void Awake() => _stats = GetComponent<PlayerStatCalculator>();
@@ -58,7 +59,10 @@ namespace AniWay
             if (_rooted.Add(target) && target is Component component)
             {
                 var receiver = component.GetComponentInParent<IStatusReceiver>();
-                if (receiver != null) receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Root, Source = gameObject });
+                var combat = component.GetComponentInParent<ICombatState>();
+                if (receiver != null && receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Root, Source = gameObject })
+                    && combat?.IsBoss != true)
+                    RootApplied?.Invoke(target.Position);
             }
             // 경로와 내려찍기에 모두 맞아도 추가 속성은 이번 스킬에서 한 번만 적용합니다.
             if (_skillHit != null) _skillHit.Apply(target, transform.position, preparing);

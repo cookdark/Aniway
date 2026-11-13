@@ -17,6 +17,7 @@ namespace AniWay
         private Vector2 _previous;
         private bool _tracking;
         private int _damage;
+        internal event System.Action<Vector2> HitConfirmed;
         private Vector2 BodyCenter => _movement.Position +
             (_body != null ? (Vector2)_body.transform.TransformVector(_body.offset) : Vector2.zero);
         private void Awake()
@@ -50,7 +51,9 @@ namespace AniWay
         {
             var target = collider.GetComponentInParent<IDamageable>();
             if (target == null || !target.IsAlive || !_hit.Add(target)) return;
-            if (!target.TakeDamage(new DamageInfo { Amount = _damage, Element = Element.Wind, AttackName = "칼바람 걸음", Source = gameObject }) || !target.IsAlive) return;
+            if (!target.TakeDamage(new DamageInfo { Amount = _damage, Element = Element.Wind, AttackName = "칼바람 걸음", Source = gameObject })) return;
+            HitConfirmed?.Invoke(target.Position);
+            if (!target.IsAlive) return;
             var receiver = collider.GetComponentInParent<IStatusReceiver>();
             if (receiver != null) receiver.ApplyStatus(new StatusRequest
             { Effect = StatusEffect.Knockback, Weak = true, Direction = _dash.LastDashDirection, Source = gameObject });

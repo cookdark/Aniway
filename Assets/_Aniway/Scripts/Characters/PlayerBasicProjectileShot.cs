@@ -10,5 +10,6 @@ namespace AniWay
         public Color Color;
         public PlayerBasicAttackContext BasicAttack;
         internal IDamageable IgnoreTarget;
+        internal Element VisualElement;
     }
 }

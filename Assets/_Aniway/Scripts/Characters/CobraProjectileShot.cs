@@ -10,5 +10,6 @@ namespace AniWay
         public int PoisonStacks;
         public PlayerBasicAttackContext BasicAttack;
         public PlayerSkillHitContext SkillHit;
+        internal bool IsFangShot;
     }
 }

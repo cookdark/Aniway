@@ -16,6 +16,12 @@ namespace AniWay
         public bool IsFlying { get; private set; }
         public Vector2 Direction => _direction;
         public float Traveled => _traveled;
+        internal bool IsFangShot => _shot.IsFangShot;
+
+        internal void HideBaseVisual()
+        {
+            if (_visual != null) _visual.enabled = false;
+        }
         // 연출(이펙트)이 듣는 알림입니다: 날기 시작 / 끝남(적이나 벽에 부딪혔으면 true). 판정은 이 알림을 모릅니다.
         internal static event System.Action<CobraVenomProjectile> Launched;
         internal static event System.Action<CobraVenomProjectile, bool> Ended;
@@ -34,6 +40,7 @@ namespace AniWay
             _targets = targets; _walls = walls; _traveled = 0f; IsFlying = true;
             _body.position = position; transform.position = position;
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
+            if (_visual != null) _visual.enabled = true;
             Launched?.Invoke(this);
         }
 

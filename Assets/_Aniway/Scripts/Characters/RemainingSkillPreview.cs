@@ -14,9 +14,11 @@ namespace AniWay
         private RhinoImpactTrait _impact;
         private PlayerTraits _traits;
         private float _hideAt;
+        private bool _hasTurtleShieldArt;
         private void Awake()
         {
             _shield = GetComponent<PlayerShield>();
+            _hasTurtleShieldArt = AnimalFxData.Load()?.TurtleShieldCreate?.Prefab != null;
             _turtle = GetComponent<TurtleShieldSkill>();
             _movement = GetComponent<PlayerMovement>();
             if (_shieldRing != null) Circle(_shieldRing, Vector2.zero, .65f, false);
@@ -61,7 +63,7 @@ namespace AniWay
         {
             if (_shieldRing == null) return;
             bool visible = _shield != null && _turtle != null && _movement != null && _shield.HasShieldFrom(_turtle);
-            _shieldRing.enabled = visible;
+            _shieldRing.enabled = visible && !_hasTurtleShieldArt;
             if (!visible) return;
 
             // 발밑 원점 대신 보간된 몸 중앙을 따라갑니다.
