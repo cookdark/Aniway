@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>프레임 넘김 이펙트(동물 공격·스킬·습성): 그림 여러 장을 정한 빠르기(fps)로 차례로 보인다.
+    /// 한 번 나오는 효과는 끝나면 꺼지고, 반복 효과는 Stop을 부를 때까지 처음으로 돌아가 계속 돈다.
+    /// 재사용(오브젝트 풀링): 끝난 이펙트는 지우지 않고 꺼 두었다가, 같은 효과가 다시 필요하면 꺼 둔 것을 다시 켠다 →
+    /// 기본 공격·적중처럼 자주 나오는 효과를 매번 새로 만들고 지우지 않는다. 이펙트는 모두 씬의 부모 하나('[동물 이펙트 풀]') 아래에 모인다.
+    /// 따라가기: 대상(플레이어·투사체)을 주면 매 프레임 그 자리로 옮기고, 대상이 꺼지거나 사라지면 같이 멈춘다.</summary>
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class FrameFx : MonoBehaviour
+    {
+        [SerializeField] Sprite[] _frames = new Sprite[0];
+        [SerializeField, Min(1f)] float _fps = 20f;
+        [Tooltip("켜면 Stop을 부를 때까지 반복한다(습성 준비·비행 같은 효과)")]
+        [SerializeField] bool _loop;
+
+        // 효과(프리팹)마다 꺼 둔 이펙트 묶음
+        static readonly Dictionary<FrameFx, Stack<FrameFx>> Pools = new Dictionary<FrameFx, Stack<FrameFx>>();
+        const string RootName = "[동물 이펙트 풀]";
+        static Transform _root;   // 이펙트를 모아 두는 부모(씬마다 하나)
+
+        SpriteRenderer _renderer;
+        FrameFx _source;       // 어느 효과(프리팹)에서 만들었나 — 돌려놓을 묶음
+        Transform _follow;
+        bool _following;       // 따라가는 중인가(대상이 지워지면 Unity에서 null처럼 보이므로 따로 기억한다)
+        float _age;
+        bool _playing;
+
+        // 도메인 리로드를 끈 설정에서도 지난 플레이의 묶음이 남지 않게
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetPools()
+        {
+            Pools.Clear();
+            _root = null;
+        }
+
+        // 부모가 없다 = 처음이거나, 씬을 다시 불러 부모와 그 아래 이펙트가 같이 지워졌다 → 묶음도 비우고 새 씬에 부모를 만든다
+        static Transform Root()
+        {
+            if (_root != null) return _root;
+            Pools.Clear();
+            _root = new GameObject(RootName).transform;
+            return _root;
+        }
+
+        /// <summary>slot의 효과를 at 자리에 angle(도)만큼 돌려 한 번 보인다(반복 효과면 Stop까지). 크기는 slot.Scale배.
+        /// follow를 주면 그 대상을 따라간다. 효과가 비어 있으면 null.</summary>
+        public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false)
+        {
+            if (slot == null || slot.Prefab == null) return null;
+            FrameFx fx = Take(slot.Prefab);
+            fx.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, angle));
+            fx.transform.localScale = Vector3.one * slot.Scale;
+            fx._renderer.flipX = flipX;
+            fx._follow = follow;
+            fx._following = follow != null;
+            fx._age = 0f;
+            fx._playing = true;
+            fx.gameObject.SetActive(true);
+            fx.ShowFrame(0);
+            return fx;
+        }
+
+        // 꺼 둔 것이 있으면 다시 쓰고, 없으면 새로 만든다. 씬이 바뀌어 지워진 것은 건너뛴다
+        static FrameFx Take(FrameFx prefab)
+        {
+            if (Pools.TryGetValue(prefab, out Stack<FrameFx> pool))
+                while (pool.Count > 0)
+                {
+                    FrameFx kept = pool.Pop();
+                    if (kept != null) return kept;
+                }
+            FrameFx made = Instantiate(prefab, Root());
+            made._source = prefab;
+            made._renderer = made.GetComponent<SpriteRenderer>();
+            return made;
+        }
+
+        /// <summary>지금 이 대상을 따라 도는 중인가. 다시 쓰는 이펙트라, 들고 있던 것이 그새 다른 곳에 쓰이지 않았는지 확인할 때 쓴다.</summary>
+        public bool IsFollowing(Transform target) => _playing && _following && _follow == target;
+
+        /// <summary>끄고 묶음에 돌려놓는다(반복 효과를 끝낼 때 부른다). 이미 꺼졌으면 아무 일도 없다.</summary>
+        public void Stop()
+        {
+            if (!_playing) return;
+            _playing = false;
+            _follow = null;
+            _following = false;
+            gameObject.SetActive(false);
+            if (!Pools.TryGetValue(_source, out Stack<FrameFx> pool)) Pools[_source] = pool = new Stack<FrameFx>();
+            pool.Push(this);
+        }
+
+        void Update()
+        {
+            if (_following)
+            {
+                if (_follow == null || !_follow.gameObject.activeInHierarchy)
+                {
+                    Stop();
+                    return;
+                }
+                transform.position = _follow.position;
+            }
+            _age += Time.deltaTime;   // 시간이 멈추면(일시정지·창) 같이 멈춘다
+            int frame = Mathf.FloorToInt(_age * _fps);
+            if (frame >= _frames.Length)
+            {
+                if (!_loop)
+                {
+                    Stop();
+                    return;
+                }
+                frame %= _frames.Length;
+            }
+            ShowFrame(frame);
+        }
+
+        void ShowFrame(int index)
+        {
+            if (_frames.Length > 0) _renderer.sprite = _frames[index];
+        }
+
+    }
+}

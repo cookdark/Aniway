@@ -180,3 +180,10 @@ HP가 0이 되면 `쓰러짐 - Play를 다시 시작`이 뜨고 되살아나지 
 - **거북이 '움츠리기'(`TurtleShellTrait`):** 코드는 안 바꿨지만, 틱이 `HitAccepted`에서 빠져서 중독 중에도 2초 가만히 있으면 움츠러든다(명세서 "공격을 받지 않은 상태로 2초"와 같음). 다르게 하고 싶으면 `TickDamaged`도 들으면 된다.
 - **독침:** `Pattern_Scorpion_Sting` 따라오는 시간 2초·회전 35°/초(시험값).
 - **개발자 패널:** '건너뛴 보스: 처치 ↔ 정화' 토글(`StageLabFlow.DeveloperSkipAsPurified`), `StageLabFlow`의 `?.` → `!= null`.
+
+## 14. 동물 이펙트 1묶음 — 여우·코뿔소·코브라 (11/14, `feature/animal-fx`) — 플레이어 담당 확인 부탁
+원리는 `HOW_IT_WORKS.md` 17장, 결정은 `DECISIONS.md` A1~A6.
+- **투사체 두 파일에 알림만 더함(판정은 그대로):** `FoxFireProjectile`·`CobraVenomProjectile`에 `internal static event Launched(투사체)`·`Ended(투사체, 부딪혔나)`와 비우기 한 줄. `Finish()` → `Finish(bool collided)`(적·벽에 부딪혔으면 true, 사거리·수명 끝이면 false). 이 이름을 바꾸면 이펙트가 같이 고쳐져야 한다.
+- **이펙트가 읽는 것:** 근접 공격 `AttackPerformed`·`LastAttackPosition`·`LastAttackDirection`·`Data.Range`, `FoxLeapSkill` 세 알림·`LastTargetPosition`·`LastLandingPosition`, `FoxFireTrait.IsReady`, `PlayerTraits.HasTrait`, `PlayerSkillController.SkillUsed`, `PlayerMovement.MotionStarted`·`MotionEnded`(돌진이 주인), `RhinoChargeSkill.Slammed`·`LastSlamPosition`, `RhinoImpactTrait.ImpactTriggered`·`LastImpactPosition`, `CobraShotSkill.Fired`(탄을 쏜 바로 뒤에 알려야 한다 — 순서를 바꾸면 독니 비행이 안 보인다), 파티 칸의 `AnimalId`·`Attack`.
+- **새 효과 넣기:** 시트를 `Art/Fx/동물/`에 넣고 `Editor/AnimalFxBuilder.cs`의 표에 한 줄 → 메뉴 **AniWay → 동물 이펙트 프리팹 만들기** → `AnimalFxData`에 칸.
+- **다시 만들 그림(코브라):** 기본 공격 독침 선, 독 중첩 표시, 중독 지속 웅덩이(`DECISIONS.md` A6).

@@ -16,6 +16,11 @@ namespace AniWay
         public bool IsFlying { get; private set; }
         public Vector2 Direction => _direction;
         public float Traveled => _traveled;
+        // 연출(이펙트)이 듣는 알림입니다: 날기 시작 / 끝남(적이나 벽에 부딪혔으면 true). 판정은 이 알림을 모릅니다.
+        internal static event System.Action<CobraVenomProjectile> Launched;
+        internal static event System.Action<CobraVenomProjectile, bool> Ended;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetEvents() { Launched = null; Ended = null; }
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -29,13 +34,14 @@ namespace AniWay
             _targets = targets; _walls = walls; _traveled = 0f; IsFlying = true;
             _body.position = position; transform.position = position;
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
+            Launched?.Invoke(this);
         }
 
         private void FixedUpdate()
         {
             if (!IsFlying) return;
             float step = Mathf.Min(_shot.Speed * Time.fixedDeltaTime, _shot.Range - _traveled);
-            if (step <= 0f) { Finish(); return; }
+            if (step <= 0f) { Finish(false); return; }
             var filter = new ContactFilter2D(); filter.SetLayerMask(_targets.value | _walls.value); filter.useTriggers = true;
             int count = Physics2D.CircleCast(_body.position, _shot.Radius, _direction, filter, _hits, step);
             Collider2D nearest = null; IDamageable victim = null; float distance = float.PositiveInfinity;
@@ -67,16 +73,17 @@ namespace AniWay
                     { Effect = StatusEffect.Poison, PoisonStacks = _shot.PoisonStacks, Source = _shot.Damage.Source });
                 }
                 if (accepted && _shot.SkillHit != null) _shot.SkillHit.Apply(victim, _body.position, preparing);
-                Finish(); return;
+                Finish(true); return;
             }
             _body.MovePosition(_body.position + _direction * step); _traveled += step;
-            if (_traveled >= _shot.Range) Finish();
+            if (_traveled >= _shot.Range) Finish(false);
         }
 
-        private void Finish()
+        private void Finish(bool collided)
         {
             if (!IsFlying) return;
             IsFlying = false;
+            Ended?.Invoke(this, collided);
             if (_pool != null) _pool.Release(this);
             else gameObject.SetActive(false);
         }

@@ -1,0 +1,413 @@
+fileFormatVersion: 2
+guid: bc2071e22bb7f4604bf9c35209e55f08
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1546882083925250600
+    second: ChargePrep_0
+  - first:
+      213: -1792758382073106448
+    second: ChargePrep_1
+  - first:
+      213: -2866940405005035672
+    second: ChargePrep_2
+  - first:
+      213: 2314226635777113495
+    second: ChargePrep_3
+  - first:
+      213: -3581291432551225299
+    second: ChargePrep_4
+  - first:
+      213: -5089886025639507401
+    second: ChargePrep_5
+  - first:
+      213: -4692445367806296767
+    second: ChargePrep_6
+  - first:
+      213: -849085758901979775
+    second: ChargePrep_7
+  - first:
+      213: 4560043708914283751
+    second: ChargePrep_8
+  - first:
+      213: -5266473965776775318
+    second: ChargePrep_9
+  - first:
+      213: 6845115970466558313
+    second: ChargePrep_10
+  - first:
+      213: 2528285888114384314
+    second: ChargePrep_11
+  - first:
+      213: 5912720214801712010
+    second: ChargePrep_12
+  - first:
+      213: -1558416349985032411
+    second: ChargePrep_13
+  - first:
+      213: -6381973478441376948
+    second: ChargePrep_14
+  - first:
+      213: 354503034209499455
+    second: ChargePrep_15
+  - first:
+      213: -4165339589458457541
+    second: ChargePrep_16
+  - first:
+      213: 1726490516675846961
+    second: ChargePrep_17
+  - first:
+      213: 1996742196293798762
+    second: ChargePrep_18
+  - first:
+      213: 7152925469546330809
+    second: ChargePrep_19
+  - first:
+      213: 2191942771482322782
+    second: ChargePrep_20
+  - first:
+      213: 9050257404277434906
+    second: ChargePrep_21
+  - first:
+      213: 8449920118652200403
+    second: ChargePrep_22
+  - first:
+      213: 2269646909388589707
+    second: ChargePrep_23
+  - first:
+      213: 8922982656654020896
+    second: ChargePrep_24
+  - first:
+      213: 6890859560335825913
+    second: ChargePrep_25
+  - first:
+      213: 7819979151009860367
+    second: ChargePrep_26
+  - first:
+      213: -3483019297530666371
+    second: ChargePrep_27
+  - first:
+      213: 863330042112370660
+    second: ChargePrep_28
+  - first:
+      213: -8208102883146602338
+    second: ChargePrep_29
+  - first:
+      213: 6673762094622786768
+    second: ChargePrep_30
+  - first:
+      213: -6427141900489739178
+    second: ChargePrep_31
+  - first:
+      213: -7042318835284753179
+    second: ChargePrep_32
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ChargePrep_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8422ef8ac0ffc43b5ab54c15b5e3a947
+      internalID: -114037018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_01
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 254819413b44740bfb1c688c52cb2388
+      internalID: 774296727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_02
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aafd8b329c91f4bfbbcc2e37d7e43e26
+      internalID: 326044729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_03
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e67940b88f5e4f449cb72ab8750f541
+      internalID: 1372817108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_04
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a7fdda12b754c768fd9baedf1a02b5
+      internalID: 590391260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_05
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bb5656dd4ebf41afb03f0e9669e8fbe
+      internalID: -41826001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_06
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e05c927b710354eeaa6f4540eb8eb0bb
+      internalID: -1397616795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChargePrep_07
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 0
+        width: 69
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f682a1b4b21d74093828e6f788886920
+      internalID: 596232167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 886d6991d93494e688c35a9bbc7b86a1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ChargePrep_00: -114037018
+      ChargePrep_01: 774296727
+      ChargePrep_02: 326044729
+      ChargePrep_03: 1372817108
+      ChargePrep_04: 590391260
+      ChargePrep_05: -41826001
+      ChargePrep_06: -1397616795
+      ChargePrep_07: 596232167
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

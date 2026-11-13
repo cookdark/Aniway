@@ -1,0 +1,56 @@
+using UnityEngine;
+
+namespace AniWay
+{
+    /// <summary>동물 이펙트 칸 한곳: 순간마다 어떤 효과를 몇 배 크기로 보일지와 자취 간격. 모두 시험값이다(명세서에 없다).
+    /// Resources 폴더(ScriptableObjects/Enemies/Resources)에 두고 코드가 이름으로 읽는다 → 씬·프리팹에 연결하지 않아도 된다.
+    /// 메뉴 'AniWay → 동물 이펙트 프리팹 만들기'가 만들고 빈 칸을 채운다. Inspector에서 배율을 바꾸면 바로 반영된다.</summary>
+    [CreateAssetMenu(menuName = "AniWay/동물 이펙트 데이터", fileName = ResourceName)]
+    public class AnimalFxData : ScriptableObject
+    {
+        /// <summary>Resources 폴더 안의 에셋 이름(파일 이름과 같아야 한다).</summary>
+        public const string ResourceName = "AnimalFxData";
+
+        [Header("여우")]
+        [Tooltip("기본 공격 — 공격 방향의 불꽃 베기")]
+        public FxSlot FoxSlash = new FxSlot();
+        [Tooltip("도약하는 동안 지나간 자리에 남는 불꽃 자취")]
+        public FxSlot FoxLeapTrail = new FxSlot();
+        [Tooltip("도약 착지 — 바닥 불꽃 폭발")]
+        public FxSlot FoxLanding = new FxSlot();
+        [Tooltip("여우불 준비 — 몸 둘레를 도는 불꽃(반복)")]
+        public FxSlot FoxFireReady = new FxSlot();
+        [Tooltip("여우불 비행 — 날아가는 불꽃 구슬(반복)")]
+        public FxSlot FoxFireFlight = new FxSlot();
+        [Tooltip("여우불이 부딪힘 — 불꽃 소용돌이")]
+        public FxSlot FoxFireHit = new FxSlot();
+
+        [Header("코뿔소")]
+        public FxSlot RhinoSlash = new FxSlot();
+        [Tooltip("대지 돌진 준비 — 발밑 먼지")]
+        public FxSlot RhinoChargePrep = new FxSlot();
+        [Tooltip("대지 돌진 중 지나간 자리의 흙먼지")]
+        public FxSlot RhinoChargeTrail = new FxSlot();
+        [Tooltip("돌진 끝 내려찍기 — 바닥 균열과 바위")]
+        public FxSlot RhinoSlam = new FxSlot();
+        [Tooltip("습성 탄력 공격 — 충격파")]
+        public FxSlot RhinoElastic = new FxSlot();
+
+        [Header("코브라")]
+        [Tooltip("독니 사격 준비 — 독이 모인다")]
+        public FxSlot CobraFangCharge = new FxSlot();
+        [Tooltip("독니 사격 비행 — 날아가는 독니(반복)")]
+        public FxSlot CobraFangFlight = new FxSlot();
+        [Tooltip("독니가 부딪힘 — 독 폭발")]
+        public FxSlot CobraFangImpact = new FxSlot();
+
+        [Header("공통")]
+        [Tooltip("근접 베기를 놓는 거리 = 공격 사거리 × 이 비율(몸에서 공격 방향으로)")]
+        [Range(0f, 1f)] public float SlashReach = 0.5f;
+        [Tooltip("도약·돌진 중 자취를 남기는 간격(m). 이만큼 움직일 때마다 하나 — 제자리에서는 쌓이지 않는다")]
+        [Min(0.1f)] public float TrailSpacing = 0.6f;
+
+        /// <summary>Resources 폴더에서 이름으로 읽는다. 없으면 null.</summary>
+        public static AnimalFxData Load() => Resources.Load<AnimalFxData>(ResourceName);
+    }
+}
