@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c43504382006a42fda83c8983cfcf90e, type: 3}
+  m_Name: AnimalFxData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalFxData
+  FoxSlash:
+    Prefab: {fileID: 425839146379330287, guid: 4cf203508c432405896ac4d13a109e6c, type: 3}
+    Scale: 1
+  FoxLeapTrail:
+    Prefab: {fileID: 6849631548435648777, guid: 13c0d32df482c4097b73015c40fcfc1e, type: 3}
+    Scale: 1
+  FoxLanding:
+    Prefab: {fileID: 7291835548119885880, guid: 42514875cb72e467884d2af41b0b4998, type: 3}
+    Scale: 1
+  FoxFireReady:
+    Prefab: {fileID: 6492157760409366042, guid: c4c8b41d777ed4de0aba77076533b7a5, type: 3}
+    Scale: 1
+  FoxFireFlight:
+    Prefab: {fileID: 8897527402153302814, guid: 39033c9320c2d4d16b57e8b204ef5faa, type: 3}
+    Scale: 1
+  FoxFireHit:
+    Prefab: {fileID: 1734462135503896207, guid: 53004f1e283964ddb85790bb2cf3f319, type: 3}
+    Scale: 1
+  RhinoSlash:
+    Prefab: {fileID: 9061452088616947823, guid: a7b1e07a066104750b4a7a6fa8dce672, type: 3}
+    Scale: 1
+  RhinoChargePrep:
+    Prefab: {fileID: 6501511394358597215, guid: e703db455de944db68121ae3cff63bc4, type: 3}
+    Scale: 1
+  RhinoChargeTrail:
+    Prefab: {fileID: 4640349055056441948, guid: 16c6695b51eae489eb234bd6ecca2cc3, type: 3}
+    Scale: 1
+  RhinoSlam:
+    Prefab: {fileID: 341935018300134682, guid: 11885d08112d345cba41e5424935a4d7, type: 3}
+    Scale: 1
+  RhinoElastic:
+    Prefab: {fileID: 6268840179780625610, guid: 3d811af4088534bb78562963fbfb8870, type: 3}
+    Scale: 1
+  CobraFangCharge:
+    Prefab: {fileID: 2383449809481049882, guid: 7efbe60f743d94e5195c91bfa70a192a, type: 3}
+    Scale: 1
+  CobraFangFlight:
+    Prefab: {fileID: 6933878611054116283, guid: 065e2e826b3ad4239b1b6235ab0f0bd2, type: 3}
+    Scale: 1
+  CobraFangImpact:
+    Prefab: {fileID: 8929663113865572620, guid: 27dd1568cdc9c4029b5fb3cedf58fc79, type: 3}
+    Scale: 1
+  SlashReach: 0.5
+  TrailSpacing: 0.6
