@@ -23,8 +23,8 @@ MonoBehaviour:
   Projectile: {fileID: 3077484353294484591, guid: b7528011f7b172144a736752dea8916f, type: 3}
   Damage: 18
   Speed: 9
-  FlightSeconds: 5
-  TurnRate: 85
+  FlightSeconds: 2
+  TurnRate: 35
   PoisonSeconds: 4
   MaximumDistance: 16
   Muzzle: 0.65
