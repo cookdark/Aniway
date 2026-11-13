@@ -8,7 +8,7 @@ namespace AniWay
     /// 진짜 HP 바로 바꿀 때 이 파일만 바꾸면 되고 적 코드는 그대로다.
     /// HP 바: 35% 자리에 흰 눈금, 그 밑으로 내려가면 '정화 가능' 색(명세서 SFR-032).
     /// 피해 숫자: 직접 피해 = 흰색 · 껍질로 줄어든 피해 = 하늘색 숫자 + 그 아래 작은 '막힘'(0이 돼도) · 상태 효과 피해 = 효과 이름 + 그 효과 색(화상·중독·벽 충돌).
-    /// 플레이어가 잃은 HP도 플레이어 머리 위에 빨간 숫자로 띄운다(PlayerHealth.HpDamaged를 듣는다). 숫자는 생길 때 '톡' 튀고 포물선으로 떠오른다.</summary>
+    /// 플레이어가 잃은 HP도 플레이어 머리 위에 빨간 숫자로 띄운다(PlayerHealth.HpDamaged·TickDamaged를 듣는다). 숫자는 생길 때 '톡' 튀고 포물선으로 떠오른다.</summary>
     public class EnemyHpBars : MonoBehaviour
     {
         [Tooltip("화상·중독 숫자 색을 몸 색과 같게 쓰려고 상태 효과 규칙에서 읽는다")]
@@ -66,6 +66,7 @@ namespace AniWay
             if (_player == null) return;
             _playerBody = _player.GetComponent<Collider2D>();
             _player.HpDamaged += OnPlayerDamaged;
+            _player.TickDamaged += OnPlayerDamaged;   // 틱(중독·가스·장판)도 같은 빨간 숫자로
         }
 
         // 싸움에서 빠진 적은 목록에서 빼고, 새로 나타난 잡몹의 HP 바를 추가합니다.
@@ -86,7 +87,11 @@ namespace AniWay
         void OnDisable()
         {
             EnemyHealth.AnyDamageReported -= OnDamageReported;
-            if (_player != null) _player.HpDamaged -= OnPlayerDamaged;
+            if (_player != null)
+            {
+                _player.HpDamaged -= OnPlayerDamaged;
+                _player.TickDamaged -= OnPlayerDamaged;
+            }
             _watched.Clear();
             _popups.Clear();
         }

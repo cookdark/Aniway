@@ -49,7 +49,10 @@ namespace AniWay
             }
             if (Time.time < _nextFallback) return;
             _nextFallback = Time.time + _pattern.FallbackInterval;
-            target.TakeDamage(new DamageInfo { Amount = _pattern.FallbackDamage, Element = Element.Poison, AttackName = _pattern.PatternName, Source = _source });
+            var damage = new DamageInfo { Amount = _pattern.FallbackDamage, Element = Element.Poison, AttackName = _pattern.PatternName, Source = _source };
+            // 가스 안에서 시간마다 받는 피해는 틱이다 → 플레이어의 정화를 끊지 않는다
+            if (target is PlayerHealth player) player.TakeTickDamage(damage);
+            else target.TakeDamage(damage);
         }
     }
 }

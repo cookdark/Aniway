@@ -30,6 +30,8 @@ namespace AniWay
         public event Action Changed;
         public event Action HitAccepted;
         public event Action<int> HpDamaged;
+        // 틱 피해(중독·가스·독 장판)로 잃은 HP입니다. 맞음이 아니므로 HitAccepted·HpDamaged 대신 이 알림만 보냅니다 → 정화가 끊기지 않습니다.
+        public event Action<int> TickDamaged;
 
         private void Awake()
         {
@@ -50,12 +52,17 @@ namespace AniWay
             _currentHp = MaxHp;
         }
 
-        public bool TakeDamage(DamageInfo info)
+        public bool TakeDamage(DamageInfo info) => Receive(info, false);
+
+        // 시간마다 조금씩 들어오는 피해(중독·가스·독 장판)는 맞음이 아닙니다. 무적·보호막·축복·쓰러짐 처리는 TakeDamage와 같습니다.
+        public bool TakeTickDamage(DamageInfo info) => Receive(info, true);
+
+        private bool Receive(DamageInfo info, bool tick)
         {
             // 대시·도약·교대 보호 중 하나라도 남아 있으면 피해를 거절합니다.
             if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
             // 보호막이 전부 흡수해도 피격은 발생했으므로 움츠리기 준비를 다시 시작합니다.
-            HitAccepted?.Invoke();
+            if (!tick) HitAccepted?.Invoke();
             PlayerAnimalState hitAnimal = Animal;
             float multiplier = _actionProtection != null ? _actionProtection.DamageTakenMultiplier : 1f;
             int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));
@@ -68,8 +75,12 @@ namespace AniWay
                 else _currentHp = Mathf.Max(0, _currentHp - amount);
             }
             int lost = before - (hitAnimal != null ? hitAnimal.Hp : _currentHp);
-            // 정화 담당은 Changed가 아닌 이 알림으로 실제 HP 감소만 확인할 수 있습니다.
-            if (lost > 0) HpDamaged?.Invoke(lost);
+            // 정화 담당은 Changed가 아닌 이 알림으로 실제 HP 감소만 확인할 수 있습니다. 틱은 따로 알립니다.
+            if (lost > 0)
+            {
+                if (tick) TickDamaged?.Invoke(lost);
+                else HpDamaged?.Invoke(lost);
+            }
             if (!IsAlive)
             {
                 if (_party != null && _party.IsReady) _party.HandleDefeat();
