@@ -32,6 +32,7 @@ namespace AniWay
         public bool IsConsumedSkill(PlayerSkillBehaviour skill) =>
             _party != null && _party.CurrentSlot != null && skill != null && skill != _party.CurrentSlot.Skill;
         private readonly Dictionary<string, float> _nextUseTimes = new Dictionary<string, float>();
+        private readonly Dictionary<string, float> _cooldownDurations = new Dictionary<string, float>();
 
         public bool IsBusy => _skillBehaviour != null && _skillBehaviour.IsBusy;
         public PlayerSkillBehaviour SelectedSkill => _skillBehaviour;
@@ -40,7 +41,11 @@ namespace AniWay
         public event Action<PlayerSkillBehaviour> SkillUsed;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal void ResetDeveloperCooldowns() => _nextUseTimes.Clear();
+        internal void ResetDeveloperCooldowns()
+        {
+            _nextUseTimes.Clear();
+            _cooldownDurations.Clear();
+        }
 #endif
 
         private void Awake()
@@ -73,6 +78,9 @@ namespace AniWay
             return !string.IsNullOrEmpty(skillId) && _nextUseTimes.TryGetValue(skillId, out float nextTime)
                 ? Mathf.Max(0f, nextTime - Time.time) : 0f;
         }
+
+        public float GetCooldownDuration(string skillId) =>
+            !string.IsNullOrEmpty(skillId) && _cooldownDurations.TryGetValue(skillId, out float duration) ? duration : 0f;
 
         // 교대 시 준비 동작과 보호막은 끝내고, 고유 스킬부터 목록을 다시 만듭니다.
         // 쿨타임 사전은 지우지 않아 같은 포식 스킬의 대기를 모든 동물이 공유합니다.
@@ -146,7 +154,7 @@ namespace AniWay
                     (_party != null && (_party.SwappedThisFrame || _party.IsGameOver))) return false;
                 return skill.TryHandleReinput();
             }
-            if ((_party != null && (_party.SwappedThisFrame || _party.IsSkillLocked || _party.IsGameOver)) ||
+            if ((_party != null && (_party.SwappedThisFrame || _party.IsGameOver)) ||
                 !isActiveAndEnabled || !_input.isActiveAndEnabled || !_aim.isActiveAndEnabled ||
                 !_aim.HasAimTarget || _movement.IsPerformingAction || !_satiety.isActiveAndEnabled ||
                 IsBusy || skill == null || !skill.isActiveAndEnabled || string.IsNullOrEmpty(skill.SkillId) ||
@@ -183,6 +191,8 @@ namespace AniWay
             }
 
             _lastUsedSkill = skill;
+            // 슬롯이 바뀌어도 사용 당시의 전체 대기 시간을 기준으로 그립니다.
+            _cooldownDurations[skill.SkillId] = cooldown;
             if (hunt != null && _castKills > 0) cooldown *= Mathf.Pow(1f - hunt.Amount, _castKills);
             _nextUseTimes[skill.SkillId] = Time.time + cooldown;
             SkillUsed?.Invoke(skill);

@@ -6,7 +6,7 @@ namespace AniWay
 {
     /// <summary>HUD 오른쪽 아래의 원 하나(큰 스킬 원 · 보조 스킬 원 · 대시 원): 그림 + 재사용 대기 부채꼴 + 남은 초 + (큰 원만) 잠김 그림·빈 테두리.
     /// 재사용 대기: 그림 위에 같은 그림을 어둡게 덮고 '채우기(원형)'로 남은 비율만큼만 보인다 → 밝은 부분이 12시부터 시계 방향으로 넓어진다.
-    /// 전체 대기 시간은 몰라도 된다: 대기가 새로 시작될 때(남은 시간이 늘었을 때)의 남은 시간을 기억해 '지금 ÷ 처음'으로 그린다.
+    /// 스킬과 대시의 실제 전체 대기 시간을 받아 남은 비율을 표시한다.
     /// 무엇을 보일지는 StageHudParty가 정해서 넘긴다.</summary>
     public sealed class HudSkillSlotView : MonoBehaviour
     {
@@ -23,11 +23,9 @@ namespace AniWay
         [SerializeField] private Color _lowSatietyText = new Color(1f, 0.42f, 0.36f);
         [SerializeField] private Color _secondsText = new Color(0.97f, 0.95f, 0.9f);
 
-        private Sprite _lastIcon;
-        private float _lastRemaining, _cooldownStart;
-
         /// <summary>icon: 원 안 그림(없으면 빈 원). cooldown: 남은 재사용 대기(초). locked: 교대 직후 사용 제한. lowSatiety: 포만감이 모자라 못 쓴다.</summary>
-        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null)
+        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null,
+            float cooldownDuration = 0f, string readyLabel = "")
         {
             _icon.sprite = icon;
             _icon.enabled = icon != null;
@@ -35,18 +33,16 @@ namespace AniWay
                 _ring.sprite = icon != null ? (ringArt != null ? ringArt : _ringFull) : (_ringEmpty != null ? _ringEmpty : _ringFull);
             if (_lock != null) _lock.SetActive(locked && icon != null);
 
-            // 다른 스킬로 바뀌었거나 남은 시간이 늘었다 = 대기가 새로 시작됐다 → 그때의 남은 시간이 '처음'
-            if (icon != _lastIcon || cooldown > _lastRemaining + 0.01f) _cooldownStart = cooldown;
-            _lastIcon = icon;
-            _lastRemaining = cooldown;
-            bool cooling = icon != null && cooldown > 0f && _cooldownStart > 0f;
+            bool cooling = icon != null && cooldown > 0f && cooldownDuration > 0f;
             _cooldown.sprite = icon;
             _cooldown.enabled = cooling;
-            if (cooling) _cooldown.fillAmount = Mathf.Clamp01(cooldown / _cooldownStart);
+            if (cooling) _cooldown.fillAmount = Mathf.Clamp01(cooldown / cooldownDuration);
 
             bool dim = lowSatiety && !cooling && !locked && icon != null;
             _icon.color = dim ? _lowSatietyIcon : Color.white;
-            _seconds.text = locked ? "" : cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
+            string seconds = cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
+            _seconds.text = locked ? "" : readyLabel.Length == 0 ? seconds :
+                seconds.Length == 0 ? readyLabel : $"{readyLabel}\n{seconds}초";
             _seconds.color = dim ? _lowSatietyText : _secondsText;
         }
     }

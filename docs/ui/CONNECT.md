@@ -64,8 +64,8 @@
 - **`StageFarewellPanel.cs`에서 고친 줄(PR에서 확인 부탁):**
   - 칸 모양 목록 `_slotViews`(`FarewellSlotView[]`)를 더했다. 연결돼 있으면 `_cards`(HUD 칸) 대신 이것으로 그린다. 비어 있으면 예전처럼 `_cards`를 쓴다 → 예전 씬 창도 그대로 돈다.
   - 동물 → 카드 데이터 찾기를 `CardOf()` 함수로 뺐다(칸과 미리보기가 같이 씀).
-  - `_skillPreview`·`_traitPreview`가 비어 있어도 되게 했다(새 창은 이 글자 대신 카드의 아이콘·툴팁으로 보인다).
-  - 방식 버튼에 `FarewellMethodView`가 붙어 있으면 그 부품이 고른 테·아이콘·툴팁을 그리고, 없으면 예전 색 바꾸기.
+  - `_skillPreview`·`_traitPreview`가 비어 있어도 되게 했다(새 창은 이 글자 대신 카드의 아이콘과 이름을 보여 준다).
+  - 방식 버튼에 `FarewellMethodView`가 붙어 있으면 그 부품이 고른 테·아이콘과 이름을 표시하고, 없으면 예전 색 바꾸기.
 - **씬:** 메뉴 **AniWay → 작별 창 새 디자인으로 바꿔 끼우기 (Stage01_Lab)**가 `StageFarewellCanvas`를 새 프리팹으로 바꾸고 `_party`·`_farewell`을 옮겨 넣는다. 씬 변경은 따로 커밋한다.
 - **카드 데이터:** `AnimalCardData`에 `SkillIcon`·`TraitIcon`(그림) 칸을 더했다. 메뉴가 `UI/Sprites/Game/Farewell/Icons/`의 그림으로 채운다.
 

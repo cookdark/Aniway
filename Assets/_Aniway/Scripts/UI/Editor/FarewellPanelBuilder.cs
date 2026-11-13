@@ -25,13 +25,11 @@ namespace AniWay
         // 경고 줄은 창 아래 테두리의 가운데 홈 안에 둔다. 홈은 아래로 갈수록 좁다(y −360에서 ±230, −390에서 ±190, 창 그림에서 잰 값).
         // 두 줄일 때 아랫줄이 최종 확인 버튼(위 끝 −394)에 닿지 않고, 윗줄이 방식 카드(아래 끝 −341)에 닿지 않는 높이
         static readonly Vector2 WarningAt = new Vector2(0f, -367f);
-        const string WarningLine = "작별한 동물은 더 이상 조작할 수 없습니다.";
+        const string WarningLine = "작별을 완료할 수 없습니다. 동물과 방식을 다시 확인하세요.";
         const float WarningSize = 20f, WarningSizeMin = 16f;   // 시험값: 줄이 셋 이상 되면 16까지 줄인다
         const float WarningIcon = 23f, WarningGap = 12f;       // ! 아이콘 크기, 아이콘과 글자 사이
         const float WarningHeight = 52f;                       // 두 줄이 들어가는 높이
         static readonly Vector2 ConfirmAt = new Vector2(0f, -431.5f);
-        const string CommonLoss = "작별하면 그 동물의 몸·HP·포만감·기본 공격 방식·교대 공격을 잃습니다";   // 명세서 작별 창 상단 한 줄
-        const float CommonLossSize = 24f;   // 시험값: 머리 글자(26 굵게)보다 한 단계 작게, 오른쪽 끝 700까지
         const float SectionRight = 700f;    // 머리 줄·안내 줄의 오른쪽 끝(창 금테 안쪽)
         static readonly Color Dim = new Color(0f, 0f, 0f, 0.9f);   // 창 뒤 게임 화면(시험값, 버프·일시정지 창과 같다)
         static readonly Color HeaderText = new Color(0.95f, 0.9f, 0.8f);
@@ -56,10 +54,7 @@ namespace AniWay
             if (skin.FarewellFrame == null) frame.color = UiFactory.Panel;
             TMP_Text title = UiFactory.Label(window, "Title", "작별 - 한 마리와 작별해야 한다", font, 44f, TitleAt, new Vector2(1000f, 60f), TextAlignmentOptions.Center, UiFactory.Text, true);
             title.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
-            // 안내 줄을 먼저 놓고 실제 글자 너비를 재서, 금색 선이 글자 20칸 앞에서 끝나게 한다(글꼴이 바뀌어도 겹치지 않게)
-            TMP_Text loss = UiFactory.Label(window, "CommonLoss", CommonLoss, font, CommonLossSize, new Vector2(SectionRight - 450f, AnimalHeaderY), new Vector2(900f, 36f), TextAlignmentOptions.Right, MutedText);
-            float lossLeft = SectionRight - loss.GetPreferredValues(CommonLoss).x;
-            Header(window, "AnimalHeader", "작별할 동물", AnimalHeaderY, Mathf.Min(lossLeft - 20f, 40f), font, skin);
+            Header(window, "AnimalHeader", "작별할 동물", AnimalHeaderY, SectionRight, font, skin);
             Header(window, "MethodHeader", "작별 방식", MethodHeaderY, SectionRight, font, skin);
 
             var slotButtons = new Button[SlotX.Length];
@@ -69,6 +64,7 @@ namespace AniWay
             var (consume, consumeView) = FarewellCardLayout.Method(window, "Consume", ConsumeAt, true, font, skin);
             var (homecoming, homecomingView) = FarewellCardLayout.Method(window, "Homecoming", ReturnAt, false, font, skin);
             TMP_Text message = WarningRow(window, font, skin);
+            message.transform.parent.gameObject.SetActive(false);
             Button confirm = Confirm(window, font, skin);
             var swamp = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_swamp.png");
             var desert = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_desert.png");

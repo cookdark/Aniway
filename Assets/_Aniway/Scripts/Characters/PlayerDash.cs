@@ -14,7 +14,7 @@ namespace AniWay
         private PlayerAim _aim;
         private PlayerMovement _movement;
         private PlayerStatCalculator _stats;
-        private float _nextDashTime, _queuedCooldown;
+        private float _nextDashTime, _rechargeDuration, _queuedCooldown;
         private int _spentCharges;
         private bool _reserveActive;
         private PlayerBuffs _buffs;
@@ -41,6 +41,15 @@ namespace AniWay
                 return Mathf.Max(0f, _nextDashTime - Time.time);
             }
         }
+        public float RechargeDuration
+        {
+            get
+            {
+                RefreshCharges();
+                return _rechargeDuration;
+            }
+        }
+
         public float CooldownRemaining => AvailableCharges > 0 ? 0f : RechargeRemaining;
         public Vector2 LastDashDirection { get; private set; }
         public event Action DashStarted;
@@ -50,6 +59,7 @@ namespace AniWay
         internal void ResetDeveloperCooldown()
         {
             _nextDashTime = Time.time;
+            _rechargeDuration = 0f;
             _spentCharges = 0;
         }
 #endif
@@ -108,7 +118,11 @@ namespace AniWay
             if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true)) return false;
 
             LastDashDirection = direction.normalized;
-            if (!_reserveActive || _spentCharges == 0) _nextDashTime = Time.time + cooldown;
+            if (!_reserveActive || _spentCharges == 0)
+            {
+                _nextDashTime = Time.time + cooldown;
+                _rechargeDuration = cooldown;
+            }
             else _queuedCooldown = cooldown;
             if (_reserveActive) _spentCharges++;
             DashStarted?.Invoke();
@@ -127,7 +141,11 @@ namespace AniWay
             while (_spentCharges > 0 && Time.time >= _nextDashTime)
             {
                 _spentCharges--;
-                if (_spentCharges > 0) _nextDashTime += _queuedCooldown;
+                if (_spentCharges > 0)
+                {
+                    _nextDashTime += _queuedCooldown;
+                    _rechargeDuration = _queuedCooldown;
+                }
             }
         }
 

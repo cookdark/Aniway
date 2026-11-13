@@ -11,11 +11,14 @@ namespace AniWay
         [SerializeField] Sprite _circleSprite;      // Unity 기본 Circle 스프라이트
         [SerializeField] Sprite _squareSprite;      // Unity 기본 Square 스프라이트
         [SerializeField] Color _color = new Color(1f, 0.3f, 0.2f, 0.45f);
+        [SerializeField] Color _sectorColor = new Color(1f, .14f, .10f, .45f);
         [SerializeField] int _sectorSegments = 24;  // 부채꼴을 몇 조각의 삼각형으로 그리나
 
         MeshFilter _sectorFilter;
         MeshRenderer _sectorRenderer;
         Mesh _sectorMesh;
+        Material _sectorMaterial;
+        static readonly int ColorProperty = Shader.PropertyToID("_Color");
         bool _visible;
         float _shownAt;
         bool _pinned;               // true: 처음 자리에 고정(바닥 지점) / false: 몸을 따라간다
@@ -34,7 +37,9 @@ namespace AniWay
             go.transform.SetParent(transform, false);
             _sectorFilter = go.AddComponent<MeshFilter>();
             _sectorRenderer = go.AddComponent<MeshRenderer>();
-            _sectorRenderer.sharedMaterial = _shape.sharedMaterial; // Sprites-Default: 정점 색을 그대로 보여 준다
+            // 부채꼴은 텍스처 없이 단색을 그리는 재질을 씁니다.
+            _sectorMaterial = new Material(Resources.Load<Shader>("EnemySector"));
+            _sectorRenderer.sharedMaterial = _sectorMaterial;
             _sectorRenderer.sortingLayerID = _shape.sortingLayerID;
             _sectorRenderer.sortingOrder = _shape.sortingOrder;
             _sectorMesh = new Mesh { name = "Sector" };
@@ -105,7 +110,12 @@ namespace AniWay
             float a = Mathf.Lerp(0.3f, 0.7f, Mathf.PingPong((Time.time - _shownAt) * 2.5f, 1f));
             var c = _color; c.a = a;
             _shape.color = c;
-            if (_sectorRenderer.enabled) ApplySectorColor(c);
+            if (_sectorRenderer.enabled)
+            {
+                Color sector = _sectorColor;
+                sector.a = a;
+                _sectorMaterial.SetColor(ColorProperty, sector);
+            }
         }
 
         // 부채꼴 메시: 정점 0 = 중심, 나머지는 -halfAngle…+halfAngle을 _sectorSegments로 나눈 호 위의 점.
@@ -130,15 +140,14 @@ namespace AniWay
             _sectorMesh.Clear();
             _sectorMesh.vertices = verts;
             _sectorMesh.triangles = tris;
-            ApplySectorColor(_color);
+            _sectorMaterial.SetColor(ColorProperty, _sectorColor);
             _sectorMesh.RecalculateBounds();
         }
 
-        void ApplySectorColor(Color c)
+        void OnDestroy()
         {
-            var colors = new Color[_sectorMesh.vertexCount];
-            for (int i = 0; i < colors.Length; i++) colors[i] = c;
-            _sectorMesh.colors = colors;
+            if (_sectorMesh != null) Destroy(_sectorMesh);
+            if (_sectorMaterial != null) Destroy(_sectorMaterial);
         }
     }
 }

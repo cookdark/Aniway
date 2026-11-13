@@ -8,8 +8,7 @@ namespace AniWay
     {
         [SerializeField] private PlayerInputReader _input;
         [SerializeField] private GameObject _panel;
-        [SerializeField] private TMP_Text _heading, _detail;
-        [SerializeField] private Button _retry, _title;
+        [SerializeField] private Button _title;
         [SerializeField] private Image _endingCard, _endingBackground;
         [SerializeField] private Sprite[] _endingCards, _endingBackgrounds;
         [SerializeField] private TMP_Text[] _records;
@@ -17,11 +16,11 @@ namespace AniWay
         private PlayerFarewellController _farewell;
         private int _killed, _purified;
         private bool _open;
+        private float _previousTimeScale;
 
         private void Awake()
         {
             _farewell = _input.GetComponent<PlayerFarewellController>();
-            _retry.onClick.AddListener(() => SceneFader.Load(gameObject.scene.name));
             _title.onClick.AddListener(() => SceneFader.Load("Title"));
         }
 
@@ -34,11 +33,18 @@ namespace AniWay
             else _killed++;
         }
 
-        internal void Open(string animal, int seeds)
+        internal void Open(int seeds)
         {
+            if (_open) return;
             _open = true;
-            _heading.text = seeds == 0 ? "새로 지은 집" : seeds == 3 ? "되찾은 집" : "함께 사는 집";
-            _detail.text = $"{animal} 귀향\n정화의 씨앗 {seeds} / 3";
+            _previousTimeScale = Time.timeScale;
+            _input.SetGameplayBlocked(this, true);
+            Time.timeScale = 0f;
+            SceneFader.Switch(() => ShowResult(seeds));
+        }
+
+        private void ShowResult(int seeds)
+        {
             int ending = seeds == 0 ? 0 : seeds == 3 ? 2 : 1;
             if (_endingCard != null)
             {
@@ -61,8 +67,6 @@ namespace AniWay
                 _records[3].text = _killed.ToString();
                 _records[4].text = _purified.ToString();
             }
-            _input.SetGameplayBlocked(this, true);
-            Time.timeScale = 0f;
             _panel.SetActive(true);
         }
 
@@ -71,7 +75,7 @@ namespace AniWay
             EnemyHealth.AnyResolved -= RecordEnemy;
             if (!_open) return;
             _open = false;
-            if (Time.timeScale == 0f) Time.timeScale = 1f;
+            if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
             if (_input != null) _input.SetGameplayBlocked(this, false);
         }
     }

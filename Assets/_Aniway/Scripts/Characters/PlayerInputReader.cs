@@ -11,7 +11,8 @@ namespace AniWay
         [SerializeField] private InputActionAsset _inputActions;
 
         private readonly HashSet<MonoBehaviour> _gameplayBlockers = new HashSet<MonoBehaviour>();
-        public bool GameplayBlocked => _gameplayBlockers.Count > 0;
+        private PlayerPartyController _party;
+        public bool GameplayBlocked => _gameplayBlockers.Count > 0 || (_party != null && _party.IsSwapPaused);
         private readonly Dictionary<MonoBehaviour, Rect> _pointerBlockAreas = new Dictionary<MonoBehaviour, Rect>();
         private bool _pointerCaptured;
         private InputActionAsset _runtimeActions;
@@ -44,6 +45,13 @@ namespace AniWay
 
         // 화면 안내용 키 이름(예: "Player/Dash" → "Shift"). 입력 설정의 바인딩을 읽어서 키를 바꾸면 안내 글자도 따라간다.
         public string KeyName(string actionName) => HudKeyLabel.ShortName(HudKeyLabel.BindingPath(_runtimeActions != null ? _runtimeActions : _inputActions, actionName));
+
+        private void Awake() => _party = GetComponent<PlayerPartyController>();
+
+        internal void ClearBlockedInput()
+        {
+            if (GameplayBlocked) ClearInput();
+        }
 
         private void OnEnable()
         {
@@ -101,7 +109,7 @@ namespace AniWay
             if (owner == null) return;
             if (blocked) _gameplayBlockers.Add(owner);
             else _gameplayBlockers.Remove(owner);
-            if (GameplayBlocked) ClearInput();
+            ClearBlockedInput();
         }
 
         // 영역 좌표는 화면 왼쪽 위가 원점입니다.

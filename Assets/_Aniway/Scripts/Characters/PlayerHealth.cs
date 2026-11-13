@@ -52,7 +52,7 @@ namespace AniWay
 
         public bool TakeDamage(DamageInfo info)
         {
-            // 대시·도약·교대 보호 중 하나라도 남아 있으면 피해를 거절합니다.
+            // 대시·도약·축복 보호 중 하나라도 남아 있으면 피해를 거절합니다.
             if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
             // 보호막이 전부 흡수해도 피격은 발생했으므로 움츠리기 준비를 다시 시작합니다.
             HitAccepted?.Invoke();

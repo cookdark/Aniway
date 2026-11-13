@@ -6,7 +6,7 @@ namespace AniWay
 {
     [DefaultExecutionOrder(25)]
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(PlayerInputReader), typeof(PlayerMovement), typeof(PlayerInvulnerability))]
+    [RequireComponent(typeof(PlayerInputReader), typeof(PlayerMovement))]
     public sealed class PlayerPartyController : MonoBehaviour
     {
         [SerializeField] private PlayerAnimalSlot[] _slots = new PlayerAnimalSlot[3];
@@ -26,7 +26,6 @@ namespace AniWay
         private Rect _defaultBodyCollision;
         private PlayerInputReader _input;
         private PlayerMovement _movement;
-        private PlayerInvulnerability _protection;
         private PlayerAttackController _attacks;
         private PlayerSkillController _skills;
         private PlayerSwapAttack _swapAttack;
@@ -34,7 +33,7 @@ namespace AniWay
         private PlayerSatiety _satiety;
         private bool _switching;
         private float _nextManualSwapTime;
-        private float _skillLockedUntil;
+        private float _swapPausedUntil;
         private int _lastSwapFrame = -1;
 
         public bool IsReady { get; private set; }
@@ -43,8 +42,8 @@ namespace AniWay
         public PlayerAnimalSlot CurrentSlot => CurrentSlotIndex >= 0 ? _slots[CurrentSlotIndex] : null;
         public bool IsGameOver { get; private set; }
         public bool SwappedThisFrame => _lastSwapFrame == Time.frameCount;
-        public bool IsSkillLocked => Time.time < _skillLockedUntil;
-        public float SkillLockRemaining => Mathf.Max(0f, _skillLockedUntil - Time.time);
+        public bool IsSwapPaused => Time.time < _swapPausedUntil;
+        public float SwapPauseRemaining => Mathf.Max(0f, _swapPausedUntil - Time.time);
         public float ManualCooldownRemaining => Mathf.Max(0f, _nextManualSwapTime - Time.time);
         public SpriteRenderer BodyRenderer => _bodyRenderer;   // 연출(번쩍임·찌그러뜨림)이 몸 그림을 찾을 때 씁니다.
         public event Action<int, int, bool> Swapped;
@@ -55,7 +54,6 @@ namespace AniWay
         {
             _input = GetComponent<PlayerInputReader>();
             _movement = GetComponent<PlayerMovement>();
-            _protection = GetComponent<PlayerInvulnerability>();
             _attacks = GetComponent<PlayerAttackController>();
             _skills = GetComponent<PlayerSkillController>();
             _swapAttack = GetComponent<PlayerSwapAttack>();
@@ -221,8 +219,8 @@ namespace AniWay
             CurrentSlotIndex = index;
             _lastSwapFrame = Time.frameCount;
             _nextManualSwapTime = Time.time + Mathf.Max(0f, _swapData.ManualCooldown);
-            _skillLockedUntil = Time.time + Mathf.Max(0f, _swapData.SkillLockDuration);
-            _protection.GrantProtection(automatic ? _swapData.AutomaticInvulnerability : _swapData.ManualInvulnerability);
+            _swapPausedUntil = Time.time + Mathf.Max(0f, _swapData.PauseDuration);
+            _input.ClearBlockedInput();
             ApplyCurrentAnimal();
             if (_swapAttack != null) _swapAttack.Perform(CurrentState.Data);
             _switching = false;

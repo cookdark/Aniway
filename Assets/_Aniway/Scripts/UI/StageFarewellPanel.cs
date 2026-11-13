@@ -111,15 +111,14 @@ namespace AniWay
             ShowMethod(_consume, PlayerAnimalStatus.Consumed, hasAnimal, card);
             ShowMethod(_homecoming, PlayerAnimalStatus.Returned, hasAnimal, card);
             _confirm.interactable = hasAnimal && _method.HasValue;
-            _message.text = _confirm.interactable
-                ? $"{animal.DisplayName} · {(_method == PlayerAnimalStatus.Consumed ? "포식" : "귀향")}\n작별한 동물은 더 이상 조작할 수 없습니다."
-                : "작별한 동물은 더 이상 조작할 수 없습니다.";
+            _message.text = "";
+            _message.transform.parent.gameObject.SetActive(false);
         }
 
         private void ShowMethod(Button button, PlayerAnimalStatus method, bool hasAnimal, AnimalCardData card)
         {
             button.interactable = hasAnimal;
-            // 새 디자인 카드면 카드가 아이콘·고른 테·툴팁을 그린다
+            // 디자인 카드가 아이콘과 선택 테두리를 표시합니다.
             if (button.TryGetComponent(out FarewellMethodView view)) view.Show(hasAnimal ? card : null, _method == method);
             else button.image.color = _method == method ? new Color(.13f, .31f, .37f) : new Color(.10f, .14f, .18f);
         }
@@ -139,7 +138,11 @@ namespace AniWay
             bool confirmed = _method == PlayerAnimalStatus.Consumed
                 ? _farewell.TryConfirmConsumption(_slot)
                 : _farewell.TryConfirmHomecoming(_slot);
-            if (!confirmed) _message.text = "작별을 완료할 수 없습니다. 동물과 방식을 다시 확인하세요.";
+            if (!confirmed)
+            {
+                _message.text = "작별을 완료할 수 없습니다. 동물과 방식을 다시 확인하세요.";
+                _message.transform.parent.gameObject.SetActive(true);
+            }
         }
     }
 }

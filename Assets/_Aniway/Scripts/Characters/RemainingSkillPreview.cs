@@ -4,20 +4,24 @@ namespace AniWay
     [DisallowMultipleComponent]
     public sealed class RemainingSkillPreview : MonoBehaviour
     {
-        [SerializeField] private LineRenderer _area;
-        [SerializeField] private LineRenderer _shieldRing;
+        [SerializeField] private LineRenderer _area, _shieldRing;
+        private PlayerShield _shield;
+        private TurtleShieldSkill _turtle;
+        private PlayerMovement _movement;
         private RhinoChargeSkill _rhino;
         private PlatypusPulseSkill _pulse;
-        private PlayerShield _shield;
         private TurtleShieldBurst _burst;
         private RhinoImpactTrait _impact;
         private PlayerTraits _traits;
         private float _hideAt;
         private void Awake()
         {
+            _shield = GetComponent<PlayerShield>();
+            _turtle = GetComponent<TurtleShieldSkill>();
+            _movement = GetComponent<PlayerMovement>();
+            if (_shieldRing != null) Circle(_shieldRing, Vector2.zero, .65f, false);
             _rhino = GetComponent<RhinoChargeSkill>();
             _pulse = GetComponent<PlatypusPulseSkill>();
-            _shield = GetComponent<PlayerShield>();
             _burst = GetComponent<TurtleShieldBurst>();
             _impact = GetComponent<RhinoImpactTrait>();
             _traits = GetComponent<PlayerTraits>();
@@ -52,17 +56,28 @@ namespace AniWay
         private void Update()
         {
             if (_area != null && Time.time >= _hideAt) _area.enabled = false;
-            if (_shieldRing != null)
-            {
-                _shieldRing.enabled = _shield != null && _shield.Total > 0;
-                if (_shieldRing.enabled) Circle(_shieldRing, Vector2.zero, 0.65f, false);
-            }
         }
+        private void LateUpdate()
+        {
+            if (_shieldRing == null) return;
+            bool visible = _shield != null && _turtle != null && _movement != null && _shield.HasShieldFrom(_turtle);
+            _shieldRing.enabled = visible;
+            if (!visible) return;
+
+            // 발밑 원점 대신 보간된 몸 중앙을 따라갑니다.
+            Vector2 center = _movement.VisualAttackOrigin;
+            _shieldRing.transform.position = new Vector3(center.x, center.y, _shieldRing.transform.position.z);
+        }
+
         private void Circle(LineRenderer line, Vector2 center, float radius, bool world)
         {
             line.useWorldSpace = world; line.loop = true; line.positionCount = 48;
             for (int i = 0; i < 48; i++) { float a = i * Mathf.PI * 2f / 48f; line.SetPosition(i, center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius); }
         }
-        private void Hide() { if (_area != null) _area.enabled = false; if (_shieldRing != null) _shieldRing.enabled = false; }
+        private void Hide()
+        {
+            if (_area != null) _area.enabled = false;
+            if (_shieldRing != null) _shieldRing.enabled = false;
+        }
     }
 }
