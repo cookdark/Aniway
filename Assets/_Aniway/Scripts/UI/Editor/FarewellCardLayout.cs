@@ -7,7 +7,7 @@ namespace AniWay
 {
     /// <summary>작별 창의 카드 두 종류를 만든다(창 전체는 FarewellPanelBuilder). 에디터 전용.
     /// 동물 칸: 칸 그림 + 고른 테 + 번호 배지 + 동물 그림 + 이름 + HP·포만감 막대(빈 바탕은 어둡게) + 상태 글자.
-    /// 방식 카드: 제목·공통 보상이 포함된 카드 그림 위에 동물별 아이콘·이름과 툴팁을 올린다.
+    /// 방식 카드: 제목·공통 보상이 포함된 카드 그림 위에 동물별 아이콘·이름을 올린다.
     /// 자리는 피그마 '작별 선택창'(1920×1080)에서 잰 값이고 카드 가운데가 (0, 0)이다. 그림은 받은 크기의 ArtScale배.</summary>
     static class FarewellCardLayout
     {
@@ -26,12 +26,6 @@ namespace AniWay
         const float IconSize = 100f;
         static readonly Color DisabledTint = new Color(0.45f, 0.45f, 0.45f, 1f);   // 동물을 고르기 전에는 어둡게
         static readonly Color SmallText = new Color(0.92f, 0.9f, 0.86f);
-        // 툴팁: 동물 칸 그림(어두운 바탕 + 금테)을 9칸 자르기로 늘려 쓴다(시험값)
-        static readonly Vector2 TooltipSize = new Vector2(700f, 160f);
-        static readonly Vector2 TooltipPadding = new Vector2(44f, 35f);   // 칸 그림의 투명 여백 + 금테 + 모서리 장식 안쪽
-        const float TooltipGap = -50f;   // 카드 그림 위쪽·툴팁 그림 아래쪽의 투명 여백만큼 내려서 보이는 테끼리 붙지 않을 만큼만 띄운다(포식 약 11칸·귀향 약 6칸)
-        const float TooltipFontMin = 18f, TooltipFontMax = 22f;
-
         /// <summary>동물 칸 하나(버튼). 칸 버튼과 화면 부품(FarewellSlotView)을 돌려준다.</summary>
         public static (Button button, FarewellSlotView view) Slot(Transform parent, string name, Vector2 position, TMP_FontAsset font, MenuSkin skin)
         {
@@ -72,9 +66,12 @@ namespace AniWay
         {
             Sprite normal = consume ? skin.FarewellDevourNormal : skin.FarewellReturnNormal;
             Sprite picked = consume ? skin.FarewellDevourSelected : skin.FarewellReturnSelected;
-            Button button = Pressable(parent, name, position, Size(normal, new Vector2(730f, 357f)), normal);
+            Vector2 size = new Vector2(730f, 357f);
+            Button button = Pressable(parent, name, position, size, normal);
             Transform t = button.transform;
-            GameObject selected = Overlay(t, "SelectedLook", picked, Size(picked, new Vector2(730f, 357f)));
+            // 선택한 귀향 그림은 투명 여백이 작아 실제 테두리 높이를 맞춥니다.
+            Vector2 selectedSize = consume ? size : new Vector2(size.x, size.y * 207f / 217f);
+            GameObject selected = Overlay(t, "SelectedLook", picked, selectedSize);
             if (normal == null)
             {
                 Label(t, "Title", consume ? "포식" : "귀향", font, 54f, new Vector2(0f, 88f), new Vector2(300f, 70f),
@@ -89,7 +86,6 @@ namespace AniWay
             icon.preserveAspect = true;
             TMP_Text iconName = Label(t, "IconName", "", font, 17f, iconAt + new Vector2(0f, -58f), new Vector2(170f, 24f),
                 TextAlignmentOptions.Center, SmallText, false);
-            var (tooltip, tooltipText) = Tooltip(t, font, Size(normal, new Vector2(730f, 357f)), skin.FarewellSlotNormal);
 
             var view = button.gameObject.AddComponent<FarewellMethodView>();
             var so = new SerializedObject(view);
@@ -97,8 +93,6 @@ namespace AniWay
             UiPrefabBuilder.Set(so, "_selectedLook", selected);
             UiPrefabBuilder.Set(so, "_icon", icon);
             UiPrefabBuilder.Set(so, "_iconName", iconName);
-            UiPrefabBuilder.Set(so, "_tooltip", tooltip);
-            UiPrefabBuilder.Set(so, "_tooltipText", tooltipText);
             so.ApplyModifiedPropertiesWithoutUndo();
             return (button, view);
         }
@@ -120,26 +114,6 @@ namespace AniWay
             TMP_Text text = Label(back.transform, "Text", "80/80", font, BarTextSize, Vector2.zero, size, TextAlignmentOptions.Center, textColor, true);
             text.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
             return (fill, text);
-        }
-
-        // 툴팁: 카드 바로 위에 뜨는 판 + 세 줄 글자(+ 초록 · − 빨강). 판은 동물 칸 그림을 9칸 자르기로 늘린다 — 네 모서리 장식은 그대로,
-        // 변과 가운데만 늘어난다(경계는 StartArtImporter의 Borders). 모서리는 칸과 같은 1.46배로 그린다. 처음엔 꺼 둔다
-        static (GameObject box, TMP_Text text) Tooltip(Transform card, TMP_FontAsset font, Vector2 cardSize, Sprite art)
-        {
-            Vector2 at = new Vector2(0f, cardSize.y / 2f + TooltipSize.y / 2f + TooltipGap);
-            Image box = UiFactory.Box(card, "Tooltip", at, TooltipSize, art != null ? Color.white : new Color(0.13f, 0.08f, 0.09f, 0.98f));
-            box.sprite = art;
-            box.type = Image.Type.Sliced;
-            box.pixelsPerUnitMultiplier = 1f / ArtScale;   // 작을수록 모서리가 크게 그려진다(1 → 그림 그대로, 1/1.46 → 1.46배)
-            box.raycastTarget = false;
-            // 칸 그림은 아래쪽 투명 여백이 위쪽보다 조금 커서(18 · 14px) 글자를 3칸 올려야 보이는 판의 가운데다
-            TMP_Text text = Label(box.transform, "Text", "", font, TooltipFontMax, new Vector2(0f, 3f), TooltipSize - 2f * TooltipPadding, TextAlignmentOptions.Left, UiFactory.Text, false);
-            text.enableAutoSizing = true;   // 긴 효과 글이면 18까지만 줄인다(1080p에서 읽히는 크기)
-            text.fontSizeMin = TooltipFontMin;
-            text.fontSizeMax = TooltipFontMax;
-            text.richText = true;
-            box.gameObject.SetActive(false);
-            return (box.gameObject, text);
         }
 
         // 누를 수 있는 카드: 카드 그림이 바탕(색 곱하기 — 평소 88%, 마우스 올림 100%, 누를 수 없으면 어둡게). MenuButton은 클릭 소리

@@ -29,8 +29,8 @@ namespace AniWay
                 : _party.ManualCooldownRemaining > 0f
                     ? (english ? $"Swap in {_party.ManualCooldownRemaining:0.0}s" : $"교대 {_party.ManualCooldownRemaining:0.0}초 뒤")
                     : (english ? "Swap ready (1/2/3)" : "교대 준비(1/2/3)");
-            if (_party.IsSkillLocked)
-                swap += english ? $" / Skill locked {_party.SkillLockRemaining:0.0}s" : $" / 스킬 제한 {_party.SkillLockRemaining:0.0}초";
+            if (_party.IsSwapPaused)
+                swap += english ? $" / Swap pause {_party.SwapPauseRemaining:0.0}s" : $" / 교대 정지 {_party.SwapPauseRemaining:0.0}초";
             DebugGui.Text(new Rect(20f * scale, 210f * scale, 1100f * scale, 30f * scale),swap, Color.white,18,TextAnchor.UpperLeft);
             if (!_party.IsGameOver && _party.CurrentSlot != null &&
                 (_party.CurrentSlot.Attack == null || _party.CurrentSlot.Skill == null))

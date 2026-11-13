@@ -19,6 +19,10 @@ namespace AniWay
         [SerializeField] float _barAboveHead = 0.25f;                            // 머리 꼭대기에서 바 가운데까지(m)
         [SerializeField] Color _barColor = new Color(0.9f, 0.3f, 0.3f);
         [SerializeField] Color _purifiableColor = new Color(0.4f, 0.95f, 1f);   // 35% 미만 = 정화 가능
+        [Header("플레이어")]
+        [SerializeField, Range(.01f, 1f)] float _lowHpThreshold = .30f;
+        [SerializeField] Color _playerBarColor = new Color(.37f, .92f, .40f);
+        [SerializeField] Color _shieldBarColor = new Color(.88f, .94f, 1f);
         [Header("피해 숫자 (초기값)")]
         [SerializeField] int _fontSize = 26;                                     // 1080p 기준 픽셀
         [SerializeField] float _numberSeconds = 0.9f;                            // 보이는 시간
@@ -56,7 +60,10 @@ namespace AniWay
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
         PlayerHealth _player;
-        Collider2D _playerBody;   // 플레이어 숫자 높이를 재는 몸 충돌 상자
+        Collider2D _playerBody;
+        PlayerShield _playerShield;
+        PlayerPartyController _party;
+        Texture2D _lowHpEdge;
 
         // 잡몹은 머리 위 HP 바를, 보스를 포함한 적은 공통 피해 숫자를 표시합니다.
         void OnEnable()
@@ -65,6 +72,9 @@ namespace AniWay
             _player = FindAnyObjectByType<PlayerHealth>();   // 시험 씬에 따라 플레이어가 없을 수 있다(더미)
             if (_player == null) return;
             _playerBody = _player.GetComponent<Collider2D>();
+            _playerShield = _player.GetComponent<PlayerShield>();
+            _party = _player.GetComponent<PlayerPartyController>();
+            _lowHpEdge = CreateLowHpEdge();
             _player.HpDamaged += OnPlayerDamaged;
             _player.TickDamaged += OnPlayerDamaged;   // 틱(중독·가스·장판)도 같은 빨간 숫자로
         }
@@ -92,6 +102,7 @@ namespace AniWay
                 _player.HpDamaged -= OnPlayerDamaged;
                 _player.TickDamaged -= OnPlayerDamaged;
             }
+            if (_lowHpEdge != null) Destroy(_lowHpEdge);
             _watched.Clear();
             _popups.Clear();
         }
@@ -133,7 +144,9 @@ namespace AniWay
             if (Event.current.type != EventType.Repaint || DebugGui.Hidden) return;
             var cam = Camera.main;
             if (cam == null) return;
+            DrawLowHpEdge();
             float ppm = DebugGui.PixelsPerMeter(cam);
+            if (_player != null && _player.IsAlive) DrawPlayerBar(cam, ppm);
             foreach (var w in _watched)
                 if (w.Brain != null) DrawBar(cam, ppm, w);
             foreach (var p in _popups) DrawPopup(cam, p);
@@ -143,33 +156,8 @@ namespace AniWay
         void DrawBar(Camera cam, float ppm, Watched w)
         {
             Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
-            Vector2 size = _barSize * ppm;
-            var full = new Rect(center - size * 0.5f, size);
-            bool art = _frame != null && _fill != null;
-            Rect frame = art ? FrameRect(full, center.y) : full;
-            if (DebugGui.InCoveredArea(frame)) return;   // HUD 띠와 겹치면 막대 전체(틀·채움·눈금·글자)를 그리지 않는다
-            if (art)
-            {
-                GUI.DrawTexture(frame, _frame);
-                full.height = frame.height * .556f;
-                full.y = center.y - full.height * .5f + frame.height * .003f;
-                float ratio = Mathf.Clamp01(w.Ratio);
-                Rect fill = new Rect(full.x, full.y, full.width * ratio, full.height);
-                if (ratio > 0f)
-                {
-                    Color previous = GUI.color;
-                    GUI.color = w.Weakened ? _purifiableColor : _barColor;
-                    GUI.DrawTextureWithTexCoords(fill, _fill, new Rect(0f, 0f, ratio, 1f), true);
-                    GUI.color = previous;
-                }
-            }
-            else
-            {
-                DebugGui.Box(full, new Color(0f, 0f, 0f, 0.65f));
-                Rect fill = full;
-                fill.width *= Mathf.Clamp01(w.Ratio);
-                DebugGui.Box(fill, w.Weakened ? _purifiableColor : _barColor);
-            }
+            if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
+            DrawFill(full, 0f, w.Ratio, w.Weakened ? _purifiableColor : _barColor);
 
             float k = DebugGui.Scale;
             float notchX = full.x + full.width * w.Brain.Data.WeakenRatio;
@@ -179,6 +167,82 @@ namespace AniWay
                 string tag = DebugGui.English ? "purifiable" : "정화 가능";
                 DebugGui.Text(new Rect(full.xMax + 6f * k, full.y - 12f * k, 300f * k, full.height + 24f * k), tag, _purifiableColor, 16, TextAnchor.MiddleLeft);
             }
+        }
+
+        void DrawPlayerBar(Camera cam, float ppm)
+        {
+            Vector2 at = _player.transform.position;
+            SpriteRenderer bodyArt = _party != null ? _party.BodyRenderer : null;
+            float top = _playerBody != null ? _playerBody.bounds.max.y : at.y + .5f;
+            if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, bodyArt.bounds.max.y);
+            Vector2 center = DebugGui.ToGui(cam, new Vector2(at.x, top + _barAboveHead));
+            if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
+
+            int hp = _player.Hp, maxHp = _player.MaxHp;
+            int shield = _playerShield != null ? _playerShield.Total : 0;
+            // 보호막이 최대 HP를 넘어도 체력과 보호막을 한 줄에 함께 표시합니다.
+            float capacity = Mathf.Max(maxHp, (float)hp + shield);
+            DrawFill(full, 0f, hp / capacity, _playerBarColor);
+            DrawFill(full, hp / capacity, shield / capacity, _shieldBarColor);
+        }
+
+        bool DrawBarFrame(Vector2 center, Vector2 size, out Rect full)
+        {
+            full = new Rect(center - size * .5f, size);
+            bool art = _frame != null && _fill != null;
+            Rect frame = art ? FrameRect(full, center.y) : full;
+            if (DebugGui.InCoveredArea(frame)) return false;
+            if (art)
+            {
+                GUI.DrawTexture(frame, _frame);
+                full.height = frame.height * .556f;
+                full.y = center.y - full.height * .5f + frame.height * .003f;
+            }
+            else DebugGui.Box(full, new Color(0f, 0f, 0f, .65f));
+            return true;
+        }
+
+        void DrawFill(Rect full, float start, float amount, Color color)
+        {
+            start = Mathf.Clamp01(start);
+            amount = Mathf.Clamp(amount, 0f, 1f - start);
+            if (amount <= 0f) return;
+            var rect = new Rect(full.x + full.width * start, full.y, full.width * amount, full.height);
+            if (_frame == null || _fill == null)
+            {
+                DebugGui.Box(rect, color);
+                return;
+            }
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTextureWithTexCoords(rect, _fill, new Rect(start, 0f, amount, 1f), true);
+            GUI.color = old;
+        }
+
+        static Texture2D CreateLowHpEdge()
+        {
+            const int size = 64;
+            var edge = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int nearest = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                float alpha = Mathf.Clamp01(1f - nearest / 7f);
+                edge.SetPixel(x, y, new Color(.78f, .015f, .035f, alpha * alpha));
+            }
+            edge.Apply(false, true);
+            return edge;
+        }
+
+        void DrawLowHpEdge()
+        {
+            if (_lowHpEdge == null || _player == null || !_player.IsAlive || _lowHpThreshold <= 0f) return;
+            float hpRatio = _player.Hp / (float)_player.MaxHp;
+            if (hpRatio > _lowHpThreshold) return;
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Lerp(.4f, .85f, 1f - hpRatio / _lowHpThreshold));
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _lowHpEdge);
+            GUI.color = old;
         }
 
         // 막대 틀 그림의 자리: 틀 안쪽 홈(막대)이 틀 너비의 82.5%이고 왼쪽에서 8.9% 들어가 있다

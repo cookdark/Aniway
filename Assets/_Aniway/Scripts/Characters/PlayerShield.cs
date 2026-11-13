@@ -14,6 +14,14 @@ namespace AniWay
         {
             get { RemoveExpired(); int total = 0; foreach (var layer in _layers) total += layer.Amount; return total; }
         }
+        internal bool HasShieldFrom(UnityEngine.Object source)
+        {
+            RemoveExpired();
+            foreach (var layer in _layers)
+                if (ReferenceEquals(layer.Source, source)) return true;
+            return false;
+        }
+
         public void Grant(int amount, float duration, UnityEngine.Object source)
         {
             if (!isActiveAndEnabled || amount <= 0 || duration <= 0f) return;

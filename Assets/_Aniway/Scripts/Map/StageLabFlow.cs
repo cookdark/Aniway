@@ -51,14 +51,14 @@ namespace AniWay
 
         private void OnEnable()
         {
-            for (int stage = 1; stage < StageCount; stage++)
+            for (int stage = 1; stage <= StageCount; stage++)
                 BossRoomAt(stage).Exit.Approached += OnBossExitApproached;
             _farewell.Completed += OnFarewellCompleted;
         }
 
         private void OnDisable()
         {
-            for (int stage = 1; stage < StageCount; stage++)
+            for (int stage = 1; stage <= StageCount; stage++)
                 BossRoomAt(stage).Exit.Approached -= OnBossExitApproached;
             if (_farewell != null) _farewell.Completed -= OnFarewellCompleted;
         }
@@ -70,21 +70,19 @@ namespace AniWay
             if (body != _player || exit != room.Exit || !room.IsBossHandled || _farewell.IsSelecting || IsChoosingBuff ||
                 _farewell.CompletedStage != stage - 1 || !_party.IsReady || _party.IsGameOver || IsRunComplete) return;
 
-            if (stage < StageCount) OpenStageRewards(stage);
+            if (stage == StageCount) TryFinishRun();
+            else OpenStageRewards(stage);
         }
 
         private void TryFinishRun()
         {
-            // 보스 처리 알림과 전투 기록이 반영된 뒤 결과를 엽니다.
-            // 개발자 메뉴에서 보스를 처치하면 메뉴를 닫은 뒤 결과를 엽니다.
-            if (IsRunComplete || Time.timeScale <= 0f || !BossRoomAt(StageCount).IsBossHandled ||
-                _farewell.CompletedStage != StageCount - 1 || !_party.IsReady || _party.IsGameOver) return;
+            if (SceneFader.IsBusy || Time.timeScale <= 0f) return;
 
             IsRunComplete = true;
             int seeds = 0;
             for (int stage = 1; stage <= StageCount; stage++)
                 if (Outcome(stage) == true) seeds++;
-            _result.Open(_party.CurrentState.Data.DisplayName, seeds);
+            _result.Open(seeds);
         }
 
         private void OpenStageRewards(int stage)
@@ -165,7 +163,6 @@ namespace AniWay
             for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
                 _roomIndex = i;
 
-            TryFinishRun();
             Vector2 center = CurrentRoom.Center;
             Vector2 half = CurrentRoom.SizeWithWalls * 0.5f;
             float height = Mathf.Min(_viewHalfHeight, half.y, half.x / _camera.aspect);

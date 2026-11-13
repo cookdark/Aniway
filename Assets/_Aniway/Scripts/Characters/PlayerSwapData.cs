@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace AniWay
 {
@@ -6,9 +7,8 @@ namespace AniWay
     public sealed class PlayerSwapData : ScriptableObject
     {
         [Min(0f)] public float ManualCooldown = 2f;
-        [Min(0f)] public float SkillLockDuration = 1f;
-        [Min(0f)] public float ManualInvulnerability = 0.3f;
-        [Min(0f)] public float AutomaticInvulnerability = 1f;
+        [FormerlySerializedAs("SkillLockDuration")]
+        [Min(0f)] public float PauseDuration = 1f;
         [Min(0f)] public float AttackRadius = 2f;
         [Min(0)] public int BaseDamage = 10;
         [Min(0f)] public float AttackMultiplier = 0.8f;

@@ -11,7 +11,7 @@ namespace AniWay
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private PlayerHealth _health;
         private PlayerStatCalculator _stats;
-        private Rigidbody2D _body;
+        private PlayerMovement _movement;
         public int PendingCount => _pending.Count;
         public float Remaining => _pending.Count > 0 ? Mathf.Max(0f, _pending[0].BurstAt - Time.time) : 0f;
         public Vector2 LastCenter { get; private set; }
@@ -22,7 +22,7 @@ namespace AniWay
         private void Awake()
         {
             _health = GetComponent<PlayerHealth>();
-            _body = GetComponent<Rigidbody2D>();
+            _movement = GetComponent<PlayerMovement>();
             _stats = GetComponent<PlayerStatCalculator>();
         }
 
@@ -56,7 +56,7 @@ namespace AniWay
 
         private void Explode(TurtleShieldBurstCast cast)
         {
-            LastCenter = _body != null ? _body.position : (Vector2)transform.position;
+            LastCenter = _movement != null ? _movement.AttackOrigin : (Vector2)transform.position;
             LastRadius = cast.Radius;
             LastPreviewDuration = cast.PreviewDuration;
             HitScan.Circle(LastCenter, cast.Radius, cast.TargetLayers, _targets);

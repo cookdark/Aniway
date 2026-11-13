@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>HUD 아래쪽: 파티 칸 3개(조작 중 칸은 크게, 나머지는 옆으로 밀림) · 축복 판 · 음식 판 · 버프 아이콘 줄 · 상태 한 줄(습성 충전·보호막·무적),
+    /// <summary>HUD 아래쪽: 파티 칸 3개(조작 중 칸은 크게, 나머지는 옆으로 밀림) · 축복 판 · 음식 판 · 버프 아이콘 줄 · 상태 한 줄(습성 충전·무적),
     /// 오른쪽 아래 습성 칸 2개(귀향으로 얻은 습성) · 대시 원 · 큰 스킬 원(테두리 = 지금 동물 속성) · 보조 스킬 원 2개(앞 = Q로 다음에 고를 스킬, 뒤 = 그다음, 흐리게).
     /// 매 프레임 끝에 플레이어 부품들을 읽어 그린다(읽기만 하고 게임은 바꾸지 않는다).</summary>
     [DefaultExecutionOrder(220)]
@@ -52,7 +52,6 @@ namespace AniWay
         private PlayerStageBuffEffects _stageBuffEffects;
         private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
-        private PlayerShield _shield;
         private PlayerTraits _traits;
         private FoxFireTrait _fox;
         private RhinoImpactTrait _rhino;
@@ -72,7 +71,6 @@ namespace AniWay
             _stageBuffEffects = _player.GetComponent<PlayerStageBuffEffects>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
-            _shield = _player.GetComponent<PlayerShield>();
             _traits = _player.GetComponent<PlayerTraits>();
             _fox = _player.GetComponent<FoxFireTrait>();
             _rhino = _player.GetComponent<RhinoImpactTrait>();
@@ -93,7 +91,10 @@ namespace AniWay
             _statusIcon.sprite = card != null ? card.TraitIcon : null;
             _statusIcon.enabled = _statusIcon.sprite != null && _status.text.Length > 0;
             ShowHabits();
-            _dashSlot.Show(_skin.Dash, _dash.CooldownRemaining, false, false);
+            int maxCharges = _dash.MaxCharges;
+            string charges = maxCharges > 1 ? $"{_dash.AvailableCharges}/{maxCharges}" : "";
+            _dashSlot.Show(_skin.Dash, _dash.RechargeRemaining, false, false,
+                cooldownDuration: _dash.RechargeDuration, readyLabel: charges);
             ShowSkills();
         }
 
@@ -156,14 +157,6 @@ namespace AniWay
             var text = new StringBuilder();
             if (_bossEffects != null) _bossEffects.AppendStatus(text);
             if (_stageBuffEffects != null && _stageBuffEffects.ComboReady) text.Append("스킬 연계 준비   ");
-            if (_dash.MaxCharges > 1)
-            {
-                int charges = _dash.AvailableCharges;
-                text.Append(charges < _dash.MaxCharges
-                    ? $"대시 {charges}/{_dash.MaxCharges} · 충전 {_dash.RechargeRemaining:0.0}초   "
-                    : $"대시 {charges}/{_dash.MaxCharges}   ");
-            }
-            if (_shield != null && _shield.Total > 0) text.Append($"보호막 {_shield.Total}   ");
             if (_protection.IsInvulnerable)
             {
                 float remaining = _protection.ProtectionRemaining;
@@ -197,7 +190,8 @@ namespace AniWay
             Element element = _party.CurrentState != null ? _party.CurrentState.Data.Element : Element.None;
             Sprite ring = _skin.SkillElementRing(element);
             _mainSkill.Show(SkillIcon(selected), selected != null ? _skills.CooldownRemaining : 0f,
-                _party.IsSkillLocked || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety, ring);
+                _party.IsSwapPaused || (_bossEffects != null && _bossEffects.BlocksSkill), lowSatiety, ring,
+                cooldownDuration: selected != null ? _skills.GetCooldownDuration(selected.SkillId) : 0f);
             ShowElement(element, ring != null);
 
             int count = _skills.SkillCount;
@@ -208,7 +202,8 @@ namespace AniWay
                 _nextSkills[i].gameObject.SetActive(owned);
                 if (!owned) continue;
                 PlayerSkillBehaviour skill = _skills.GetSkillAt((current + i + 1) % count);
-                _nextSkills[i].Show(SkillIcon(skill), _skills.GetCooldownRemaining(skill.SkillId), false, false);
+                _nextSkills[i].Show(SkillIcon(skill), _skills.GetCooldownRemaining(skill.SkillId), false, false,
+                    cooldownDuration: _skills.GetCooldownDuration(skill.SkillId));
             }
         }
 

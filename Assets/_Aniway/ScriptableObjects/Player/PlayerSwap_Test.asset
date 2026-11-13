@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: PlayerSwap_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSwapData
   ManualCooldown: 2
-  SkillLockDuration: 1
-  ManualInvulnerability: 0.3
-  AutomaticInvulnerability: 1
+  PauseDuration: 1
   AttackRadius: 2
   BaseDamage: 10
   AttackMultiplier: 0.8
