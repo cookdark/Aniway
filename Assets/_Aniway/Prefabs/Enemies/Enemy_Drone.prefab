@@ -249,6 +249,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyStatus
   _rules: {fileID: 11400000, guid: d82ccfd76fdc44ccca739d970f0a56e5, type: 2}
   _body: {fileID: 8854362303087632095}
+--- !u!114 &5021685676560974314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2264203136983630515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55104eaaf49dbcb4985c42fa32e54f86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.GuardDroneVisual
 --- !u!1 &3443475568904935120
 GameObject:
   m_ObjectHideFlags: 0
@@ -298,6 +310,7 @@ MonoBehaviour:
   _circleSprite: {fileID: -2413806693520163455, guid: 8c796ef0abd99479d8f48660dde83a4d, type: 3}
   _squareSprite: {fileID: 7482667652216324306, guid: 73fc71ec1463a4a3681ad391b7af7b90, type: 3}
   _color: {r: 1, g: 0.3, b: 0.2, a: 0.45}
+  _sectorColor: {r: 1, g: 0.14, b: 0.1, a: 0.45}
   _sectorSegments: 24
 --- !u!1 &5985085326204373081
 GameObject:
@@ -326,7 +339,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5451230740145807006}
@@ -385,20 +398,8 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.7916667, y: 0.875}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &5021685676560974314
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2264203136983630515}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55104eaaf49dbcb4985c42fa32e54f86, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AniWay.GuardDroneVisual
