@@ -470,7 +470,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | | 여우불 준비 → 몸 둘레 불꽃(반복) | `FoxFireTrait.IsReady` + `PlayerTraits.HasTrait`(매 프레임 확인) |
 | | 여우불 비행 → 불꽃 구슬(반복), 부딪힘 → 소용돌이 | `FoxFireProjectile.Launched`·`Ended`(새 알림) |
 | 코뿔소 | 기본 공격 → 흙 베기 / 돌진 준비 → 발밑 먼지 / 돌진 중 → 흙먼지 자취 / 내려찍기 → 균열·바위 / 탄력 → 충격파 | 근접 `AttackPerformed`, `SkillUsed`, `PlayerMovement.MotionStarted`·`MotionEnded`(주인이 돌진), `Slammed`, `ImpactTriggered` |
-| 코브라 | 기본 공격 → 독침 비행 / 독니 준비 → 독이 모임 / 비행 → 독니(반복) / 부딪힘 → 독 폭발 | `SkillUsed`, `CobraVenomProjectile.Launched`·`Ended`(새 알림) + 탄의 `IsFangShot` |
+| 코브라 | 기본 공격 → 독 방울 비행(어두운 초록 테두리) / 독니 준비 → 독이 모임 / 비행 → 독니(반복) / 부딪힘 → 독 폭발 | `SkillUsed`, `CobraVenomProjectile.Launched`·`Ended`(새 알림) + 탄의 `IsFangShot` |
 
 **그림 정리.** 효과마다 가로 한 줄 시트(`Art/Fx/동물/효과.png`), PPU 48(48px = 1m), Point, 압축 없음. 받은 그림(칸 160~512px, 반투명 번짐 40~80%)을 내 PC에서 한 번 변환했다: 효과마다 투명 여백을 같은 상자로 자르기 → 우리 그림과 같은 픽셀 크기가 되게 줄이기(코브라는 4배 확대된 픽셀 그림이라 먼저 ÷4) → 아주 옅은 번짐(알파 8% 미만)과 거의 검은 반투명 안개 지우기. 변환 도구는 커밋하지 않는다.
 
