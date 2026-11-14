@@ -36,8 +36,33 @@ namespace AniWay
             ("Rhino", "GroundImpact", 8, 16f, false, Ground, "RhinoSlam"),
             ("Rhino", "ElasticCharge", 8, 15f, false, Ground, "RhinoElastic"),
             ("Cobra", "FangCharge", 8, 40f, false, Above, "CobraFangCharge"),
-            ("Cobra", "FangShot", 8, 18f, true, Flight, "CobraFangFlight"),
-            ("Cobra", "FangImpact", 8, 24f, false, Above, "CobraFangImpact"),
+            ("Cobra", "FangShot", 5, 12f, false, Flight, "CobraFangFlight"),
+            ("Cobra", "FangImpact", 6, 14f, false, Above, "CobraFangImpact"),
+            ("Cobra", "BasicAttack", 8, 12f, false, Flight, "CobraBasicFlight"),
+            ("Cobra", "VenomStacks", 5, 9f, false, Above, "CobraVenomStacks"),
+            ("Cobra", "PoisonDOT", 6, 10f, true, Ground, "CobraPoisonDot"),
+            ("Roadrunner", "WindThrust", 8, 40f, false, 16, "WindThrust"),
+            ("Roadrunner", "WindFinisher", 8, 40f, false, 16, "WindFinisher"),
+            ("Roadrunner", "WindGather", 8, 15f, true, 9, "WindGather"),
+            ("Roadrunner", "WindImpact", 8, 26f, false, 16, "WindImpact"),
+            ("Roadrunner", "WindTrail", 8, 28f, false, 9, "WindTrail"),
+            ("Roadrunner", "WindHit", 8, 35f, false, 16, "WindHit"),
+            ("Turtle", "TurtleBasicAttack", 6, 10f, true, 21, "TurtleBasicAttack"),
+            ("Turtle", "TurtleShieldCreate", 6, 10f, false, 16, "TurtleShieldCreate"),
+            ("Turtle", "TurtleShieldHit", 6, 12f, false, 16, "TurtleShieldHit"),
+            ("Turtle", "TurtleShieldBreak", 6, 12f, false, 16, "TurtleShieldBreak"),
+            ("Turtle", "TurtlePassiveRipple", 6, 8f, true, 9, "TurtlePassiveRipple"),
+            ("Turtle", "TurtleEnemyHit", 6, 12f, false, 16, "TurtleEnemyHit"),
+            ("Platypus", "PlatypusFlight", 3, 18f, true, 21, "PlatypusFlight"),
+            ("Platypus", "PlatypusImpact", 5, 24f, false, 16, "PlatypusImpact"),
+            ("Platypus", "PlatypusDetectionWave", 8, 12f, false, 9, "PlatypusDetectionWave"),
+            ("Platypus", "PlatypusAttackCancel", 8, 17f, false, 16, "PlatypusAttackCancel"),
+            ("Platypus", "PlatypusParalysis", 8, 10f, true, 16, "PlatypusParalysis"),
+            ("Platypus", "PlatypusWeaknessSense", 8, 17f, false, 16, "PlatypusWeaknessSense"),
+            ("Rhino", "RhinoBindRocks", 8, 20f, false, 16, "RhinoBindRocks"),
+            ("Drone", "DroneSpawn", 8, 12f, false, 0, "DroneSpawn"),
+            ("Drone", "DroneMove", 8, 8f, true, 0, "DroneMove"),
+            ("Drone", "DroneDestroy", 6, 10f, false, 4, "DroneDestroy"),
         };
 
         [MenuItem("AniWay/" + Title)]
@@ -48,30 +73,32 @@ namespace AniWay
                 EditorUtility.DisplayDialog(Title, "플레이를 멈춘 뒤에 다시 눌러 주세요.", "확인");
                 return;
             }
-            try
-            {
-                AnimalFxData data = LoadOrCreate<AnimalFxData>(DataFolder, AnimalFxData.ResourceName, d => { });
-                var so = new SerializedObject(data);
-                int linked = 0;
-                foreach (var e in Effects)
-                {
-                    Sprite[] frames = ImportStrip($"{ArtRoot}/{e.animal}/{e.effect}.png", e.frames);
-                    FrameFx prefab = LoadOrCreatePrefab($"{PrefabRoot}/{e.animal}/{e.effect}.prefab", frames, e.fps, e.loop, e.order);
-                    SerializedProperty slot = so.FindProperty(e.slot + ".Prefab");
-                    if (slot.objectReferenceValue != null) continue;
-                    slot.objectReferenceValue = prefab;
-                    linked++;
-                }
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(data);
-                AssetDatabase.SaveAssetIfDirty(data);
-                Debug.Log($"[{Title}] 완료 — 효과 {Effects.Length}개 · 빈 칸 {linked}개 이음 · 데이터 {AssetDatabase.GetAssetPath(data)}", data);
-            }
+            try { Build(); }
             catch (System.Exception e)
             {
                 Debug.LogException(e);
                 EditorUtility.DisplayDialog(Title, "만들지 못했습니다: " + e.Message, "확인");
             }
+        }
+
+        internal static void Build()
+        {
+            AnimalFxData data = LoadOrCreate<AnimalFxData>(DataFolder, AnimalFxData.ResourceName, d => { });
+            var so = new SerializedObject(data);
+            int linked = 0;
+            foreach (var e in Effects)
+            {
+                Sprite[] frames = ImportStrip($"{ArtRoot}/{e.animal}/{e.effect}.png", e.frames);
+                FrameFx prefab = LoadOrCreatePrefab($"{PrefabRoot}/{e.animal}/{e.effect}.prefab", frames, e.fps, e.loop, e.order);
+                SerializedProperty slot = so.FindProperty(e.slot + ".Prefab");
+                if (slot.objectReferenceValue != null) continue;
+                slot.objectReferenceValue = prefab;
+                linked++;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssetIfDirty(data);
+            Debug.Log($"[{Title}] 완료 — 효과 {Effects.Length}개 · 빈 칸 {linked}개 이음 · 데이터 {AssetDatabase.GetAssetPath(data)}", data);
         }
 
         // 가로 한 줄 시트를 프레임 수대로 같은 너비로 자른다. 프레임 이름(효과_00 …)이 같으면 번호(ID)를 그대로 둔다 → 다시 눌러도 연결이 안 끊긴다

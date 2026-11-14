@@ -1,0 +1,382 @@
+fileFormatVersion: 2
+guid: 7633c38c6a17b2f4ca3a818bf72423da
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8446408725277079343
+    second: PlatypusParalysis_0
+  - first:
+      213: -4465695637610089796
+    second: PlatypusParalysis_1
+  - first:
+      213: -4564013111612724893
+    second: PlatypusParalysis_2
+  - first:
+      213: 5502833200952772241
+    second: PlatypusParalysis_3
+  - first:
+      213: 7777205325554252980
+    second: PlatypusParalysis_4
+  - first:
+      213: -8928624911678294293
+    second: PlatypusParalysis_5
+  - first:
+      213: 5055954354710042105
+    second: PlatypusParalysis_6
+  - first:
+      213: 538322053669370062
+    second: PlatypusParalysis_7
+  - first:
+      213: 4737209034009245563
+    second: PlatypusParalysis_8
+  - first:
+      213: 1859167734668752158
+    second: PlatypusParalysis_9
+  - first:
+      213: 6030993282802070989
+    second: PlatypusParalysis_10
+  - first:
+      213: -6574612619134745387
+    second: PlatypusParalysis_11
+  - first:
+      213: -6200078034287472028
+    second: PlatypusParalysis_12
+  - first:
+      213: 7479903993753937545
+    second: PlatypusParalysis_13
+  - first:
+      213: -4128043639384162637
+    second: PlatypusParalysis_14
+  - first:
+      213: 1283225984217540298
+    second: PlatypusParalysis_15
+  - first:
+      213: -3818006201062298666
+    second: PlatypusParalysis_16
+  - first:
+      213: -1813684323717794308
+    second: PlatypusParalysis_17
+  - first:
+      213: 2550953485974171299
+    second: PlatypusParalysis_18
+  - first:
+      213: 7872751793542817242
+    second: PlatypusParalysis_19
+  - first:
+      213: -2442781610900901873
+    second: PlatypusParalysis_20
+  - first:
+      213: -1346690985815145852
+    second: PlatypusParalysis_21
+  - first:
+      213: 1590119381475071589
+    second: PlatypusParalysis_22
+  - first:
+      213: -4500123555919393750
+    second: PlatypusParalysis_23
+  - first:
+      213: -1289345151827603455
+    second: PlatypusParalysis_24
+  - first:
+      213: -2045347708299696467
+    second: PlatypusParalysis_25
+  - first:
+      213: -4758757713823103221
+    second: PlatypusParalysis_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PlatypusParalysis_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 781e99655b57dbd419d041d5f2ad1d5e
+      internalID: 1900470388
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_01
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25654788a698fa64d98716e8b8fe9939
+      internalID: -712915406
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_02
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda7cbcc337b0f4439250ed996cb9672
+      internalID: -510540876
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_03
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a07030658a55954ca7bd01be15ccd5d
+      internalID: -2066685853
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_04
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a309302a22b43a345b52f4268d64414c
+      internalID: -1230751559
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_05
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5120b85ef100565468589a8623291ea0
+      internalID: 1714474434
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_06
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f4bb93061919754f9d07b22cc13edb8
+      internalID: -1416649502
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlatypusParalysis_07
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 0
+        width: 52
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f0ab8d86b0b29943ae19e87020ee0a3
+      internalID: -228645768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: a5ff03ca71950c243bda7c2d7af868e2
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PlatypusParalysis_00: 1900470388
+      PlatypusParalysis_01: -712915406
+      PlatypusParalysis_02: -510540876
+      PlatypusParalysis_03: -2066685853
+      PlatypusParalysis_04: -1230751559
+      PlatypusParalysis_05: 1714474434
+      PlatypusParalysis_06: -1416649502
+      PlatypusParalysis_07: -228645768
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

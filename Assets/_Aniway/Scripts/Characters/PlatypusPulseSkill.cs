@@ -19,6 +19,7 @@ namespace AniWay
         public Vector2 LastCenter { get; private set; }
         public float LastRadius { get; private set; }
         public event Action Performed;
+        internal event Action<Vector2> AttackCancelled;
         private void Awake() { _movement = GetComponent<PlayerMovement>(); _health = GetComponent<PlayerHealth>(); _stats = GetComponent<PlayerStatCalculator>(); }
         public override bool CanUse(Vector2 targetPosition) => isActiveAndEnabled && _data != null && _health.IsAlive &&
             _movement.isActiveAndEnabled && !_movement.IsPerformingAction && _targetLayers.value != 0;
@@ -44,8 +45,10 @@ namespace AniWay
                 if (preparing && component != null)
                 {
                     var receiver = component.GetComponentInParent<IStatusReceiver>();
-                    if (receiver != null) receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
-                        DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null, Source = gameObject });
+                    if (receiver != null && receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
+                        DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null, Source = gameObject })
+                        && !boss)
+                        AttackCancelled?.Invoke(target.Position);
                 }
                 if (context != null) context.Apply(target, LastCenter, preparing);
             }

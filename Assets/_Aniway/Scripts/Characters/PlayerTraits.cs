@@ -14,6 +14,7 @@ namespace AniWay
         private TurtleShellTrait _shell;
         private RhinoImpactTrait _impact;
         private PlayerTraitKind _inherited;
+        internal event System.Action<Vector2> OpeningHitConfirmed;
         public PlayerTraitData Data => _data;
         public PlayerTraitKind InheritedTraits => _inherited;
         private void Awake()
@@ -65,13 +66,13 @@ namespace AniWay
         {
             if (target is Object obj && obj == null) return;
             if (!target.IsAlive) return;
-            target.TakeDamage(new DamageInfo
+            if (target.TakeDamage(new DamageInfo
             {
                 Amount = _data.OpeningDamage,
                 Element = Element.Electric,
                 AttackName = "빈틈 감지",
                 Source = gameObject
-            });
+            })) OpeningHitConfirmed?.Invoke(target.Position);
         }
     }
 }

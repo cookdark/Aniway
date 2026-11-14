@@ -53,6 +53,7 @@ namespace AniWay
                 Speed = _attackData.Speed, Range = _attackData.Range, Radius = _attackData.Radius,
                 SplashRadius = Mathf.Max(0f, _attackData.SplashRadius), SplashPreviewDuration = _attackData.SplashPreviewDuration,
                 Color = _attackData.ProjectileColor,
+                VisualElement = _attackData.Element,
                 BasicAttack = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage),
             };
             int count = Mathf.Clamp(_attackData.ProjectileCount, 1, 32);

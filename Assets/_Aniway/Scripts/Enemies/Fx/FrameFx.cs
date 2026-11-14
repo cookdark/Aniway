@@ -25,8 +25,19 @@ namespace AniWay
         FrameFx _source;       // 어느 효과(프리팹)에서 만들었나 — 돌려놓을 묶음
         Transform _follow;
         bool _following;       // 따라가는 중인가(대상이 지워지면 Unity에서 null처럼 보이므로 따로 기억한다)
-        float _age;
-        bool _playing;
+        float _age, _duration;
+        Vector2 _followOffset;
+        bool _holdLastFrame, _playing;
+        int _fixedFrame;
+
+        internal float Duration => _frames.Length / _fps;
+
+        internal Sprite FrameAt(float age)
+        {
+            if (_frames.Length == 0) return null;
+            int index = Mathf.FloorToInt(Mathf.Max(0f, age) * _fps);
+            return _frames[_loop ? index % _frames.Length : Mathf.Min(index, _frames.Length - 1)];
+        }
 
         // 도메인 리로드를 끈 설정에서도 지난 플레이의 묶음이 남지 않게
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -47,19 +58,24 @@ namespace AniWay
 
         /// <summary>slot의 효과를 at 자리에 angle(도)만큼 돌려 한 번 보인다(반복 효과면 Stop까지). 크기는 slot.Scale배.
         /// follow를 주면 그 대상을 따라간다. 효과가 비어 있으면 null.</summary>
-        public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false)
+        public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false,
+            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false)
         {
             if (slot == null || slot.Prefab == null) return null;
             FrameFx fx = Take(slot.Prefab);
             fx.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, angle));
-            fx.transform.localScale = Vector3.one * slot.Scale;
+            fx.transform.localScale = Vector3.one * (slot.Scale * scaleMultiplier);
             fx._renderer.flipX = flipX;
             fx._follow = follow;
             fx._following = follow != null;
+            fx._followOffset = followOffset;
+            fx._holdLastFrame = holdLastFrame;
+            fx._duration = duration;
             fx._age = 0f;
+            fx._fixedFrame = -1;
             fx._playing = true;
             fx.gameObject.SetActive(true);
-            fx.ShowFrame(0);
+            fx._renderer.sprite = fx.FrameAt(0f);
             return fx;
         }
 
@@ -93,6 +109,14 @@ namespace AniWay
             pool.Push(this);
         }
 
+        // 상태 표시는 시간이 아니라 현재 중첩 수로 프레임을 고릅니다.
+        internal void SetFixedFrame(int index)
+        {
+            if (_frames.Length == 0) return;
+            _fixedFrame = Mathf.Clamp(index, 0, _frames.Length - 1);
+            _renderer.sprite = _frames[_fixedFrame];
+        }
+
         void Update()
         {
             if (_following)
@@ -102,25 +126,16 @@ namespace AniWay
                     Stop();
                     return;
                 }
-                transform.position = _follow.position;
+                transform.position = _follow.position + (Vector3)_followOffset;
             }
             _age += Time.deltaTime;   // 시간이 멈추면(일시정지·창) 같이 멈춘다
-            int frame = Mathf.FloorToInt(_age * _fps);
-            if (frame >= _frames.Length)
+            if ((_duration > 0f && _age >= _duration) ||
+                (_fixedFrame < 0 && !_loop && !_holdLastFrame && _age >= Duration))
             {
-                if (!_loop)
-                {
-                    Stop();
-                    return;
-                }
-                frame %= _frames.Length;
+                Stop();
+                return;
             }
-            ShowFrame(frame);
-        }
-
-        void ShowFrame(int index)
-        {
-            if (_frames.Length > 0) _renderer.sprite = _frames[index];
+            if (_fixedFrame < 0) _renderer.sprite = FrameAt(_age);
         }
 
     }

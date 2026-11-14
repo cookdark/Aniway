@@ -21,6 +21,14 @@ namespace AniWay
         public bool IsFlying { get; private set; }
         public Vector2 Direction => _direction;
         public float Traveled => _traveled;
+        internal Element VisualElement => _shot.VisualElement;
+        internal static event System.Action<PlayerBasicProjectile> Launched, FlightEnded;
+        internal static event System.Action<Element, Vector2, Vector2, bool> Impacted;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetVisualEvents() { Launched = null; FlightEnded = null; Impacted = null; }
+
+        internal void HideBaseVisual() { if (_visual != null) _visual.enabled = false; }
 
         private void Awake() { _body = GetComponent<Rigidbody2D>(); _collider = GetComponent<CircleCollider2D>(); }
 
@@ -34,6 +42,7 @@ namespace AniWay
             _collider.radius = shot.Radius; _collider.enabled = true;
             if (_visual != null) { _visual.enabled = true; _visual.color = shot.Color; }
             if (_splashOutline != null) _splashOutline.enabled = false;
+            Launched?.Invoke(this);
         }
 
         private void FixedUpdate()
@@ -56,7 +65,8 @@ namespace AniWay
             if (nearest != null)
             {
                 Vector2 impact = _body.position + _direction * distance;
-                IsFlying = false; _collider.enabled = false;
+                EndFlight(); _collider.enabled = false;
+                Impacted?.Invoke(VisualElement, impact, _direction, victim != null);
                 if (victim != null)
                 {
                     if (DealDamage(victim, projectileDistance: _traveled + distance))
@@ -68,7 +78,8 @@ namespace AniWay
                         foreach (IDamageable target in _splashTargets)
                         {
                             if (ReferenceEquals(target, victim)) continue;
-                            DealDamage(target, direct: false);
+                            if (DealDamage(target, direct: false))
+                                Impacted?.Invoke(VisualElement, target.Position, Vector2.right, true);
                         }
                         ShowSplash(impact);
                         return;
@@ -107,14 +118,21 @@ namespace AniWay
 
         private void Finish()
         {
-            IsFlying = false; _showingSplash = false;
+            EndFlight(); _showingSplash = false;
             if (_splashOutline != null) _splashOutline.enabled = false;
             if (_pool != null) _pool.Release(this); else gameObject.SetActive(false);
         }
 
+        private void EndFlight()
+        {
+            if (!IsFlying) return;
+            IsFlying = false;
+            FlightEnded?.Invoke(this);
+        }
+
         private void OnDisable()
         {
-            IsFlying = false; _showingSplash = false; _shot = default; _splashTargets.Clear();
+            EndFlight(); _showingSplash = false; _shot = default; _splashTargets.Clear();
             if (_splashOutline != null) _splashOutline.enabled = false;
         }
     }

@@ -24,6 +24,8 @@ namespace AniWay
 
         // 효과마다 끝나는 시각. 속박은 '풀린 지 얼마나 됐나'를 보므로 아주 옛날 시각으로 시작한다
         float _burnUntil, _wetUntil, _paralyzeUntil, _poisonUntil, _paralyzeImmuneUntil;
+        FrameFx _paralysisVisual;
+        PoisonStatusVisual _poisonVisual;
         float _rootUntil = -1000f;
         int _poisonStacks;
         float _burnCarry, _poisonCarry, _nextDot;      // 지속 피해를 소수점까지 모아 두는 칸과 다음에 줄 시각
@@ -91,6 +93,7 @@ namespace AniWay
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
                     _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;
+                    ShowParalysis(para);
                     return Applied(request, $"{para:0.##}초");
                 case StatusEffect.Poison:
                     if (now >= _poisonUntil) _poisonStacks = 0;
@@ -115,7 +118,11 @@ namespace AniWay
         // 지속 피해: 초당 피해를 프레임마다 소수점까지 모아 두었다가, 0.5초마다(효과가 끝날 때도) 정수 부분만 HP에서 뺀다
         void Update()
         {
-            if (!_health.IsAlive) return;
+            if (!_health.IsAlive)
+            {
+                StopParalysis();
+                return;
+            }
             float now = Time.time;
             if (_gauge > 0f && _rules.GaugeDecayPerSecond > 0f) _gauge = Mathf.Max(0f, _gauge - _rules.GaugeDecayPerSecond * Time.deltaTime);
             bool burning = now < _burnUntil, poisoned = now < _poisonUntil;
@@ -128,6 +135,38 @@ namespace AniWay
             if (due || (!poisoned && _poisonCarry > 0f)) DealDot(ref _poisonCarry, true, StatusEffect.Poison, poisoned);
             if (due) _nextDot = now + _rules.DotInterval;
             UpdateTint(now);
+        }
+
+        void ShowParalysis(float duration)
+        {
+            StopParalysis();
+            var slot = AnimalFxData.Load()?.PlatypusParalysis;
+            Vector2 center = _body != null ? _body.bounds.center : transform.position;
+            _paralysisVisual = FrameFx.Spawn(slot, center, follow: transform, duration: duration,
+                followOffset: center - (Vector2)transform.position);
+        }
+
+        void StopParalysis()
+        {
+            if (_paralysisVisual != null && _paralysisVisual.IsFollowing(transform)) _paralysisVisual.Stop();
+            _paralysisVisual = null;
+        }
+
+        void LateUpdate()
+        {
+            int stacks = _health.IsAlive && IsPoisoned ? _poisonStacks : 0;
+            if (stacks > 0)
+            {
+                _poisonVisual ??= new PoisonStatusVisual(transform, _body);
+                _poisonVisual.Show(stacks);
+            }
+            else _poisonVisual?.Hide();
+        }
+
+        void OnDisable()
+        {
+            StopParalysis();
+            _poisonVisual?.Hide();
         }
 
         // 모아 둔 피해의 정수 부분만 뺀다(소수점은 다음에, 효과가 끝났으면 버린다). 중독은 HP를 1 아래로 내리지 않는다

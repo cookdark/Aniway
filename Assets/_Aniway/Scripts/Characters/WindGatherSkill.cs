@@ -22,6 +22,7 @@ namespace AniWay
         public Vector2 LastCenter { get; private set; }
         public float LastRadius { get; private set; }
         public event Action Performed;
+        internal event Action<Vector2> HitConfirmed;
 
         private void Awake()
         {
@@ -49,7 +50,9 @@ namespace AniWay
                 if (target is UnityEngine.Object obj && obj == null) continue;
                 if (!target.IsAlive) continue;
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-                if (!PlayerSkillHitContext.Deal(context, target, damage) || !target.IsAlive) continue;
+                if (!PlayerSkillHitContext.Deal(context, target, damage)) continue;
+                HitConfirmed?.Invoke(target.Position);
+                if (!target.IsAlive) continue;
                 if (target is Component component)
                 {
                     var receiver = component.GetComponentInParent<IPullReceiver>();

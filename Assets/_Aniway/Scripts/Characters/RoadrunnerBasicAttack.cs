@@ -36,6 +36,7 @@ namespace AniWay
         public Vector2 LastAttackDirection { get; private set; } = Vector2.right;
         public float LastAttackRange { get; private set; }
         public event Action AttackPerformed;
+        internal event Action<Vector2> HitConfirmed;
 
         private void Awake()
         {
@@ -90,7 +91,9 @@ namespace AniWay
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                if (PlayerBasicAttackContext.ApplyDamage(context, target, info)) hit = true;
+                if (!PlayerBasicAttackContext.ApplyDamage(context, target, info)) continue;
+                hit = true;
+                HitConfirmed?.Invoke(target.Position);
             }
             LastAttackHit = hit;
             // 한 공격이 여러 적을 맞혀도 한 번만 누적합니다. 강화 공격은 적중해야 소모합니다.

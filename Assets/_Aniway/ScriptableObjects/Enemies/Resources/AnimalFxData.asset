@@ -54,5 +54,80 @@ MonoBehaviour:
   CobraFangImpact:
     Prefab: {fileID: 8929663113865572620, guid: 27dd1568cdc9c4029b5fb3cedf58fc79, type: 3}
     Scale: 1
+  CobraBasicFlight:
+    Prefab: {fileID: 728024364952014882, guid: fd01501dbd16b474190f6ca3afc8136f, type: 3}
+    Scale: 1.25
+  CobraVenomStacks:
+    Prefab: {fileID: 3302884283716764031, guid: 5ca8055fd1fe95b42851ebfae4b20164, type: 3}
+    Scale: 1
+  CobraPoisonDot:
+    Prefab: {fileID: 4841107717513041058, guid: dbc774f8462f67f4bac9416a0860731a, type: 3}
+    Scale: 1
+  WindThrust:
+    Prefab: {fileID: 896115535893161, guid: fecf8e27cab46e942b7cfb90bed9c854, type: 3}
+    Scale: 1
+  WindFinisher:
+    Prefab: {fileID: 1465935478830748693, guid: 7d16d328af68195478ec9bfa9dcc35be, type: 3}
+    Scale: 1
+  WindGather:
+    Prefab: {fileID: 6450058473321243675, guid: f4191ec9262396b4f98e414a003f7beb, type: 3}
+    Scale: 1
+  WindImpact:
+    Prefab: {fileID: 4578016552940814138, guid: 62c31f7e50f04ee4ba7849fb1309f04f, type: 3}
+    Scale: 1
+  WindTrail:
+    Prefab: {fileID: 8485273179669425906, guid: 8b05a2fabd46f6647968302ae7b9e9f4, type: 3}
+    Scale: 1
+  WindHit:
+    Prefab: {fileID: 7663984541838424581, guid: 09a13c9bfd9310d4fa44260adbe5bfb7, type: 3}
+    Scale: 1
+  TurtleBasicAttack:
+    Prefab: {fileID: 3063836924186135816, guid: 6d9b58e096322c142a34c8f3f5c659ae, type: 3}
+    Scale: 1
+  TurtleShieldCreate:
+    Prefab: {fileID: 279007385308137024, guid: cacf68150332bff42b5b3f5772a8c478, type: 3}
+    Scale: 1
+  TurtleShieldHit:
+    Prefab: {fileID: 2107886567637175324, guid: 5e18e9ffe4177944b8674fa72facd651, type: 3}
+    Scale: 1
+  TurtleShieldBreak:
+    Prefab: {fileID: 8846620604313791222, guid: 8b1cf3612b87aa84fa4fff530bfdeca8, type: 3}
+    Scale: 1
+  TurtlePassiveRipple:
+    Prefab: {fileID: 4659183353830971772, guid: cc396d51dd633c04bb1c731c129e4a22, type: 3}
+    Scale: 1
+  TurtleEnemyHit:
+    Prefab: {fileID: 4797853494137231403, guid: 6e46d7307d220624aa0d7dc7a6119b28, type: 3}
+    Scale: 1
+  PlatypusFlight:
+    Prefab: {fileID: 6829468506013979331, guid: 3bb960a19fef51f49a055a43b18a729f, type: 3}
+    Scale: 1
+  PlatypusImpact:
+    Prefab: {fileID: 535987620078229661, guid: f4eae87499c45194e883e360dbda8abd, type: 3}
+    Scale: 1
+  PlatypusDetectionWave:
+    Prefab: {fileID: 4941342900144034064, guid: 48fce538e05865b498a1fea81a509ccc, type: 3}
+    Scale: 1
+  PlatypusAttackCancel:
+    Prefab: {fileID: 5869445694253265815, guid: a00da52702e07bc47948ff267550edfc, type: 3}
+    Scale: 1
+  PlatypusParalysis:
+    Prefab: {fileID: 3734195873807765699, guid: cace6f5266726444e9398fbfbab1736d, type: 3}
+    Scale: 1
+  PlatypusWeaknessSense:
+    Prefab: {fileID: 7323975571053405239, guid: 51ad150bb020fac4d8fcfd91f0cceb4c, type: 3}
+    Scale: 1
+  RhinoBindRocks:
+    Prefab: {fileID: 3396268094556993238, guid: 5825df8194eca344588547f8375d8207, type: 3}
+    Scale: 1
+  DroneSpawn:
+    Prefab: {fileID: 5074254111367541037, guid: 17954025240933f4e8f9b46e2d109d42, type: 3}
+    Scale: 1
+  DroneMove:
+    Prefab: {fileID: 5764961700681497803, guid: 9127e59d8a235fa4399b25eee84facaf, type: 3}
+    Scale: 1
+  DroneDestroy:
+    Prefab: {fileID: 6485781439325131153, guid: 80411359fde2ea44681baa46680357f9, type: 3}
+    Scale: 1
   SlashReach: 0.5
   TrailSpacing: 0.6
