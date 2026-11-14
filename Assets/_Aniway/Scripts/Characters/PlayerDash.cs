@@ -74,6 +74,8 @@ namespace AniWay
             _traits = GetComponent<PlayerTraits>();
             _skills = GetComponent<PlayerSkillController>();
             _buffs = GetComponent<PlayerBuffs>();
+            if (!TryGetComponent<PlayerDashAfterimage>(out _))
+                gameObject.AddComponent<PlayerDashAfterimage>();
             if (_dashData == null)
             {
                 Debug.LogError("PlayerDash: 대시 데이터 에셋을 연결해 주세요.", this);
