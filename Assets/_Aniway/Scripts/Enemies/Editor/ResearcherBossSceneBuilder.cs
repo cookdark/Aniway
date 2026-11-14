@@ -48,6 +48,8 @@ namespace AniWay
                 EditorUtility.DisplayDialog(Title, "플레이를 멈춘 뒤에 다시 눌러 주세요.", "확인");
                 return;
             }
+            // 보스 프리팹을 처음부터 다시 만들므로, 디자인 팀원이 프리팹에 직접 이은 그림·애니메이션이 지워진다 → 먼저 묻는다
+            if (!EditorUtility.DisplayDialog(Title, "연구원 보스 프리팹을 새로 만들어서 디자인 연결(11/9)이 사라집니다. 계속할까요?", "계속", "취소")) return;
             // 저장 안 한 씬이 있으면 먼저 저장할지 묻는다. '취소'를 누르면 아무것도 하지 않는다
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
