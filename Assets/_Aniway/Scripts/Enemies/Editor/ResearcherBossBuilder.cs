@@ -16,6 +16,7 @@ namespace AniWay
         const string PurificationPath = "Assets/_Aniway/ScriptableObjects/Player/PlayerPurification_Test.asset";
         const string WaveRulesPath = Folder + "/WaveRules.asset";
         const string RingPath = PrefabFolder + "/SpawnRing.prefab";
+        const string DroneArtPath = "Assets/_Aniway/Art/Fx/Drone/DroneMove.png";
         const int TelegraphCount = 3;   // 주사기 3줄을 한꺼번에 그린다
 
         /// <summary>필요한 기존 파일을 확인한다. 없으면 아무것도 바꾸기 전에 멈춘다.</summary>
@@ -84,9 +85,12 @@ namespace AniWay
                 d.MoveRules = moveRules;
                 d.Attacks = new EnemyAttackData[] { laser };
             });
-            var droneArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/Drone.png");
-            Color tint = droneArt != null ? Color.white : new Color(0.75f, 0.78f, 0.82f);
-            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, tint, circle, square, statusRules, droneArt);
+            // 드론 그림 = 이동 그림 첫 장. 몸 너비(프로펠러 끝~끝)가 판정 지름이 되게 변환해 둔 그림이라 배율 1이고,
+            // 칸 가운데가 드론 가운데라 위치도 그대로다. 소환·이동·파괴 프레임은 GuardDroneVisual이 바꿔 낀다
+            Sprite droneArt = AssetDatabase.LoadAllAssetsAtPath(DroneArtPath).OfType<Sprite>().FirstOrDefault(s => s.name == "DroneMove_00");
+            if (droneArt == null) throw new System.InvalidOperationException("드론 그림이 없다 — 먼저 'AniWay → 동물 이펙트 프리팹 만들기'를 누른다: " + DroneArtPath);
+            return EnemyTestPrefabBuilder.BuildEnemy("Enemy_Drone", data, Color.white, circle, square, statusRules, droneArt,
+                root => { root.transform.Find("Body").localScale = Vector3.one; root.AddComponent<GuardDroneVisual>(); });
         }
 
         static BossVolleyPattern BuildSyringePattern(Sprite circle)

@@ -116,9 +116,10 @@ namespace AniWay
             return BuildEnemy(fileName, data, color, circle, square, rules);
         }
 
-        /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).</summary>
+        /// <summary>적 프리팹 하나. 구조: 루트(몸·두뇌·HP·상태 효과) / Body(그림) / Telegraph(예고) / Telegraph/Shape(원·직사각형 그림).
+        /// beforeSave를 주면 저장하기 직전에 부른다 — 그 적만의 부품·크기를 더할 때(예: 경비 드론의 그림 부품).</summary>
         public static EnemyBrain BuildEnemy(string fileName, EnemyData data, Color color, Sprite circle, Sprite square,
-            StatusRules rules, Sprite bodyArt = null)
+            StatusRules rules, Sprite bodyArt = null, System.Action<GameObject> beforeSave = null)
         {
             int layer = Layer("Enemy");
             float radius = data.BodyRadius;                           // 몸 크기는 데이터의 숫자 하나를 쓴다
@@ -158,6 +159,7 @@ namespace AniWay
             status.FindProperty("_body").objectReferenceValue = bodySprite;
             status.ApplyModifiedPropertiesWithoutUndo();
 
+            beforeSave?.Invoke(root);
             return Save(root, EnemyFolder + "/" + fileName + ".prefab").GetComponent<EnemyBrain>();
         }
 
