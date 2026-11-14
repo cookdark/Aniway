@@ -110,5 +110,8 @@ MonoBehaviour:
   - {fileID: -307127858, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
   - {fileID: 119586095, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
   - {fileID: 917723651, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
-  _fps: 12
-  _loop: 0
+  - {fileID: 1310366915, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
+  - {fileID: 1507219657, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
+  - {fileID: -839759036, guid: 5fda9bb5cb2494e229eacf1be0d30e35, type: 3}
+  _fps: 18
+  _loop: 1

@@ -21,7 +21,7 @@ namespace AniWay
         private Canvas _canvas;
         private TMP_FontAsset _font;
         private TMP_Text _status;
-        private Button _travelSwamp, _travelDesert, _skipMode;
+        private Button _travelSwamp, _travelDesert, _skipMode, _stateLabels;
         private Button _weakenMobs, _purifyMobs, _weakenBoss, _finishPillar, _finishBoss;
         private BossBrain _boss;
         private bool _open;
@@ -48,6 +48,9 @@ namespace AniWay
             else if (_party.IsReady && !_party.IsGameOver && !_input.GameplayBlocked &&
                 Time.timeScale > 0f && !SceneFader.IsBusy) Open();
         }
+
+        // 창이 열린 채 F8을 눌러도 버튼 글자가 맞게(상태 글자는 Update에서 바뀌므로 그 뒤에 다시 읽는다)
+        private void LateUpdate() { if (_open && Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame) Refresh(); }
 
         private void Open()
         {
@@ -184,6 +187,7 @@ namespace AniWay
             _travelSwamp.interactable = _flow.CanTravelForDeveloper(2);
             _travelDesert.interactable = _flow.CanTravelForDeveloper(3);
             _skipMode.GetComponentInChildren<TMP_Text>().text = _flow.DeveloperSkipAsPurified ? "건너뛴 보스: 정화" : "건너뛴 보스: 처치";
+            _stateLabels.GetComponentInChildren<TMP_Text>().text = EnemyStateLabels.Showing ? "상태 글자 F8: 켜짐" : "상태 글자 F8: 꺼짐";
             _weakenMobs.interactable = canWeaken;
             _purifyMobs.interactable = canPurify;
             bool bossAlive = _boss != null && _boss.Health.IsAlive;
@@ -242,6 +246,7 @@ namespace AniWay
             AddButton(panel, "스테이지 다시 시작", 375f, -62f, Restart);
             _weakenMobs = AddButton(panel, "현재 방 잡몹 약화", -125f, -144f, () => HandleMobs(false));
             _purifyMobs = AddButton(panel, "약해진 잡몹 정화", 125f, -144f, () => HandleMobs(true));
+            _stateLabels = AddButton(panel, "", 375f, -144f, () => { EnemyStateLabels.Showing = !EnemyStateLabels.Showing; Refresh(); });
             _weakenBoss = AddButton(panel, "보스 약화", -250f, -226f, () => DamageBoss(false));
             _finishPillar = AddButton(panel, "기둥 하나 정화", 0f, -226f, () => { _boss.Pillars.CompleteNext(); Refresh(); });
             _finishBoss = AddButton(panel, "약화된 보스 처치", 250f, -226f, () => DamageBoss(true));

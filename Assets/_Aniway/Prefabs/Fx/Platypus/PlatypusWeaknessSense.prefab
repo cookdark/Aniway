@@ -102,7 +102,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 513407e40557e45b49971105dfefd518, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FrameFx
   _frames:
   - {fileID: 499086270, guid: 63df184b325c3fe49bb68e0723b5512d, type: 3}

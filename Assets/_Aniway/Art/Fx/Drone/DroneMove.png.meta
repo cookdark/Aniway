@@ -117,6 +117,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -126,12 +139,12 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -139,21 +152,21 @@ TextureImporter:
       spriteID: f14ac7d538a13a247bdf3d177cb30588
       internalID: 205235708
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_01
       rect:
         serializedVersion: 2
-        x: 48
+        x: 38
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -161,21 +174,21 @@ TextureImporter:
       spriteID: 456f2e9b4c0665340b34888220b92ec6
       internalID: -1031212942
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_02
       rect:
         serializedVersion: 2
-        x: 96
+        x: 76
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -183,21 +196,21 @@ TextureImporter:
       spriteID: 3ee71632f463e70479c7060a73353d34
       internalID: 1532509060
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_03
       rect:
         serializedVersion: 2
-        x: 144
+        x: 114
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -205,21 +218,21 @@ TextureImporter:
       spriteID: 70506270d8806ac4ebd5081e0c45b688
       internalID: -790655840
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_04
       rect:
         serializedVersion: 2
-        x: 192
+        x: 152
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -227,21 +240,21 @@ TextureImporter:
       spriteID: 3d16539f5d56e2844ad58de9f08334f3
       internalID: 799571529
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_05
       rect:
         serializedVersion: 2
-        x: 240
+        x: 190
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -249,21 +262,21 @@ TextureImporter:
       spriteID: 8d5309058c7e80443972f5e56323103e
       internalID: -944770255
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_06
       rect:
         serializedVersion: 2
-        x: 288
+        x: 228
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -271,21 +284,21 @@ TextureImporter:
       spriteID: e25a03faf57275844b003c2c1c492274
       internalID: -1053040628
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneMove_07
       rect:
         serializedVersion: 2
-        x: 336
+        x: 266
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -293,17 +306,17 @@ TextureImporter:
       spriteID: d91e108f9d369104e83385bfa9ff8c1e
       internalID: -733170100
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 54437d4a95d5cbd4ab9e950b69f255a8
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -318,8 +331,8 @@ TextureImporter:
       DroneMove_05: -944770255
       DroneMove_06: -1053040628
       DroneMove_07: -733170100
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

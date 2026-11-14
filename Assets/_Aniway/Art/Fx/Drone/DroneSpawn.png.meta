@@ -141,6 +141,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -150,12 +163,12 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -163,21 +176,21 @@ TextureImporter:
       spriteID: 5629f419d0e4d0e46862a622650333b4
       internalID: 1243999652
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_01
       rect:
         serializedVersion: 2
-        x: 48
+        x: 38
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -185,21 +198,21 @@ TextureImporter:
       spriteID: 4431880cb4421df46a6f02f4bc9ddd3c
       internalID: -132301222
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_02
       rect:
         serializedVersion: 2
-        x: 96
+        x: 76
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -207,21 +220,21 @@ TextureImporter:
       spriteID: 983f4260e6db4b540891de60c0cc49e5
       internalID: -996108961
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_03
       rect:
         serializedVersion: 2
-        x: 144
+        x: 114
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -229,21 +242,21 @@ TextureImporter:
       spriteID: 6d7ab8d2b51e4df4c8c7f0c11bfce57d
       internalID: -1222106792
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_04
       rect:
         serializedVersion: 2
-        x: 192
+        x: 152
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -251,21 +264,21 @@ TextureImporter:
       spriteID: d12e1dea746e71546befdc7d76ce301f
       internalID: 1236745399
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_05
       rect:
         serializedVersion: 2
-        x: 240
+        x: 190
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -273,21 +286,21 @@ TextureImporter:
       spriteID: 4411de1de5cab2c4eafcd049aa8dcffe
       internalID: 1279888822
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_06
       rect:
         serializedVersion: 2
-        x: 288
+        x: 228
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -295,21 +308,21 @@ TextureImporter:
       spriteID: b60dd792146cb2742b60bb4affb497f9
       internalID: 808148715
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: DroneSpawn_07
       rect:
         serializedVersion: 2
-        x: 336
+        x: 266
         y: 0
-        width: 48
-        height: 51
+        width: 38
+        height: 42
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -317,17 +330,17 @@ TextureImporter:
       spriteID: ce6a34f4c4f3cc5428d73a0b71089ce8
       internalID: 955823581
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 38f5027b8f812d54cafd3c861ecb03ad
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -342,8 +355,8 @@ TextureImporter:
       DroneSpawn_05: 1279888822
       DroneSpawn_06: 808148715
       DroneSpawn_07: 955823581
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

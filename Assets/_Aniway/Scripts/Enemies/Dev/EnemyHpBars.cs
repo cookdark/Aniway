@@ -279,26 +279,12 @@ namespace AniWay
             return null;
         }
 
+        // 숫자만 보인다: 껍질 피해는 색(하늘색)과 아래 '막힘'으로, 화상·중독은 효과 색으로 구분한다
+        // (중독 글자를 붙이면 중독 배지의 중첩 수와 헷갈린다). 벽 충돌만 한 번 맞는 피해라 이름을 붙인다
         static string NumberText(EnemyDamageReport r)
         {
-            switch (r.Type)
-            {
-                case EnemyDamageReport.Kind.Guarded: return r.Amount.ToString();   // 색(하늘색)과 아래 '막힘'으로 구분한다
-                case EnemyDamageReport.Kind.Status: return $"{CauseName(r.Cause)} {r.Amount}";
-                default: return r.Amount.ToString();
-            }
-        }
-
-        static string CauseName(StatusEffect cause)
-        {
-            bool en = DebugGui.English;
-            switch (cause)
-            {
-                case StatusEffect.Burn: return en ? "burn" : "화상";
-                case StatusEffect.Poison: return en ? "poison" : "중독";
-                case StatusEffect.Knockback: return en ? "wall hit" : "벽 충돌";
-                default: return cause.ToString();
-            }
+            bool wallHit = r.Type == EnemyDamageReport.Kind.Status && r.Cause == StatusEffect.Knockback;
+            return wallHit ? $"{(DebugGui.English ? "wall hit" : "벽 충돌")} {r.Amount}" : r.Amount.ToString();
         }
 
         Color NumberColor(EnemyDamageReport r)

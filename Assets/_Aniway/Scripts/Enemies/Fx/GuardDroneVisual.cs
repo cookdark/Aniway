@@ -29,6 +29,7 @@ namespace AniWay
             _destroyed = false;
             _spawnedAt = Time.time;
             _health.OnDied.AddListener(ShowDestruction);
+            _health.Removed += ShowDestruction;   // 보스가 쓰러지며 한꺼번에 치울 때도 폭발
             Update();
         }
 
@@ -51,7 +52,9 @@ namespace AniWay
 
         void OnDisable()
         {
-            if (_health != null) _health.OnDied.RemoveListener(ShowDestruction);
+            if (_health == null) return;
+            _health.OnDied.RemoveListener(ShowDestruction);
+            _health.Removed -= ShowDestruction;
         }
     }
 }

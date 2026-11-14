@@ -37,14 +37,14 @@ namespace AniWay
         }
         public void AddMinion(EnemyHealth minion) => _minions.Add(minion);
 
-        /// <summary>모두 없앤다. 드론도 그냥 지우므로 음식이 떨어지지 않는다.</summary>
+        /// <summary>모두 없앤다. 드론은 쓰러짐 처리 없이 지우므로 음식이 떨어지지 않는다(Removed 알림으로 파괴 연출만 나온다).</summary>
         public void ClearAll()
         {
             foreach (GameObject thing in _things)
                 if (thing != null) Object.Destroy(thing);
             _things.Clear();
             foreach (EnemyHealth minion in _minions)
-                if (minion != null) Object.Destroy(minion.gameObject);
+                if (minion != null) minion.RemoveQuietly();
             _minions.Clear();
             foreach (EnemyProjectile projectile in _projectiles) ProjectilePool.Release(projectile);
             _projectiles.Clear();

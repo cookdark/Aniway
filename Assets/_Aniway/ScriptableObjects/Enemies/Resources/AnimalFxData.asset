@@ -56,7 +56,7 @@ MonoBehaviour:
     Scale: 1
   CobraBasicFlight:
     Prefab: {fileID: 728024364952014882, guid: fd01501dbd16b474190f6ca3afc8136f, type: 3}
-    Scale: 1.25
+    Scale: 1
   CobraVenomStacks:
     Prefab: {fileID: 3302884283716764031, guid: 5ca8055fd1fe95b42851ebfae4b20164, type: 3}
     Scale: 1

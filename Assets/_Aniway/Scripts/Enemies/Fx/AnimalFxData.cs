@@ -39,7 +39,7 @@ namespace AniWay
         [Header("코브라")]
         [Tooltip("독니 사격 준비 — 독이 모인다")]
         public FxSlot CobraFangCharge = new FxSlot();
-        [Tooltip("독니 사격 비행 — 끝 프레임을 충돌할 때까지 유지")]
+        [Tooltip("독니 사격 비행 — 날아가는 독니(반복)")]
         public FxSlot CobraFangFlight = new FxSlot();
         [Tooltip("독니가 부딪힘 — 독 폭발")]
         public FxSlot CobraFangImpact = new FxSlot();

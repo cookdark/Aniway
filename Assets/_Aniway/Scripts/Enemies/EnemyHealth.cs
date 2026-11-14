@@ -35,6 +35,17 @@ namespace AniWay
 
         internal static event System.Action<EnemyHealth, bool> AnyResolved;
 
+        /// <summary>쓰러지지 않고 치워질 때(보스가 쓰러지며 부하를 한꺼번에 지울 때)의 알림. 연출만 듣는다 — 처치·음식 알림은 보내지 않는다.</summary>
+        public event System.Action Removed;
+
+        /// <summary>쓰러짐 처리 없이 지운다: 살아 있었으면 Removed만 알리고 바로 없앤다(OnDied·음식 없음).
+        /// 이미 쓰러져 흐려지는 중이면 알리지 않는다(파괴 연출이 두 번 나오지 않게).</summary>
+        public void RemoveQuietly()
+        {
+            if (IsAlive) Removed?.Invoke();
+            Destroy(gameObject);
+        }
+
         IEnemyBody _brain;
         MonoBehaviour _purificationOwner;
         float _purificationSpeed = 1f;

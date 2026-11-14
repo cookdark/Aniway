@@ -123,6 +123,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -132,12 +145,12 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -145,21 +158,21 @@ TextureImporter:
       spriteID: 24a2d52c36727014e8b6da972d6d5045
       internalID: -2143212867
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_01
       rect:
         serializedVersion: 2
-        x: 29
+        x: 54
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -167,21 +180,21 @@ TextureImporter:
       spriteID: 343fce250da986649a18186196127fe2
       internalID: -70629613
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_02
       rect:
         serializedVersion: 2
-        x: 58
+        x: 108
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -189,21 +202,21 @@ TextureImporter:
       spriteID: c3142e23c97a57b4b841e8f844c12748
       internalID: 1035477979
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_03
       rect:
         serializedVersion: 2
-        x: 87
+        x: 162
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -211,21 +224,21 @@ TextureImporter:
       spriteID: 2b84f1c324444704da67eb52f6407347
       internalID: -686931794
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_04
       rect:
         serializedVersion: 2
-        x: 116
+        x: 216
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -233,21 +246,21 @@ TextureImporter:
       spriteID: 458b179d0c7e6684f876ae29c7e1c4c3
       internalID: 542927619
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_05
       rect:
         serializedVersion: 2
-        x: 145
+        x: 270
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -255,21 +268,21 @@ TextureImporter:
       spriteID: 36a33956c9c3b7842b0f85cd4954eb4d
       internalID: 1931057309
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_06
       rect:
         serializedVersion: 2
-        x: 174
+        x: 324
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -277,21 +290,21 @@ TextureImporter:
       spriteID: 51a54fe8a4280f0429c27cdb744359c9
       internalID: 992117614
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: BasicAttack_07
       rect:
         serializedVersion: 2
-        x: 203
+        x: 378
         y: 0
-        width: 29
-        height: 12
+        width: 54
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -299,17 +312,17 @@ TextureImporter:
       spriteID: 09c0ccd37dfc3574b9bd6cbee369a99a
       internalID: 66316798
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
     spriteID: e3d1af6b7f39bc84fbd87b1b7e4f0949
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -324,8 +337,8 @@ TextureImporter:
       BasicAttack_05: 1931057309
       BasicAttack_06: 992117614
       BasicAttack_07: 66316798
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
