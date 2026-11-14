@@ -470,7 +470,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 | | 여우불 준비 → 몸 둘레 불꽃(반복) | `FoxFireTrait.IsReady` + `PlayerTraits.HasTrait`(매 프레임 확인) |
 | | 여우불 비행 → 불꽃 구슬(반복), 부딪힘 → 소용돌이 | `FoxFireProjectile.Launched`·`Ended`(새 알림) |
 | 코뿔소 | 기본 공격 → 흙 베기 / 돌진 준비 → 발밑 먼지 / 돌진 중 → 흙먼지 자취 / 내려찍기 → 균열·바위 / 탄력 → 충격파 | 근접 `AttackPerformed`, `SkillUsed`, `PlayerMovement.MotionStarted`·`MotionEnded`(주인이 돌진), `Slammed`, `ImpactTriggered` |
-| 코브라 | 독니 준비 → 독이 모임 / 비행 → 독니(반복) / 부딪힘 → 독 폭발 | `SkillUsed`, `CobraVenomProjectile.Launched`·`Ended`(새 알림) + `CobraShotSkill.Fired` |
+| 코브라 | 기본 공격 → 독침 비행 / 독니 준비 → 독이 모임 / 비행 → 독니(반복) / 부딪힘 → 독 폭발 | `SkillUsed`, `CobraVenomProjectile.Launched`·`Ended`(새 알림) + 탄의 `IsFangShot` |
 
 **그림 정리.** 효과마다 가로 한 줄 시트(`Art/Fx/동물/효과.png`), PPU 48(48px = 1m), Point, 압축 없음. 받은 그림(칸 160~512px, 반투명 번짐 40~80%)을 내 PC에서 한 번 변환했다: 효과마다 투명 여백을 같은 상자로 자르기 → 우리 그림과 같은 픽셀 크기가 되게 줄이기(코브라는 4배 확대된 픽셀 그림이라 먼저 ÷4) → 아주 옅은 번짐(알파 8% 미만)과 거의 검은 반투명 안개 지우기. 변환 도구는 커밋하지 않는다.
 
@@ -478,7 +478,7 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 - **재사용(오브젝트 풀링):** 끝난 이펙트는 지우지 않고 꺼서 효과별 묶음(스택)에 넣고, 같은 효과가 필요하면 꺼 둔 것을 다시 켠다 → 기본 공격·자취처럼 자주 나오는 효과를 매번 만들고 지우지 않는다. 다시 쓰는 것이라, 반복 효과를 끌 때는 '아직 내가 준 대상을 따라가는지'(`IsFollowing`)를 확인하고 끈다.
 
 **연결 — `AnimalFxFeedback` + 동물별 담당.** 게임이 시작되면 스스로 하나 생기고(DontDestroyOnLoad), 씬마다 플레이어를 찾아 `FoxFx`·`RhinoFx`·`CobraFx`에 넘긴다(`HitFeedback`과 같은 방식 — 씬·PlayerBase를 고치지 않는다). 여우·코뿔소는 같은 근접 공격 부품을 하나씩 따로 가지므로 파티 칸의 `AnimalId`로 자기 것을 찾는다. 스킬·습성은 물려받아 다른 동물이 써도 같은 부품의 알림이라 같이 보인다.
-- **독니 알아보기:** 독니 사격과 기본 공격은 같은 투사체를 쓴다. 독니 사격의 `Fired`는 탄을 쏜 '바로 뒤'(같은 프레임)에 오므로, 그 프레임에 방금 난 탄이 독니다.
+- **독니 알아보기:** 독니 사격과 기본 공격은 같은 투사체를 쓴다. 쏠 때 복사하는 탄 정보에 '독니 탄' 표시(`IsFangShot`)가 있어서, 날기 시작할 때 그 표시로 독니 그림과 독침 그림을 고른다. 독니 그림은 2차 PR에서 새 그림으로 바꿔 봤다가 잘 안 보여 예전 그림으로 되돌렸다(DECISIONS A6).
 - **자취:** 도약·돌진 중 시간이 아니라 움직인 거리(`TrailSpacing` 0.6m)마다 하나 → 돌진 준비처럼 제자리일 때는 쌓이지 않는다.
 - **정렬:** 바닥 효과(착지·내려찍기·자취·준비 먼지·여우불 준비) 9 = 몸(10) 뒤, 베기·적중·독 모임 16 = 범위 선(15) 위, 비행 21 = 투사체 점(20) 위. 범위 선은 그대로 두고 위에 얹는다.
 
