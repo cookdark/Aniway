@@ -111,5 +111,7 @@ MonoBehaviour:
   - {fileID: -234123241, guid: 5da49eea6236c466dbe757ab74c955a6, type: 3}
   - {fileID: -1159661591, guid: 5da49eea6236c466dbe757ab74c955a6, type: 3}
   - {fileID: -92829684, guid: 5da49eea6236c466dbe757ab74c955a6, type: 3}
-  _fps: 14
+  - {fileID: -1916123707, guid: 5da49eea6236c466dbe757ab74c955a6, type: 3}
+  - {fileID: 67075330, guid: 5da49eea6236c466dbe757ab74c955a6, type: 3}
+  _fps: 24
   _loop: 0

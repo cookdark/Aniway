@@ -179,7 +179,7 @@ TextureImporter:
         x: 0
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -201,7 +201,7 @@ TextureImporter:
         x: 61
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -223,7 +223,7 @@ TextureImporter:
         x: 122
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -245,7 +245,7 @@ TextureImporter:
         x: 183
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -267,7 +267,7 @@ TextureImporter:
         x: 244
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -289,7 +289,7 @@ TextureImporter:
         x: 305
         y: 0
         width: 61
-        height: 55
+        height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -300,6 +300,50 @@ TextureImporter:
       bones: []
       spriteID: c1f8098c6e7c84980a5f03846398468c
       internalID: -92829684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FangImpact_06
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 0
+        width: 61
+        height: 62
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 673791d72d0bd42cfa3af85023c85c7d
+      internalID: -1916123707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FangImpact_07
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 0
+        width: 61
+        height: 62
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 370252447cf1e4ce39a5414a565618ab
+      internalID: 67075330
       vertices: []
       indices: 
       edges: []
@@ -324,6 +368,8 @@ TextureImporter:
       FangImpact_03: -234123241
       FangImpact_04: -1159661591
       FangImpact_05: -92829684
+      FangImpact_06: -1916123707
+      FangImpact_07: 67075330
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
