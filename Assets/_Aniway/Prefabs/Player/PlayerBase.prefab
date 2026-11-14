@@ -621,7 +621,6 @@ GameObject:
   - component: {fileID: 2019659530202678723}
   - component: {fileID: 5778303383049646227}
   - component: {fileID: 4183256812285611841}
-  - component: {fileID: 5622239808230950325}
   - component: {fileID: 1150609744740639640}
   - component: {fileID: 451180864401795929}
   - component: {fileID: 2419176667652374869}
@@ -630,6 +629,7 @@ GameObject:
   - component: {fileID: 6760333940574111969}
   - component: {fileID: 1368959026705174723}
   - component: {fileID: 4562095095331685979}
+  - component: {fileID: 7956130000000000240}
   - component: {fileID: 1944020555999036017}
   - component: {fileID: 1577901393213126348}
   - component: {fileID: 6629043763822813496}
@@ -1035,20 +1035,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDash
   _dashData: {fileID: 11400000, guid: 58baf54ca1ba45946b5d825cdd13cb37, type: 2}
---- !u!114 &5622239808230950325
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3946162835940759742}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9a994a867236d9f4285efc80c568e8bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerDashPreview
-  _bodyRenderer: {fileID: 2740115142758329092}
-  _dashColor: {r: 0.4, g: 0.9, b: 1, a: 1}
 --- !u!114 &1150609744740639640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1189,6 +1175,7 @@ MonoBehaviour:
   _initialSlot: 0
   _swapData: {fileID: 11400000, guid: 05dbf929afc837f4e8485438625224af, type: 2}
   _bodyRenderer: {fileID: 2740115142758329092}
+  _swapGroundRing: {fileID: 7956130000000000240}
 --- !u!114 &1944020555999036017
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2721,3 +2708,25 @@ Transform:
   - {fileID: 2197411876754563657}
   m_Father: {fileID: 5453187165586734769}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7956130000000000240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3946162835940759742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44f75c1841e4803ace176a3cf0b628a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSwapGroundRing
+  _frames:
+  - {fileID: 1202923686, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: 897609733, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: 1558712236, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: -1818791995, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: -611740733, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: -959684888, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: 1974225737, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  - {fileID: -2000908661, guid: 9b20b83fc8554789b0fc6649b8298179, type: 3}
+  _material: {fileID: 0}

@@ -32,11 +32,17 @@ namespace AniWay
 
         private void Show()
         {
+            // The summoning portal replaces the prototype attack-range circle.
+            if (TryGetComponent<PlayerSwapEffect>(out var effect) && effect.isActiveAndEnabled)
+            {
+                _outline.enabled = false;
+                return;
+            }
             Vector3 center = _attack.LastAttackPosition;
             _outline.positionCount = CircleSegments;
             _outline.loop = true;
-            _outline.startColor = _attack.LastAttackColor;
-            _outline.endColor = _attack.LastAttackColor;
+            _outline.startColor = PlayerSwapEffect.RingColor;
+            _outline.endColor = PlayerSwapEffect.RingColor;
             for (int i = 0; i < CircleSegments; i++)
             {
                 float angle = 2f * Mathf.PI * i / CircleSegments;

@@ -51,6 +51,28 @@ namespace AniWay
                     Connect(walkState, idleState, AnimatorConditionMode.IfNot);
                 }
 
+                int attackRate = animal switch
+                {
+                    "Fox" or "Cobra" => 20,
+                    "Turtle" or "Platypus" => 15,
+                    "Roadrunner" => 30,
+                    _ => 12
+                };
+                AddAction(machine, prefix, "Attack", attackRate, 90);
+                AddImportedAction(machine, prefix + "_MoveAttack.anim", "MoveAttack", 350);
+                AddAction(machine, prefix, "Dash", 12, 220);
+                if (animal == "Roadrunner") AddAction(machine, prefix, "AttackFinisher", attackRate, 285);
+                if (animal == "Roadrunner")
+                    AddImportedAction(machine, prefix + "_MoveFinisherAttack.anim", "MoveFinisherAttack", 425);
+                string[] skillMotions =
+                {
+                    "SkillFoxLeap", "SkillTurtleShield", "SkillRhinoCharge",
+                    "SkillWindGather", "SkillPlatypusPulse", "SkillCobraShot"
+                };
+                for (int i = 0; i < skillMotions.Length; i++)
+                    AddImportedAction(machine, prefix + "_" + skillMotions[i] + ".anim",
+                        skillMotions[i], 90 + i * 65);
+
                 var data = AssetDatabase.LoadAssetAtPath<PlayerAnimalData>(
                     $"Assets/_Aniway/ScriptableObjects/Player/Animal_{animal}_Test.asset");
                 if (data == null) throw new InvalidOperationException(animal);
@@ -61,6 +83,26 @@ namespace AniWay
             AssetDatabase.SaveAssets();
         }
 
+        private static void AddAction(AnimatorStateMachine machine, string prefix, string name, int fps, float y)
+        {
+            string path = prefix + "_" + name;
+            if (!File.Exists(path + ".png")) return;
+
+            AnimationClip clip = CreateClip(path, 6, fps, loop: false);
+            var state = machine.AddState(name, new Vector3(490, y));
+            state.motion = clip;
+            state.writeDefaultValues = false;
+        }
+
+        private static void AddImportedAction(AnimatorStateMachine machine, string path, string name, float y)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (clip == null) throw new InvalidOperationException($"Missing moving attack clip: {path}");
+            var state = machine.AddState(name, new Vector3(490, y));
+            state.motion = clip;
+            state.writeDefaultValues = false;
+        }
+
         private static void Connect(AnimatorState source, AnimatorState destination, AnimatorConditionMode condition)
         {
             var transition = source.AddTransition(destination);
@@ -69,7 +111,7 @@ namespace AniWay
             transition.AddCondition(condition, 0, "Moving");
         }
 
-        private static AnimationClip CreateClip(string path, int frameCount, int fps, int cellSize = 48, int pivotY = 4)
+        private static AnimationClip CreateClip(string path, int frameCount, int fps, int cellSize = 48, int pivotY = 4, bool loop = true)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path + ".png");
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
@@ -123,7 +165,7 @@ namespace AniWay
             var keys = frames.Select((frame, i) => new ObjectReferenceKeyframe { time = i / (float)fps, value = frame }).ToArray();
             AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = true;
+            settings.loopTime = loop;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
             if (isNew) AssetDatabase.CreateAsset(clip, path + ".anim");
             else EditorUtility.SetDirty(clip);

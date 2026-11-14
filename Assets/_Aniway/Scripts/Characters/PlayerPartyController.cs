@@ -15,20 +15,38 @@ namespace AniWay
         [SerializeField, Range(0, 2)] private int _initialSlot;
         [SerializeField] private PlayerSwapData _swapData;
         [SerializeField] private SpriteRenderer _bodyRenderer;
+        [SerializeField] private PlayerSwapGroundRing _swapGroundRing;
 
         private static readonly int Moving = Animator.StringToHash("Moving");
         private readonly PlayerAnimalState[] _states = new PlayerAnimalState[3];
         private Animator _bodyAnimator;
+        private AnimationClip[] _bodyClips;
+        private string _bodyAction;
+        private float _bodyActionEndsAt;
+        private float _skillMotionStartedAt;
+        private Vector3 _defaultBodyPosition;
+        private static readonly Vector2[][] SkillOffsets =
+        {
+            new[] { new Vector2(0, 0), new Vector2(0, -1), new Vector2(0, 2), new Vector2(0, 4), new Vector2(0, 2), new Vector2(0, 0) },
+            new[] { new Vector2(0, 0), new Vector2(0, -1), new Vector2(0, -2), new Vector2(0, -2), new Vector2(0, -1), new Vector2(0, 0) },
+            new[] { new Vector2(0, 0), new Vector2(-1, -1), new Vector2(-2, -2), new Vector2(1, -2), new Vector2(1, -1), new Vector2(0, 0) },
+            new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(-1, 2), new Vector2(-1, 2), new Vector2(0, 1), new Vector2(0, 0) },
+            new[] { new Vector2(0, 0), new Vector2(0, -1), new Vector2(0, 0), new Vector2(-1, 1), new Vector2(0, 0), new Vector2(0, 0) },
+            new[] { new Vector2(0, 0), new Vector2(0, -1), new Vector2(-1, -1), new Vector2(-2, 0), new Vector2(-1, 0), new Vector2(0, 0) }
+        };
+        private PlayerDash _dash;
         private Sprite _defaultBodySprite;
         private Vector3 _defaultBodyScale;
         private bool _defaultBodyFlip;
         private BoxCollider2D _bodyCollider;
         private Rect _defaultBodyCollision;
         private PlayerInputReader _input;
+        private PlayerAim _aim;
         private PlayerMovement _movement;
         private PlayerAttackController _attacks;
         private PlayerSkillController _skills;
         private PlayerSwapAttack _swapAttack;
+        private PlayerSwapEffect _swapEffect;
         private PlayerHealth _health;
         private PlayerSatiety _satiety;
         private bool _switching;
@@ -53,11 +71,15 @@ namespace AniWay
         private void Awake()
         {
             _input = GetComponent<PlayerInputReader>();
+            _aim = GetComponent<PlayerAim>();
             _movement = GetComponent<PlayerMovement>();
             _attacks = GetComponent<PlayerAttackController>();
             _skills = GetComponent<PlayerSkillController>();
             _swapAttack = GetComponent<PlayerSwapAttack>();
+            _swapEffect = GetComponent<PlayerSwapEffect>();
+            if (_swapEffect == null) _swapEffect = gameObject.AddComponent<PlayerSwapEffect>();
             _health = GetComponent<PlayerHealth>();
+            _dash = GetComponent<PlayerDash>();
             _satiety = GetComponent<PlayerSatiety>();
             _bodyCollider = GetComponent<BoxCollider2D>();
             if (_bodyCollider != null)
@@ -71,6 +93,7 @@ namespace AniWay
             if (RunSetup.HasSelection) UseRunParty();
             _defaultBodySprite = _bodyRenderer.sprite;
             _defaultBodyScale = _bodyRenderer.transform.localScale;
+            _defaultBodyPosition = _bodyRenderer.transform.localPosition;
             _defaultBodyFlip = _bodyRenderer.flipX;
             var ids = new HashSet<string>();
             for (int i = 0; i < _slots.Length; i++)
@@ -114,6 +137,25 @@ namespace AniWay
             return null;
         }
 
+        private void OnEnable()
+        {
+            if (_skills != null) _skills.SkillUsed += OnSkillUsed;
+            if (_dash == null) return;
+            _dash.DashStarted += OnDashStarted;
+            _dash.DashEnded += OnDashEnded;
+        }
+
+        private void OnDisable()
+        {
+            if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
+            if (_dash != null)
+            {
+                _dash.DashStarted -= OnDashStarted;
+                _dash.DashEnded -= OnDashEnded;
+            }
+            EndBodyAction();
+        }
+
         private void Start()
         {
             if (!IsReady) return;
@@ -127,11 +169,170 @@ namespace AniWay
             if (!IsReady || IsGameOver) return;
             if (!SwappedThisFrame && _input.isActiveAndEnabled && _input.SwapSlotRequested >= 0)
                 TryManualSwap(_input.SwapSlotRequested);
-            if (_bodyAnimator == null || _bodyAnimator.runtimeAnimatorController == null) return;
+            if (_dash != null && _dash.IsDashing)
+            {
+                float horizontal = _dash.LastDashDirection.x;
+                if (Mathf.Abs(horizontal) > 0.01f) _bodyRenderer.flipX = horizontal < 0f;
+            }
+            else if (_aim != null && _aim.HasAimTarget)
+            {
+                float horizontal = _aim.AimDirection.x;
+                if (Mathf.Abs(horizontal) > 0.01f) _bodyRenderer.flipX = horizontal < 0f;
+            }
 
-            Vector2 velocity = _movement.Velocity;
-            _bodyAnimator.SetBool(Moving, velocity.sqrMagnitude > 0.0001f);
-            if (Mathf.Abs(velocity.x) > 0.01f) _bodyRenderer.flipX = velocity.x < 0f;
+            if (_bodyAnimator == null || _bodyAnimator.runtimeAnimatorController == null) return;
+            if (_bodyAction != null)
+            {
+                if (_bodyAction == "Attack" || _bodyAction == "MoveAttack" ||
+                    _bodyAction == "AttackFinisher" || _bodyAction == "MoveFinisherAttack")
+                    UpdateAttackMotion();
+                else if (_bodyAction.StartsWith("Skill", StringComparison.Ordinal))
+                    UpdateSkillMotion();
+                if (_bodyAction == "Dash" || Time.time < _bodyActionEndsAt) return;
+                EndBodyAction();
+            }
+
+            _bodyAnimator.SetBool(Moving, _movement.Velocity.sqrMagnitude > 0.0001f);
+        }
+
+        internal void PlayAttackMotion(PlayerAttackBehaviour attack, float interval)
+        {
+            if (!isActiveAndEnabled || IsGameOver || SwappedThisFrame || CurrentSlot?.Attack != attack ||
+                _bodyAction == "Dash" ||
+                (_bodyAction != null && _bodyAction.StartsWith("Skill", StringComparison.Ordinal))) return;
+
+            bool finisher = attack is RoadrunnerBasicAttack road && road.LastAttackIsFinisher;
+            bool moving = _movement.Velocity.sqrMagnitude > 0.0001f;
+            if (finisher && PlayBodyAction(moving ? "MoveFinisherAttack" : "AttackFinisher", interval)) return;
+            if (moving && PlayBodyAction("MoveAttack", interval)) return;
+            if (finisher && PlayBodyAction("AttackFinisher", interval)) return;
+            PlayBodyAction("Attack", interval);
+        }
+
+        private void OnSkillUsed(PlayerSkillBehaviour skill)
+        {
+            if (!isActiveAndEnabled || IsGameOver || SwappedThisFrame ||
+                _bodyAction == "Dash" || skill == null) return;
+
+            // Inherited skills use the current animal's controller and the donor skill's motion.
+            string state = skill.SkillId switch
+            {
+                "FoxFireLeap" => "SkillFoxLeap",
+                "TurtleSelfProtection" => "SkillTurtleShield",
+                "RhinoEarthCharge" => "SkillRhinoCharge",
+                "RoadrunnerWindGather" => "SkillWindGather",
+                "PlatypusDetectionPulse" => "SkillPlatypusPulse",
+                "CobraVenomShot" => "SkillCobraShot",
+                _ => null
+            };
+            float duration = skill switch
+            {
+                FoxLeapSkill leap => Mathf.Max(0.01f, leap.LastLeapDuration),
+                RhinoChargeSkill charge when charge.Data != null =>
+                    charge.Data.PreparationDuration + charge.Data.Distance / Mathf.Max(0.01f, charge.Data.Speed),
+                CobraShotSkill shot when shot.Data != null => shot.Data.PreparationDuration + 0.15f,
+                _ => 0.5f
+            };
+            if (state != null) PlayBodyAction(state, duration, fitDuration: true);
+        }
+
+        private void OnDashStarted()
+        {
+            float horizontal = _dash.LastDashDirection.x;
+            if (Mathf.Abs(horizontal) > 0.01f) _bodyRenderer.flipX = horizontal < 0f;
+            PlayBodyAction("Dash", _dash.Data.Duration, fitDuration: true);
+        }
+
+        private void OnDashEnded()
+        {
+            if (_bodyAction == "Dash") EndBodyAction();
+        }
+
+        private void UpdateSkillMotion()
+        {
+            int type = _bodyAction switch
+            {
+                "SkillFoxLeap" => 0,
+                "SkillTurtleShield" => 1,
+                "SkillRhinoCharge" => 2,
+                "SkillWindGather" => 3,
+                "SkillPlatypusPulse" => 4,
+                "SkillCobraShot" => 5,
+                _ => -1
+            };
+            if (type < 0) return;
+            float duration = Mathf.Max(0.01f, _bodyActionEndsAt - _skillMotionStartedAt);
+            int frame = Mathf.Clamp(Mathf.FloorToInt((Time.time - _skillMotionStartedAt) / duration * 6f), 0, 5);
+            Vector2 offset = SkillOffsets[type][frame];
+            float facing = _bodyRenderer.flipX ? -1f : 1f;
+            _bodyRenderer.transform.localPosition = _defaultBodyPosition + new Vector3(offset.x * facing, offset.y, 0f) / 48f;
+        }
+
+        private void UpdateAttackMotion()
+        {
+            bool moving = _movement.Velocity.sqrMagnitude > 0.0001f;
+            bool wasMoving = _bodyAction == "MoveAttack" || _bodyAction == "MoveFinisherAttack";
+            if (moving == wasMoving || Time.time >= _bodyActionEndsAt) return;
+
+            bool finisher = _bodyAction == "AttackFinisher" || _bodyAction == "MoveFinisherAttack";
+            string next = finisher
+                ? (moving ? "MoveFinisherAttack" : "AttackFinisher")
+                : (moving ? "MoveAttack" : "Attack");
+            int stateHash = Animator.StringToHash("Base Layer." + next);
+            if (!_bodyAnimator.HasState(0, stateHash)) return;
+
+            string suffix = "_" + next;
+            foreach (AnimationClip clip in _bodyClips)
+            {
+                if (!clip.name.EndsWith(suffix, StringComparison.Ordinal) || clip.length <= 0f) continue;
+                float phase = Mathf.Clamp01(_bodyAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime);
+                float remaining = Mathf.Max(0.01f, _bodyActionEndsAt - Time.time);
+                _bodyAction = next;
+                _bodyAnimator.Play(stateHash, 0, phase);
+                _bodyAnimator.speed = Mathf.Max(0.01f, clip.length * (1f - phase) / remaining);
+                return;
+            }
+        }
+
+        private bool PlayBodyAction(string state, float duration, bool fitDuration = false)
+        {
+            if (_bodyClips == null || _bodyAnimator == null || !_bodyAnimator.isActiveAndEnabled) return false;
+            int stateHash = Animator.StringToHash("Base Layer." + state);
+            if (!_bodyAnimator.HasState(0, stateHash)) return false;
+
+            string suffix = "_" + state;
+            foreach (AnimationClip clip in _bodyClips)
+            {
+                if (!clip.name.EndsWith(suffix, StringComparison.Ordinal) || clip.length <= 0f) continue;
+                float playDuration = fitDuration ? duration : Mathf.Min(duration, clip.length);
+                playDuration = Mathf.Max(0.01f, playDuration);
+                if (_bodyAction != null && _bodyAction.StartsWith("Skill", StringComparison.Ordinal))
+                    _bodyRenderer.transform.localPosition = _defaultBodyPosition;
+                _bodyAction = state;
+                _bodyActionEndsAt = Time.time + playDuration;
+                if (state.StartsWith("Skill", StringComparison.Ordinal)) _skillMotionStartedAt = Time.time;
+                _bodyAnimator.speed = clip.length / playDuration;
+                _bodyAnimator.Play(stateHash, 0, 0f);
+                return true;
+            }
+            return false;
+        }
+
+        private void EndBodyAction()
+        {
+            if (_bodyAction == null) return;
+            if (_bodyAction.StartsWith("Skill", StringComparison.Ordinal))
+                _bodyRenderer.transform.localPosition = _defaultBodyPosition;
+            _bodyAction = null;
+            if (_bodyAnimator == null) return;
+
+            _bodyAnimator.speed = 1f;
+            if (!_bodyAnimator.isActiveAndEnabled || _bodyAnimator.runtimeAnimatorController == null) return;
+            bool moving = !IsGameOver && _movement.Velocity.sqrMagnitude > 0.0001f;
+            _bodyAnimator.SetBool(Moving, moving);
+            int state = Animator.StringToHash(moving ? "Base Layer.Walk" : "Base Layer.Idle");
+            if (_bodyAnimator.HasState(0, state)) _bodyAnimator.Play(state, 0, 0f);
+            else _bodyAnimator.Play(Animator.StringToHash("Base Layer.Idle"), 0, 0f);
         }
 
         public PlayerAnimalState GetState(int index) => index >= 0 && index < 3 ? _states[index] : null;
@@ -213,6 +414,7 @@ namespace AniWay
         private bool SwapTo(int index, bool automatic)
         {
             if (!IsPlayable(index) || index == CurrentSlotIndex) return false;
+            _swapEffect.Capture(_bodyRenderer);
             _switching = true;
             int previous = CurrentSlotIndex;
             _movement.CancelCurrentMotion();
@@ -223,6 +425,7 @@ namespace AniWay
             _input.ClearBlockedInput();
             ApplyCurrentAnimal();
             if (_swapAttack != null) _swapAttack.Perform(CurrentState.Data);
+            _swapEffect.Play(_bodyRenderer, _swapGroundRing);
             _switching = false;
             Swapped?.Invoke(previous, index, automatic);
             StateChanged?.Invoke();
@@ -259,8 +462,10 @@ namespace AniWay
 
         private void ApplyBodyAnimation(PlayerAnimalData animal)
         {
+            EndBodyAction();
             _bodyRenderer.color = animal.BodyTint;
             RuntimeAnimatorController controller = animal.BodyAnimation;
+            _bodyClips = controller != null ? controller.animationClips : null;
             if (controller != null && _bodyAnimator == null)
                 _bodyAnimator = _bodyRenderer.gameObject.AddComponent<Animator>();
 
