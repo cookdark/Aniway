@@ -37,6 +37,7 @@ namespace AniWay
         float _nextTargetSearch;
         float _pendingStagger;
         bool _enraged;
+        BossBurrowEffect _burrowEffect;
         MotionDirection _motionDirection;
         bool _motionWalking;
         Vector2 _attackFacing;
@@ -224,7 +225,19 @@ namespace AniWay
             Current = State.Telegraph;
             _attackFacing = TargetPosition - Position;
             BossCast cast = pattern.ShowTelegraph(this);
-            yield return new WaitForSeconds(Mathf.Max(EnemyAttackData.MinTelegraph, pattern.Telegraph));
+            float telegraphSeconds = Mathf.Max(EnemyAttackData.MinTelegraph, pattern.Telegraph);
+            if (pattern is BossAreaPattern area && area.Burrow)
+            {
+                float riseSeconds = Mathf.Min(BossBurrowEffect.Duration, telegraphSeconds * 0.5f);
+                yield return new WaitForSeconds(telegraphSeconds - riseSeconds);
+                // Move only while completely hidden; finish rising exactly when the warning ends.
+                if (_burrowEffect != null) _burrowEffect.Sample(1f);
+                _rb.position = cast.Aim;
+                transform.position = cast.Aim;
+                if (_burrowEffect != null) _burrowEffect.Rise(riseSeconds);
+                yield return new WaitForSeconds(riseSeconds);
+            }
+            else yield return new WaitForSeconds(telegraphSeconds);
             HideTelegraphs();
 
             Current = State.Attack;
@@ -340,7 +353,18 @@ namespace AniWay
             IsBurrowed = hidden;
             Protect(hidden);
             _body.enabled = !hidden;
-            if (_sprite != null) _sprite.enabled = !hidden;
+            if (hidden && _sprite != null)
+            {
+                if (_burrowEffect == null) _burrowEffect = gameObject.AddComponent<BossBurrowEffect>();
+                float seconds = Mathf.Min(BossBurrowEffect.Duration,
+                    Mathf.Max(EnemyAttackData.MinTelegraph, CurrentPattern != null ? CurrentPattern.Telegraph : 1f) * 0.5f);
+                if (!_burrowEffect.Sink(_sprite, _settings.Fx, seconds)) _sprite.enabled = false;
+            }
+            else
+            {
+                if (_burrowEffect != null) _burrowEffect.Cancel();
+                if (_sprite != null) _sprite.enabled = true;
+            }
         }
 
         void Protect(bool on)

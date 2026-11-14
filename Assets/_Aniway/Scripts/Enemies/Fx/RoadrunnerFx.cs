@@ -7,20 +7,12 @@ namespace AniWay
         RoadrunnerBasicAttack _attack;
         WindGatherSkill _gather;
         WindStepTrait _wind;
-        PlayerDash _dash;
-        PlayerMovement _movement;
-        PlayerTraits _traits;
-        Vector2 _lastTrail;
-        bool _tracking;
 
         protected override void OnWatch(GameObject player)
         {
             _attack = AttackOf(player, "Roadrunner") as RoadrunnerBasicAttack;
             _gather = player.GetComponent<WindGatherSkill>();
             _wind = player.GetComponent<WindStepTrait>();
-            _dash = player.GetComponent<PlayerDash>();
-            _movement = player.GetComponent<PlayerMovement>();
-            _traits = player.GetComponent<PlayerTraits>();
             if (_attack != null)
             {
                 _attack.AttackPerformed += ShowThrust;
@@ -47,7 +39,6 @@ namespace AniWay
                 _gather.HitConfirmed -= ShowGatherHit;
             }
             if (_wind != null) _wind.HitConfirmed -= ShowHit;
-            _tracking = false;
         }
 
         void ShowThrust()
@@ -66,20 +57,5 @@ namespace AniWay
         void ShowGather() => FrameFx.Spawn(Fx.WindGather, _gather.LastCenter,
             scaleMultiplier: _gather.LastRadius * 2f, duration: _gather.Data.PullDuration);
 
-        void LateUpdate()
-        {
-            if (Player == null || _movement == null || _dash == null || _traits == null ||
-                !_dash.IsDashing || !_traits.HasTrait(PlayerTraitKind.WindStep))
-            {
-                _tracking = false;
-                return;
-            }
-
-            Vector2 here = _movement.VisualAttackOrigin;
-            if (_tracking && (here - _lastTrail).sqrMagnitude < Fx.TrailSpacing * Fx.TrailSpacing) return;
-            _tracking = true;
-            _lastTrail = here;
-            FrameFx.Spawn(Fx.WindTrail, here, AngleOf(_dash.LastDashDirection));
-        }
     }
 }
