@@ -89,12 +89,19 @@ namespace AniWay
             if (_sectorRenderer != null) _sectorRenderer.enabled = false;
         }
 
+        /// <summary>적·보스가 예고를 보이기 시작할 때(원·직선·부채꼴 모두). 소리처럼 보기만 하는 쪽이 듣는다.</summary>
+        internal static event System.Action<AttackTelegraph> AnyShown;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetEvents() => AnyShown = null;
+
         void Begin()
         {
             Hide();
             _visible = true;
             _shownAt = Time.time;
             _pinned = false;
+            AnyShown?.Invoke(this);
         }
 
         // 몸을 따라가는 그림은 이 오브젝트(적의 자식)와 같이 저절로 움직인다. 고정한 그림만 매 프레임 처음 자리로 되돌린다

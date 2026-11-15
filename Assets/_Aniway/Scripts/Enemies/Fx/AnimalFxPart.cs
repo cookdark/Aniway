@@ -32,8 +32,8 @@ namespace AniWay
         /// <summary>듣기를 멈추고 켜 둔 반복 효과를 끈다(앞 씬의 부품은 이미 지워졌을 수 있다).</summary>
         protected abstract void OnUnwatch();
 
-        // 파티에서 이 동물(AnimalId)의 기본 공격 부품. 여우·코뿔소는 같은 근접 공격 부품을 하나씩 따로 가져서 칸으로 구분한다
-        protected static PlayerAttackBehaviour AttackOf(GameObject player, string animalId)
+        // 파티에서 이 동물(AnimalId)의 기본 공격 부품. 여우·코뿔소는 같은 근접 공격 부품을 하나씩 따로 가져서 칸으로 구분한다(소리 연결도 쓴다)
+        internal static PlayerAttackBehaviour AttackOf(GameObject player, string animalId)
         {
             var party = player.GetComponent<PlayerPartyController>();
             if (party == null) return null;

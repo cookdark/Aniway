@@ -17,7 +17,7 @@ namespace AniWay
         const string OutlineMaterialPath = "Assets/_Aniway/UI/Fonts/UI_Main Outline.mat";
         static readonly Color OutlineColor = new Color(0.12f, 0.08f, 0.05f);   // 어두운 갈색 외곽선
         const string FramePath = "Assets/_Aniway/UI/Sprites/UI_Frame.png";
-        const string ClickPath = "Assets/_Aniway/Audio/UI/Click_Temp.wav";
+        const string ClickPath = "Assets/_Aniway/Audio/Sfx/click.wav";
         const string DataFolder = "Assets/_Aniway/ScriptableObjects/UI";
         const string AnimalFolder = "Assets/_Aniway/ScriptableObjects/Player";
         const string RosterFolder = "Assets/_Aniway/ScriptableObjects/Enemies";
@@ -74,7 +74,7 @@ namespace AniWay
             return sfx;
         }
 
-        static AudioMixerGroup FindGroup(AudioMixer mixer, string name)
+        internal static AudioMixerGroup FindGroup(AudioMixer mixer, string name)
         {
             foreach (AudioMixerGroup group in mixer.FindMatchingGroups(name))
                 if (group.name == name) return group;
