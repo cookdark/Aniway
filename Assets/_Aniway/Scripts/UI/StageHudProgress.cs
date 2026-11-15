@@ -16,7 +16,7 @@ namespace AniWay
         [SerializeField] private HudSkin _skin;
         [Tooltip("여정 원 3개(1·2·3스테이지)")]
         [SerializeField] private Image[] _journey = new Image[0];
-        [Tooltip("방 진행 아이콘 5개(시작·전투·전투·이벤트·보스)")]
+        [Tooltip("방 진행 아이콘 4개(시작·전투·전투·보스) — RoomKinds와 같은 수·같은 순서")]
         [SerializeField] private Image[] _rooms = new Image[0];
         [SerializeField] private TMP_Text _location, _time, _summaryText;
         [SerializeField] private GameObject _summary;
@@ -27,10 +27,10 @@ namespace AniWay
         // 반투명(HudOcclusionFade)이 읽는 위쪽 구석 판: 왼쪽 위 여정 칸 · 오른쪽 위 방 순서 표시
         internal RectTransform[] CornerPanels => new[] { (RectTransform)_journey[0].transform.parent, (RectTransform)_rooms[0].transform.parent };
 
-        /// <summary>방 진행 아이콘 5칸의 종류. 지금 1스테이지에는 이벤트 방이 없어서 4번 칸은 지나가지 않는다(어둡게 남는다).</summary>
+        /// <summary>방 진행 아이콘 칸의 종류(스테이지마다 방 4개와 같은 순서). 칸 수는 프리팹의 Rooms 칸 수와 같아야 한다.</summary>
         public static readonly HudSkin.RoomKind[] RoomKinds =
-            { HudSkin.RoomKind.Start, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Event, HudSkin.RoomKind.Boss };
-        static readonly string[] RoomNames = { "시작", "전투 1", "전투 2", "이벤트", "보스" };
+            { HudSkin.RoomKind.Start, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Boss };
+        static readonly string[] RoomNames = { "시작", "전투 1", "전투 2", "보스" };
 
         private readonly bool[,] _visited = new bool[StageLabFlow.StageCount, RoomKinds.Length];
         private PlayerInputReader _input;
@@ -54,7 +54,7 @@ namespace AniWay
                 ElapsedSeconds += Time.unscaledDeltaTime;
 
             int stage = _flow.StageNumber;
-            int mapIndex = room == 3 ? 4 : room;
+            int mapIndex = room;
             _visited[stage - 1, mapIndex] = true;
             _location.text = $"{stage}·{_flow.StageName}·{RoomNames[mapIndex]}";
             ShowRooms(mapIndex);
