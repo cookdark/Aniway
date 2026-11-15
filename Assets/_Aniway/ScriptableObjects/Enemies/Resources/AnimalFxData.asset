@@ -131,3 +131,5 @@ MonoBehaviour:
     Scale: 1
   SlashReach: 0.5
   TrailSpacing: 0.6
+  SwapFxFill: 0.8
+  SwapFxSpeed: 0.9

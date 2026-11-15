@@ -8,7 +8,6 @@ namespace AniWay
     {
         PlayerMeleeAttack _attack;
         RhinoChargeSkill _charge;
-        RhinoChargeHits _chargeHits;
         RhinoImpactTrait _impact;
         PlayerMovement _movement;
         PlayerSkillController _skills;
@@ -19,8 +18,6 @@ namespace AniWay
         {
             _attack = AttackOf(player, "Rhino") as PlayerMeleeAttack;
             _charge = player.GetComponent<RhinoChargeSkill>();
-            _chargeHits = player.GetComponent<RhinoChargeHits>();
-            if (_chargeHits != null) _chargeHits.RootApplied += OnRootApplied;
             _impact = player.GetComponent<RhinoImpactTrait>();
             _movement = player.GetComponent<PlayerMovement>();
             _skills = player.GetComponent<PlayerSkillController>();
@@ -38,7 +35,6 @@ namespace AniWay
         protected override void OnUnwatch()
         {
             if (_attack != null) _attack.AttackPerformed -= OnSlash;
-            if (_chargeHits != null) _chargeHits.RootApplied -= OnRootApplied;
             if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
             if (_movement != null)
             {
@@ -87,8 +83,6 @@ namespace AniWay
         }
 
         void OnSlam() => FrameFx.Spawn(Fx.RhinoSlam, _charge.LastSlamPosition);
-
-        void OnRootApplied(Vector2 center) => FrameFx.Spawn(Fx.RhinoBindRocks, center);
 
         void OnImpact() => FrameFx.Spawn(Fx.RhinoElastic, _impact.LastImpactPosition);
     }
