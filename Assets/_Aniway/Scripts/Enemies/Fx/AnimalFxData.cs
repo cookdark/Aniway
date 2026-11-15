@@ -85,6 +85,12 @@ namespace AniWay
         [Tooltip("도약·돌진 중 자취를 남기는 간격(m). 이만큼 움직일 때마다 하나 — 제자리에서는 쌓이지 않는다")]
         [Min(0.1f)] public float TrailSpacing = 0.6f;
 
+        [Header("교대 공격 — 들어온 동물의 퍼짐 이펙트(여우 착지·코뿔소 내려찍기·코브라 독 폭발·거북이 물결·큰길 돌풍 적중·오리너구리 감지 파동)")]
+        [Tooltip("이펙트 크기 = 교대 공격 지름 × 이 값(0.8 → 반경 2m면 3.2m: 범위 바로 안쪽)")]
+        [Range(0.3f, 1.5f)] public float SwapFxFill = 0.8f;
+        [Tooltip("교대 공격 이펙트를 넘기는 빠르기 배수(1보다 작으면 느리게 — 들어오는 동물이 포털에서 올라오는 동안 이어지게)")]
+        [Range(0.5f, 3f)] public float SwapFxSpeed = 0.9f;
+
         /// <summary>Resources 폴더에서 이름으로 읽는다. 없으면 null.</summary>
         public static AnimalFxData Load() => Resources.Load<AnimalFxData>(ResourceName);
     }

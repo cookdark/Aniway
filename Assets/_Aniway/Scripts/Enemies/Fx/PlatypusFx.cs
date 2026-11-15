@@ -14,7 +14,6 @@ namespace AniWay
             if (_pulse != null)
             {
                 _pulse.Performed += ShowPulse;
-                _pulse.AttackCancelled += ShowCancel;
             }
             if (_traits != null) _traits.OpeningHitConfirmed += ShowOpening;
         }
@@ -24,15 +23,12 @@ namespace AniWay
             if (_pulse != null)
             {
                 _pulse.Performed -= ShowPulse;
-                _pulse.AttackCancelled -= ShowCancel;
             }
             if (_traits != null) _traits.OpeningHitConfirmed -= ShowOpening;
         }
 
         void ShowPulse() => FrameFx.Spawn(Fx.PlatypusDetectionWave, _pulse.LastCenter,
             scaleMultiplier: _pulse.LastRadius * 2f);
-
-        void ShowCancel(Vector2 center) => FrameFx.Spawn(Fx.PlatypusAttackCancel, center);
 
         void ShowOpening(Vector2 center) => FrameFx.Spawn(Fx.PlatypusWeaknessSense, center);
     }

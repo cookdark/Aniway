@@ -32,8 +32,17 @@ namespace AniWay
         float _gauge, _gaugeNeed;                       // 보스 경직 게이지와 다음 경직에 필요한 양
         readonly float[] _appliedAt = new float[6];     // 효과마다 마지막으로 걸린 시각(몸 색은 가장 최근 것)
 
+        /// <summary>상성 순간(잡몹만, 몸 가운데 자리): 예고 중인 공격이 마비로 끊김 / 속박이 걸림(돌진·도약을 못 고른다). 연출만 듣는다.</summary>
+        internal static event System.Action<Vector2> AnyAttackCancelled, AnyRooted;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => LogToConsole = false;
+        static void ResetStatics()
+        {
+            LogToConsole = false;
+            AnyAttackCancelled = AnyRooted = null;
+        }
+
+        Vector2 BodyCenter => _body != null ? (Vector2)_body.bounds.center : (Vector2)transform.position;
 
         /// <summary>켜져 있으면 경직 게이지가 차지 않는다(보스의 등장·전환·영구 기절).</summary>
         public bool GaugeLocked { get; set; }
@@ -81,6 +90,7 @@ namespace AniWay
                     return Applied(request, $"{wet:0.##}초 · 걷기 ×{_rules.WetMoveMultiplier}");
                 case StatusEffect.Root:
                     if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.RootGauge * weak)));
+                    AnyRooted?.Invoke(BodyCenter);
                     return Root(request, now);
                 case StatusEffect.Knockback:
                     if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.KnockbackGauge * weak)));
@@ -90,6 +100,7 @@ namespace AniWay
                     if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.ParalyzeGauge * weak)));
                     if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
                     float para = Seconds(request, _rules.ParalyzeSeconds);
+                    if (_brain is ICombatState combat && combat.IsTelegraphing) AnyAttackCancelled?.Invoke(BodyCenter);   // 끊기 전에 본다
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
                     _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;

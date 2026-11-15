@@ -120,6 +120,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -129,12 +142,12 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -142,21 +155,21 @@ TextureImporter:
       spriteID: 2f54f2679de80124db217d887b9082e7
       internalID: -1121402763
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_01
       rect:
         serializedVersion: 2
-        x: 44
+        x: 46
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -164,21 +177,21 @@ TextureImporter:
       spriteID: 67c8b656121bb424993e380825aa4f1c
       internalID: -1012157552
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_02
       rect:
         serializedVersion: 2
-        x: 88
+        x: 92
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -186,21 +199,21 @@ TextureImporter:
       spriteID: c474da18fb616404981de8d35ce31767
       internalID: -441422477
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_03
       rect:
         serializedVersion: 2
-        x: 132
+        x: 138
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -208,21 +221,21 @@ TextureImporter:
       spriteID: 3e309c03755a1bd4db1a32a72a5766fd
       internalID: -1500724501
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_04
       rect:
         serializedVersion: 2
-        x: 176
+        x: 184
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -230,21 +243,21 @@ TextureImporter:
       spriteID: eaef8e1edc243c94ea40ca1dc7be56c8
       internalID: 1166475841
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_05
       rect:
         serializedVersion: 2
-        x: 220
+        x: 230
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -252,21 +265,21 @@ TextureImporter:
       spriteID: 45e5dc03367620641acd60c9ba71ac36
       internalID: 406695609
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_06
       rect:
         serializedVersion: 2
-        x: 264
+        x: 276
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -274,21 +287,21 @@ TextureImporter:
       spriteID: 71013837c720e5a4bb5f52f4b2c5ab91
       internalID: 1701046715
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
       name: PlatypusAttackCancel_07
       rect:
         serializedVersion: 2
-        x: 308
+        x: 322
         y: 0
-        width: 44
-        height: 46
+        width: 46
+        height: 51
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -296,17 +309,17 @@ TextureImporter:
       spriteID: 94612498e4b9ade4c8eceea5f2b4d966
       internalID: 654614584
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
     spriteID: e25b12f4397c4e44ba0f44b2a3bcbf98
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -321,8 +334,8 @@ TextureImporter:
       PlatypusAttackCancel_05: 406695609
       PlatypusAttackCancel_06: 1701046715
       PlatypusAttackCancel_07: 654614584
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
