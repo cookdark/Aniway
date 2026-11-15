@@ -14,9 +14,9 @@ namespace AniWay
         static readonly Vector2 JourneyAt = new Vector2(155.6f, -115.6f);
         static readonly float[] JourneyX = { -14.8f, 39.6f, 94f };
         const float JourneyY = -2f;
-        // 위 오른쪽 — 방 진행 판(제목 + 아이콘 5개, 판 가운데 기준), 시간 판
+        // 위 오른쪽 — 방 진행 판(제목 + 방 아이콘, 판 가운데 기준), 시간 판
         static readonly Vector2 ProgressAt = new Vector2(-194.8f, -118.4f);
-        const float LocationY = 17.6f, RoomY = -14.4f, RoomSpacing = 48f;
+        const float LocationY = 17.6f, RoomY = -14.4f, RoomSpacing = 64f;
         static readonly Vector2 TimeAt = new Vector2(-184f, -192.4f);
         // 가운데 위 — 웨이브 판, 보스 막대(빨간 막대·이름은 틀 가운데 기준), 기둥 판(보스 틀 가운데 기준)
         static readonly Vector2 WaveAt = new Vector2(0f, -118f);
@@ -47,9 +47,9 @@ namespace AniWay
 
             Image plate = HudArt.Art(root, "RoomProgress", skin.ProgressPlate, HudArt.TopRight, ProgressAt, new Vector2(276f, 93f));
             HudArt.Child(plate.transform, "Line", skin.ProgressBar, new Vector2(0f, RoomY), new Vector2(191f, 6f));
-            var rooms = new Image[5];
+            var rooms = new Image[StageHudProgress.RoomKinds.Length];   // 칸 수는 방 종류 목록에서(4칸 → x −96·−32·32·96, 선 길이 그대로)
             for (int i = 0; i < rooms.Length; i++)
-                rooms[i] = HudArt.Child(plate.transform, "Room" + (i + 1), skin.Room(StageHudProgress.RoomKinds[i], i == 4), new Vector2((i - 2) * RoomSpacing, RoomY), new Vector2(33f, 32f));
+                rooms[i] = HudArt.Child(plate.transform, "Room" + (i + 1), skin.Room(StageHudProgress.RoomKinds[i], i == rooms.Length - 1), new Vector2((i - (rooms.Length - 1) * 0.5f) * RoomSpacing, RoomY), new Vector2(33f, 32f));
             TMP_Text location = HudArt.Text(plate.transform, "Location", "1·실험실·시작", font, 20f, new Vector2(0f, LocationY), new Vector2(250f, 30f), false);
 
             Image timePlate = HudArt.Art(root, "RunTime", skin.TimePlate, HudArt.TopRight, TimeAt, new Vector2(115f, 55f));
