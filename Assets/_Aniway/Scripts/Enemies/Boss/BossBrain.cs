@@ -38,9 +38,29 @@ namespace AniWay
         float _pendingStagger;
         bool _enraged;
         BossBurrowEffect _burrowEffect;
+        Vector2 _burrowOrigin;
         MotionDirection _motionDirection;
         bool _motionWalking;
+        bool _stepping;
         Vector2 _attackFacing;
+        float _tailPhaseStartedAt;
+        Quaternion _tailRestRotation;
+        bool _tailPoseActive;
+
+        internal Vector2 RenderedFacing
+        {
+            get
+            {
+                if (_motionAnimator == null) return _sprite != null && _sprite.flipX ? Vector2.left : Vector2.right;
+                return _motionDirection switch
+                {
+                    MotionDirection.Left => Vector2.left,
+                    MotionDirection.Right => Vector2.right,
+                    MotionDirection.Back => Vector2.up,
+                    _ => Vector2.down,
+                };
+            }
+        }
 
         public State Current { get; private set; }
         public BossRoom Room { get; private set; }
@@ -71,8 +91,8 @@ namespace AniWay
         private BossPurifyChannel _purifyChannel;
         private Vector2 _stillCenter;
         private float _stillSince;
-        public float StationarySeconds => _purifyChannel != null && _purifyChannel.IsChannelingPillar
-            ? 0f : Time.time - _stillSince;
+        internal bool IsChannelingPillar => _purifyChannel != null && _purifyChannel.IsChannelingPillar;
+        public float StationarySeconds => IsChannelingPillar ? 0f : Time.time - _stillSince;
         public bool IsEnraged => _enraged;
         public bool IsPermanentlyStunned => Current == State.Stunned;
         public int PillarCount => _pillars.Count;
@@ -161,14 +181,16 @@ namespace AniWay
 
         void LateUpdate()
         {
+            UpdateTailPose();
             if (_motionAnimator == null)
             {
-                if (_sprite != null && Target != null) _sprite.flipX = Target.position.x < transform.position.x;
+                if (_sprite != null && Target != null && !(CurrentPattern is BossTailSweepPattern))
+                    _sprite.flipX = Target.position.x < transform.position.x;
                 return;
             }
 
             Vector2 velocity = _rb.linearVelocity;
-            bool walking = Current == State.Move && Target != null && velocity.sqrMagnitude > 0.0001f;
+            bool walking = _stepping || (Current == State.Move && Target != null && velocity.sqrMagnitude > 0.0001f);
             Vector2 facing = walking ? velocity : TargetPosition - Position;
             if (Current == State.Telegraph || Current == State.Attack) facing = _attackFacing;
 
@@ -220,33 +242,177 @@ namespace AniWay
 
         IEnumerator PatternRoutine(BossPatternData pattern)
         {
-            CurrentPattern = pattern;
-            _chooser.MarkUsed(pattern);
-            Current = State.Telegraph;
-            _attackFacing = TargetPosition - Position;
-            BossCast cast = pattern.ShowTelegraph(this);
-            float telegraphSeconds = Mathf.Max(EnemyAttackData.MinTelegraph, pattern.Telegraph);
-            if (pattern is BossAreaPattern area && area.Burrow)
+            BossTailSweepPattern tail = _settings.TailCombo;
+            float recover = pattern.Recover;
+            // 물어뜯기를 고른 뒤 데스롤 거리 안에서만 연계를 결정하고 꼬리치기로 알립니다.
+            if (tail != null && pattern == tail.Bite && CanContinueCombo && tail.DeathRoll != null &&
+                tail.DeathRoll.CanUse(this) && Rng.NextDouble() < tail.ComboChance)
             {
-                float riseSeconds = Mathf.Min(BossBurrowEffect.Duration, telegraphSeconds * 0.5f);
-                yield return new WaitForSeconds(telegraphSeconds - riseSeconds);
-                // Move only while completely hidden; finish rising exactly when the warning ends.
-                if (_burrowEffect != null) _burrowEffect.Sample(1f);
-                _rb.position = cast.Aim;
-                transform.position = cast.Aim;
-                if (_burrowEffect != null) _burrowEffect.Rise(riseSeconds);
-                yield return new WaitForSeconds(riseSeconds);
+                recover = tail.Recover;
+                yield return AttackStep(tail);
+                if (CanContinueCombo)
+                {
+                    yield return AttackStep(pattern, waitForActive: false);
+                    // 물어뜯기 타격 직후부터 기존 공격 동작 시간만큼 데스롤 범위를 표시합니다.
+                    if (CanContinueCombo)
+                        yield return AttackStep(tail.DeathRoll, comboTelegraph: pattern.Active);
+                }
             }
-            else yield return new WaitForSeconds(telegraphSeconds);
-            HideTelegraphs();
-
-            Current = State.Attack;
-            pattern.Perform(this, cast);
-            yield return new WaitForSeconds(pattern.Active);
+            else yield return AttackStep(pattern);
 
             Current = State.Recover;
             CurrentPattern = null;
-            yield return new WaitForSeconds(pattern.Recover * Haste);
+            yield return new WaitForSeconds(recover * Haste);
+        }
+
+        bool CanContinueCombo => _pendingStagger <= 0f && Target != null;
+
+        IEnumerator AttackStep(BossPatternData pattern, float? comboTelegraph = null, bool waitForActive = true)
+        {
+            CurrentPattern = pattern;
+            _chooser.MarkUsed(pattern);
+            Current = State.Telegraph;
+            _attackFacing = pattern is BossTailSweepPattern ? RenderedFacing : TargetPosition - Position;
+            _tailPhaseStartedAt = Time.time;
+            BossCast cast = pattern.ShowTelegraph(this);
+            float telegraphSeconds = comboTelegraph ?? pattern.TelegraphSeconds;
+            if (pattern is BossAreaPattern area && area.Burrow)
+                yield return BurrowTelegraph(area, cast, telegraphSeconds);
+            else if (pattern is BossAreaPattern step && cast.StepDestination.HasValue)
+                yield return ForwardStep(cast.StepDestination.Value, telegraphSeconds, step.StepSeconds);
+            else if (telegraphSeconds > 0f) yield return new WaitForSeconds(telegraphSeconds);
+            HideTelegraphs();
+
+            Current = State.Attack;
+            _tailPhaseStartedAt = Time.time;
+            pattern.Perform(this, cast);
+            if (waitForActive) yield return new WaitForSeconds(pattern.Active);
+            ResetTailPose();
+        }
+
+        internal Vector2 FindStepEnd(Vector2 origin, Vector2 destination, bool includeTargets = true)
+        {
+            Vector2 delta = destination - origin;
+            float distance = delta.magnitude;
+            if (distance <= 0.001f) return origin;
+            Vector2 direction = delta / distance;
+            int blockingLayers = includeTargets ? _wallLayers.value | _targetLayers.value : _wallLayers.value;
+            RaycastHit2D hit = Physics2D.CircleCast(origin, _data.BodyRadius, direction, distance, blockingLayers);
+            return hit.collider != null ? origin + direction * Mathf.Max(0f, hit.distance - 0.02f) : destination;
+        }
+
+        IEnumerator ForwardStep(Vector2 destination, float telegraphSeconds, float stepSeconds)
+        {
+            float attackAt = Time.time + telegraphSeconds;
+            float stepAt = attackAt - Mathf.Min(stepSeconds, telegraphSeconds);
+            while (Time.time < stepAt) yield return null;
+
+            Vector2 origin = Position;
+            _stepping = true;
+            while (true)
+            {
+                float progress = Mathf.InverseLerp(stepAt, attackAt, Time.time);
+                Vector2 requested = Vector2.Lerp(origin, destination, progress);
+                Vector2 next = FindStepEnd(Position, requested);
+                SetBodyPosition(next);
+                // 도중에 길이 막히면 그 자리에서 원래 타격 시각을 기다립니다.
+                if ((next - requested).sqrMagnitude > 0.000001f)
+                {
+                    _stepping = false;
+                    while (Time.time < attackAt) yield return null;
+                    break;
+                }
+                if (Time.time >= attackAt) break;
+                yield return null;
+            }
+            _stepping = false;
+        }
+
+        void UpdateTailPose()
+        {
+            if (_sprite == null || !(CurrentPattern is BossTailSweepPattern tail)) return;
+            if (!_tailPoseActive)
+            {
+                _tailRestRotation = _sprite.transform.localRotation;
+                _tailPoseActive = true;
+            }
+
+            float elapsed = Time.time - _tailPhaseStartedAt;
+            float angle = Current == State.Telegraph
+                ? Mathf.Lerp(0f, -10f, elapsed / tail.TelegraphSeconds)
+                : Mathf.Lerp(-10f, 20f, elapsed / Mathf.Max(0.01f, tail.Active));
+            // 몸의 그림만 틀고, 콜라이더와 예고 범위는 고정합니다.
+            _sprite.transform.localRotation = _tailRestRotation * Quaternion.Euler(0f, 0f, angle);
+        }
+
+        void ResetTailPose()
+        {
+            if (!_tailPoseActive) return;
+            if (_sprite != null) _sprite.transform.localRotation = _tailRestRotation;
+            _tailPoseActive = false;
+        }
+
+        IEnumerator BurrowTelegraph(BossAreaPattern area, BossCast cast, float telegraphSeconds)
+        {
+            if (area.BurrowHealPerTick > 0 && area.BurrowHealTickCount > 0)
+                StartCoroutine(HealWhileBurrowed(area.BurrowHealPerTick, area.BurrowHealTickCount, telegraphSeconds));
+            float riseSeconds = Mathf.Min(BossBurrowEffect.Duration, telegraphSeconds * 0.5f);
+            if (area.TracksBurrowTarget)
+            {
+                float attackAt = Time.time + telegraphSeconds;
+                float riseAt = attackAt - riseSeconds;
+                float lockAt = Mathf.Clamp(attackAt - area.BurrowLockSeconds, Time.time, riseAt);
+                while (Time.time < lockAt)
+                {
+                    yield return null;
+                    area.TrackBurrowTarget(this, cast);
+                }
+                area.LockBurrowWarning(this);
+                if (area.TravelsWhileBurrowed)
+                {
+                    float arrivalAt = Mathf.Min(lockAt + area.BurrowTravelSeconds, attackAt - 0.01f);
+                    yield return TravelWhileBurrowed(cast.Aim, lockAt, arrivalAt);
+                }
+                else
+                {
+                    while (Time.time < riseAt) yield return null;
+                }
+                // 도착한 자리에서 솟구치고 기존 예고가 끝나는 시점에 타격합니다.
+                riseSeconds = Mathf.Max(0.01f, attackAt - Time.time);
+            }
+            else yield return new WaitForSeconds(telegraphSeconds - riseSeconds);
+
+            if (_burrowEffect != null) _burrowEffect.Sample(1f);
+            SetBodyPosition(cast.Aim);
+            _telegraphs[0].MovePinnedCircle(cast.Aim);
+            if (_burrowEffect != null) _burrowEffect.Rise(riseSeconds);
+            yield return new WaitForSeconds(riseSeconds);
+        }
+
+        IEnumerator HealWhileBurrowed(int amount, int count, float telegraphSeconds)
+        {
+            float startedAt = Time.time;
+            float interval = telegraphSeconds / (count + 1f);
+            for (int tick = 1; tick <= count; tick++)
+            {
+                float tickAt = startedAt + tick * interval;
+                while (Time.time < tickAt) yield return null;
+                if (!IsBurrowed) yield break;
+                _health.Restore(amount);
+            }
+        }
+
+        IEnumerator TravelWhileBurrowed(Vector2 destination, float departAt, float arrivalAt)
+        {
+            Vector2 origin = Position;
+            if (_burrowEffect != null) _burrowEffect.Sample(1f);
+            while (Time.time < arrivalAt)
+            {
+                float progress = Mathf.InverseLerp(departAt, arrivalAt, Time.time);
+                SetBodyPosition(Vector2.Lerp(origin, destination, progress));
+                if (_burrowEffect != null) _burrowEffect.ShowTravelRipple(progress);
+                yield return null;
+            }
         }
 
         /// <summary>경직(EnemyStatus가 게이지가 찼을 때 부른다). 하던 패턴을 끊는다. 돌고 있는 장치와 드론은 그대로다(데이터로 바꿀 수 있다).</summary>
@@ -340,10 +506,15 @@ namespace AniWay
             return Position;
         }
 
-        internal void EmergeAt(Vector2 position)
+        void SetBodyPosition(Vector2 position)
         {
             _rb.position = position;
             transform.position = position;
+        }
+
+        internal void EmergeAt(Vector2 position)
+        {
+            SetBodyPosition(position);
             SetBurrow(false);
         }
 
@@ -351,6 +522,7 @@ namespace AniWay
         {
             if (IsBurrowed == hidden) return;
             IsBurrowed = hidden;
+            if (hidden) _burrowOrigin = Position;
             Protect(hidden);
             _body.enabled = !hidden;
             if (hidden && _sprite != null)
@@ -376,6 +548,11 @@ namespace AniWay
         void InterruptAll()
         {
             StopAllCoroutines();
+            _stepping = false;
+            ResetTailPose();
+            // 벽 아래에서 매복이 끊겼다면 안전한 잠수 시작점에서 다시 드러납니다.
+            if (IsBurrowed && Physics2D.OverlapCircle(Position, _data.BodyRadius, _wallLayers) != null)
+                SetBodyPosition(_burrowOrigin);
             SetBurrow(false);
             HideTelegraphs();
             CurrentPattern = null;

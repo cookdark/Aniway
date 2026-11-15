@@ -14,6 +14,7 @@ namespace AniWay
         [SerializeField] Color _sectorColor = new Color(1f, .14f, .10f, .45f);
         [SerializeField] int _sectorSegments = 24;  // 부채꼴을 몇 조각의 삼각형으로 그리나
 
+        SpriteRenderer _lockOutline;
         MeshFilter _sectorFilter;
         MeshRenderer _sectorRenderer;
         Mesh _sectorMesh;
@@ -61,6 +62,31 @@ namespace AniWay
             _pinnedPoint = center;
         }
 
+        // 원을 움직여도 예고 시작 알림과 색 애니메이션은 다시 시작하지 않습니다.
+        internal void MovePinnedCircle(Vector2 center)
+        {
+            if (!_visible || !_pinned) return;
+            _pinnedPoint = center;
+            _shape.transform.position = center;
+        }
+
+        internal void ShowLockOutline(Sprite ring)
+        {
+            if (!_visible || !_shape.enabled || _shape.sprite != _circleSprite || ring == null) return;
+            if (_lockOutline == null)
+            {
+                var outline = new GameObject("Locked telegraph outline");
+                outline.transform.SetParent(_shape.transform, false);
+                _lockOutline = outline.AddComponent<SpriteRenderer>();
+                _lockOutline.sortingLayerID = _shape.sortingLayerID;
+                _lockOutline.sortingOrder = _shape.sortingOrder + 1;
+                _lockOutline.color = new Color(1f, 0.85f, 0.4f);
+            }
+            _lockOutline.sprite = ring;
+            _lockOutline.transform.localScale = Vector3.one * (_circleSprite.bounds.size.x / ring.bounds.size.x);
+            _lockOutline.enabled = true;
+        }
+
         /// <summary>start에서 dir 방향으로 length, 폭 width인 직사각형.</summary>
         public void ShowLine(Vector2 start, Vector2 dir, float length, float width)
         {
@@ -86,6 +112,7 @@ namespace AniWay
         {
             _visible = false;
             if (_shape != null) _shape.enabled = false;
+            if (_lockOutline != null) _lockOutline.enabled = false;
             if (_sectorRenderer != null) _sectorRenderer.enabled = false;
         }
 

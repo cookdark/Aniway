@@ -31,6 +31,20 @@ namespace AniWay
             _things.Add(thing);
         }
 
+        internal void BurstMudZones(BossBrain boss, int damage)
+        {
+            // 같은 위치에 진흙이 겹쳐도 한 번의 폭발에 한 번만 맞습니다.
+            var targets = damage > 0 ? new HashSet<IDamageable>() : null;
+            foreach (GameObject thing in _things)
+                if (thing != null && thing.TryGetComponent(out BossGroundZone zone))
+                    zone.BurstMud(targets);
+
+            if (targets == null) return;
+            var hit = new DamageInfo { Amount = damage, AttackName = "진흙 폭발", Element = boss.Data.Element, Source = boss.gameObject };
+            foreach (IDamageable target in targets)
+                target.TakeDamage(hit);
+        }
+
         public void AddProjectile(EnemyProjectile projectile)
         {
             if (!_projectiles.Contains(projectile)) _projectiles.Add(projectile);

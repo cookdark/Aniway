@@ -9,6 +9,7 @@ namespace AniWay
     {
         public Vector2 Aim;
         public Vector2 Dir;
+        internal Vector2? StepDestination;
         public readonly List<Vector2> Spots = new List<Vector2>();
     }
 }

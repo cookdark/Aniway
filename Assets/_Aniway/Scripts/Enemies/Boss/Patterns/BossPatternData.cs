@@ -9,7 +9,7 @@ namespace AniWay
         public string PatternName = "패턴";
 
         [Header("시간(초)")]
-        [Tooltip("예고 시간. 0.4초보다 작게는 저장되지 않는다")]
+        [Tooltip("예고 시간. 일반 공격의 최소 예고는 0.4초입니다.")]
         public float Telegraph = 0.8f;
         public float Active = 0.2f;
         [Min(0f)] public float ReuseSeconds;
@@ -23,10 +23,10 @@ namespace AniWay
         [Tooltip("플레이어가 멀 때 비중이 늘어난다")]
         public bool PreferFar;
 
-        void OnValidate()
-        {
-            if (Telegraph < EnemyAttackData.MinTelegraph) Telegraph = EnemyAttackData.MinTelegraph;
-        }
+        internal virtual float MinimumTelegraph => EnemyAttackData.MinTelegraph;
+        internal float TelegraphSeconds => Mathf.Max(MinimumTelegraph, Telegraph);
+
+        void OnValidate() => Telegraph = TelegraphSeconds;
 
         /// <summary>지금 고를 수 있나. 막혀 있거나 이미 돌고 있으면 false.</summary>
         public virtual bool CanUse(BossBrain boss) => true;

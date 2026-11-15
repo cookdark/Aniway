@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lob_Crocodile_Mud
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.LobAttackData
   AttackName: "\uC9C4\uD759 \uB369\uC5B4\uB9AC"
-  Damage: 10
+  Damage: 0
   Element: 6
   Telegraph: 0.8
   Recovery: 0.6
@@ -23,5 +23,5 @@ MonoBehaviour:
   Prefab: {fileID: 1212054239862902210, guid: ea56e4315790e9b41ad971d8055d5dd7, type: 3}
   FlightTime: 0.55
   MaxDistance: 30
-  LandRadius: 1.25
+  LandRadius: 2.1
   Height: 2.2

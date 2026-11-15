@@ -25,6 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d6f4ad04159c5aa4ebee37c841739b4e, type: 2}
   - {fileID: 11400000, guid: 7dd212b462dbde240b5f7daa82a912ca, type: 2}
   - {fileID: 11400000, guid: 83c52c0ada6841e458b581a7716a2f43, type: 2}
+  TailCombo: {fileID: 11400000, guid: 557972629fb74c0b849afaac68330591, type: 2}
   PriorityPattern: {fileID: 0}
   AllowRepeatWhenAlone: 0
   NearDistance: 3.5

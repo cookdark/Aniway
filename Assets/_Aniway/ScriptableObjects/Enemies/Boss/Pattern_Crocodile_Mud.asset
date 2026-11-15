@@ -20,22 +20,27 @@ MonoBehaviour:
   Weight: 1
   PreferNear: 0
   PreferFar: 0
-  Shape: 0
-  Damage: 10
-  Radius: 1.25
+  Shape: 3
+  Damage: 0
+  Radius: 2.1
   HalfAngle: 55
-  ScatterDistance: 3
+  ScatterDistance: 5
+  ScatterMinCount: 3
+  ScatterMaxCount: 5
+  ScatterMinDistance: 2
   MinimumDistance: 0
   MaximumDistance: 20
-  StillSeconds: 2
+  StillSeconds: 0
   Burrow: 0
+  HideLobTelegraph: 1
+  SkipWhilePurifyingPillar: 1
   Effect: 0
   EffectSeconds: 0
   SecondaryEffect: 0
   Lob: {fileID: 11400000, guid: bf640299093c5a64b8dd3e8949dc7106, type: 2}
   Zone: {fileID: 3521852359958503964, guid: 9cbb7e4f9c2a3ed4992a903daafd232a, type: 3}
-  ZoneRadius: 1.9
-  ZoneSeconds: 4
+  ZoneRadius: 2.1
+  ZoneSeconds: 30
   ZoneDamagePerTick: 0
   ZoneEffect: 1
   ZoneSpeedMultiplier: 0.75

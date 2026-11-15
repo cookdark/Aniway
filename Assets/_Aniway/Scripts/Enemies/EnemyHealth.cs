@@ -139,6 +139,12 @@ namespace AniWay
             return lost;
         }
 
+        internal void Restore(int amount)
+        {
+            if (IsAlive && amount > 0)
+                Hp += Mathf.Clamp(MaxHp - Hp, 0, amount);
+        }
+
         /// <summary>HP를 최대의 비율로 맞춘다(개발자 모드·시험 키). 0이 되지는 않는다.</summary>
         public void SetHpRatio(float ratio)
         {
