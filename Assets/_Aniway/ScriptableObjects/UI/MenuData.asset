@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.MenuData
   FadeSeconds: 0.25
   FirstScene: Stage01_Lab
+  TitleScene: Title
+  GameOverDelay: 1
   Resolutions:
   - {x: 1280, y: 720}
   - {x: 1600, y: 900}
@@ -27,4 +29,5 @@ MonoBehaviour:
   DefaultMaster: 0.8
   DefaultSfx: 0.8
   DefaultBgm: 0.8
-  ClickSound: {fileID: 8300000, guid: 13f7c3753bc1347a4abc9612ec26c94b, type: 3}
+  VolumeStep: 0.1
+  ClickSound: {fileID: 8300000, guid: 02915aaca69bd4fffaeb452ad2a3425e, type: 3}
