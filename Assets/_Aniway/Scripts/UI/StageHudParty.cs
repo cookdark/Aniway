@@ -40,6 +40,11 @@ namespace AniWay
         [SerializeField] private ElementPalette _palette;
         [Tooltip("테두리를 속성 색으로 물들이는 정도(0 = 그림 그대로)")]
         [SerializeField, Range(0f, 1f)] private float _ringTint = 0.35f;
+        // 카메라 여유·반투명이 읽는 아래쪽 칸: 파티 칸 / 스킬 칸(큰 원·대시·습성) / 다음 스킬 원(반투명만, 카메라 여유에는 안 넣음)
+        internal RectTransform[] PartyRects => System.Array.ConvertAll(_slots, slot => slot.Rect);
+        internal RectTransform[] SkillRects => System.Array.ConvertAll(new Component[] { _mainSkill, _dashSlot }, c => (RectTransform)c.transform);
+        internal RectTransform[] NextSkillRects => System.Array.ConvertAll(_nextSkills, c => (RectTransform)c.transform);
+        internal RectTransform[] HabitRects => System.Array.ConvertAll(_habitIcons, icon => (RectTransform)icon.transform.parent);
 
         private PlayerPartyController _party;
         private PlayerDash _dash;
