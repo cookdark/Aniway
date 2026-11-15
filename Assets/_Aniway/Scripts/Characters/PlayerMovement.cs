@@ -17,6 +17,7 @@ namespace AniWay
         private PlayerInputReader _input;
         private PlayerStatCalculator _stats;
         private PlayerPartyController _party;
+        private PlayerAttackController _attacks;
         private MonoBehaviour _motionOwner;
         private Vector2 _motionDirection;
         private float _motionSpeed;
@@ -61,6 +62,7 @@ namespace AniWay
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
+            _attacks = GetComponent<PlayerAttackController>();
             BossEffects = GetComponent<PlayerBossEffects>();
             if (_movementData == null)
             {
@@ -163,7 +165,10 @@ namespace AniWay
             float animalSpeed = animal != null ? animal.Data.MoveSpeed : 0f;
             float baseSpeed = animalSpeed > 0f ? animalSpeed : _movementData.MoveSpeed;
             float statusSpeed = BossEffects != null ? BossEffects.MoveMultiplier : 1f;
-            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed));
+            // 기본 공격 감속은 걷기에만 곱합니다. 강제 이동은 위에서 처리합니다.
+            float attackSpeed = _attacks != null && _attacks.IsHoldingBasicAttack
+                ? Mathf.Clamp01(_movementData.BasicAttackMoveMultiplier) : 1f;
+            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed * attackSpeed));
         }
 
         private void ApplyControlledVelocity(Vector2 velocity)

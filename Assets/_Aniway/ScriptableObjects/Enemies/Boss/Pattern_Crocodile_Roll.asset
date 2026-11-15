@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pattern_Crocodile_Roll
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossAreaPattern
   PatternName: "\uB370\uC2A4\uB864"
-  Telegraph: 0.7
+  Telegraph: 0.6
   Active: 0.2
   ReuseSeconds: 5
   Recover: 0.6
@@ -23,7 +23,7 @@ MonoBehaviour:
   Shape: 1
   Damage: 8
   Radius: 2
-  HalfAngle: 37
+  HalfAngle: 45
   ScatterDistance: 3
   MinimumDistance: 0
   MaximumDistance: 2
@@ -31,6 +31,7 @@ MonoBehaviour:
   Burrow: 0
   Effect: 2
   EffectSeconds: 2
+  DeathRollBleedDamage: 5
   SecondaryEffect: 0
   Lob: {fileID: 0}
   Zone: {fileID: 0}

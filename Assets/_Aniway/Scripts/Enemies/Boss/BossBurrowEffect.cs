@@ -45,6 +45,15 @@ namespace AniWay
             if (_captured && _body != null) Begin(false, seconds);
         }
 
+        public void ShowTravelRipple(float progress)
+        {
+            if (!_captured) return;
+            _foot = new Vector3(transform.position.x, transform.position.y, _foot.z);
+            float strength = Mathf.Sin(progress * Mathf.PI);
+            PaintSurface(_pool, new Color(0.09f, 0.16f, 0.12f, 0.65f), 0.7f, strength);
+            PaintSurface(_ripple, new Color(0.40f, 0.51f, 0.27f, 0.85f), 0.85f, strength);
+        }
+
         void Begin(bool sinking, float seconds)
         {
             _sinking = sinking;

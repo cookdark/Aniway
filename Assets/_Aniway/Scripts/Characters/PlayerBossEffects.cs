@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
@@ -15,6 +16,10 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerPartyController _party;
         private float _mudUntil, _mudSpeed = 1f, _rollUntil, _launchUntil, _silenceUntil, _rootUntil;
+        private const float RollBleedInterval = .5f;
+        private float _rollBleedNextAt;
+        private int _rollBleedDamage;
+        private readonly List<BossGroundZone> _mudZones = new List<BossGroundZone>();
         private readonly float[] _poisonUntil = new float[RunSetup.PartySize];
         private readonly float[] _poisonNext = new float[RunSetup.PartySize];
         private readonly int[] _poisonStacks = new int[RunSetup.PartySize];
@@ -22,7 +27,33 @@ namespace AniWay
         public bool BlocksMovement => Time.time < Mathf.Max(_rollUntil, Mathf.Max(_rootUntil, _launchUntil));
         public bool BlocksAttack => Time.time < _launchUntil;
         public bool BlocksSkill => BlocksAttack || Time.time < _silenceUntil;
-        public float MoveMultiplier => BlocksMovement ? 0f : Time.time < _mudUntil ? _mudSpeed : 1f;
+        public float MoveMultiplier
+        {
+            get
+            {
+                if (BlocksMovement) return 0f;
+                float speed = Time.time < _mudUntil ? _mudSpeed : 1f;
+                var zone = MudAtFeet();
+                return zone != null ? Mathf.Min(speed, zone.SpeedMultiplier) : speed;
+            }
+        }
+
+        internal void AddMudZone(BossGroundZone zone) => _mudZones.Add(zone);
+        internal void RemoveMudZone(BossGroundZone zone) => _mudZones.Remove(zone);
+
+        private BossGroundZone MudAtFeet()
+        {
+            if (_mudZones.Count == 0 || !_health.IsAlive || _health.IsInvulnerable) return null;
+            BossGroundZone chosen = null;
+            foreach (var zone in _mudZones)
+            {
+                if (zone != null && zone.Contains(_health.Position) &&
+                    (chosen == null || zone.SpeedMultiplier < chosen.SpeedMultiplier ||
+                     (zone.SpeedMultiplier == chosen.SpeedMultiplier && zone.EndsAt > chosen.EndsAt)))
+                    chosen = zone;
+            }
+            return chosen;
+        }
 
         private void Awake()
         {
@@ -59,13 +90,15 @@ namespace AniWay
         private void OnSwap(int oldIndex, int newIndex, bool automatic)
         {
             _rollUntil = 0f;
+            _rollBleedDamage = 0;
             _silenceUntil = 0f;
             _rootUntil = 0f;
         }
 
         // tick: 장판처럼 시간마다 주는 피해면 true → 맞음이 아니라 정화를 끊지 않는다(PlayerHealth.TakeTickDamage)
         internal static void Hit(IDamageable target, DamageInfo damage, BossPlayerEffect effect,
-            float seconds, float secondary, bool applyOnZeroDamage = false, bool tick = false)
+            float seconds, float secondary, bool applyOnZeroDamage = false, bool tick = false,
+            int deathRollBleedDamage = 0)
         {
             if (!(target is PlayerHealth health) || !health.IsAlive) return;
             var status = health.GetComponent<PlayerBossEffects>();
@@ -74,10 +107,10 @@ namespace AniWay
                 : applyOnZeroDamage && !health.IsInvulnerable;
             if (accepted && effect != BossPlayerEffect.None && status != null &&
                 slot == status._party.CurrentSlotIndex && health.IsAlive)
-                status.Apply(effect, seconds, secondary);
+                status.Apply(effect, seconds, secondary, deathRollBleedDamage);
         }
 
-        private void Apply(BossPlayerEffect effect, float seconds, float secondary)
+        private void Apply(BossPlayerEffect effect, float seconds, float secondary, int deathRollBleedDamage)
         {
             float until = Time.time + Mathf.Max(0f, seconds);
             switch (effect)
@@ -87,6 +120,12 @@ namespace AniWay
                     _mudSpeed = Mathf.Clamp01(secondary);
                     break;
                 case BossPlayerEffect.DeathRoll:
+                    if (seconds > 0f && deathRollBleedDamage > 0)
+                    {
+                        if (_rollBleedDamage == 0 || Time.time >= _rollUntil)
+                            _rollBleedNextAt = Time.time + RollBleedInterval;
+                        _rollBleedDamage = deathRollBleedDamage;
+                    }
                     _rollUntil = Mathf.Max(_rollUntil, until);
                     break;
                 case BossPlayerEffect.Launch:
@@ -117,6 +156,7 @@ namespace AniWay
 
         private void Update()
         {
+            UpdateRollBleed();
             for (int slot = 0; slot < _poisonStacks.Length; slot++)
             {
                 if (_poisonStacks[slot] == 0 || Time.time < _poisonNext[slot]) continue;
@@ -136,10 +176,24 @@ namespace AniWay
             }
         }
 
+        private void UpdateRollBleed()
+        {
+            // 마지막 틱이 속박 종료 시각과 같으면 그 틱까지 적용합니다.
+            while (_rollBleedDamage > 0 && _health.IsAlive && Time.time >= _rollBleedNextAt &&
+                _rollBleedNextAt <= _rollUntil + .001f)
+            {
+                _rollBleedNextAt += RollBleedInterval;
+                _health.TakeTickDamage(new DamageInfo { Amount = _rollBleedDamage, AttackName = "출혈" });
+            }
+            if (Time.time >= _rollUntil) _rollBleedDamage = 0;
+        }
+
         public void AppendStatus(StringBuilder text)
         {
-            Append(text, "진흙", _mudUntil);
+            var mud = MudAtFeet();
+            Append(text, "진흙", mud != null ? Mathf.Max(mud.EndsAt, _mudUntil) : _mudUntil);
             Append(text, "데스롤 · 교대로 해제", _rollUntil);
+            if (_rollBleedDamage > 0) Append(text, "출혈 · 교대로 해제", _rollUntil);
             Append(text, "띄워 올림", _launchUntil);
             Append(text, "스킬 봉인 · 교대로 해제", _silenceUntil);
             Append(text, "속박", _rootUntil);

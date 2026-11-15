@@ -29,6 +29,12 @@ MonoBehaviour:
   MaximumDistance: 20
   StillSeconds: 0
   Burrow: 1
+  BurrowLockSeconds: 0.42
+  BurrowTravelSeconds: 0.37
+  BurstsMud: 1
+  MudBurstDamage: 10
+  BurrowHealPerTick: 5
+  BurrowHealTickCount: 3
   Effect: 0
   EffectSeconds: 0
   SecondaryEffect: 0

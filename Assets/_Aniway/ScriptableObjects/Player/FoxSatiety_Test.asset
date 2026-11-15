@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerSatietyData
   Maximum: 100
   InitialSatiety: 100
-  ActiveDrainPerSecond: 0.5
-  ReserveDrainPerSecond: 0.2
+  ActiveDrainPerSecond: 0.7
+  ReserveDrainPerSecond: 0.3

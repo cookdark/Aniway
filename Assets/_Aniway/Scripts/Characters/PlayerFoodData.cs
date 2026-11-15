@@ -10,7 +10,7 @@ namespace AniWay
         [Min(0.01f)] public float MagnetRadius = 2f;
         [Min(0.01f)] public float MagnetSpeed = 8f;
         [Min(0f)] public float PickupDelay = 0.2f;
-        [Min(0f)] public float TotalSatietyRecovery = 60f;
+        [Min(0f)] public float TotalSatietyRecovery = 36f;
         public Color MeatColor = new Color(1f, 0.35f, 0.25f);
         public Color BerryColor = new Color(0.55f, 0.95f, 0.2f);
     }

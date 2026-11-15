@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: FoxMovement_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMovementData
   MoveSpeed: 5
+  BasicAttackMoveMultiplier: 0.65

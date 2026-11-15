@@ -12,8 +12,8 @@ namespace AniWay
         public float InitialSatiety = 100f;
 
         [Min(0f), Tooltip("조작 중인 동물이 게임 시간 1초마다 잃는 포만감입니다.")]
-        public float ActiveDrainPerSecond = 0.5f;
+        public float ActiveDrainPerSecond = 0.7f;
         [Min(0f), Tooltip("대기 중인 동물이 게임 시간 1초마다 잃는 포만감입니다.")]
-        public float ReserveDrainPerSecond = 0.2f;
+        public float ReserveDrainPerSecond = 0.3f;
     }
 }

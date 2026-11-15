@@ -22,12 +22,15 @@ MonoBehaviour:
   PreferFar: 0
   Shape: 1
   Damage: 20
-  Radius: 2.35
-  HalfAngle: 55
+  Radius: 2.8
+  HalfAngle: 50
   ScatterDistance: 3
   MinimumDistance: 0
-  MaximumDistance: 2.35
+  MaximumDistance: 2.8
   StillSeconds: 0
+  StepChance: 0.7
+  StepDistance: 1.9
+  StepSeconds: 0.12
   Burrow: 0
   Effect: 0
   EffectSeconds: 0
