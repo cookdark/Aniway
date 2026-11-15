@@ -15,6 +15,14 @@ namespace AniWay
         float _until, _nextPoison, _nextFallback;
         bool _running;
 
+        /// <summary>장판이 깔림 / 제 시간이 다 되어 끝남(보스가 치워서 지워질 때는 알리지 않는다). 연출만 듣는다(장판 그림).</summary>
+        internal static event System.Action<GasZone> AnyStarted, AnyEnded;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { AnyStarted = null; AnyEnded = null; }
+
+        internal float Radius => _pattern != null ? _pattern.ZoneRadius : 0f;
+
         public void Play(BossGasPattern pattern, LayerMask targetLayers, GameObject source)
         {
             _pattern = pattern;
@@ -23,6 +31,7 @@ namespace AniWay
             _until = Time.time + pattern.ZoneSeconds;
             _running = true;
             transform.localScale = Vector3.one * (pattern.ZoneRadius * 2f);   // 그림은 지름 1m 기준
+            AnyStarted?.Invoke(this);
         }
 
         void Update()
@@ -30,6 +39,7 @@ namespace AniWay
             if (!_running) return;
             if (Time.time >= _until)
             {
+                AnyEnded?.Invoke(this);
                 Destroy(gameObject);
                 return;
             }

@@ -15,6 +15,13 @@ namespace AniWay
         float _traveled;
         float _radius;               // 벽을 찾을 때 쓸어 보는 원의 반지름 = 탄 몸 크기
 
+        /// <summary>모든 탄의 쏜 순간 / 끝난 순간(맞음·벽·사거리, 끝난 자리). 연출만 듣는다(보스 주사기·탄막 그림).</summary>
+        internal static event System.Action<EnemyProjectile> AnyLaunched;
+        internal static event System.Action<EnemyProjectile, Vector2> AnyFinished;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { AnyLaunched = null; AnyFinished = null; }
+
         /// <summary>탄 몸의 반지름(m). 프리팹에서도 읽을 수 있어 공격 전 굵은 확인이 쓴다.</summary>
         public float Radius
         {
@@ -42,6 +49,7 @@ namespace AniWay
             _rb.position = start;
             transform.position = start;
             transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
+            AnyLaunched?.Invoke(this);
         }
 
         void FixedUpdate()
@@ -97,6 +105,7 @@ namespace AniWay
         void Finish()
         {
             _flying = false;
+            AnyFinished?.Invoke(this, _rb.position);
             ProjectilePool.Release(this);
         }
     }

@@ -1,0 +1,585 @@
+fileFormatVersion: 2
+guid: 19e30feeb8d1240b99833384c7326fa2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7214893994703857350
+    second: SyringeHit_0
+  - first:
+      213: -1393312793735026884
+    second: SyringeHit_1
+  - first:
+      213: -8473341518447657877
+    second: SyringeHit_2
+  - first:
+      213: 4282498777777968538
+    second: SyringeHit_3
+  - first:
+      213: 6797521322462114142
+    second: SyringeHit_4
+  - first:
+      213: 7621036974392977083
+    second: SyringeHit_5
+  - first:
+      213: 3596780485238105178
+    second: SyringeHit_6
+  - first:
+      213: 7977471956159022696
+    second: SyringeHit_7
+  - first:
+      213: 6773976672710930522
+    second: SyringeHit_8
+  - first:
+      213: -1942720025781125514
+    second: SyringeHit_9
+  - first:
+      213: -5899395610482193706
+    second: SyringeHit_10
+  - first:
+      213: 2109775130051125199
+    second: SyringeHit_11
+  - first:
+      213: -5090105782042303207
+    second: SyringeHit_12
+  - first:
+      213: 8643618546384936082
+    second: SyringeHit_13
+  - first:
+      213: 2443440812512365035
+    second: SyringeHit_14
+  - first:
+      213: -7862849046880643966
+    second: SyringeHit_15
+  - first:
+      213: -6181573822906013614
+    second: SyringeHit_16
+  - first:
+      213: -4622552477669378290
+    second: SyringeHit_17
+  - first:
+      213: -2757137439875702765
+    second: SyringeHit_18
+  - first:
+      213: -8698314468938136609
+    second: SyringeHit_19
+  - first:
+      213: 4676075636057256137
+    second: SyringeHit_20
+  - first:
+      213: -8205433885566744705
+    second: SyringeHit_21
+  - first:
+      213: -4535606208787774387
+    second: SyringeHit_22
+  - first:
+      213: 2868937050917906881
+    second: SyringeHit_23
+  - first:
+      213: 284075209529554636
+    second: SyringeHit_24
+  - first:
+      213: -4573048046798171520
+    second: SyringeHit_25
+  - first:
+      213: 4456078136943574005
+    second: SyringeHit_26
+  - first:
+      213: 6662475141518108911
+    second: SyringeHit_27
+  - first:
+      213: -6018993838191622052
+    second: SyringeHit_28
+  - first:
+      213: 8224431577724201324
+    second: SyringeHit_29
+  - first:
+      213: -5032418382717070573
+    second: SyringeHit_30
+  - first:
+      213: -1975918585919803686
+    second: SyringeHit_31
+  - first:
+      213: 1971011549052135046
+    second: SyringeHit_32
+  - first:
+      213: -8306288505136537342
+    second: SyringeHit_33
+  - first:
+      213: -952314349999968102
+    second: SyringeHit_34
+  - first:
+      213: 6917151676795344679
+    second: SyringeHit_35
+  - first:
+      213: 2377225190810740088
+    second: SyringeHit_36
+  - first:
+      213: -5801858496388667473
+    second: SyringeHit_37
+  - first:
+      213: -2729073262150771551
+    second: SyringeHit_38
+  - first:
+      213: 1167744675915473837
+    second: SyringeHit_39
+  - first:
+      213: -160126236057852175
+    second: SyringeHit_40
+  - first:
+      213: -6517440458600407757
+    second: SyringeHit_41
+  - first:
+      213: -2589349348697167916
+    second: SyringeHit_42
+  - first:
+      213: -445418497784502505
+    second: SyringeHit_43
+  - first:
+      213: 6895172741082212234
+    second: SyringeHit_44
+  - first:
+      213: 2348522371061655413
+    second: SyringeHit_45
+  - first:
+      213: 7135535023942971458
+    second: SyringeHit_46
+  - first:
+      213: 8521389733082436576
+    second: SyringeHit_47
+  - first:
+      213: -2962788667234232682
+    second: SyringeHit_48
+  - first:
+      213: 1535413740079813235
+    second: SyringeHit_49
+  - first:
+      213: 4077346523048604792
+    second: SyringeHit_50
+  - first:
+      213: 1605795899026889596
+    second: SyringeHit_51
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SyringeHit_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dac5b7d2f2212ea0800000000000000
+      internalID: -5899395610482193706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcf96ae7d4d674d10800000000000000
+      internalID: 2109775130051125199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 915e43082cf4c59b0800000000000000
+      internalID: -5090105782042303207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 820f4aaf0ae274ec2aa8f6e5238389a0
+      internalID: 964661008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_01
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d45ec63c3d2dc4395b856f0fd9db33e8
+      internalID: 490609414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68469b79eb53a418690492904543d7fc
+      internalID: -884261446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_03
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b80e4f89a49b8410dae4dc8a063e6674
+      internalID: -1161741732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_04
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 886ad8481642a4c7fb42572c3f52c2d0
+      internalID: 180007089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e752fd59a510c453bbd385d0bea549b0
+      internalID: -1962534880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_06
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3e33b7c11c194f7f9b9c2dce3ef2f0a
+      internalID: -19287329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_07
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78ea108b7c40d4138b276c7bf0d729f3
+      internalID: 1973467467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_08
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 041b76cffc43641e693b5b0ea28f8f29
+      internalID: -2065852933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SyringeHit_09
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b66e5925373694dddb91fdbe2475cc76
+      internalID: -1859403041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bf934a836c30f4a18a19a4db8ac6dedc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SyringeHit_00: 964661008
+      SyringeHit_01: 490609414
+      SyringeHit_02: -884261446
+      SyringeHit_03: -1161741732
+      SyringeHit_04: 180007089
+      SyringeHit_05: -1962534880
+      SyringeHit_06: -19287329
+      SyringeHit_07: 1973467467
+      SyringeHit_08: -2065852933
+      SyringeHit_09: -1859403041
+      SyringeHit_10: -5899395610482193706
+      SyringeHit_11: 2109775130051125199
+      SyringeHit_12: -5090105782042303207
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
