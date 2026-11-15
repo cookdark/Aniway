@@ -14,8 +14,9 @@ namespace AniWay
         const string Boss = "Researcher";
         const string PatternFolder = Folder + "/Boss";
         // 정렬(모두 Default 레이어 안의 순서). 지금 씬: 바닥 -12 · 벽 -5 · 문 -4 · 엄폐물 -3 · 적 예고 -1 · 적·보스 몸 0 · 플레이어 몸 10
-        // 바닥 그림(장판 -6 · 장치 구슬 -4)은 바닥 위, 예고와 모든 몸 아래 / 날아가는 것·터지는 것(16 · 21)은 모든 몸 위
-        const int GroundArea = -6, GroundDevice = -4, Above = 16, Flight = 21;
+        // 바닥 그림(장판 -6 · 장치 구슬 -4 · 가스통 폭발 -2)은 바닥 위, 예고와 모든 몸 아래 / 날아가는 것·주사기 맞음(21 · 16)은 모든 몸 위
+        // 가스통은 플레이어 쪽에 떨어지므로 폭발 연기는 장판·벽·엄폐물 위에 피어오르되 예고와 몸은 가리지 않는 -2(같은 수인 보스 오라는 몸 뒤 옅은 빛)
+        const int GroundArea = -6, GroundDevice = -4, GroundBurst = -2, Above = 16, Flight = 21;
 
         // 효과(파일 이름 = 데이터 칸 이름), 프레임 수, 빠르기(fps), 반복, 정렬. 빠르기는 받은 묶음 미리보기의 장당 시간(70·60·110·120ms)이다
         static readonly (string effect, int frames, float fps, bool loop, int order)[] Effects =
@@ -25,7 +26,7 @@ namespace AniWay
             ("BarrageCore", 16, 9f, true, GroundDevice),
             ("BarrageBullet", 38, 16.7f, true, Flight),
             ("GasCanFlight", 3, 4.3f, false, Flight),   // 3장을 비행 시간 0.7초에 걸쳐(3 ÷ 0.7)
-            ("GasCanBurst", 14, 8.3f, false, Above),
+            ("GasCanBurst", 14, 8.3f, false, GroundBurst),
             ("GasAreaSpread", 9, 8.3f, false, GroundArea),
             ("GasAreaFade", 7, 8.3f, false, GroundArea),
         };
