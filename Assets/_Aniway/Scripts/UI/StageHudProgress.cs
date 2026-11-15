@@ -24,6 +24,8 @@ namespace AniWay
         [SerializeField] private Color _notVisited = new Color(0.4f, 0.4f, 0.4f, 1f);
         [Tooltip("보스가 약해져 정화할 수 있는 동안 지금 여정 원이 이 밝기까지 깜박인다")]
         [SerializeField] private Color _pulseDim = new Color(0.55f, 0.55f, 0.55f, 1f);
+        // 반투명(HudOcclusionFade)이 읽는 위쪽 구석 판: 왼쪽 위 여정 칸 · 오른쪽 위 방 순서 표시
+        internal RectTransform[] CornerPanels => new[] { (RectTransform)_journey[0].transform.parent, (RectTransform)_rooms[0].transform.parent };
 
         /// <summary>방 진행 아이콘 5칸의 종류. 지금 1스테이지에는 이벤트 방이 없어서 4번 칸은 지나가지 않는다(어둡게 남는다).</summary>
         public static readonly HudSkin.RoomKind[] RoomKinds =
