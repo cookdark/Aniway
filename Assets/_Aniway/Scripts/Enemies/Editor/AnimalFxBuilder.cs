@@ -15,9 +15,9 @@ namespace AniWay
     static class AnimalFxBuilder
     {
         const string Title = "동물 이펙트 프리팹 만들기";
-        const string ArtRoot = "Assets/_Aniway/Art/Fx";
-        const string PrefabRoot = "Assets/_Aniway/Prefabs/Fx";
-        const string DataFolder = "Assets/_Aniway/ScriptableObjects/Enemies/Resources";
+        internal const string ArtRoot = "Assets/_Aniway/Art/Fx";
+        internal const string PrefabRoot = "Assets/_Aniway/Prefabs/Fx";
+        internal const string DataFolder = "Assets/_Aniway/ScriptableObjects/Enemies/Resources";
         const int PixelsPerUnit = 48;
         const int Ground = 9, Above = 16, Flight = 21;   // 정렬: 몸(10) 뒤 바닥 효과 / 범위 선(15) 위 / 투사체 점(20) 위
 
@@ -102,7 +102,7 @@ namespace AniWay
         }
 
         // 가로 한 줄 시트를 프레임 수대로 같은 너비로 자른다. 프레임 이름(효과_00 …)이 같으면 번호(ID)를 그대로 둔다 → 다시 눌러도 연결이 안 끊긴다
-        static Sprite[] ImportStrip(string path, int count)
+        internal static Sprite[] ImportStrip(string path, int count)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) throw new System.InvalidOperationException("시트 그림이 없다: " + path);
@@ -147,7 +147,7 @@ namespace AniWay
         }
 
         // 없으면 만들고(빠르기·반복·정렬을 넣음), 있으면 프레임만 새로 넣는다
-        static FrameFx LoadOrCreatePrefab(string path, Sprite[] frames, float fps, bool loop, int order)
+        internal static FrameFx LoadOrCreatePrefab(string path, Sprite[] frames, float fps, bool loop, int order)
         {
             EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
             bool exists = File.Exists(path);

@@ -13,6 +13,12 @@ namespace AniWay
         float _angle, _until, _nextShot;
         bool _running;
 
+        /// <summary>장치가 돌기 시작함. 연출만 듣는다(장치 몸 그림).</summary>
+        internal static event System.Action<BarrageDevice> AnyStarted;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AnyStarted = null;
+
         public void Play(BossDevicePattern pattern, ProjectileShot shot, Vector2 firstArm)
         {
             _pattern = pattern;
@@ -21,6 +27,7 @@ namespace AniWay
             _until = Time.time + pattern.Duration;
             _nextShot = Time.time;
             _running = true;
+            AnyStarted?.Invoke(this);
         }
 
         void Update()

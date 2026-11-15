@@ -50,6 +50,9 @@ namespace AniWay
             return pool.Get();
         }
 
+        /// <summary>이 탄이 어느 프리팹에서 나왔나(풀 밖에서 만든 탄이면 null). 연출이 어느 공격의 탄인지 가릴 때 쓴다.</summary>
+        public static EnemyProjectile PrefabOf(EnemyProjectile p) => p != null && _prefabOf.TryGetValue(p, out var prefab) ? prefab : null;
+
         public static void Release(EnemyProjectile p)
         {
             if (p == null || !p.gameObject.activeSelf) return; // 이미 돌려준 것

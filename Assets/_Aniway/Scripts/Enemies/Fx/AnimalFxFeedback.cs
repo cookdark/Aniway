@@ -34,6 +34,7 @@ namespace AniWay
             _instance._fx = fx;
             _instance._parts = new AnimalFxPart[]
             {
+                go.AddComponent<BossAttackFx>(),
                 go.AddComponent<FoxFx>(), go.AddComponent<RhinoFx>(), go.AddComponent<CobraFx>(),
                 go.AddComponent<RoadrunnerFx>(), go.AddComponent<TurtleFx>(), go.AddComponent<PlatypusFx>(),
                 go.AddComponent<RangedAnimalFx>(),

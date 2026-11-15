@@ -17,6 +17,16 @@ namespace AniWay
         /// <summary>떨어진 순간 그 자리를 알린다(보스 가스통이 장판을 까는 데 쓴다).</summary>
         public event System.Action<Vector2> Landed;
 
+        /// <summary>모든 포물선 탄의 던진 순간 / 떨어진 순간. 연출만 듣는다(보스 가스통 그림).</summary>
+        internal static event System.Action<LobProjectile> AnyThrown, AnyLanded;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { AnyThrown = null; AnyLanded = null; }
+
+        internal LobAttackData Data { get; private set; }   // 무엇을 던졌나(연출이 그림을 고를 때 본다)
+        internal Transform Drop => _drop;
+        internal Vector2 LandPoint => _land;
+
         // 던질 때 복사해 둔 값
         int _damage;
         Element _element;
@@ -40,8 +50,10 @@ namespace AniWay
             _land = land;
             _thrownAt = Time.time;
             _flying = true;
+            Data = data;
             _landMark.ShowCircle(land, _landRadius, followBody: false);
             _drop.position = start;
+            AnyThrown?.Invoke(this);
         }
 
         void Update()
@@ -74,6 +86,7 @@ namespace AniWay
                 });
             }
             Landed?.Invoke(_land);
+            AnyLanded?.Invoke(this);
             Destroy(gameObject);
         }
     }
