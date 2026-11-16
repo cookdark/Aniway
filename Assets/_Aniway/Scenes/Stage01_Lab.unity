@@ -10190,7 +10190,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1230317256}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -11734,7 +11734,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 912201837}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -15053,7 +15053,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1572061761}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -17685,7 +17685,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1094512875}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -19930,7 +19930,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1886536078}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -26214,7 +26214,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1399011653}
         m_TargetAssemblyTypeName: AniWay.StageLabRoom, Assembly-CSharp
-        m_MethodName: OpenDoors
+        m_MethodName: MarkCombatCleared
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

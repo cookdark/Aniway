@@ -1,25 +1,25 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>조작키 탭: 입력 설정(PlayerControls)에서 행동마다 지금 키를 읽어 보여 준다. 지금은 보기만 한다(키 바꾸기는 아직 없다).
-    /// 키 이름은 바인딩 경로(&lt;Keyboard&gt;/f)를 장치 이름 없이 사람이 읽는 글자(F)로 바꾼 것 → 맥 입력기가 한글이어도 'ㄹ'이 아니라 F.
-    /// 마우스 왼쪽·오른쪽 버튼은 글자 대신 마우스 그림을 보인다(그림이 없으면 '좌클릭'·'우클릭').</summary>
+    /// <summary>기존 조작키 버튼에서 키를 받고 확인을 누를 때까지 변경 내용을 보관합니다.</summary>
     public class SettingsKeyList : MonoBehaviour
     {
         const string MouseLeftPath = "<Mouse>/leftButton";
         const string MouseRightPath = "<Mouse>/rightButton";
+        const string CaptureMessage = "할당할 키 또는 마우스 버튼을 누르세요\nEsc로 취소";
 
         [Serializable]
         public class Row
         {
-            [Tooltip("행동 이름(예: Player/Dash)")]
             public string Action;
-            [Tooltip("이동처럼 키 여러 개를 묶은 행동이면 그중 하나(up·down·left·right). 아니면 비운다")]
             public string Part;
             public TMP_Text Key;
             public Image Mouse;
@@ -28,42 +28,217 @@ namespace AniWay
         [SerializeField] InputActionAsset _controls;
         [SerializeField] Sprite _mouseLeft;
         [SerializeField] Sprite _mouseRight;
+        [SerializeField] ScrollRect _scroll;
         [SerializeField] Row[] _rows;
 
-        // 탭을 열 때마다 읽는다
-        void OnEnable()
+        readonly Dictionary<Row, InputBinding> _bindings = new Dictionary<Row, InputBinding>();
+        Dictionary<Guid, string> _draft;
+        GameObject _capturePanel;
+        TMP_Text _prompt;
+        Row _waitingRow;
+        int _listenFromFrame;
+        EventSystem _eventSystem;
+        bool _previousNavigation;
+
+        void Awake()
         {
-            foreach (Row row in _rows) Show(row, FindPath(row));
+            foreach (Row row in _rows)
+            {
+                Image face = row.Key.transform.parent.GetComponent<Image>();
+                if (!TryFindBinding(row, out InputBinding binding) || face == null) continue;
+                _bindings.Add(row, binding);
+                face.raycastTarget = true;
+                row.Key.raycastTarget = false;
+                row.Mouse.raycastTarget = false;
+                row.Key.enableAutoSizing = true;
+                row.Key.fontSizeMin = 17f;
+                row.Key.fontSizeMax = row.Key.fontSize;
+                Button button = face.GetComponent<Button>();
+                if (button == null)
+                {
+                    button = face.gameObject.AddComponent<Button>();
+                    button.targetGraphic = face;
+                    button.navigation = new Navigation { mode = Navigation.Mode.None };
+                    face.gameObject.AddComponent<MenuButton>();
+                }
+                button.onClick.AddListener(() => BeginCapture(row));
+            }
         }
 
-        string FindPath(Row row)
+        void OnEnable() => Refresh();
+        void OnDisable() => CancelCapture();
+
+        internal void BeginEdit()
         {
-            InputAction action = _controls != null ? _controls.FindAction(row.Action) : null;
-            if (action == null) return null;
-            bool wantPart = !string.IsNullOrEmpty(row.Part);
-            foreach (InputBinding binding in action.bindings)
+            _draft = PlayerKeyBindings.BeginEdit();
+            if (_scroll != null)
             {
-                if (binding.isComposite) continue;   // 묶음 머리(WASD) 자체는 키가 아니다
-                bool match = wantPart ? binding.isPartOfComposite && binding.name == row.Part : !binding.isPartOfComposite;
-                if (match) return binding.effectivePath;
+                _scroll.StopMovement();
+                _scroll.content.anchoredPosition = Vector2.zero;
             }
+            Refresh();
+        }
+
+        internal void ResetToDefaults()
+        {
+            CancelCapture();
+            _draft?.Clear();
+            Refresh();
+        }
+
+        internal void CommitEdits()
+        {
+            if (_draft != null) PlayerKeyBindings.Commit(_draft);
+        }
+
+        internal void EndEdit()
+        {
+            CancelCapture();
+            _draft = null;
+        }
+
+        void BeginCapture(Row row)
+        {
+            if (_draft == null || _waitingRow != null) return;
+            if (_capturePanel == null) BuildCapturePanel();
+            _waitingRow = row;
+            // 버튼을 연 클릭은 할당에 사용하지 않습니다.
+            _listenFromFrame = Time.frameCount + 1;
+            _eventSystem = EventSystem.current;
+            if (_eventSystem != null)
+            {
+                _previousNavigation = _eventSystem.sendNavigationEvents;
+                _eventSystem.sendNavigationEvents = false;
+                _eventSystem.SetSelectedGameObject(null);
+            }
+            _prompt.text = CaptureMessage;
+            _capturePanel.SetActive(true);
+        }
+
+        internal bool CancelCapture()
+        {
+            if (_waitingRow == null) return false;
+            _waitingRow = null;
+            if (_capturePanel != null) _capturePanel.SetActive(false);
+            if (_eventSystem != null) _eventSystem.sendNavigationEvents = _previousNavigation;
+            _eventSystem = null;
+            return true;
+        }
+
+        void LateUpdate()
+        {
+            if (_waitingRow == null || Time.frameCount < _listenFromFrame) return;
+            string path = ReadPressedPath();
+            if (path == null) return;
+            if (IsReserved(path))
+            {
+                _prompt.text = "다른 기능에서 사용하는 키입니다.\n" + CaptureMessage;
+                return;
+            }
+
+            InputBinding selected = _bindings[_waitingRow];
+            foreach (InputBinding binding in _bindings.Values)
+                if (binding.id != selected.id && string.Equals(EditPath(binding), path, StringComparison.OrdinalIgnoreCase))
+                    _draft[binding.id] = "";
+            if (string.Equals(selected.path, path, StringComparison.OrdinalIgnoreCase)) _draft.Remove(selected.id);
+            else _draft[selected.id] = path;
+
+            CancelCapture();
+            Refresh();
+        }
+
+        static string ReadPressedPath()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+                foreach (KeyControl key in keyboard.allKeys)
+                    if (key.keyCode != Key.Escape && key.wasPressedThisFrame) return "<Keyboard>/" + key.name;
+
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return null;
+            if (mouse.leftButton.wasPressedThisFrame) return MouseLeftPath;
+            if (mouse.rightButton.wasPressedThisFrame) return MouseRightPath;
+            if (mouse.middleButton.wasPressedThisFrame) return "<Mouse>/middleButton";
+            if (mouse.backButton.wasPressedThisFrame) return "<Mouse>/backButton";
+            if (mouse.forwardButton.wasPressedThisFrame) return "<Mouse>/forwardButton";
             return null;
         }
 
-        void Show(Row row, string path)
+        bool IsReserved(string path) =>
+            string.Equals(path, "<Keyboard>/f11", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(path, HudKeyLabel.BindingPath(_controls, "Player/PreviousSkill"), StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(path, HudKeyLabel.BindingPath(_controls, "Player/Summary"), StringComparison.OrdinalIgnoreCase);
+
+        bool TryFindBinding(Row row, out InputBinding result)
         {
-            Sprite mouse = path == MouseLeftPath ? _mouseLeft : path == MouseRightPath ? _mouseRight : null;
-            row.Mouse.sprite = mouse;
-            row.Mouse.enabled = mouse != null;
-            row.Key.text = mouse != null ? "" : KeyName(path);
+            InputAction action = _controls != null ? _controls.FindAction(row.Action) : null;
+            bool wantPart = !string.IsNullOrEmpty(row.Part);
+            if (action != null)
+                foreach (InputBinding binding in action.bindings)
+                {
+                    if (binding.isComposite || binding.isPartOfComposite != wantPart ||
+                        (wantPart && binding.name != row.Part)) continue;
+                    result = binding;
+                    return true;
+                }
+            result = default;
+            return false;
         }
 
-        static string KeyName(string path)
+        string EditPath(InputBinding binding)
         {
-            if (string.IsNullOrEmpty(path)) return "?";
-            if (path == MouseLeftPath) return "좌클릭";
-            if (path == MouseRightPath) return "우클릭";
-            return InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            if (_draft == null) return PlayerKeyBindings.PathFor(binding);
+            return _draft.TryGetValue(binding.id, out string path) ? path : binding.path;
+        }
+
+        void Refresh()
+        {
+            foreach (var item in _bindings)
+            {
+                Row row = item.Key;
+                string path = EditPath(item.Value);
+                Sprite mouse = path == MouseLeftPath ? _mouseLeft : path == MouseRightPath ? _mouseRight : null;
+                row.Mouse.sprite = mouse;
+                row.Mouse.enabled = mouse != null;
+                row.Key.text = mouse != null ? "" : string.IsNullOrEmpty(path) ? "미지정" : KeyName(path);
+            }
+        }
+
+        static string KeyName(string path) => path switch
+        {
+            MouseLeftPath => "좌클릭",
+            MouseRightPath => "우클릭",
+            "<Mouse>/middleButton" => "휠 클릭",
+            "<Mouse>/backButton" => "마우스 뒤로",
+            "<Mouse>/forwardButton" => "마우스 앞으로",
+            _ => InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice),
+        };
+
+        void BuildCapturePanel()
+        {
+            // 입력을 기다리는 동안 같은 클릭이 설정창의 다른 버튼에도 전달되지 않게 가립니다.
+            var window = GetComponentInParent<SettingsWindow>();
+            Transform parent = window != null ? window.transform : transform;
+            _capturePanel = new GameObject("Key Capture", typeof(RectTransform), typeof(Image));
+            RectTransform backdrop = (RectTransform)_capturePanel.transform;
+            backdrop.SetParent(parent, false);
+            backdrop.anchorMin = Vector2.zero;
+            backdrop.anchorMax = Vector2.one;
+            backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+            _capturePanel.GetComponent<Image>().color = new Color(0.08f, 0.055f, 0.04f, 0.9f);
+
+            var label = new GameObject("Prompt", typeof(RectTransform), typeof(TextMeshProUGUI));
+            RectTransform rect = (RectTransform)label.transform;
+            rect.SetParent(backdrop, false);
+            rect.anchorMin = new Vector2(.1f, .35f);
+            rect.anchorMax = new Vector2(.9f, .65f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            _prompt = label.GetComponent<TMP_Text>();
+            _prompt.font = _rows[0].Key.font;
+            _prompt.fontSize = 32f;
+            _prompt.alignment = TextAlignmentOptions.Center;
+            _prompt.color = new Color(1f, .92f, .76f);
+            _prompt.raycastTarget = false;
         }
     }
 }

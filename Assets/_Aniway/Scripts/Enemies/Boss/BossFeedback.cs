@@ -46,7 +46,8 @@ namespace AniWay
                 return;
             }
             GetComponent<EnemyStatus>().SetBaseColor(_fx.BodyColor);
-            _key = _fx.PurifyKeyName();
+            RefreshPurifyKey();
+            PlayerKeyBindings.Changed += RefreshPurifyKey;
             _stunLabel = $"<color=#{ColorUtility.ToHtmlStringRGB(_fx.StarColor)}>{_fx.StunText}</color>\n";
             HitFxData hitFx = HitFxData.Load();
             _flash = hitFx != null ? SpriteFlash.On(_boss.BodySprite, hitFx.FlashMaterial) : null;
@@ -58,8 +59,11 @@ namespace AniWay
             HideAll();
         }
 
+        void RefreshPurifyKey() => _key = _fx.PurifyKeyName();
+
         void OnDestroy()
         {
+            PlayerKeyBindings.Changed -= RefreshPurifyKey;
             if (_boss == null) return;
             _boss.WeakenStarted -= OnWeakenStarted;
             _boss.PermanentlyStunned -= OnStunned;

@@ -6,7 +6,7 @@ namespace AniWay
     /// <summary>시험 화면: 적 머리 위의 임시 HP 바와 떠오르는 피해 숫자. 진짜 UI는 디자인 담당이 만든다.
     /// 적 코드는 이 표시를 모른다. 이 표시가 EnemyHealth의 피해 알림(DamageReported)을 '듣기'만 한다(관찰자 패턴) →
     /// 진짜 HP 바로 바꿀 때 이 파일만 바꾸면 되고 적 코드는 그대로다.
-    /// HP 바: 35% 자리에 흰 눈금, 그 밑으로 내려가면 '정화 가능' 색(명세서 SFR-032).
+    /// HP 바: 정화 가능한 적은 약해짐 지점에 흰 눈금을 표시하고, 그 아래에서 '정화 가능' 색으로 바뀐다(SFR-032).
     /// 피해 숫자: 직접 피해 = 흰색 · 껍질로 줄어든 피해 = 하늘색 숫자 + 그 아래 작은 '막힘'(0이 돼도) · 상태 효과 피해 = 효과 이름 + 그 효과 색(화상·중독·벽 충돌).
     /// 플레이어가 잃은 HP도 플레이어 머리 위에 빨간 숫자로 띄운다(PlayerHealth.HpDamaged·TickDamaged를 듣는다). 숫자는 생길 때 '톡' 튀고 포물선으로 떠오른다.</summary>
     public class EnemyHpBars : MonoBehaviour
@@ -159,8 +159,11 @@ namespace AniWay
             if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
             DrawFill(full, 0f, w.Ratio, w.Weakened ? _purifiableColor : _barColor);
 
+            float weakenRatio = w.Brain.Data.WeakenRatio;
+            if (weakenRatio <= 0f) return;
+
             float k = DebugGui.Scale;
-            float notchX = full.x + full.width * w.Brain.Data.WeakenRatio;
+            float notchX = full.x + full.width * weakenRatio;
             DebugGui.Box(new Rect(notchX - 1.5f * k, full.y - 4f * k, 3f * k, full.height + 8f * k), Color.white);
             if (w.Weakened)
             {

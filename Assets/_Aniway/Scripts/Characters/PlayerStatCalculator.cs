@@ -5,6 +5,7 @@ namespace AniWay
     [DisallowMultipleComponent]
     public sealed class PlayerStatCalculator : MonoBehaviour
     {
+        private PlayerSatiety _satiety;
         public float MoveSpeedMultiplier { get; private set; } = 1f;
         public float DashDistanceMultiplier { get; private set; } = 1f;
         public float DashCooldownMultiplier { get; private set; } = 1f;
@@ -16,9 +17,12 @@ namespace AniWay
         public float AttackSpeedMultiplier { get; private set; } = 1f;
         public float SkillPowerBonus { get; private set; }
 
+        private void Awake() => _satiety = GetComponent<PlayerSatiety>();
+
         public float CalculateMoveSpeed(float baseValue)
         {
-            return Mathf.Max(0f, baseValue * MoveSpeedMultiplier);
+            float satiety = _satiety != null ? _satiety.StatMultiplier : 1f;
+            return Mathf.Max(0f, baseValue * MoveSpeedMultiplier * satiety);
         }
 
         public float CalculateDashDistance(float baseValue)

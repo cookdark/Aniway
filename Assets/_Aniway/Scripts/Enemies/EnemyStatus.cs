@@ -28,6 +28,7 @@ namespace AniWay
         PoisonStatusVisual _poisonVisual;
         float _rootUntil = -1000f;
         int _poisonStacks;
+        GameObject _burnSource, _poisonSource;
         float _burnCarry, _poisonCarry, _nextDot;      // 지속 피해를 소수점까지 모아 두는 칸과 다음에 줄 시각
         float _gauge, _gaugeNeed;                       // 보스 경직 게이지와 다음 경직에 필요한 양
         readonly float[] _appliedAt = new float[6];     // 효과마다 마지막으로 걸린 시각(몸 색은 가장 최근 것)
@@ -82,6 +83,7 @@ namespace AniWay
             {
                 case StatusEffect.Burn:
                     float burn = Seconds(request, _rules.BurnSeconds);
+                    _burnSource = request.Source;
                     _burnUntil = Mathf.Max(_burnUntil, now + burn);                    // 중첩 없이 시간 갱신(줄이지는 않는다)
                     return Applied(request, $"{burn:0.##}초");
                 case StatusEffect.Wet:
@@ -108,6 +110,7 @@ namespace AniWay
                     return Applied(request, $"{para:0.##}초");
                 case StatusEffect.Poison:
                     if (now >= _poisonUntil) _poisonStacks = 0;
+                    _poisonSource = request.Source;
                     int add = request.Weak ? _rules.WeakPoisonStacks : Mathf.Max(1, request.PoisonStacks);
                     _poisonStacks = Mathf.Min(_rules.PoisonMaxStacks, _poisonStacks + add);
                     _poisonUntil = Mathf.Max(_poisonUntil, now + Seconds(request, _rules.PoisonSeconds));   // 쌓일 때 시간 갱신
@@ -137,8 +140,10 @@ namespace AniWay
             float now = Time.time;
             if (_gauge > 0f && _rules.GaugeDecayPerSecond > 0f) _gauge = Mathf.Max(0f, _gauge - _rules.GaugeDecayPerSecond * Time.deltaTime);
             bool burning = now < _burnUntil, poisoned = now < _poisonUntil;
-            if (burning) _burnCarry += _rules.BaseDamage * _rules.BurnDamageRatio * Time.deltaTime;
-            if (poisoned) _poisonCarry += _rules.BaseDamage * _rules.PoisonDamageRatio * _poisonStacks * Time.deltaTime;
+            if (burning) _burnCarry += _rules.BaseDamage * _rules.BurnDamageRatio * Time.deltaTime
+                * PlayerSatiety.DamageMultiplierFrom(_burnSource);
+            if (poisoned) _poisonCarry += _rules.BaseDamage * _rules.PoisonDamageRatio * _poisonStacks * Time.deltaTime
+                * PlayerSatiety.DamageMultiplierFrom(_poisonSource);
             else _poisonStacks = 0;
 
             bool due = now >= _nextDot;
@@ -212,7 +217,9 @@ namespace AniWay
             RaycastHit2D wall = Physics2D.CircleCast(_rb.position, radius, dir, distance, _brain.WallLayers);
             _rb.position += dir * (wall.collider != null ? wall.distance : distance);
             if (wall.collider == null) return Applied(request, $"{distance:0.#}m");
-            int lost = _health.LoseHp(Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio), false, StatusEffect.Knockback);
+            int damage = Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio
+                * PlayerSatiety.DamageMultiplierFrom(request.Source));
+            int lost = _health.LoseHp(damage, false, StatusEffect.Knockback);
             return Applied(request, $"벽에 부딪힘 — 추가 피해 {lost} · HP {_health.Hp}/{_health.MaxHp}");
         }
 

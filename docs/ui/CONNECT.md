@@ -77,7 +77,7 @@
   - `PlayerDash.CooldownRemaining`, `PlayerSatiety.CanSpend`, `PlayerStatCalculator.CalculateSkillSatietyCost`, `PlayerFoodPouch`, `PlayerBlessings`, `PlayerBuffs.Owned`(버프 아이콘), `PlayerFarewellController.History`(귀향 습성 칸), 습성 부품들(여우불·움츠리기·탄력 공격·강화타)
   - 재사용 대기 원은 전체 대기 시간을 따로 읽지 않는다(남은 시간이 늘어난 순간을 시작으로 본다) → 플레이어 코드에 값을 더할 필요 없다.
 - **스킬 그림:** 스킬 → 동물은 `SkillId`가 동물의 `AnimalId`로 시작하는 것으로 찾는다(`FoxFireLeap` → `Fox`). 새 스킬을 만들면 이 규칙을 지켜 주세요.
-- **키 배지(SHIFT·F·Q·마우스):** 입력 설정 에셋 `PlayerControls`의 바인딩 경로(`effectivePath`)를 읽는다. 다음 주 조작키 변경 때 바꾼 키를 `PlayerInputReader`의 실행 중 복사본뿐 아니라 이 에셋의 바인딩 덮어쓰기(override)로도 넣어야 배지가 바뀐다(보스 '[정화 키] 정화' 안내도 같은 에셋을 읽는다).
+- **키 배지(SHIFT·F·Q·마우스):** 입력 설정 에셋 `PlayerControls`의 바인딩 경로(`effectivePath`)를 읽는다. `PlayerKeyBindings`가 바인딩 ID로 저장한 경로를 배지와 보스 정화 안내에서 읽는다. 실제 입력은 `PlayerInputReader`의 복사본에만 덮어쓰므로 원본 에셋은 그대로다.
 - **키 글자(11/9, 플레이어 담당 파일을 꼭 필요한 줄만 고침):** 팀 키 변경(정화 Space·대시 왼쪽 Shift)에 맞춰, 화면 안내의 키 이름을 글자로 박지 않고 입력 설정에서 읽게 했다. 키를 또 바꿔도 안내가 따라간다.
   - `PlayerInputReader.KeyName("Player/Dash")` 함수를 더함(→ 'Shift'). 짧은 이름 규칙은 HUD 배지와 같다(`HudKeyLabel.ShortName`, 'Left Shift' → 'Shift').
   - 이 함수를 쓰게 고친 글자: `PlayerPurificationDisplay`('정화 (Space 유지)'), `PlayerHealthDisplay`('대시 준비(Shift)'), `RemainingSkillTestDisplay`('… / Shift 취소'), `PlayerFarewellTestDisplay`('Shift로 대시하세요'). 각 파일은 `_input` 칸 하나와 그 글자 줄만 바뀌었다.

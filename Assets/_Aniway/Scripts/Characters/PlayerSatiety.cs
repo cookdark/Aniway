@@ -16,7 +16,12 @@ namespace AniWay
 
         public float Maximum => Animal != null ? Animal.MaximumSatiety : (_satietyData != null ? Mathf.Max(0f, _satietyData.Maximum) : 0f);
         public float Current => Animal != null ? Animal.Satiety : (_party != null && _party.IsReady ? 0f : Mathf.Clamp(_currentSatiety, 0f, Maximum));
+        internal float StatMultiplier => isActiveAndEnabled && _satietyData != null && Current <= 0f
+            ? Mathf.Clamp01(_satietyData.DepletedMultiplier) : 1f;
         public event Action Changed;
+
+        internal static float DamageMultiplierFrom(GameObject source) =>
+            source != null && source.TryGetComponent(out PlayerSatiety satiety) ? satiety.StatMultiplier : 1f;
 
         private void Awake()
         {
