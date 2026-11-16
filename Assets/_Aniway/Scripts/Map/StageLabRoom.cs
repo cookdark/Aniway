@@ -6,6 +6,7 @@ namespace AniWay
     {
         [SerializeField] private string _displayName;
         [SerializeField] private Vector2 _floorSize;
+        [SerializeField] private Vector2 _wallPadding = Vector2.one;
         [SerializeField] private Transform _arrival;
         [SerializeField] private StageLabExit _exit;
         [SerializeField] private StageLabExit _entrance;
@@ -14,7 +15,7 @@ namespace AniWay
 
         public string DisplayName => _displayName;
         public Vector2 Center => (Vector2)transform.position + _floorSize * 0.5f;
-        public Vector2 SizeWithWalls => _floorSize + Vector2.one * 2f;
+        public Vector2 SizeWithWalls => _floorSize + _wallPadding * 2f;
         public Vector2 Arrival => _arrival.position;
         public StageLabExit Exit => _exit;
         public RoomWaves Waves => _waves;
