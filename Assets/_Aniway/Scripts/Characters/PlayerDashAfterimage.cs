@@ -15,11 +15,14 @@ namespace AniWay
         {
             public SpriteRenderer Renderer;
             public float SpawnedAt;
+            public float Lifetime;
+            public bool SoftFade;
             public Color Color;
         }
 
-        private readonly Afterimage[] _images = new Afterimage[4];
+        private readonly Afterimage[] _images = new Afterimage[8];
         private PlayerDash _dash;
+        private PlayerPartyController _party;
         private SpriteRenderer _body;
         private GameObject _container;
         private float _nextEmissionTime;
@@ -28,8 +31,8 @@ namespace AniWay
         private void Awake()
         {
             _dash = GetComponent<PlayerDash>();
-            var party = GetComponent<PlayerPartyController>();
-            _body = party != null ? party.BodyRenderer : GetComponentInChildren<SpriteRenderer>();
+            _party = GetComponent<PlayerPartyController>();
+            _body = _party != null ? _party.BodyRenderer : GetComponentInChildren<SpriteRenderer>();
             _container = new GameObject("Dash Afterimages");
             SceneManager.MoveGameObjectToScene(_container, gameObject.scene);
             for (int i = 0; i < _images.Length; i++)
@@ -48,14 +51,14 @@ namespace AniWay
                 ref Afterimage image = ref _images[i];
                 if (!image.Renderer.enabled) continue;
 
-                float age = (Time.time - image.SpawnedAt) / Mathf.Max(0.01f, _lifetime);
+                float age = (Time.time - image.SpawnedAt) / Mathf.Max(0.01f, image.Lifetime);
                 if (age >= 1f)
                 {
                     image.Renderer.enabled = false;
                     continue;
                 }
                 Color color = image.Color;
-                color.a *= (1f - age) * (1f - age);
+                color.a *= image.SoftFade ? 1f - age : (1f - age) * (1f - age);
                 image.Renderer.color = color;
             }
 
@@ -66,10 +69,17 @@ namespace AniWay
             }
             if (_body == null || !_body.enabled || _body.sprite == null || Time.time < _nextEmissionTime) return;
 
+            PlayerAnimalSlot slot = _party != null ? _party.CurrentSlot : null;
+            bool platypus = slot != null && slot.Data != null && slot.Data.AnimalId == "Platypus" && _dash.Data != null;
+            float interval = platypus ? _dash.Data.PlatypusAfterimageInterval : _interval;
+            float lifetime = platypus ? _dash.Data.PlatypusAfterimageLifetime : _lifetime;
+            float opacity = platypus ? _dash.Data.PlatypusAfterimageOpacity : _opacity;
+
             ref Afterimage snapshot = ref _images[_nextImage];
             SpriteRenderer renderer = snapshot.Renderer;
             renderer.sprite = _body.sprite;
             renderer.sharedMaterial = _body.sharedMaterial;
+            renderer.gameObject.layer = _body.gameObject.layer;
             renderer.flipX = _body.flipX;
             renderer.flipY = _body.flipY;
             renderer.sortingLayerID = _body.sortingLayerID;
@@ -77,12 +87,15 @@ namespace AniWay
             renderer.transform.SetPositionAndRotation(_body.transform.position, _body.transform.rotation);
             renderer.transform.localScale = _body.transform.lossyScale;
             snapshot.Color = _body.color;
-            snapshot.Color.a *= _opacity;
+            snapshot.Color.a = _body.color.a * opacity;
             renderer.color = snapshot.Color;
             snapshot.SpawnedAt = Time.time;
+            // 교대 뒤에도 이미 남긴 잔상은 생성 당시의 수명과 색으로 마저 사라진다.
+            snapshot.Lifetime = lifetime;
+            snapshot.SoftFade = platypus;
             renderer.enabled = true;
             _nextImage = (_nextImage + 1) % _images.Length;
-            _nextEmissionTime = Time.time + Mathf.Max(0.01f, _interval);
+            _nextEmissionTime = Time.time + Mathf.Max(0.01f, interval);
         }
 
         private void OnDisable()

@@ -18,7 +18,7 @@ MonoBehaviour:
   Font: {fileID: 11400000, guid: e02e0e53860534296a9a7eafe7cf5548, type: 2}
   Controls: {fileID: -944628639613478452, guid: 87ae93d88fad6f540aae66f21f72bc31, type: 3}
   PurifyAction: Player/Purify
-  BodyColor: {r: 0.67, g: 0.39, b: 0.28, a: 1}
+  BodyColor: {r: 1, g: 1, b: 1, a: 1}
   FlashBlinkSeconds: 0.08
   FlashColor: {r: 1, g: 1, b: 1, a: 0.85}
   WeakenShakeSeconds: 0.35

@@ -20,6 +20,7 @@ namespace AniWay
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
+            EnemyAttackFx.Area(owner, owner.Position, Radius);
             HitScan.Circle(owner.Position, Radius, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
             yield return new WaitForSeconds(0.1f); // 터지는 순간 잠깐 멈춘다(타격 연출 자리)

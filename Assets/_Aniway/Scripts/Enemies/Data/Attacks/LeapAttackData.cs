@@ -60,6 +60,7 @@ namespace AniWay
             owner.SetVisualHeight(0f);
             owner.SetBodySolid(true);
 
+            EnemyAttackFx.Area(owner, land, LandRadius);
             HitScan.Circle(land, LandRadius, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
             yield return new WaitForSeconds(0.1f);

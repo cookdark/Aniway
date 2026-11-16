@@ -11,6 +11,7 @@ namespace AniWay
         [SerializeField] private Sprite _openSprite;
         [SerializeField] private Sprite _closedSprite;
         [SerializeField] private bool _startsOpen;
+        [SerializeField] private bool _hideOpenMarker;
         [SerializeField] private NavGrid _leftGrid;
         [SerializeField] private NavGrid _rightGrid;
 
@@ -32,6 +33,7 @@ namespace AniWay
         {
             IsOpen = open;
             _blocker.enabled = !open;
+            _marker.enabled = !open || !_hideOpenMarker;
             Sprite sprite = open ? _openSprite : _closedSprite;
             if (sprite != null)
             {

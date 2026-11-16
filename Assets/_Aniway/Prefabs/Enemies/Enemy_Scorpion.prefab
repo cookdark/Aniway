@@ -605,6 +605,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3026125368777310155}
   - component: {fileID: 5009045176275260064}
+  - component: {fileID: 9200000000000000001}
   m_Layer: 7
   m_Name: Body
   m_TagString: Untagged
@@ -620,9 +621,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3283526661148562970}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.38268346, w: 0.9238795}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4127401736413802456}
@@ -678,8 +679,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 73fc71ec1463a4a3681ad391b7af7b90, type: 3}
-  m_Color: {r: 0.67, g: 0.39, b: 0.28, a: 1}
+  m_Sprite: {fileID: 1081850690, guid: 1786c825ae1c4840bdc25e7f0dc03654, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -1215,7 +1216,7 @@ MonoBehaviour:
   - {fileID: 6608905785897198622}
   - {fileID: 2631104465075738635}
   _sprite: {fileID: 5009045176275260064}
-  _motionAnimator: {fileID: 0}
+  _motionAnimator: {fileID: 9200000000000000001}
   _targetLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -1525,3 +1526,25 @@ MonoBehaviour:
   _squareSprite: {fileID: 7482667652216324306, guid: 73fc71ec1463a4a3681ad391b7af7b90, type: 3}
   _color: {r: 1, g: 0.3, b: 0.2, a: 0.45}
   _sectorSegments: 24
+--- !u!95 &9200000000000000001
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3283526661148562970}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 45fcb6cc14004a22ad1f1d9e40504f32, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage:
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

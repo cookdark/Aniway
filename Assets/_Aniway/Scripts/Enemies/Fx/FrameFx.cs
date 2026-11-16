@@ -61,13 +61,17 @@ namespace AniWay
         /// <summary>slot의 효과를 at 자리에 angle(도)만큼 돌려 한 번 보인다(반복 효과면 Stop까지). 크기는 slot.Scale배.
         /// follow를 주면 그 대상을 따라간다. speed는 넘기는 빠르기 배수(1 = 원래 빠르기, 1보다 작으면 느리게). 효과가 비어 있으면 null.</summary>
         public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false,
-            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f)
+            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f, Material materialOverride = null, Color? colorOverride = null)
         {
             if (slot == null || slot.Prefab == null) return null;
             FrameFx fx = Take(slot.Prefab);
             fx.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, angle));
             fx.transform.localScale = Vector3.one * (slot.Scale * scaleMultiplier);
             fx._renderer.flipX = flipX;
+            // 플레이어와 잡몹이 같은 풀을 쓰므로, 다시 꺼낼 때 원래 재질도 복원한다.
+            fx._renderer.sharedMaterial = materialOverride != null
+                ? materialOverride : slot.Prefab.GetComponent<SpriteRenderer>().sharedMaterial;
+            fx._renderer.color = colorOverride ?? slot.Prefab.GetComponent<SpriteRenderer>().color;
             fx._follow = follow;
             fx._following = follow != null;
             fx._followOffset = followOffset;

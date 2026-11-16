@@ -24,6 +24,7 @@ namespace AniWay
         public static readonly List<EnemyBrain> All = new List<EnemyBrain>();
         Rigidbody2D _rb;
         Animator _animator;
+        EnemyAttackMotion _attackMotion;
         bool _walking;
         Collider2D _body;
         EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
@@ -109,13 +110,18 @@ namespace AniWay
             _pull = new EnemyPullMotion(this, _rb, _body, _health, _status);
             _chase = new EnemyChase(_body, _wallLayers, _data);
             _attacks = new EnemyAttackChooser(this, _data);
+            if (!_data.IsBoss && _animator != null) _attackMotion = new EnemyAttackMotion(_animator);
             Current = State.Spawn;
             _stateUntil = Time.time + _data.SpawnGrace;
             _moveStartAt = Time.time + Random.Range(_data.MoveStartDelayMin, _data.MoveStartDelayMax);
         }
 
         void OnEnable() => All.Add(this);
-        void OnDisable() => All.Remove(this);
+        void OnDisable()
+        {
+            All.Remove(this);
+            _attackMotion?.Stop(false);
+        }
 
         void Update()
         {
@@ -191,6 +197,7 @@ namespace AniWay
 
             Current = State.Attack;
             AttackVelocity = Vector2.zero;
+            if (!(atk is ShellAttackData)) PlayAttackMotion(atk);
             yield return atk.Perform(this, aimDir, aimPoint);
             AttackVelocity = Vector2.zero;
             RestoreBody();
@@ -285,6 +292,8 @@ namespace AniWay
 
         public void SetTarget(Transform target) => Target = target;
 
+        internal void PlayAttackMotion(EnemyAttackData attack) => _attackMotion?.Play(attack);
+
         void CancelAttack()
         {
             if (_attackRoutine != null)
@@ -293,6 +302,7 @@ namespace AniWay
                 _attackRoutine = null;
             }
             _currentAttack = null;
+            _attackMotion?.Stop(false);
             if (_telegraph != null) _telegraph.Hide();
             RestoreBody();
         }
@@ -309,8 +319,9 @@ namespace AniWay
         void LateUpdate()
         {
             if (_sprite != null && Mathf.Abs(Facing.x) > 0.01f) _sprite.flipX = Facing.x < 0f;
-            if (_animator != null)
-                _animator.SetBool(Moving, _walking && CanWalk() && _rb.linearVelocity.sqrMagnitude > 0.0001f);
+            bool moving = _walking && CanWalk() && _rb.linearVelocity.sqrMagnitude > 0.0001f;
+            _attackMotion?.Tick(moving);
+            if (_animator != null) _animator.SetBool(Moving, moving);
         }
 
         // 씬 뷰에서 선택하면 멈춤 거리(노랑)와 공격 사거리(빨강)를 보여 준다

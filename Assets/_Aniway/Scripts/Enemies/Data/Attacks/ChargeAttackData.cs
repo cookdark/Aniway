@@ -42,6 +42,7 @@ namespace AniWay
             // 이번 돌진에서 이미 맞은 대상. 적 여러 마리가 동시에 돌진할 수 있으므로 돌진마다 따로 만든다(static이면 서로 섞인다)
             var already = new List<IDamageable>();
             float start = Time.time;
+            EnemyAttackFx.Charge(owner, aimDir, Duration);
             // 플레이어 코뿔소의 대지 돌진처럼 대상의 몸은 통과한다. 몸으로 밀어 버리면 피해만 주는 규칙이 깨진다
             if (owner.Target != null) owner.PassThrough(owner.Target.GetComponent<Collider2D>());
             owner.AttackVelocity = aimDir * Speed;          // 상태 머신의 FixedUpdate가 이 속도로 몸을 옮긴다
