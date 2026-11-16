@@ -116,20 +116,12 @@ namespace AniWay
         public float PopupSeconds = 1.5f;
         public float PopupRise = 0.6f;
 
-        /// <summary>입력 설정에서 정화 키 이름을 읽는다(지금은 R). 키 바꾸기 기능이 생기면 PlayerInputReader에서 읽게 바꾼다.
-        /// 바인딩 경로(&lt;Keyboard&gt;/space)를 장치 없이 사람이 읽는 글자로 바꾼다 → Input System에 정해 둔 키 이름(Space)이라 맥 입력기(한글이면 글자 키가 한글로 나옴)와 상관없다.
-        /// GetBindingDisplayString은 지금 키보드 배열의 글자를 돌려주므로 쓰지 않는다.</summary>
+        /// <summary>확인한 조작키에서 정화 안내에 사용할 이름을 읽습니다.</summary>
         public string PurifyKeyName()
         {
-            InputAction action = Controls != null ? Controls.FindAction(PurifyAction) : null;
-            if (action == null) return "?";
-            foreach (InputBinding binding in action.bindings)
-            {
-                if (binding.isComposite || binding.isPartOfComposite) continue;
-                string key = InputControlPath.ToHumanReadableString(binding.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice);
-                if (!string.IsNullOrEmpty(key)) return key;
-            }
-            return "?";
+            string path = HudKeyLabel.BindingPath(Controls, PurifyAction);
+            return path == null ? "미지정" : InputControlPath.ToHumanReadableString(path,
+                InputControlPath.HumanReadableStringOptions.OmitDevice);
         }
     }
 }

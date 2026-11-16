@@ -15,6 +15,7 @@ namespace AniWay
         public bool GameplayBlocked => _gameplayBlockers.Count > 0 || (_party != null && _party.IsSwapPaused);
         private readonly Dictionary<MonoBehaviour, Rect> _pointerBlockAreas = new Dictionary<MonoBehaviour, Rect>();
         private bool _pointerCaptured;
+        private bool _mouseAttack, _mouseSkill;
         private InputActionAsset _runtimeActions;
         private InputAction _moveAction;
         private InputAction _aimAction;
@@ -61,6 +62,8 @@ namespace AniWay
                 return;
             }
 
+            RefreshBindings();
+            PlayerKeyBindings.Changed += RefreshBindings;
             _moveAction.actionMap.Enable();
         }
 
@@ -104,6 +107,14 @@ namespace AniWay
             return true;
         }
 
+        private void RefreshBindings()
+        {
+            PlayerKeyBindings.ApplyTo(_runtimeActions);
+            _mouseAttack = HudKeyLabel.IsMouse(HudKeyLabel.BindingPath(_runtimeActions, "Player/Attack"));
+            _mouseSkill = HudKeyLabel.IsMouse(HudKeyLabel.BindingPath(_runtimeActions, "Player/Skill"));
+            _pointerCaptured = false;
+        }
+
         public void SetGameplayBlocked(MonoBehaviour owner, bool blocked)
         {
             if (owner == null) return;
@@ -130,14 +141,17 @@ namespace AniWay
             foreach (Rect area in _pointerBlockAreas.Values)
                 if (area.Contains(point)) { overUi = true; break; }
 
-            bool buttonHeld = _attackAction.IsPressed() || _skillAction.IsPressed();
+            bool buttonHeld = (_mouseAttack && _attackAction.IsPressed()) || (_mouseSkill && _skillAction.IsPressed());
             if (!buttonHeld) _pointerCaptured = false;
             else if (overUi) _pointerCaptured = true;
             // UI에서 누른 버튼을 계속 누른 채 밖으로 끌어도 공격하지 않습니다.
             if (!overUi && !_pointerCaptured) return;
-            AttackPressedThisFrame = false;
-            AttackHeld = false;
-            SkillPressedThisFrame = false;
+            if (_mouseAttack)
+            {
+                AttackPressedThisFrame = false;
+                AttackHeld = false;
+            }
+            if (_mouseSkill) SkillPressedThisFrame = false;
         }
 
         private void Update()
@@ -182,6 +196,7 @@ namespace AniWay
 
         private void OnDisable()
         {
+            PlayerKeyBindings.Changed -= RefreshBindings;
             _pointerCaptured = false;
             if (_runtimeActions != null)
             {

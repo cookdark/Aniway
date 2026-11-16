@@ -22,12 +22,18 @@ namespace AniWay
 
         public void SetOpen(bool open)
         {
-            if (IsOpen == open) return;
+            if (IsOpen == open)
+            {
+                SetMarker(open, open ? _openSprite : _closedSprite);
+                return;
+            }
             ApplyOpenState(open);
             // 한 문을 두 방이 공유하므로 양쪽 길찾기도 다시 읽습니다.
             if (_leftGrid != null) _leftGrid.Rebuild();
             if (_rightGrid != null) _rightGrid.Rebuild();
         }
+
+        internal void ShowOpenMarker() => SetMarker(true, _openSprite);
 
         private void ApplyOpenState(bool open)
         {
@@ -35,6 +41,11 @@ namespace AniWay
             _blocker.enabled = !open;
             _marker.enabled = !open || !_hideOpenMarker;
             Sprite sprite = open ? _openSprite : _closedSprite;
+            SetMarker(open, sprite);
+        }
+
+        private void SetMarker(bool open, Sprite sprite)
+        {
             if (sprite != null)
             {
                 _marker.sprite = sprite;
@@ -46,7 +57,7 @@ namespace AniWay
             }
         }
 
-        // 보스 방의 잠긴 출구 앞에서도 작별 선택을 시작할 수 있습니다.
+        // 보스 방 출구에 다가가면 보상이나 결과 화면을 시작합니다.
         private void OnTriggerStay2D(Collider2D other)
         {
             if (other.CompareTag("Player")) Approached?.Invoke(this, other.attachedRigidbody);

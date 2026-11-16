@@ -114,7 +114,8 @@ namespace AniWay
             if (!IsAlive || Invulnerable) return false;
             // 막기 중이면 피해를 줄인다(반올림). 예: 10 × 0.2 = 2
             bool guarded = IsGuarding;
-            int amount = guarded ? Mathf.RoundToInt(info.Amount * _guardMultiplier) : info.Amount;
+            float multiplier = PlayerSatiety.DamageMultiplierFrom(info.Source) * (guarded ? _guardMultiplier : 1f);
+            int amount = multiplier == 1f ? info.Amount : Mathf.RoundToInt(info.Amount * multiplier);
             int before = Hp;
             Hp = Mathf.Max(HpFloor, Hp - amount);
             // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)

@@ -16,3 +16,4 @@ MonoBehaviour:
   InitialSatiety: 100
   ActiveDrainPerSecond: 0.7
   ReserveDrainPerSecond: 0.3
+  DepletedMultiplier: 0.5

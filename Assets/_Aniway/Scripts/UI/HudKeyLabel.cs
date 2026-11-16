@@ -28,7 +28,7 @@ namespace AniWay
             string path = BindingPath(_controls, _action);
             if (!force && path == _shownPath) return;
             _shownPath = path;
-            bool mouse = IsMouse(path) && _mouseIcon != null;
+            bool mouse = UsesRightMouseIcon(path) && _mouseIcon != null;
             if (_mouseIcon != null) _mouseIcon.SetActive(mouse);
             _label.text = mouse ? "" : KeyName(path);
         }
@@ -39,7 +39,11 @@ namespace AniWay
             InputAction action = controls != null ? controls.FindAction(actionName) : null;
             if (action == null) return null;
             foreach (InputBinding binding in action.bindings)
-                if (!binding.isComposite && !binding.isPartOfComposite && !string.IsNullOrEmpty(binding.effectivePath)) return binding.effectivePath;
+            {
+                if (binding.isComposite || binding.isPartOfComposite) continue;
+                string path = PlayerKeyBindings.PathFor(binding);
+                if (!string.IsNullOrEmpty(path)) return path;
+            }
             return null;
         }
 
@@ -50,12 +54,22 @@ namespace AniWay
         /// 'Left Shift'처럼 왼쪽·오른쪽이 붙은 키는 앞말을 뗀다(배지·안내 칸이 좁아서). 플레이어 쪽 안내 글자도 이것을 쓴다(PlayerInputReader.KeyName).</summary>
         public static string ShortName(string path)
         {
-            if (path == null) return "";
+            switch (path)
+            {
+                case null: return "";
+                case "<Mouse>/leftButton": return "LMB";
+                case "<Mouse>/rightButton": return "RMB";
+                case "<Mouse>/middleButton": return "MMB";
+                case "<Mouse>/backButton": return "M4";
+                case "<Mouse>/forwardButton": return "M5";
+            }
             string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
             if (name.StartsWith("Left ")) return name.Substring(5);
             if (name.StartsWith("Right ")) return name.Substring(6);
             return name;
         }
+
+        public static bool UsesRightMouseIcon(string path) => path == "<Mouse>/rightButton";
 
         public static bool IsMouse(string path) => path != null && path.StartsWith("<Mouse>");
     }

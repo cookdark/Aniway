@@ -172,7 +172,7 @@ namespace AniWay
         {
             // 처음 글자도 입력 설정에서 읽어 둔다(프리팹에서 보이게). 게임에서는 키를 바꾸면 HudKeyLabel이 다시 쓴다
             string path = HudKeyLabel.BindingPath(controls, action);
-            bool mouse = HudKeyLabel.IsMouse(path) && mouseIcon != null;
+            bool mouse = HudKeyLabel.UsesRightMouseIcon(path) && mouseIcon != null;
             TMP_Text text = HudArt.Text(badge.transform, "Key", mouse ? "" : HudKeyLabel.KeyName(path), font, size, Vector2.zero, badge.rectTransform.sizeDelta, false);
             if (mouseIcon != null) mouseIcon.SetActive(mouse);
             text.color = DarkBrown;

@@ -15,5 +15,8 @@ namespace AniWay
         public float ActiveDrainPerSecond = 0.7f;
         [Min(0f), Tooltip("대기 중인 동물이 게임 시간 1초마다 잃는 포만감입니다.")]
         public float ReserveDrainPerSecond = 0.3f;
+
+        [Range(0f, 1f), Tooltip("포만감이 0일 때 이동 속도와 주는 피해에 곱하는 값입니다.")]
+        public float DepletedMultiplier = 0.5f;
     }
 }

@@ -38,10 +38,12 @@ namespace AniWay
         [SerializeField] InputActionReference _backAction;
 
         SettingsSession _session;
+        SettingsKeyList _keys;
 
         // 창은 꺼진 채로 시작하므로 처음 열 때(켜질 때) 한 번 연결한다
         void Awake()
         {
+            _keys = GetComponentInChildren<SettingsKeyList>(true);
             _master.Minus.onClick.AddListener(() => Edit(s => { s.Master = Step(s.Master, -1); return s; }));
             _master.Plus.onClick.AddListener(() => Edit(s => { s.Master = Step(s.Master, +1); return s; }));
             _sfx.Minus.onClick.AddListener(() => Edit(s => { s.Sfx = Step(s.Sfx, -1); return s; }));
@@ -74,13 +76,15 @@ namespace AniWay
 
         void Update()
         {
-            if (_session != null && _backAction != null && _backAction.action != null && _backAction.action.WasPressedThisFrame()) Cancel();
+            if (_session == null || _backAction == null || _backAction.action == null || !_backAction.action.WasPressedThisFrame()) return;
+            if (_keys == null || !_keys.CancelCapture()) Cancel();
         }
 
         public void Open()
         {
             _session = new SettingsSession(GameSettings.Load(_data), SettingsValues.Defaults(_data));
             gameObject.SetActive(true);
+            _keys?.BeginEdit();
             _tabs.Show(0);
             ShowValues();
         }
@@ -107,6 +111,7 @@ namespace AniWay
         void ResetValues()
         {
             _session.ResetToDefaults();
+            _keys?.ResetToDefaults();
             GameSettings.Apply(_session.Editing, _data);
             ShowValues();
         }
@@ -119,12 +124,14 @@ namespace AniWay
 
         void Confirm()
         {
+            _keys?.CommitEdits();
             GameSettings.Save(_session.Editing);
             Close();
         }
 
         void Close()
         {
+            _keys?.EndEdit();
             _session = null;
             gameObject.SetActive(false);
         }
