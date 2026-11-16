@@ -10,6 +10,8 @@ namespace AniWay
         PlayerDash _dash;
         PlayerMovement _movement;
         PlayerTraits _traits;
+        PlayerPartyController _party;
+        Material _trailMaterial;
         Vector2 _lastTrail;
         bool _tracking;
 
@@ -21,6 +23,8 @@ namespace AniWay
             _dash = player.GetComponent<PlayerDash>();
             _movement = player.GetComponent<PlayerMovement>();
             _traits = player.GetComponent<PlayerTraits>();
+            _party = player.GetComponent<PlayerPartyController>();
+            _trailMaterial = Resources.Load<Material>("WindTrailTint");
             if (_attack != null)
             {
                 _attack.AttackPerformed += ShowThrust;
@@ -79,7 +83,10 @@ namespace AniWay
             if (_tracking && (here - _lastTrail).sqrMagnitude < Fx.TrailSpacing * Fx.TrailSpacing) return;
             _tracking = true;
             _lastTrail = here;
-            FrameFx.Spawn(Fx.WindTrail, here, AngleOf(_dash.LastDashDirection));
+            PlayerAnimalSlot slot = _party != null ? _party.CurrentSlot : null;
+            Element element = slot != null && slot.Data != null ? slot.Data.Element : Element.Wind;
+            FrameFx.Spawn(Fx.WindTrail, here, AngleOf(_dash.LastDashDirection),
+                materialOverride: _trailMaterial, colorOverride: _trailMaterial != null ? Fx.DashColor(element) : (Color?)null);
         }
     }
 }

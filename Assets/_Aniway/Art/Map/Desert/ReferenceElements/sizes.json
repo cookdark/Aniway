@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Sandstone",
+    "pixels": [
+      240,
+      192
+    ],
+    "units": [
+      5.0,
+      4.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "HornedSkull",
+    "pixels": [
+      192,
+      96
+    ],
+    "units": [
+      4.0,
+      2.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "SmallRock",
+    "pixels": [
+      144,
+      144
+    ],
+    "units": [
+      3.0,
+      3.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "Cactus",
+    "pixels": [
+      96,
+      192
+    ],
+    "units": [
+      2.0,
+      4.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "FallenColumn",
+    "pixels": [
+      192,
+      144
+    ],
+    "units": [
+      4.0,
+      3.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "AngularRock",
+    "pixels": [
+      240,
+      192
+    ],
+    "units": [
+      5.0,
+      4.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "BossRock",
+    "pixels": [
+      288,
+      192
+    ],
+    "units": [
+      6.0,
+      4.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  },
+  {
+    "name": "CactusSkull",
+    "pixels": [
+      240,
+      192
+    ],
+    "units": [
+      5.0,
+      4.0
+    ],
+    "collision": "Solid visible silhouette; decorative grass excluded"
+  }
+]

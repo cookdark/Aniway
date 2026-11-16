@@ -79,6 +79,24 @@ namespace AniWay
         public FxSlot DroneMove = new FxSlot();
         public FxSlot DroneDestroy = new FxSlot();
 
+        [Header("큰길달리기새 습성 — 현재 동물의 대시 잔상 색")]
+        public Color FoxDashColor = new Color(1f, 0.48f, 0.18f);
+        public Color RhinoDashColor = new Color(0.85f, 0.65f, 0.35f);
+        public Color RoadrunnerDashColor = new Color(0.35f, 0.75f, 1f);
+        public Color TurtleDashColor = new Color(0.3f, 0.6f, 1f);
+        public Color PlatypusDashColor = new Color(1f, 0.9f, 0.2f);
+        public Color CobraDashColor = new Color(0.35f, 0.9f, 0.38f);
+
+        internal Color DashColor(Element element) => element switch
+        {
+            Element.Fire => FoxDashColor,
+            Element.Earth => RhinoDashColor,
+            Element.Water => TurtleDashColor,
+            Element.Electric => PlatypusDashColor,
+            Element.Poison => CobraDashColor,
+            _ => RoadrunnerDashColor,
+        };
+
         [Header("공통")]
         [Tooltip("근접 베기를 놓는 거리 = 공격 사거리 × 이 비율(몸에서 공격 방향으로)")]
         [Range(0f, 1f)] public float SlashReach = 0.5f;

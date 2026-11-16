@@ -13,6 +13,9 @@ namespace AniWay
         Rigidbody2D _rb;
         Vector2 _dir;
         float _traveled;
+        FrameFx _attackArt;
+        SpriteRenderer _baseVisual;
+        bool _baseVisualEnabled;
         float _radius;               // 벽을 찾을 때 쓸어 보는 원의 반지름 = 탄 몸 크기
 
         /// <summary>모든 탄의 쏜 순간 / 끝난 순간(맞음·벽·사거리, 끝난 자리). 연출만 듣는다(보스 주사기·탄막 그림).</summary>
@@ -35,6 +38,8 @@ namespace AniWay
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
+            _baseVisual = GetComponent<SpriteRenderer>();
+            _baseVisualEnabled = _baseVisual != null && _baseVisual.enabled;
             var body = GetComponent<Collider2D>();
             _radius = body != null ? body.bounds.extents.x : 0.1f;
         }
@@ -42,6 +47,8 @@ namespace AniWay
         /// <summary>풀에서 꺼낸 직후 호출. 탄 값과 출발점·방향을 받는다.</summary>
         public void Launch(ProjectileShot shot, Vector2 start, Vector2 dir)
         {
+            if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
+            if (_baseVisual != null) _baseVisual.enabled = _baseVisualEnabled;
             _shot = shot;
             _flying = true;
             _dir = dir.normalized;
@@ -50,6 +57,8 @@ namespace AniWay
             transform.position = start;
             transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
             AnyLaunched?.Invoke(this);
+            _attackArt = EnemyAttackFx.Projectile(this, shot.Source, shot.Element, _dir);
+            if (_attackArt != null && _baseVisual != null) _baseVisual.enabled = false;
         }
 
         void FixedUpdate()
@@ -105,6 +114,8 @@ namespace AniWay
         void Finish()
         {
             _flying = false;
+            EnemyAttackFx.ProjectileEnded(_attackArt, transform, _shot.Element, _rb.position);
+            _attackArt = null;
             AnyFinished?.Invoke(this, _rb.position);
             ProjectilePool.Release(this);
         }

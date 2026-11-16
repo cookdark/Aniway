@@ -21,6 +21,7 @@ namespace AniWay
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
+            EnemyAttackFx.Melee(owner, aimDir, Radius);
             HitScan.Sector(owner.Position, aimDir, Radius, HalfAngle, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
             yield return new WaitForSeconds(0.1f);

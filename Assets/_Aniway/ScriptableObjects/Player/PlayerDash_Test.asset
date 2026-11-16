@@ -15,3 +15,6 @@ MonoBehaviour:
   Distance: 3
   Duration: 0.2
   Cooldown: 3
+  PlatypusAfterimageInterval: 0.03
+  PlatypusAfterimageLifetime: 0.22
+  PlatypusAfterimageOpacity: 0.65

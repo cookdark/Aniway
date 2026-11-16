@@ -1,0 +1,29 @@
+{
+  "tilePixels": 48,
+  "pixelsPerUnit": 48,
+  "cells": [
+    117,
+    36
+  ],
+  "origin": [
+    195,
+    -18
+  ],
+  "floorReferenceMedian": [
+    224.0,
+    181.0,
+    129.0
+  ],
+  "baseFloorMedian": [
+    214.0,
+    196.0,
+    167.0
+  ],
+  "colorGain": [
+    0.9553571428571429,
+    1.0828729281767955,
+    1.2945736434108528
+  ],
+  "source": "Approved desert pit reference; original cliff silhouette retained",
+  "collision": "Existing room walls; independent solid obstacles; decoration remains passable"
+}

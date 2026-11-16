@@ -129,6 +129,12 @@ MonoBehaviour:
   DroneDestroy:
     Prefab: {fileID: 6485781439325131153, guid: 80411359fde2ea44681baa46680357f9, type: 3}
     Scale: 1
+  FoxDashColor: {r: 1, g: 0.48, b: 0.18, a: 1}
+  RhinoDashColor: {r: 0.85, g: 0.65, b: 0.35, a: 1}
+  RoadrunnerDashColor: {r: 0.35, g: 0.75, b: 1, a: 1}
+  TurtleDashColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+  PlatypusDashColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  CobraDashColor: {r: 0.35, g: 0.9, b: 0.38, a: 1}
   SlashReach: 0.5
   TrailSpacing: 0.6
   SwapFxFill: 0.8
