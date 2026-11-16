@@ -23,7 +23,7 @@ namespace AniWay
         {
             if (IsOpen == open)
             {
-                SetMarker(open);
+                SetMarker(open, open ? _openSprite : _closedSprite);
                 return;
             }
             ApplyOpenState(open);
@@ -32,18 +32,18 @@ namespace AniWay
             if (_rightGrid != null) _rightGrid.Rebuild();
         }
 
-        internal void ShowOpenMarker() => SetMarker(true);
+        internal void ShowOpenMarker() => SetMarker(true, _openSprite);
 
         private void ApplyOpenState(bool open)
         {
             IsOpen = open;
             _blocker.enabled = !open;
-            SetMarker(open);
+            Sprite sprite = open ? _openSprite : _closedSprite;
+            SetMarker(open, sprite);
         }
 
-        private void SetMarker(bool open)
+        private void SetMarker(bool open, Sprite sprite)
         {
-            Sprite sprite = open ? _openSprite : _closedSprite;
             if (sprite != null)
             {
                 _marker.sprite = sprite;
