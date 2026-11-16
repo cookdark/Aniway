@@ -8,6 +8,7 @@ namespace AniWay
     public class BossPillar : MonoBehaviour
     {
         [SerializeField] SpriteRenderer _sprite;
+        [SerializeField] Collider2D _solid;
         [SerializeField] Color _dirtyColor = new Color(0.62f, 0.3f, 0.85f);
         [SerializeField] Color _cleanColor = new Color(0.6f, 0.9f, 1f);
 
@@ -27,7 +28,9 @@ namespace AniWay
         }
 
         /// <summary>발밑에서 기둥 가장자리까지의 거리.</summary>
-        public float EdgeDistance(Vector2 feet) => Mathf.Max(0f, Vector2.Distance(feet, transform.position) - _settings.PillarRadius);
+        public float EdgeDistance(Vector2 feet) => _solid != null
+            ? Vector2.Distance(feet, _solid.ClosestPoint(feet))
+            : Mathf.Max(0f, Vector2.Distance(feet, transform.position) - _settings.PillarRadius);
 
         /// <summary>이번 프레임만큼 정화한다.</summary>
         public void Advance(float deltaTime)
