@@ -28,3 +28,4 @@ MonoBehaviour:
     y: -0.0625
     width: 0.875
     height: 0.708333
+  HealthBarHeadHeight: 0.916667

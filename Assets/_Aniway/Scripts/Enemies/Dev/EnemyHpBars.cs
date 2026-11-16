@@ -172,13 +172,23 @@ namespace AniWay
             }
         }
 
-        void DrawPlayerBar(Camera cam, float ppm)
+        Vector2 PlayerBarPosition()
         {
             Vector2 at = _player.transform.position;
+            PlayerAnimalData animal = _party != null ? _party.CurrentState?.Data : null;
+            // 발에서 잰 높이를 쓰면 스프라이트 프레임의 여백과 자세에 체력바가 끌려가지 않습니다.
+            if (animal != null && animal.HealthBarHeadHeight > 0f)
+                return at + Vector2.up * (animal.HealthBarHeadHeight + _barAboveHead);
+
             SpriteRenderer bodyArt = _party != null ? _party.BodyRenderer : null;
             float top = _playerBody != null ? _playerBody.bounds.max.y : at.y + .5f;
             if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, bodyArt.bounds.max.y);
-            Vector2 center = DebugGui.ToGui(cam, new Vector2(at.x, top + _barAboveHead));
+            return new Vector2(at.x, top + _barAboveHead);
+        }
+
+        void DrawPlayerBar(Camera cam, float ppm)
+        {
+            Vector2 center = DebugGui.ToGui(cam, PlayerBarPosition());
             if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
 
             int hp = _player.Hp, maxHp = _player.MaxHp;
