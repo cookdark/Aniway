@@ -15,6 +15,11 @@ namespace AniWay
         private const float EffectInterval = .1f;
         private static readonly Color MudWarningColor = new Color(.92f, .53f, .22f, .85f);
 
+        internal static event System.Action<BossGroundZone, BossAreaPattern> AnyStarted, AnyMudBurst;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetFxEvents() { AnyStarted = null; AnyMudBurst = null; }
+
         internal float SpeedMultiplier => Mathf.Clamp01(_data.ZoneSpeedMultiplier);
         internal float EndsAt => _endsAt;
         private bool IsExpired => _boss == null || !_boss.Health.IsAlive || _boss.IsPermanentlyStunned || Time.time >= _endsAt;
@@ -35,6 +40,7 @@ namespace AniWay
                 (boss.TargetLayers.value & (1 << boss.Target.gameObject.layer)) != 0 &&
                 boss.Target.TryGetComponent(out _mudTarget))
                 _mudTarget.AddMudZone(this);
+            AnyStarted?.Invoke(this, data);
         }
 
         internal void BurstMud(HashSet<IDamageable> targets)
@@ -50,6 +56,7 @@ namespace AniWay
             Sprite ring = fx != null ? fx.RingSprite : _sprite.sprite;
             FxBurst.Spawn(_sprite.sprite, transform.position, MudWarningColor, _data.ZoneRadius * .8f, .18f, order: _sprite.sortingOrder + 1);
             FxBurst.Spawn(ring, transform.position, MudWarningColor, _data.ZoneRadius, .27f, order: _sprite.sortingOrder + 2);
+            AnyMudBurst?.Invoke(this, _data);
             // 폭발하는 프레임부터 장판 감속을 해제합니다.
             gameObject.SetActive(false);
             Destroy(gameObject);

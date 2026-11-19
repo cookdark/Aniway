@@ -15,6 +15,7 @@ namespace AniWay
         [SerializeField, Min(1f)] float _fps = 20f;
         [Tooltip("켜면 Stop을 부를 때까지 반복한다(습성 준비·비행 같은 효과)")]
         [SerializeField] bool _loop;
+        [SerializeField, Min(0)] int _loopStartFrame;
 
         // 효과(프리팹)마다 꺼 둔 이펙트 묶음
         static readonly Dictionary<FrameFx, Stack<FrameFx>> Pools = new Dictionary<FrameFx, Stack<FrameFx>>();
@@ -24,6 +25,7 @@ namespace AniWay
         SpriteRenderer _renderer;
         FrameFx _source;       // 어느 효과(프리팹)에서 만들었나 — 돌려놓을 묶음
         Transform _follow;
+        bool _followRotation;
         bool _following;       // 따라가는 중인가(대상이 지워지면 Unity에서 null처럼 보이므로 따로 기억한다)
         float _age, _duration, _speed = 1f;   // _age = 그림 시간(빠르기 배수만큼 빨리 흐른다)
         Vector2 _followOffset;
@@ -38,7 +40,10 @@ namespace AniWay
         {
             if (_frames.Length == 0) return null;
             int index = Mathf.FloorToInt(Mathf.Max(0f, age) * _fps);
-            return _frames[_loop ? index % _frames.Length : Mathf.Min(index, _frames.Length - 1)];
+            if (index < _frames.Length) return _frames[index];
+            if (!_loop) return _frames[_frames.Length - 1];
+            int start = Mathf.Clamp(_loopStartFrame, 0, _frames.Length - 1);
+            return _frames[start + (index - start) % (_frames.Length - start)];
         }
 
         // 도메인 리로드를 끈 설정에서도 지난 플레이의 묶음이 남지 않게
@@ -61,7 +66,7 @@ namespace AniWay
         /// <summary>slot의 효과를 at 자리에 angle(도)만큼 돌려 한 번 보인다(반복 효과면 Stop까지). 크기는 slot.Scale배.
         /// follow를 주면 그 대상을 따라간다. speed는 넘기는 빠르기 배수(1 = 원래 빠르기, 1보다 작으면 느리게). 효과가 비어 있으면 null.</summary>
         public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false,
-            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f, Material materialOverride = null, Color? colorOverride = null)
+            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f, Material materialOverride = null, Color? colorOverride = null, bool followRotation = false)
         {
             if (slot == null || slot.Prefab == null) return null;
             FrameFx fx = Take(slot.Prefab);
@@ -74,6 +79,7 @@ namespace AniWay
             fx._renderer.color = colorOverride ?? slot.Prefab.GetComponent<SpriteRenderer>().color;
             fx._follow = follow;
             fx._following = follow != null;
+            fx._followRotation = followRotation;
             fx._followOffset = followOffset;
             fx._holdLastFrame = holdLastFrame;
             fx._duration = duration;
@@ -134,6 +140,7 @@ namespace AniWay
                     return;
                 }
                 transform.position = _follow.position + (Vector3)_followOffset;
+                if (_followRotation) transform.rotation = _follow.rotation;
             }
             _age += Time.deltaTime * _speed;   // 시간이 멈추면(일시정지·창) 같이 멈춘다. duration도 이 그림 시간으로 잰다
             if ((_duration > 0f && _age >= _duration) ||
