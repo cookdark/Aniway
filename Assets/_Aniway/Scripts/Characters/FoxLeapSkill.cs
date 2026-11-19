@@ -63,7 +63,7 @@ namespace AniWay
             if (!CanUse(targetPosition)) return false;
             Vector2 start = _movement.Position;
             Vector2 offset = Vector2.ClampMagnitude(targetPosition - start, _leapData.MaxDistance);
-            if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true, passThroughEnemies: true)) return false;
+            if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true, passThroughEnemies: true, passThroughSwamp: true)) return false;
 
             _landingContext = HitContext;
             LastTargetPosition = start + offset;

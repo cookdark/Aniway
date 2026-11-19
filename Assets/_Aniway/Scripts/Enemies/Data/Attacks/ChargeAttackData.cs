@@ -28,7 +28,7 @@ namespace AniWay
             float radius = owner.Data.BodyRadius, margin = owner.Data.MoveRules.AttackPathMargin;
             float length = Mathf.Max(0f, Vector2.Distance(owner.Position, aimPoint) - radius - margin);
             Vector2 end = Vector2.MoveTowards(owner.Position, aimPoint, length);
-            return WallCheck.IsClear(owner.Position, end, radius, margin, owner.WallLayers);
+            return WallCheck.IsClear(owner.Position, end, radius, margin, owner.GroundObstacleLayers);
         }
 
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)

@@ -52,6 +52,7 @@ namespace AniWay
         public Transform Target { get; private set; }
         public LayerMask TargetLayers => _targetLayers;
         public LayerMask WallLayers => _wallLayers;
+        public LayerMask GroundObstacleLayers => _wallLayers.value | SwampTerrain.Mask;
         /// <summary>예고 그림. 공격 데이터가 실행 중에도 표시를 이어 가고 싶을 때(껍질 숨기) 쓴다.</summary>
         public AttackTelegraph Telegraph => _telegraph;
         public Vector2 Position => _rb.position;
@@ -108,7 +109,7 @@ namespace AniWay
             if (_body is CircleCollider2D circle) circle.radius = _data.BodyRadius;
             if (_body != null) _body.sharedMaterial = _data.MoveRules.BodyMaterial;
             _pull = new EnemyPullMotion(this, _rb, _body, _health, _status);
-            _chase = new EnemyChase(_body, _wallLayers, _data);
+            _chase = new EnemyChase(_body, GroundObstacleLayers, _data);
             _attacks = new EnemyAttackChooser(this, _data);
             if (!_data.IsBoss && _animator != null) _attackMotion = new EnemyAttackMotion(_animator);
             Current = State.Spawn;

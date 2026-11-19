@@ -215,6 +215,12 @@ namespace AniWay
             dir.Normalize();
             float radius = _brain.Data.BodyRadius * 0.9f;   // 살짝 작게: 벽에 붙어 있어도 처음부터 걸리지 않게
             RaycastHit2D wall = Physics2D.CircleCast(_rb.position, radius, dir, distance, _brain.WallLayers);
+            RaycastHit2D swamp = Physics2D.CircleCast(_rb.position, _brain.Data.BodyRadius, dir, distance, SwampTerrain.Mask);
+            if (swamp.collider != null && (wall.collider == null || swamp.distance < wall.distance))
+            {
+                _rb.position += dir * swamp.distance;
+                return Applied(request, $"늪 가장자리까지 {swamp.distance:0.#}m");
+            }
             _rb.position += dir * (wall.collider != null ? wall.distance : distance);
             if (wall.collider == null) return Applied(request, $"{distance:0.#}m");
             int damage = Mathf.RoundToInt(_rules.BaseDamage * _rules.KnockbackWallDamageRatio

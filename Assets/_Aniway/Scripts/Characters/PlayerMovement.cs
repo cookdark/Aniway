@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AniWay
@@ -13,7 +14,13 @@ namespace AniWay
         private Collider2D _bodyCollider;
         private LayerMask _enemyLayers;
         private LayerMask _originalExcludes;
-        private bool _ignoringEnemies;
+        private bool _ignoringMotionLayers;
+        private bool _crossingSwamp;
+        private Vector2 _lastDryPosition;
+        private ContactFilter2D _swampFilter;
+        private readonly List<Collider2D> _swampOverlaps = new();
+        private readonly List<RaycastHit2D> _swampHits = new();
+        private const float ShoreClearance = 0.02f;
         private PlayerInputReader _input;
         private PlayerStatCalculator _stats;
         private PlayerPartyController _party;
@@ -59,6 +66,8 @@ namespace AniWay
             _body = GetComponent<Rigidbody2D>();
             _bodyCollider = GetComponent<Collider2D>();
             _enemyLayers = LayerMask.GetMask("Enemy");
+            _swampFilter.SetLayerMask(SwampTerrain.Mask);
+            _swampFilter.useTriggers = false;
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
             _party = GetComponent<PlayerPartyController>();
@@ -78,7 +87,7 @@ namespace AniWay
 
         // 대시와 이후의 이동 스킬이 같은 몸체를 동시에 움직이지 않게 합니다.
         public bool TryStartMotion(MonoBehaviour owner, Vector2 direction, float distance,
-            float duration, bool invulnerable, bool passThroughEnemies = false)
+            float duration, bool invulnerable, bool passThroughEnemies = false, bool passThroughSwamp = false)
         {
             if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || IsPerformingAction ||
                 (BossEffects != null && BossEffects.BlocksMovement) ||
@@ -93,16 +102,40 @@ namespace AniWay
             _motionSpeed = distance / duration;
             _remainingTime = duration;
             _motionInvulnerable = invulnerable;
-            if (passThroughEnemies && _bodyCollider != null && _enemyLayers.value != 0)
+            int excluded = passThroughEnemies ? _enemyLayers.value : 0;
+            if (passThroughSwamp && _bodyCollider != null && SwampTerrain.Mask != 0)
             {
-                // 몸의 적 충돌만 잠시 끕니다. 벽과 공격 판정은 계속 작동합니다.
+                // 끝점이 늪이면 진입하기 전에 물가로 이동 거리를 줄입니다.
+                if (OverlapsSwamp(Position + _motionDirection * distance))
+                    _remainingTime = DistanceToShore(distance) / _motionSpeed;
+                else
+                {
+                    excluded |= SwampTerrain.Mask;
+                    _crossingSwamp = true;
+                    _lastDryPosition = Position;
+                }
+            }
+            if (_bodyCollider != null && excluded != 0)
+            {
                 _originalExcludes = _bodyCollider.excludeLayers;
-                _bodyCollider.excludeLayers = _originalExcludes.value | _enemyLayers.value;
-                _ignoringEnemies = true;
+                _bodyCollider.excludeLayers = _originalExcludes.value | excluded;
+                _ignoringMotionLayers = true;
             }
             _body.linearVelocity = Vector2.zero;
             MotionStarted?.Invoke(owner);
             return true;
+        }
+
+        private bool OverlapsSwamp(Vector2 position) =>
+            _bodyCollider.Overlap(position, _body.rotation, _swampFilter, _swampOverlaps) > 0;
+
+        private float DistanceToShore(float distance)
+        {
+            int count = _bodyCollider.Cast(_motionDirection, _swampFilter, _swampHits, distance);
+            if (count == 0) return 0f;
+            float nearest = distance;
+            for (int i = 0; i < count; i++) nearest = Mathf.Min(nearest, _swampHits[i].distance);
+            return Mathf.Max(0f, nearest - ShoreClearance);
         }
 
         // 준비 중에도 같은 이동 소유자를 사용해 몸체를 제자리에 고정합니다.
@@ -139,6 +172,7 @@ namespace AniWay
             SampleControlledMovement();
             if (IsPerformingAction)
             {
+                if (_crossingSwamp && !OverlapsSwamp(Position)) _lastDryPosition = Position;
                 if (!_motionOwner.isActiveAndEnabled || !_input.isActiveAndEnabled)
                 {
                     EndMotion(false);
@@ -192,10 +226,20 @@ namespace AniWay
             _motionOwner = null;
             _remainingTime = 0f;
             _motionInvulnerable = false;
-            if (_ignoringEnemies)
+            if (_ignoringMotionLayers)
             {
                 if (_bodyCollider != null) _bodyCollider.excludeLayers = _originalExcludes;
-                _ignoringEnemies = false;
+                _ignoringMotionLayers = false;
+            }
+            if (_crossingSwamp)
+            {
+                // 교대 등으로 도중에 끊기거나 벽에 막혔다면 마지막으로 밟은 땅으로 돌아갑니다.
+                if (_bodyCollider != null && OverlapsSwamp(Position))
+                {
+                    _body.position = _lastDryPosition;
+                    transform.position = _lastDryPosition;
+                }
+                _crossingSwamp = false;
             }
             if (_body != null) _body.linearVelocity = Vector2.zero;
             if (owner != null)

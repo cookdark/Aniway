@@ -79,6 +79,7 @@ namespace AniWay
         public AttackTelegraph[] Telegraphs => _telegraphs;
         public LayerMask TargetLayers => _targetLayers;
         public LayerMask WallLayers => _wallLayers;
+        public LayerMask GroundObstacleLayers => _wallLayers.value | SwampTerrain.Mask;
         public Vector2 Position => _rb.position;
         public Vector2 TargetPosition => Target != null ? (Vector2)Target.position : Position;
 
@@ -124,7 +125,7 @@ namespace AniWay
             if (_body is CircleCollider2D circle) circle.radius = _data.BodyRadius;
             if (_body != null) _body.sharedMaterial = _data.MoveRules.BodyMaterial;
             Rng = new System.Random(_settings.Seed);
-            _mover = new BossMover(_settings, _data, _wallLayers, Rng);
+            _mover = new BossMover(_settings, _data, GroundObstacleLayers, Rng);
             _chooser = new BossPatternChooser(Rng);
         }
 
@@ -174,7 +175,7 @@ namespace AniWay
         void WatchStuck(bool walking)
         {
             var rules = _data.MoveRules;
-            bool pressingWall = walking && _body != null && _body.IsTouchingLayers(_wallLayers);
+            bool pressingWall = walking && _body != null && _body.IsTouchingLayers(GroundObstacleLayers);
             if (_stuck.Update(Position, pressingWall, Time.time, rules.StuckSeconds, rules.StuckMinMove))
                 EnemyMoveLog.Stuck(_data.DisplayName, Position, rules.StuckSeconds, rules.FieldOnlySeconds);
         }
@@ -296,7 +297,8 @@ namespace AniWay
             float distance = delta.magnitude;
             if (distance <= 0.001f) return origin;
             Vector2 direction = delta / distance;
-            int blockingLayers = includeTargets ? _wallLayers.value | _targetLayers.value : _wallLayers.value;
+            int blockingLayers = GroundObstacleLayers;
+            if (includeTargets) blockingLayers |= _targetLayers.value;
             RaycastHit2D hit = Physics2D.CircleCast(origin, _data.BodyRadius, direction, distance, blockingLayers);
             return hit.collider != null ? origin + direction * Mathf.Max(0f, hit.distance - 0.02f) : destination;
         }
@@ -496,14 +498,14 @@ namespace AniWay
 
         internal Vector2 FindEmergence(Vector2 target)
         {
-            if (Physics2D.OverlapCircle(target, _data.BodyRadius, _wallLayers) == null) return target;
+            if (Physics2D.OverlapCircle(target, _data.BodyRadius, GroundObstacleLayers) == null) return target;
             for (int i = 0; i < 8; i++)
             {
                 Vector2 candidate = target + MathUtil.Rotate(Vector2.right, i * 45f) * _data.BodyRadius;
-                if (Physics2D.OverlapCircle(candidate, _data.BodyRadius, _wallLayers) == null &&
+                if (Physics2D.OverlapCircle(candidate, _data.BodyRadius, GroundObstacleLayers) == null &&
                     Physics2D.Linecast(target, candidate, _wallLayers).collider == null) return candidate;
             }
-            return Position;
+            return IsBurrowed ? _burrowOrigin : Position;
         }
 
         void SetBodyPosition(Vector2 position)
@@ -551,7 +553,7 @@ namespace AniWay
             _stepping = false;
             ResetTailPose();
             // 벽 아래에서 매복이 끊겼다면 안전한 잠수 시작점에서 다시 드러납니다.
-            if (IsBurrowed && Physics2D.OverlapCircle(Position, _data.BodyRadius, _wallLayers) != null)
+            if (IsBurrowed && Physics2D.OverlapCircle(Position, _data.BodyRadius, GroundObstacleLayers) != null)
                 SetBodyPosition(_burrowOrigin);
             SetBurrow(false);
             HideTelegraphs();

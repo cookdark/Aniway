@@ -42,7 +42,7 @@ namespace AniWay
             Vector2 direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : Vector2.zero;
             if (_collider != null && distance > 0f)
             {
-                var filter = new ContactFilter2D(); filter.SetLayerMask(_brain.WallLayers); filter.useTriggers = false;
+                var filter = new ContactFilter2D(); filter.SetLayerMask(_brain.GroundObstacleLayers); filter.useTriggers = false;
                 int count = _collider.Cast(direction, filter, _walls, distance + 0.01f);
                 for (int i = 0; i < count; i++) distance = Mathf.Min(distance, Mathf.Max(0f, _walls[i].distance - 0.01f));
             }
