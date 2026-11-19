@@ -15,7 +15,7 @@ namespace AniWay
         [SerializeField] private MenuData _data;
         [Tooltip("켜고 끄는 화면(어두운 바탕 + 판 + 버튼)")]
         [SerializeField] private GameObject _window;
-        [SerializeField] private Button _resume, _settings, _restart, _title;
+        [SerializeField] private Button _resume, _settings, _restart, _title, _achievements;
         [SerializeField] private SettingsWindow _settingsWindow;
         [Tooltip("일시정지 키(메뉴 입력의 Pause = ESC)")]
         [SerializeField] private InputActionReference _pauseAction;
@@ -40,6 +40,7 @@ namespace AniWay
         private void Awake()
         {
             _resume.onClick.AddListener(Close);
+            if (_achievements != null) _achievements.onClick.AddListener(AchievementUi.Open);
             _settings.onClick.AddListener(() => _settingsWindow.Open());
             _restart.onClick.AddListener(() => Leave(_data.FirstScene));   // 같은 파티(처음 고른 3마리)로 첫 스테이지부터
             _title.onClick.AddListener(() => Leave(_data.TitleScene));
@@ -65,7 +66,7 @@ namespace AniWay
             {
                 if (CanOpen()) Open();
             }
-            else if (!_settingsWindow.gameObject.activeSelf && !SceneFader.IsBusy) Close();
+            else if (!_settingsWindow.gameObject.activeSelf && !AchievementUi.IsOpen && !SceneFader.IsBusy) Close();
         }
 
         // 다른 창이 시간을 멈춰 두었거나(버프·작별), 게임 오버이거나, 화면 전환 중이면 열지 않는다

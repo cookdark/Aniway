@@ -18,7 +18,7 @@ namespace AniWay
         static readonly Vector2 LogoCenter = new Vector2(-494f, 225f);       // 판 그림이 없을 때 제목 글자 자리
         const float ButtonX = -484.5f;
         const float ButtonGroupY = -140f;     // 시안 버튼 4개 묶음의 가운데(−15.5 ~ −264.5)
-        const float ButtonSpacing = 100f;     // 시안은 4개에 83. 업적(SFR-041, 선택)을 빼서 3개라 100(시험값)
+        const float ButtonSpacing = 83f;
         static readonly Vector2 ButtonBoxSize = new Vector2(430f, 64f);     // 버튼 그림이 없을 때 크기
         const float ButtonLabelSize = 44f;    // 시안 글자 너비(약 77px)에 맞춘 Pretendard 굵게 크기. 버튼 프리팹(34)은 버프 창 등과 같이 쓰므로 여기서만 바꾼다
 
@@ -32,15 +32,15 @@ namespace AniWay
             select.gameObject.SetActive(false);
         }
 
-        /// <summary>타이틀 화면: 왼쪽 판(로고 포함) + 버튼 3개(게임 시작·설정·종료). 다시 입힐 때는 예전 배치만 지우고 다시 만든다
+        /// <summary>타이틀 화면: 왼쪽 판(로고 포함) + 버튼 4개(게임 시작·설정·업적·종료). 다시 입힐 때는 예전 배치만 지우고 다시 만든다
         /// → 화면 오브젝트는 그대로라 다른 화면(동물 선택)이 가리키는 연결이 끊기지 않는다.</summary>
         public static void BuildTitle(Transform panel, TMP_FontAsset font, GameObject button, GameObject selectScreen, SettingsWindow settings, MenuSkin skin)
         {
             for (int i = panel.childCount - 1; i >= 0; i--) Object.DestroyImmediate(panel.GetChild(i).gameObject);
             Panel(panel, font, skin);
 
-            // 업적은 SFR-041(선택)을 만들 때 이 목록에 한 줄을 더한다
-            var labels = new[] { ("StartButton", "게임 시작"), ("SettingsButton", "설정"), ("QuitButton", "종료") };
+            var labels = new[] { ("StartButton", "게임 시작"), ("SettingsButton", "설정"),
+                ("AchievementsButton", "업적"), ("QuitButton", "종료") };
             Vector2 size = skin.HasButtonArt ? NativeSize(skin.ButtonNormal) : ButtonBoxSize;
             float top = ButtonGroupY + (labels.Length - 1) * 0.5f * ButtonSpacing;
             var buttons = new Button[labels.Length];
@@ -55,7 +55,8 @@ namespace AniWay
             var screen = new SerializedObject(GetOrAdd<TitleScreen>(panel.gameObject));
             UiPrefabBuilder.Set(screen, "_startButton", buttons[0]);
             UiPrefabBuilder.Set(screen, "_settingsButton", buttons[1]);
-            UiPrefabBuilder.Set(screen, "_quitButton", buttons[2]);
+            UiPrefabBuilder.Set(screen, "_achievementsButton", buttons[2]);
+            UiPrefabBuilder.Set(screen, "_quitButton", buttons[3]);
             UiPrefabBuilder.Set(screen, "_selectScreen", selectScreen);
             UiPrefabBuilder.Set(screen, "_settingsWindow", settings);
             screen.ApplyModifiedPropertiesWithoutUndo();

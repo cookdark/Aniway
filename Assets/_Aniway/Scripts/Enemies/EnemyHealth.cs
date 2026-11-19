@@ -56,6 +56,7 @@ namespace AniWay
         bool _weakenedOnce;            // 약해지는 순간(D17)을 이미 지났나
 
         public int Hp { get; private set; }
+        internal RoomWaves WaveRoom { get; set; }
         /// <summary>켜져 있으면 피해를 받지 않는다(보스의 등장·전환·영구 기절).</summary>
         public bool Invulnerable { get; set; }
         /// <summary>HP가 이 아래로는 내려가지 않는다. 보스가 35% 전환 지점에 쓰고, 평소에는 0이다.</summary>

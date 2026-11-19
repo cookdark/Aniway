@@ -47,6 +47,15 @@ namespace AniWay
         public bool IsStarted { get; private set; }
         public bool IsCleared { get; private set; }
         public int WaveCount => _waveCounts.Length;
+        internal int PlannedEnemyCount
+        {
+            get
+            {
+                int total = 0;
+                foreach (int count in _waveCounts) total += count;
+                return total;
+            }
+        }
         /// <summary>이 방에 나오는 적 3종(동물 선택 결과가 반영된 뒤의 값).</summary>
         public IReadOnlyList<EnemyBrain> Foes => _foes;
         /// <summary>시작한 웨이브 수(0이면 아직 없음). 웨이브는 고리를 띄울 때 시작한다.</summary>
@@ -189,7 +198,9 @@ namespace AniWay
             {
                 EnemyBrain enemy = Instantiate(foes[i], spots[i], Quaternion.identity);
                 enemy.ApplySpawnDifficulty(_stageDifficulty);
-                _alive.Add(enemy.GetComponent<EnemyHealth>());
+                var health = enemy.GetComponent<EnemyHealth>();
+                health.WaveRoom = this;
+                _alive.Add(health);
                 Log($"웨이브 {wave + 1}/{WaveCount}: {enemy.Data.DisplayName} {spots[i]}");
             }
             _pending = 0;

@@ -3,14 +3,14 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>타이틀 화면(SFR-033): 게임 시작 · 설정 · 종료.
-    /// 업적 버튼은 SFR-041(선택)을 만들 때 더한다(명세: 업적을 구현한 경우에만 버튼을 둔다).
+    /// <summary>타이틀 화면(SFR-033): 게임 시작 · 설정 · 업적 · 종료.
     /// 타이틀에 들어오면 지난 판의 선택(RunSetup)을 지운다.</summary>
     public class TitleScreen : MonoBehaviour
     {
         [SerializeField] Button _startButton;
         [SerializeField] Button _settingsButton;
         [SerializeField] Button _quitButton;
+        [SerializeField] Button _achievementsButton;
         [SerializeField] GameObject _selectScreen;
         [SerializeField] SettingsWindow _settingsWindow;
 
@@ -19,6 +19,7 @@ namespace AniWay
             _startButton.onClick.AddListener(StartGame);
             _settingsButton.onClick.AddListener(OpenSettings);
             _quitButton.onClick.AddListener(Quit);
+            if (_achievementsButton != null) _achievementsButton.onClick.AddListener(AchievementUi.Open);
         }
 
         void OnEnable() => RunSetup.Clear();

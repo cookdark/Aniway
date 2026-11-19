@@ -45,6 +45,7 @@ namespace AniWay
             var damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Wind, AttackName = _data.AttackName, Source = gameObject };
             PlayerSkillHitContext context = HitContext;
+            int pulled = 0;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object obj && obj == null) continue;
@@ -56,11 +57,13 @@ namespace AniWay
                 if (target is Component component)
                 {
                     var receiver = component.GetComponentInParent<IPullReceiver>();
-                    if (receiver != null) receiver.TryPull(LastCenter, _data.PullDuration, gameObject, _data.BossStaggerGauge);
+                    if (receiver != null && receiver.TryPull(LastCenter, _data.PullDuration, gameObject, _data.BossStaggerGauge) &&
+                        receiver is EnemyBrain) pulled++;
                 }
                 if (context != null) context.Apply(target, LastCenter, preparing);
             }
             // 이미 보낸 당김 요청은 플레이어가 움직이거나 교대해도 같은 중심에서 끝납니다.
+            if (pulled >= 4) AchievementRun.Record(gameObject, AchievementId.WindGather);
             Performed?.Invoke();
             return true;
         }

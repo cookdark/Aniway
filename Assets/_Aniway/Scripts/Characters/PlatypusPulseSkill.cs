@@ -32,6 +32,7 @@ namespace AniWay
             var info = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Electric, AttackName = "감지 파동", Source = gameObject };
             PlayerSkillHitContext context = HitContext;
+            int cancelled = 0;
             foreach (var target in _targets)
             {
                 if (target is UnityEngine.Object obj && obj == null) continue;
@@ -48,10 +49,14 @@ namespace AniWay
                     if (receiver != null && receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
                         DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null, Source = gameObject })
                         && !boss)
+                    {
+                        cancelled++;
                         AttackCancelled?.Invoke(target.Position);
+                    }
                 }
                 if (context != null) context.Apply(target, LastCenter, preparing);
             }
+            if (cancelled >= 2) AchievementRun.Record(gameObject, AchievementId.DetectionPulse);
             Performed?.Invoke(); return true;
         }
     }

@@ -95,14 +95,17 @@ namespace AniWay
         {
             // 정상 완료 콜백에서 한 번만 검사합니다. 원 표시 시간 동안 반복해서 때리지 않습니다.
             HitScan.Circle(LastLandingPosition, LastLandingRadius, _targetLayers, _targets);
+            int hits = 0;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || ReferenceEquals(target, _health)) continue;
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-                if (PlayerSkillHitContext.Deal(_landingContext, target, _lastDamageInfo) && _landingContext != null)
-                    _landingContext.Apply(target, LastLandingPosition, preparing);
+                if (!PlayerSkillHitContext.Deal(_landingContext, target, _lastDamageInfo)) continue;
+                hits++;
+                _landingContext?.Apply(target, LastLandingPosition, preparing);
             }
+            if (hits >= 3) AchievementRun.Record(gameObject, AchievementId.FoxLeap);
             // 고유 도약은 기존 효과를 유지하고, 포식 도약만 시작 당시의 추가 속성을 적용합니다.
         }
 

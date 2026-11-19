@@ -18,6 +18,8 @@ namespace AniWay
         private bool _open;
         private float _previousTimeScale;
 
+        internal float? ElapsedSeconds => _progress != null ? _progress.ElapsedSeconds : null;
+
         private void Awake()
         {
             _farewell = _input.GetComponent<PlayerFarewellController>();
@@ -60,7 +62,7 @@ namespace AniWay
                         if (entry.Method == PlayerAnimalStatus.Consumed) consumed++;
                         if (entry.Method == PlayerAnimalStatus.Returned) returned++;
                     }
-                int seconds = _progress != null ? Mathf.FloorToInt(_progress.ElapsedSeconds) : 0;
+                int seconds = Mathf.FloorToInt(ElapsedSeconds ?? 0f);
                 _records[0].text = consumed.ToString();
                 _records[1].text = returned.ToString();
                 _records[2].text = $"{seconds / 60:00}:{seconds % 60:00}";

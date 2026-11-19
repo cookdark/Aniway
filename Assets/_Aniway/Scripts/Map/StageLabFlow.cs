@@ -18,6 +18,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
         private PlayerBuffs _buffs;
+        private AchievementRun _achievements;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -44,6 +45,8 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _buffs = _player.GetComponent<PlayerBuffs>();
+            _achievements = _player.gameObject.AddComponent<AchievementRun>();
+            _achievements.Connect(_rooms);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<StageDeveloperPanel>().Connect(this, _rooms, _player);
 #endif
@@ -82,6 +85,7 @@ namespace AniWay
             int seeds = 0;
             for (int stage = 1; stage <= StageCount; stage++)
                 if (Outcome(stage) == true) seeds++;
+            _achievements.Finish(seeds, _result.ElapsedSeconds);
             _result.Open(seeds);
         }
 

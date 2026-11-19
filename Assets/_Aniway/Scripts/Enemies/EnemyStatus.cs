@@ -114,6 +114,8 @@ namespace AniWay
                     int add = request.Weak ? _rules.WeakPoisonStacks : Mathf.Max(1, request.PoisonStacks);
                     _poisonStacks = Mathf.Min(_rules.PoisonMaxStacks, _poisonStacks + add);
                     _poisonUntil = Mathf.Max(_poisonUntil, now + Seconds(request, _rules.PoisonSeconds));   // 쌓일 때 시간 갱신
+                    if (_poisonStacks >= 5 && _health.IsGuarding && _brain.Data == AchievementProgress.Catalog?.TurtleEnemy)
+                        AchievementRun.Record(request.Source, AchievementId.Venom);
                     return Applied(request, $"{_poisonStacks}중첩");
             }
             return false;
