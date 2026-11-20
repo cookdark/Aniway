@@ -4,7 +4,7 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>방 하나의 길찾기 격자(D1-B2: BFS 거리 지도).
-    /// 1) 방을 칸으로 나누고, Wall 층 콜라이더가 겹치는 칸을 '막힌 칸'으로 표시한다.
+    /// 1) 방을 칸으로 나누고, 벽이나 늪 콜라이더가 겹치는 칸을 '막힌 칸'으로 표시한다.
     /// 2) 플레이어가 있는 칸을 0으로 두고 너비 우선 탐색(BFS)으로 모든 칸에 '플레이어까지 걸음 수'를 적는다.
     /// 3) 적은 이웃 칸 중 숫자가 더 작은 칸으로 가면 벽을 돌아서 플레이어에게 온다(물러날 때는 더 큰 칸으로).
     /// 4) 몸 크기: 벽에서 출발하는 BFS로 칸마다 '벽까지 거리'를 한 번 구한다. 몸이 안 들어가는 칸은 그 몸에게 막힌 칸이다.
@@ -17,7 +17,7 @@ namespace AniWay
         [SerializeField] Vector2 _size = new Vector2(24f, 14f);
         [Tooltip("칸 한 변(m). 타일 한 칸과 맞춘다")]
         [SerializeField] float _cellSize = 1f;
-        [Tooltip("막힌 칸으로 칠 층 (Wall)")]
+        [Tooltip("늪 외에 막힌 칸으로 칠 층 (Wall)")]
         [SerializeField] LayerMask _wallLayers;
         [Tooltip("칸 가장자리에 살짝 닿기만 한 벽은 무시하려고 검사 상자를 이만큼 줄인다(m)")]
         [SerializeField] float _edgeMargin = 0.05f;
@@ -69,9 +69,10 @@ namespace AniWay
 
             Physics2D.SyncTransforms();                                     // 방금 옮긴 벽도 검사에 잡히게
             Vector2 box = Vector2.one * Mathf.Max(0.01f, _cellSize - _edgeMargin * 2f);
+            int blockedLayers = _wallLayers.value | SwampTerrain.Mask;
             for (int y = 0; y < _rows; y++)
                 for (int x = 0; x < _cols; x++)
-                    _blocked[x + y * _cols] = Physics2D.OverlapBox(CenterOf(x, y), box, 0f, _wallLayers) != null;
+                    _blocked[x + y * _cols] = Physics2D.OverlapBox(CenterOf(x, y), box, 0f, blockedLayers) != null;
 
             ComputeWallSteps();
             _fields.Clear();                                                // 거리 지도는 다음에 새로 만든다

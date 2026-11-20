@@ -121,7 +121,7 @@ namespace AniWay
                 float distance = Mathf.Lerp(minDistance, maxDistance, (float)boss.Rng.NextDouble());
 
                 // 방 벽이 가로막으면 현재 방 안쪽에 떨어뜨립니다.
-                RaycastHit2D wall = Physics2D.CircleCast(origin, 0.25f, direction, distance, boss.WallLayers);
+                RaycastHit2D wall = Physics2D.CircleCast(origin, 0.25f, direction, distance, boss.GroundObstacleLayers);
                 if (wall.collider != null) distance = Mathf.Max(0f, wall.distance - 0.05f);
                 cast.Spots.Add(origin + direction * distance);
             }
