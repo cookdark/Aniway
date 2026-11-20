@@ -117,16 +117,38 @@ namespace AniWay
             bool guarded = IsGuarding;
             float multiplier = PlayerSatiety.DamageMultiplierFrom(info.Source) * (guarded ? _guardMultiplier : 1f);
             int amount = multiplier == 1f ? info.Amount : Mathf.RoundToInt(info.Amount * multiplier);
+            ApplyDirectDamage(ApplyBossDefense(amount), info.AttackName, guarded);
+            if (info.IsBasicAttack && amount > 0 && IsAlive && _brain is BossBrain boss)
+                boss.Status.ApplyBasicAttackStagger();
+            return true;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void ApplyDeveloperDamage(int amount)
+        {
+            if (IsAlive && !Invulnerable && amount > 0) ApplyDirectDamage(amount, "개발자 모드", false);
+        }
+#endif
+
+        private void ApplyDirectDamage(int amount, string attackName, bool guarded)
+        {
             int before = Hp;
             Hp = Mathf.Max(HpFloor, Hp - amount);
             // 맞기만 해서는 하던 행동이 그대로다(밀리지도 끊기지도 않는다). 끊는 것은 처음 약해지는 순간의 비틀거림뿐(AfterHpChange)
             AfterHpChange(new EnemyDamageReport
             {
                 Amount = Mathf.Max(0, before - Hp),
-                AttackName = info.AttackName,
+                AttackName = attackName,
                 Type = guarded ? EnemyDamageReport.Kind.Guarded : EnemyDamageReport.Kind.Direct,
             });
-            return true;
+        }
+
+        // 정수 HP에서는 감소한 피해를 올림해, 1 피해도 격앙 중에 들어갑니다.
+        private int ApplyBossDefense(int amount)
+        {
+            if (amount <= 0 || _brain is not BossBrain boss) return amount;
+            float reduction = boss.EnragedDamageReduction;
+            return reduction > 0f ? Mathf.CeilToInt(amount * (1f - reduction)) : amount;
         }
 
         /// <summary>상태 효과 피해(EnemyStatus가 부른다 — 화상·중독·넉백 벽 충돌). 받는 쪽이 HP에서 직접 빼므로 껍질로 줄지 않는다(팀 기준 5.4).
@@ -135,7 +157,7 @@ namespace AniWay
         {
             if (!IsAlive || Invulnerable || amount <= 0) return 0;
             int before = Hp;
-            Hp = Mathf.Max(Mathf.Max(keepOne ? 1 : 0, HpFloor), Hp - amount);
+            Hp = Mathf.Max(Mathf.Max(keepOne ? 1 : 0, HpFloor), Hp - ApplyBossDefense(amount));
             int lost = before - Hp;
             if (lost > 0) AfterHpChange(new EnemyDamageReport { Amount = lost, Type = EnemyDamageReport.Kind.Status, Cause = cause });
             return lost;

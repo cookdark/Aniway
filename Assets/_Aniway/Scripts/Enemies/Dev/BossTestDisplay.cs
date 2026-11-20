@@ -75,7 +75,7 @@ namespace AniWay
             string pattern = boss.CurrentPattern != null ? " · " + boss.CurrentPattern.PatternName : "";
             string forced = boss.Chooser.Forced != null ? $" · 고정: {boss.Chooser.Forced.PatternName}" : "";
             string rage = boss.IsEnraged ? " · 격앙" : "";
-            string line = $"{boss.Data.DisplayName} HP {boss.Health.Hp}/{boss.Health.MaxHp} · {StateNames[(int)boss.Current]}{pattern}{rage}{forced} · 경직 {boss.Status.Gauge:0}/{boss.Status.GaugeNeed:0}";
+            string line = $"{boss.Data.DisplayName} HP {boss.Health.Hp}/{boss.Health.MaxHp} · {StateNames[(int)boss.Current]}{pattern}{rage}{forced} · 경직 잔량 {Mathf.Max(0f, boss.Status.GaugeNeed - boss.Status.Gauge):0.#}/{boss.Status.GaugeNeed:0.#}";
             DebugGui.Text(new Rect(0f, 46f * k, Screen.width, 34f * k), line, Color.white, _fontSize, TextAnchor.UpperCenter);
 
             if (boss.PillarCount == 0) return;

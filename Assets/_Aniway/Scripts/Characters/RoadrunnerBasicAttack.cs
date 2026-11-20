@@ -85,6 +85,7 @@ namespace AniWay
                 Element = _attackData.Element,
                 AttackName = LastAttackIsFinisher ? _attackData.AttackName + " 최종타" : _attackData.AttackName,
                 Source = gameObject,
+                IsBasicAttack = true,
             };
             PlayerBasicAttackContext context = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage, 1f + increase);
             foreach (IDamageable target in _targets)

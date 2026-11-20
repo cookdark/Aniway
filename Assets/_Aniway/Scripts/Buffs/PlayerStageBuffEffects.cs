@@ -163,6 +163,7 @@ namespace AniWay
             if (nearest == null) return false;
             damage.Amount = Mathf.Max(1, Mathf.RoundToInt(damage.Amount * buff.Amount));
             damage.AttackName = buff.DisplayName;
+            damage.IsBasicAttack = false;
             var shot = new PlayerBasicProjectileShot
             {
                 Damage = damage, Speed = speed, Radius = radius, Range = buff.Radius,
