@@ -54,7 +54,7 @@ namespace AniWay
         /// <summary>속박 중이면 걷지 못한다(공격은 된다).</summary>
         public bool IsRooted => Time.time < _rootUntil;
         public bool IsControlled => IsRooted || Time.time < _paralyzeUntil;
-        /// <summary>걷는 속도에 곱하는 값(젖음이면 0.75). 돌진 속도에는 곱하지 않는다(초기값).</summary>
+        /// <summary>걷는 속도에 곱하는 값(젖음이면 0.3). 돌진 속도에는 곱하지 않는다(초기값).</summary>
         public float MoveSpeedMultiplier => Time.time < _wetUntil ? _rules.WetMoveMultiplier : 1f;
 
         void Awake()

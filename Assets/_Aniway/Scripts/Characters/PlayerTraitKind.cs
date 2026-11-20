@@ -9,7 +9,7 @@ namespace AniWay
         FoxFire = 1,
         WindStep = 2,
         PoisonFangs = 4,
-        TurtleShell = 8,
+        TurtlePurification = 8,
         RhinoImpact = 16,
         PlatypusOpening = 32,
     }

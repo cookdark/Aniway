@@ -12,11 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ca1972a56c34be4b6c5cdb95f39f6ca, type: 3}
   m_Name: TurtleShield_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.TurtleShieldData
-  ShieldAmount: 10
+  ShieldAmount: 30
   Duration: 2
-  BurstDelay: 2
-  BurstRadius: 1
-  BurstDamage: 10
+  BurstRadius: 3
   PreviewDuration: 0.2
   SatietyCost: 15
   Cooldown: 9

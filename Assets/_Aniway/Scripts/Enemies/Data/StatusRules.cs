@@ -23,7 +23,7 @@ namespace AniWay
         [Header("젖음 (물) — 시간 갱신")]
         public float WetSeconds = 3f;
         [Tooltip("걷는 속도에 곱하는 값. 0.75 = 25% 감소")]
-        public float WetMoveMultiplier = 0.75f;
+        public float WetMoveMultiplier = 0.3f;
 
         [Header("속박 (땅) — 이동만 막고 공격은 된다")]
         public float RootSeconds = 1.2f;

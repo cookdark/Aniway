@@ -21,6 +21,6 @@ MonoBehaviour:
   Radius: 0.1
   ProjectileCount: 1
   SpreadAngle: 0
-  SplashRadius: 1
+  SplashRadius: 1.5
   SplashPreviewDuration: 0.12
   ProjectileColor: {r: 0.3, g: 0.75, b: 1, a: 1}

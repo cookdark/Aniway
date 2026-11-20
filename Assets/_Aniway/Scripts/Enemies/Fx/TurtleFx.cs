@@ -7,16 +7,14 @@ namespace AniWay
         PlayerMovement _movement;
         PlayerHealth _health;
         TurtleShieldSkill _skill;
-        TurtleShellTrait _shell;
         PlayerShield _shield;
-        FrameFx _shieldVisual, _ripple;
+        FrameFx _shieldVisual;
 
         protected override void OnWatch(GameObject player)
         {
             _movement = player.GetComponent<PlayerMovement>();
             _health = player.GetComponent<PlayerHealth>();
             _skill = player.GetComponent<TurtleShieldSkill>();
-            _shell = player.GetComponent<TurtleShellTrait>();
             _shield = player.GetComponent<PlayerShield>();
             if (_shield == null) return;
             _shield.Granted += OnShieldGranted;
@@ -31,7 +29,6 @@ namespace AniWay
                 _shield.TurtleShieldDamaged -= OnShieldDamaged;
             }
             StopVisual(ref _shieldVisual);
-            StopVisual(ref _ripple);
         }
 
         void OnShieldGranted(Object source)
@@ -62,9 +59,6 @@ namespace AniWay
                 StopVisual(ref _shieldVisual);
             else if (_shieldVisual == null)
                 ShowShield(Fx.TurtleShieldCreate);
-
-            if (!alive || _shell == null || !_shell.IsProtected) StopVisual(ref _ripple);
-            else if (_ripple == null) _ripple = FollowBody(Fx.TurtlePassiveRipple);
         }
 
         FrameFx FollowBody(FxSlot slot, bool holdLastFrame = false) =>

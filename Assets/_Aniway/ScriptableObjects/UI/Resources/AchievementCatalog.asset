@@ -139,14 +139,6 @@ MonoBehaviour:
     Goal: 1
     ColorIcon: {fileID: 21300000, guid: 274241bcbf6ede04d8b98e1ddfdf32a6, type: 3}
     LockedIcon: {fileID: 21300000, guid: 5612f7a7e79388d4180d0730ccc17785, type: 3}
-  - Id: 19
-    Title: "\uD754\uB4E4\uB9BC \uC5C6\uB294 \uC190\uAE38"
-    Condition: "\uC790\uAE30\uBCF4\uD638\uB97C \uBA3C\uC800 \uC0AC\uC6A9\uD558\uACE0,
-      \uC815\uD654 \uC911 \uBC1B\uC740 \uACF5\uACA9\uC744 \uBAA8\uB450 \uB9C9\uC73C\uBA70
-      \uC815\uD654 \uC644\uB8CC\uD558\uAE30"
-    Goal: 1
-    ColorIcon: {fileID: 21300000, guid: 58de3709c4eb59643865b369e88a792b, type: 3}
-    LockedIcon: {fileID: 21300000, guid: 05a0628837ef9cf4ba9e1c433216b712, type: 3}
   - Id: 20
     Title: "\uB300\uC9C0\uC758 \uC6B8\uB9BC"
     Condition: "\uB300\uC9C0 \uB3CC\uC9C4\uC758 \uB0B4\uB824\uCC0D\uAE30 \uD55C \uBC88\uC73C\uB85C

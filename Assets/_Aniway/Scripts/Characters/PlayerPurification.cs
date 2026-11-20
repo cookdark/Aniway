@@ -13,16 +13,15 @@ namespace AniWay
         private PlayerHealth _health;
         private PlayerPartyController _party;
         private PlayerSkillController _skills;
-        private TurtleShellTrait _shell;
-        private PlayerShield _shield;
-        private int _directHits, _turtleBlocks;
+        private PlayerTraits _traits;
         private EnemyHealth _target;
         private float _startedAt;
         private bool _needsRelease;
 
         public bool IsChanneling { get; private set; }
         public EnemyHealth Target => _target;
-        public float Progress => IsChanneling ? Mathf.Clamp01((Time.time - _startedAt) / _data.Duration) : 0f;
+        public float Progress => IsChanneling ? Mathf.Clamp01((Time.time - _startedAt) * SpeedMultiplier / _data.Duration) : 0f;
+        internal float SpeedMultiplier => _traits != null ? _traits.PurificationSpeedMultiplier : 1f;
 
         private void Awake()
         {
@@ -31,24 +30,19 @@ namespace AniWay
             _health = GetComponent<PlayerHealth>();
             _party = GetComponent<PlayerPartyController>();
             _skills = GetComponent<PlayerSkillController>();
-            _shell = GetComponent<TurtleShellTrait>();
-            _shield = GetComponent<PlayerShield>();
+            _traits = GetComponent<PlayerTraits>();
         }
 
         private void OnEnable()
         {
-            _health.HpDamaged += OnHpDamaged;
-            _health.HitAccepted += OnHit;
-            if (_shield != null) _shield.TurtleShieldBlockedHit += OnTurtleBlock;
+            _health.HitAccepted += StopChannel;
             _party.Swapped += OnSwapped;
             if (_skills != null) _skills.SkillUsed += OnSkillUsed;
         }
 
         private void OnDisable()
         {
-            _health.HpDamaged -= OnHpDamaged;
-            _health.HitAccepted -= OnHit;
-            if (_shield != null) _shield.TurtleShieldBlockedHit -= OnTurtleBlock;
+            _health.HitAccepted -= StopChannel;
             _party.Swapped -= OnSwapped;
             if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
             StopChannel();
@@ -110,11 +104,9 @@ namespace AniWay
             }
 
             if (nearest == null || !nearest.TryBeginPurification(this, _data.TargetSpeedMultiplier)) return;
-            if (_shell != null) _shell.ResetIdle();
             _target = nearest;
             _startedAt = Time.time;
             _needsRelease = true;
-            _directHits = _turtleBlocks = 0;
             IsChanneling = true;
         }
 
@@ -127,11 +119,9 @@ namespace AniWay
         private void Complete()
         {
             EnemyHealth target = _target;
-            bool protectedChannel = _directHits > 0 && _directHits == _turtleBlocks;
             StopChannel();
             // 적 코드가 이미 처리된 대상을 거절합니다. 보상은 성공한 경우에만 지급합니다.
             if (!target.Purify()) return;
-            if (protectedChannel) AchievementRun.Record(gameObject, AchievementId.TurtleShield);
             var buffs = GetComponent<PlayerBuffs>();
             var reward = buffs != null ? buffs.Find(BuffStat.PurificationReward) : null;
             _party.HealSurvivingAnimals(_data.PartyHealing + (reward != null ? reward.BonusDamage : 0));
@@ -147,9 +137,6 @@ namespace AniWay
 
         // 준비나 이동이 없는 스킬도 실제로 사용하면 정화를 끊습니다.
         private void OnSkillUsed(PlayerSkillBehaviour skill) => StopChannel();
-        private void OnHit() { if (IsChanneling) _directHits++; }
-        private void OnTurtleBlock() { if (IsChanneling) _turtleBlocks++; }
-        private void OnHpDamaged(int lost) => StopChannel();
         private void OnSwapped(int previous, int current, bool automatic) => StopChannel();
     }
 }

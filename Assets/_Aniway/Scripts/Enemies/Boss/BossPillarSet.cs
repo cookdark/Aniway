@@ -22,7 +22,6 @@ namespace AniWay
                 pillar.Setup(settings);
                 pillar.Completed += OnPillarCompleted;
                 _pillars.Add(pillar);
-                NavGrid.Find(spot)?.Rebuild();
             }
         }
 
@@ -65,11 +64,7 @@ namespace AniWay
             foreach (BossPillar pillar in _pillars)
             {
                 if (pillar == null) continue;
-                Vector2 position = pillar.transform.position;
-                // Destroy is deferred; disable the solid before rebuilding the grid.
-                pillar.gameObject.SetActive(false);
                 UnityEngine.Object.Destroy(pillar.gameObject);
-                NavGrid.Find(position)?.Rebuild();
             }
             _pillars.Clear();
         }

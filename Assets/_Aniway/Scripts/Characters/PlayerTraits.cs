@@ -11,19 +11,19 @@ namespace AniWay
         private FoxFireTrait _fox;
         private WindStepTrait _wind;
         private PoisonFangsTrait _poison;
-        private TurtleShellTrait _shell;
         private RhinoImpactTrait _impact;
         private PlayerTraitKind _inherited;
         internal event System.Action<Vector2> OpeningHitConfirmed;
         public PlayerTraitData Data => _data;
         public PlayerTraitKind InheritedTraits => _inherited;
+        public float PurificationSpeedMultiplier => HasTrait(PlayerTraitKind.TurtlePurification)
+            ? _data.PurificationSpeedMultiplier : 1f;
         private void Awake()
         {
             _party = GetComponent<PlayerPartyController>();
             _fox = GetComponent<FoxFireTrait>();
             _wind = GetComponent<WindStepTrait>();
             _poison = GetComponent<PoisonFangsTrait>();
-            _shell = GetComponent<TurtleShellTrait>();
             _impact = GetComponent<RhinoImpactTrait>();
         }
         public bool HasTrait(PlayerTraitKind trait)
@@ -34,7 +34,6 @@ namespace AniWay
             if (trait == PlayerTraitKind.FoxFire) return _fox != null && _fox.isActiveAndEnabled;
             if (trait == PlayerTraitKind.WindStep) return _wind != null && _wind.isActiveAndEnabled;
             if (trait == PlayerTraitKind.PoisonFangs) return _poison != null && _poison.isActiveAndEnabled;
-            if (trait == PlayerTraitKind.TurtleShell) return _shell != null && _shell.isActiveAndEnabled;
             if (trait == PlayerTraitKind.RhinoImpact) return _impact != null && _impact.isActiveAndEnabled;
             return true;
         }
@@ -43,8 +42,6 @@ namespace AniWay
         public PlayerBasicAttackContext BeginBasicAttack()
         {
             if (!isActiveAndEnabled || _data == null) return null;
-            // 공격을 시작한 순간에 풉니다. 적중 여부는 기다리지 않습니다.
-            if (_shell != null) _shell.ResetIdle();
             bool fox = HasTrait(PlayerTraitKind.FoxFire);
             int poison = HasTrait(PlayerTraitKind.PoisonFangs) ? _data.PoisonStacks : 0;
             int? impact = HasTrait(PlayerTraitKind.RhinoImpact) ? _impact.CaptureReadyCharge() : null;

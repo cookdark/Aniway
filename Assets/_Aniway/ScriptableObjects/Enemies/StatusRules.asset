@@ -18,7 +18,7 @@ MonoBehaviour:
   BurnSeconds: 3
   BurnDamageRatio: 0.3
   WetSeconds: 3
-  WetMoveMultiplier: 0.75
+  WetMoveMultiplier: 0.3
   RootSeconds: 1.2
   RootRepeatWindow: 3
   RootRepeatMultiplier: 0.5
