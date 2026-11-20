@@ -15,7 +15,7 @@ namespace AniWay
         public const string MenuPath = Folder + "/PauseMenu.prefab";
         static readonly Vector2 TitleCenter = new Vector2(0f, 178f);      // 판 그림 속 어두운 제목 자리
         const float TitleSize = 36f;
-        static readonly float[] ButtonY = { 70f, 4f, -62f, -128f };        // 피그마 버튼 자리(간격 66)
+        static readonly float[] ButtonY = { 70f, 4f, -62f, -128f, -194f };        // 피그마 버튼 자리(간격 66)
         static readonly float[] GameOverButtonY = { -17f, -83f };          // 버튼 2개를 제목 아래 남은 공간 가운데(−50)에, 같은 간격(시험값)
         static readonly Vector2 ButtonSize = new Vector2(330f, 58f);      // 타이틀 버튼 그림(467×82)을 같은 비율로 줄임(시험값)
         const float ButtonLabelSize = 30f;
@@ -41,7 +41,7 @@ namespace AniWay
             root.AddComponent<GraphicRaycaster>();
 
             var (window, buttons) = MenuWindow(root.transform, "Window", "게임 메뉴",
-                new[] { "Resume", "Settings", "Restart", "Title" }, new[] { "계속하기", "설정", "다시하기", "타이틀로" }, ButtonY, font, button, skin);
+                new[] { "Resume", "Settings", "Restart", "Title", "Achievements" }, new[] { "계속하기", "설정", "다시하기", "타이틀로", "업적" }, ButtonY, font, button, skin);
             var (gameOverWindow, gameOverButtons) = MenuWindow(root.transform, "GameOverWindow", "게임 오버",
                 new[] { "Restart", "Title" }, new[] { "다시하기", "타이틀로" }, GameOverButtonY, font, button, skin);
             // 설정 창: 시작 화면과 같은 프리팹을 일시정지 창 위(같은 캔버스의 마지막 자식)에. 처음엔 꺼 둔다
@@ -55,6 +55,7 @@ namespace AniWay
             UiPrefabBuilder.Set(menu, "_settings", buttons[1]);
             UiPrefabBuilder.Set(menu, "_restart", buttons[2]);
             UiPrefabBuilder.Set(menu, "_title", buttons[3]);
+            UiPrefabBuilder.Set(menu, "_achievements", buttons[4]);
             UiPrefabBuilder.Set(menu, "_settingsWindow", settings.GetComponent<SettingsWindow>());
             UiPrefabBuilder.Set(menu, "_pauseAction", TitleSceneBuilder.FindAction("Pause"));
             menu.ApplyModifiedPropertiesWithoutUndo();

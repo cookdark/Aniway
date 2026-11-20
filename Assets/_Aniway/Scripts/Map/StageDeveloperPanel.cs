@@ -24,7 +24,8 @@ namespace AniWay
         private Button _travelSwamp, _travelDesert, _skipMode, _stateLabels;
         private Button _weakenMobs, _purifyMobs, _weakenBoss, _finishPillar, _finishBoss;
         private BossBrain _boss;
-        private bool _open;
+        private bool _open, _confirmAchievementReset;
+        private Button _resetAchievements;
         private int _menuStage;
         private float _previousTimeScale;
 
@@ -60,6 +61,8 @@ namespace AniWay
                 _menuStage = _flow.StageNumber;
                 BuildView();
             }
+            _body.GetComponent<AchievementRun>()?.EnableDeveloperMode();
+            _confirmAchievementReset = false;
             _previousTimeScale = Time.timeScale;
             _input.SetGameplayBlocked(this, true);
             Time.timeScale = 0f;
@@ -184,6 +187,7 @@ namespace AniWay
                 canPurify |= health.CanBePurified;
             }
 
+            _resetAchievements.GetComponentInChildren<TMP_Text>().text = _confirmAchievementReset ? "한 번 더 눌러 삭제" : "업적 기록 지우기";
             _travelSwamp.interactable = _flow.CanTravelForDeveloper(2);
             _travelDesert.interactable = _flow.CanTravelForDeveloper(3);
             _skipMode.GetComponentInChildren<TMP_Text>().text = _flow.DeveloperSkipAsPurified ? "건너뛴 보스: 정화" : "건너뛴 보스: 처치";
@@ -250,7 +254,15 @@ namespace AniWay
             _weakenBoss = AddButton(panel, "보스 약화", -250f, -226f, () => DamageBoss(false));
             _finishPillar = AddButton(panel, "기둥 하나 정화", 0f, -226f, () => { _boss.Pillars.CompleteNext(); Refresh(); });
             _finishBoss = AddButton(panel, "약화된 보스 처치", 250f, -226f, () => DamageBoss(true));
+            _resetAchievements = AddButton(panel, "업적 기록 지우기", -260f, -332f, ResetAchievements);
             AddButton(panel, "닫기 · F11", 0f, -332f, Close);
+        }
+
+        private void ResetAchievements()
+        {
+            if (_confirmAchievementReset) AchievementProgress.ClearForDeveloper();
+            _confirmAchievementReset = !_confirmAchievementReset;
+            Refresh();
         }
 
         private Button AddButton(Transform parent, string label, float x, float y, UnityEngine.Events.UnityAction action)

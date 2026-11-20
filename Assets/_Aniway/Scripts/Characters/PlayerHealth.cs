@@ -66,7 +66,7 @@ namespace AniWay
             PlayerAnimalState hitAnimal = Animal;
             float multiplier = _actionProtection != null ? _actionProtection.DamageTakenMultiplier : 1f;
             int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));
-            if (_shield != null) amount = _shield.Absorb(amount);
+            if (_shield != null) amount = _shield.Absorb(amount, directHit: !tick);
             int before = hitAnimal != null ? hitAnimal.Hp : _currentHp;
             bool blessed = _blessings != null && _blessings.TryPreventDefeat(hitAnimal, amount);
             if (!blessed)

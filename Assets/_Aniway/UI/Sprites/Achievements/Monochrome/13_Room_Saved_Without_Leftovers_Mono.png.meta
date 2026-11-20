@@ -1,0 +1,455 @@
+fileFormatVersion: 2
+guid: db8f11a31f9cafe41bfd2a6606d9ce6d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2078949176257021011
+    second: 13_Room_Saved_Without_Leftovers_Mono_0
+  - first:
+      213: -6980340272533277047
+    second: 13_Room_Saved_Without_Leftovers_Mono_1
+  - first:
+      213: -495637939451021314
+    second: 13_Room_Saved_Without_Leftovers_Mono_2
+  - first:
+      213: -9139438264878747590
+    second: 13_Room_Saved_Without_Leftovers_Mono_3
+  - first:
+      213: 2388810570473056246
+    second: 13_Room_Saved_Without_Leftovers_Mono_4
+  - first:
+      213: 7654873215396800173
+    second: 13_Room_Saved_Without_Leftovers_Mono_5
+  - first:
+      213: -1713995622674099091
+    second: 13_Room_Saved_Without_Leftovers_Mono_6
+  - first:
+      213: 6209294863824787516
+    second: 13_Room_Saved_Without_Leftovers_Mono_7
+  - first:
+      213: -8937638324177919034
+    second: 13_Room_Saved_Without_Leftovers_Mono_8
+  - first:
+      213: 6162336306106786773
+    second: 13_Room_Saved_Without_Leftovers_Mono_9
+  - first:
+      213: -6948616363700840701
+    second: 13_Room_Saved_Without_Leftovers_Mono_10
+  - first:
+      213: 2400400977269493286
+    second: 13_Room_Saved_Without_Leftovers_Mono_11
+  - first:
+      213: 362686466696613302
+    second: 13_Room_Saved_Without_Leftovers_Mono_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 149
+        width: 61
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dabfb1b2db61623e0800000000000000
+      internalID: -2078949176257021011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 149
+        width: 52
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 986fc4c6189d02f90800000000000000
+      internalID: -6980340272533277047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_2
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 187
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef7b0d98be32f19f0800000000000000
+      internalID: -495637939451021314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_3
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 134
+        width: 28
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a303a4722513a2180800000000000000
+      internalID: -9139438264878747590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_4
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 89
+        width: 19
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f7aeb0be82c62120800000000000000
+      internalID: 2388810570473056246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_5
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 109
+        width: 36
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da6e064d1a29b3a60800000000000000
+      internalID: 7654873215396800173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_6
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 134
+        width: 28
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d649fe3ff0aa638e0800000000000000
+      internalID: -1713995622674099091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_7
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 102
+        width: 18
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c381fe7c7c8db2650800000000000000
+      internalID: 6209294863824787516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_8
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 105
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c3257c3c4127f380800000000000000
+      internalID: -8937638324177919034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_9
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 57
+        width: 56
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d3ecff8834058550800000000000000
+      internalID: 6162336306106786773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_10
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 75
+        width: 76
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30715298b3e819f90800000000000000
+      internalID: -6948616363700840701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_11
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 59
+        width: 53
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62e06a098ffef4120800000000000000
+      internalID: 2400400977269493286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_Room_Saved_Without_Leftovers_Mono_12
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 59
+        width: 24
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bd0b4c7b65880500800000000000000
+      internalID: 362686466696613302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      13_Room_Saved_Without_Leftovers_Mono_0: -2078949176257021011
+      13_Room_Saved_Without_Leftovers_Mono_1: -6980340272533277047
+      13_Room_Saved_Without_Leftovers_Mono_10: -6948616363700840701
+      13_Room_Saved_Without_Leftovers_Mono_11: 2400400977269493286
+      13_Room_Saved_Without_Leftovers_Mono_12: 362686466696613302
+      13_Room_Saved_Without_Leftovers_Mono_2: -495637939451021314
+      13_Room_Saved_Without_Leftovers_Mono_3: -9139438264878747590
+      13_Room_Saved_Without_Leftovers_Mono_4: 2388810570473056246
+      13_Room_Saved_Without_Leftovers_Mono_5: 7654873215396800173
+      13_Room_Saved_Without_Leftovers_Mono_6: -1713995622674099091
+      13_Room_Saved_Without_Leftovers_Mono_7: 6209294863824787516
+      13_Room_Saved_Without_Leftovers_Mono_8: -8937638324177919034
+      13_Room_Saved_Without_Leftovers_Mono_9: 6162336306106786773
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

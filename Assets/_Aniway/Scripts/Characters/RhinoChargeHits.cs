@@ -47,15 +47,19 @@ namespace AniWay
             float radius = wall ? _wallRadius : _radius;
             var damage = _pathDamage; damage.Amount = wall ? _wallDamage : _slamDamage; damage.AttackName = "대지 돌진 내려찍기";
             HitScan.Circle(center, radius, _targetLayers, _targets);
-            foreach (var target in _targets) Deal(target, damage);
+            int hits = 0;
+            foreach (var target in _targets)
+                if (Deal(target, damage)) hits++;
+            if (hits >= 3) AchievementRun.Record(gameObject, AchievementId.RhinoSlam);
             return radius;
         }
-        private void Deal(IDamageable target, DamageInfo info)
+        private bool Deal(IDamageable target, DamageInfo info)
         {
-            if (target is UnityEngine.Object obj && obj == null) return;
-            if (!target.IsAlive) return;
+            if (target is UnityEngine.Object obj && obj == null) return false;
+            if (!target.IsAlive) return false;
             bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-            if (!PlayerSkillHitContext.Deal(_skillHit, target, info) || !target.IsAlive) return;
+            if (!PlayerSkillHitContext.Deal(_skillHit, target, info)) return false;
+            if (!target.IsAlive) return true;
             if (_rooted.Add(target) && target is Component component)
             {
                 var receiver = component.GetComponentInParent<IStatusReceiver>();
@@ -66,6 +70,7 @@ namespace AniWay
             }
             // 경로와 내려찍기에 모두 맞아도 추가 속성은 이번 스킬에서 한 번만 적용합니다.
             if (_skillHit != null) _skillHit.Apply(target, transform.position, preparing);
+            return true;
         }
     }
 }

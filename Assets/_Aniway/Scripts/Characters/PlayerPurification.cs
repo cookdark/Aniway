@@ -14,6 +14,8 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerSkillController _skills;
         private TurtleShellTrait _shell;
+        private PlayerShield _shield;
+        private int _directHits, _turtleBlocks;
         private EnemyHealth _target;
         private float _startedAt;
         private bool _needsRelease;
@@ -30,11 +32,14 @@ namespace AniWay
             _party = GetComponent<PlayerPartyController>();
             _skills = GetComponent<PlayerSkillController>();
             _shell = GetComponent<TurtleShellTrait>();
+            _shield = GetComponent<PlayerShield>();
         }
 
         private void OnEnable()
         {
             _health.HpDamaged += OnHpDamaged;
+            _health.HitAccepted += OnHit;
+            if (_shield != null) _shield.TurtleShieldBlockedHit += OnTurtleBlock;
             _party.Swapped += OnSwapped;
             if (_skills != null) _skills.SkillUsed += OnSkillUsed;
         }
@@ -42,6 +47,8 @@ namespace AniWay
         private void OnDisable()
         {
             _health.HpDamaged -= OnHpDamaged;
+            _health.HitAccepted -= OnHit;
+            if (_shield != null) _shield.TurtleShieldBlockedHit -= OnTurtleBlock;
             _party.Swapped -= OnSwapped;
             if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
             StopChannel();
@@ -107,6 +114,7 @@ namespace AniWay
             _target = nearest;
             _startedAt = Time.time;
             _needsRelease = true;
+            _directHits = _turtleBlocks = 0;
             IsChanneling = true;
         }
 
@@ -119,9 +127,11 @@ namespace AniWay
         private void Complete()
         {
             EnemyHealth target = _target;
+            bool protectedChannel = _directHits > 0 && _directHits == _turtleBlocks;
             StopChannel();
             // 적 코드가 이미 처리된 대상을 거절합니다. 보상은 성공한 경우에만 지급합니다.
             if (!target.Purify()) return;
+            if (protectedChannel) AchievementRun.Record(gameObject, AchievementId.TurtleShield);
             var buffs = GetComponent<PlayerBuffs>();
             var reward = buffs != null ? buffs.Find(BuffStat.PurificationReward) : null;
             _party.HealSurvivingAnimals(_data.PartyHealing + (reward != null ? reward.BonusDamage : 0));
@@ -137,6 +147,8 @@ namespace AniWay
 
         // 준비나 이동이 없는 스킬도 실제로 사용하면 정화를 끊습니다.
         private void OnSkillUsed(PlayerSkillBehaviour skill) => StopChannel();
+        private void OnHit() { if (IsChanneling) _directHits++; }
+        private void OnTurtleBlock() { if (IsChanneling) _turtleBlocks++; }
         private void OnHpDamaged(int lost) => StopChannel();
         private void OnSwapped(int previous, int current, bool automatic) => StopChannel();
     }
