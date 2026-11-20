@@ -65,7 +65,7 @@ namespace AniWay
         public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(_brain.Data.MaxHp * HpMultiplier));
         /// <summary>싸우는 중인가. 쓰러지거나 정화되기 시작하면 false — 더는 맞지도, 정화되지도 않는다.</summary>
         public bool IsAlive => Hp > 0 && !_leaving;
-        /// <summary>약해짐: HP가 최대의 35%(데이터) 미만 → 정화할 수 있다.</summary>
+        /// <summary>현재 HP가 데이터의 약해짐 비율 미만인가. 잡몹 정화와 보스의 첫 전환에 쓴다.</summary>
         public bool IsWeakened => IsAlive && Hp < MaxHp * _brain.Data.WeakenRatio;
         public Vector2 Position => transform.position;
         public bool CanBePurified => isActiveAndEnabled && _brain.isActiveAndEnabled && !_brain.IsBoss &&
@@ -156,10 +156,12 @@ namespace AniWay
             AfterHpChange(new EnemyDamageReport { Amount = Mathf.Max(0, before - Hp), Type = EnemyDamageReport.Kind.Direct });
         }
 
-        /// <summary>정화 완료(정화 담당이 부른다). 약해진 적만 된다. 쓰러짐과 같은 순서로 사라지고, 알림만 OnPurified다.</summary>
+        /// <summary>정화 완료. 잡몹은 약해졌을 때, 보스는 기둥 정화로 영구 기절했을 때 사라지고 OnPurified를 보낸다.</summary>
         public bool Purify()
         {
-            if (!IsWeakened) return false;
+            if (!IsAlive) return false;
+            bool canFinish = _brain is BossBrain boss ? boss.IsPermanentlyStunned : IsWeakened;
+            if (!canFinish) return false;
             Leave(OnPurified, true);
             return true;
         }

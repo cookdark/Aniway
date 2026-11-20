@@ -2,14 +2,12 @@ using UnityEngine;
 
 namespace AniWay
 {
-    // 보호막 양과 별개로 보관하는 한 번의 지연 폭발입니다.
+    // 보호막이 먼저 깨져도 시전 시점에 정한 시각에 퍼지는 젖음입니다.
     public sealed class TurtleShieldBurstCast
     {
         public float BurstAt;
         public float Radius;
         public float PreviewDuration;
         public LayerMask TargetLayers;
-        public DamageInfo Damage;
-        public PlayerSkillHitContext HitContext;
     }
 }

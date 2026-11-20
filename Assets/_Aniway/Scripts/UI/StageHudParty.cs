@@ -60,7 +60,6 @@ namespace AniWay
         private PlayerTraits _traits;
         private FoxFireTrait _fox;
         private RhinoImpactTrait _rhino;
-        private TurtleShellTrait _turtle;
         private RoadrunnerBasicAttack _roadrunner;
 
         private void Awake()
@@ -79,7 +78,6 @@ namespace AniWay
             _traits = _player.GetComponent<PlayerTraits>();
             _fox = _player.GetComponent<FoxFireTrait>();
             _rhino = _player.GetComponent<RhinoImpactTrait>();
-            _turtle = _player.GetComponent<TurtleShellTrait>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
         }
 
@@ -175,8 +173,8 @@ namespace AniWay
             var text = new StringBuilder();
             if (_traits.HasTrait(PlayerTraitKind.FoxFire) && _fox != null)
                 text.Append(_fox.IsReady ? "여우불 준비   " : $"여우불 {_fox.Remaining:0.0}초   ");
-            if (_traits.HasTrait(PlayerTraitKind.TurtleShell) && _turtle != null)
-                text.Append(_turtle.IsProtected ? "움츠리기 활성   " : $"움츠리기 {_turtle.Remaining:0.0}초   ");
+            if (_traits.HasTrait(PlayerTraitKind.TurtlePurification))
+                text.Append($"정화 효율 +{_traits.PurificationSpeedMultiplier - 1f:0%}   ");
             if (_traits.HasTrait(PlayerTraitKind.RhinoImpact) && _rhino != null)
                 text.Append(_rhino.IsReady ? "탄력 공격 준비   " : $"탄력 공격 {_rhino.Distance:0.0}m   ");
             if (_traits.HasTrait(PlayerTraitKind.WindStep)) text.Append("칼바람 걸음   ");

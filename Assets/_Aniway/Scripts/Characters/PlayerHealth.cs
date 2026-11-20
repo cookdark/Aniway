@@ -61,12 +61,12 @@ namespace AniWay
         {
             // 대시·도약·축복 보호 중 하나라도 남아 있으면 피해를 거절합니다.
             if (!isActiveAndEnabled || !IsAlive || info.Amount <= 0 || IsInvulnerable) return false;
-            // 보호막이 전부 흡수해도 피격은 발생했으므로 움츠리기 준비를 다시 시작합니다.
+            // 보호막이 전부 흡수해도 직접 공격의 피격은 기록합니다.
             if (!tick) HitAccepted?.Invoke();
             PlayerAnimalState hitAnimal = Animal;
             float multiplier = _actionProtection != null ? _actionProtection.DamageTakenMultiplier : 1f;
             int amount = Mathf.Max(0, Mathf.CeilToInt(info.Amount * multiplier));
-            if (_shield != null) amount = _shield.Absorb(amount, directHit: !tick);
+            if (_shield != null) amount = _shield.Absorb(amount);
             int before = hitAnimal != null ? hitAnimal.Hp : _currentHp;
             bool blessed = _blessings != null && _blessings.TryPreventDefeat(hitAnimal, amount);
             if (!blessed)
@@ -75,7 +75,7 @@ namespace AniWay
                 else _currentHp = Mathf.Max(0, _currentHp - amount);
             }
             int lost = before - (hitAnimal != null ? hitAnimal.Hp : _currentHp);
-            // 정화 담당은 Changed가 아닌 이 알림으로 실제 HP 감소만 확인할 수 있습니다. 틱은 따로 알립니다.
+            // 피해 숫자와 같은 표시는 실제 HP 감소량을 읽습니다. 틱은 따로 알립니다.
             if (lost > 0)
             {
                 if (tick) TickDamaged?.Invoke(lost);

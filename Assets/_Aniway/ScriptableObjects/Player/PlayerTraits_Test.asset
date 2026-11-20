@@ -20,7 +20,7 @@ MonoBehaviour:
   DashBaseDamage: 10
   DashDamageMultiplier: 0.8
   PoisonStacks: 1
-  ShellIdleTime: 2
+  PurificationSpeedMultiplier: 1.25
   ImpactChargeDistance: 6
   ImpactRadius: 1.5
   ImpactDamage: 8

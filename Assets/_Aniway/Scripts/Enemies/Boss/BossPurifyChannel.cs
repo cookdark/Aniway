@@ -4,7 +4,7 @@ namespace AniWay
 {
     /// <summary>보스전의 정화 키(R — 명세서는 E, 팀 결정 대기): 기둥과 기절한 본체를 정화한다. 잡몹 정화(PlayerPurification)와 조건을 똑같이 맞췄다 —
     /// 같은 입력, 멈춰 있어야 함, 공격·스킬 중이 아님, 몸 가장자리에서 정화 거리 안. 거리와 본체 시간은 같은 데이터에서 읽는다.
-    /// 좌클릭 입력·스킬 발동·교대·HP 감소·대상 이탈이면 취소하고, 취소 뒤에는 정화 키를 다시 눌러야 시작한다. 정화 대상은 잡몹 정화와 같은 흰 선으로 잇는다.
+    /// 좌클릭 입력·스킬 발동·교대·직접 피격(보호막에 막혀도)·대상 이탈이면 취소하고, 취소 뒤에는 정화 키를 다시 눌러야 시작한다. 정화 대상은 잡몹 정화와 같은 흰 선으로 잇는다.
     /// 플레이어 코드는 공개된 값만 읽고 고치지 않는다. 잡몹 정화가 대상을 잡고 있으면 시작하지 않는다.
     /// 공격(100)과 잡몹 정화(125)보다 늦게 돈다 → 같은 프레임이면 처치가 먼저다.</summary>
     [DefaultExecutionOrder(200)]
@@ -18,7 +18,6 @@ namespace AniWay
         PlayerPartyController _party;
         PlayerSkillController _skills;
         PlayerPurification _purification;
-        TurtleShellTrait _shell;
         LineRenderer _line;
         BossPillar _pillar;
         bool _onBody;
@@ -33,7 +32,9 @@ namespace AniWay
                 ? _boss.Pillars.NearestOpen(_movement.Position, _boss.Settings.Purification.Radius) : null;
         /// <summary>지금 정화하는 대상의 진행도(0~1).</summary>
         public float Progress => _pillar != null ? _pillar.Progress
-            : _onBody ? Mathf.Clamp01((Time.time - _bodyStartedAt) / Mathf.Max(0.01f, _boss.Settings.Purification.Duration)) : 0f;
+            : _onBody ? Mathf.Clamp01((Time.time - _bodyStartedAt) * SpeedMultiplier / Mathf.Max(0.01f, _boss.Settings.Purification.Duration)) : 0f;
+
+        float SpeedMultiplier => _purification != null ? _purification.SpeedMultiplier : 1f;
 
         void Start()
         {
@@ -47,7 +48,6 @@ namespace AniWay
                 _party = player.GetComponent<PlayerPartyController>();
                 _skills = player.GetComponent<PlayerSkillController>();
                 _purification = player.GetComponent<PlayerPurification>();
-                _shell = player.GetComponent<TurtleShellTrait>();
                 _line = player.GetComponent<LineRenderer>();   // 몸에 바로 붙은 선이 정화 연결선이다. 자식의 선은 공격 미리보기다
             }
             if (_input == null || _movement == null || _health == null || _party == null || _boss.Settings.Purification == null)
@@ -56,14 +56,14 @@ namespace AniWay
                 enabled = false;
                 return;
             }
-            _health.HpDamaged += OnHpDamaged;
+            _health.HitAccepted += Stop;
             _party.Swapped += OnSwapped;
             if (_skills != null) _skills.SkillUsed += OnSkillUsed;
         }
 
         void OnDestroy()
         {
-            if (_health != null) _health.HpDamaged -= OnHpDamaged;
+            if (_health != null) _health.HitAccepted -= Stop;
             if (_party != null) _party.Swapped -= OnSwapped;
             if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
         }
@@ -123,7 +123,6 @@ namespace AniWay
                 if (_pillar == null) return;
             }
             _needsRelease = true;
-            if (_shell != null) _shell.ResetIdle();
         }
 
         void Advance()
@@ -145,7 +144,7 @@ namespace AniWay
                 Stop();
                 return;
             }
-            _pillar.Advance(Time.deltaTime);
+            _pillar.Advance(Time.deltaTime * SpeedMultiplier);
         }
 
         // 잡몹 정화 표시(실행 순서 130)가 매 프레임 선을 끈 뒤에 여기(200)서 켠다 → 정화하는 동안만 보인다
@@ -163,7 +162,6 @@ namespace AniWay
             _onBody = false;
         }
 
-        void OnHpDamaged(int lost) => Stop();
         void OnSwapped(int previous, int current, bool automatic) => Stop();
         void OnSkillUsed(PlayerSkillBehaviour skill) => Stop();
     }

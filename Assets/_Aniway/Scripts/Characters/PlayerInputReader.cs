@@ -34,7 +34,6 @@ namespace AniWay
         public bool HasAimInput { get; private set; }
         public bool AttackPressedThisFrame { get; private set; }
         public bool AttackHeld { get; private set; }
-        public bool HasButtonInput { get; private set; }
         public bool DashPressedThisFrame { get; private set; }
         public bool SkillPressedThisFrame { get; private set; }
         public bool CycleSkillPressedThisFrame { get; private set; }
@@ -166,7 +165,6 @@ namespace AniWay
             HasAimInput = _aimAction.activeControl != null;
             AttackPressedThisFrame = _attackAction.WasPressedThisFrame();
             AttackHeld = _attackAction.IsPressed();
-            HasButtonInput = ReadButtonInput();
             DashPressedThisFrame = _dashAction.WasPressedThisFrame();
             SkillPressedThisFrame = _skillAction.WasPressedThisFrame();
             CycleSkillPressedThisFrame = _cycleSkillAction != null && _cycleSkillAction.WasPressedThisFrame();
@@ -179,19 +177,6 @@ namespace AniWay
             // 여러 번호를 같은 프레임에 누르면 낮은 번호 하나만 요청합니다.
             for (int i = 0; i < _swapActions.Length; i++)
                 if (_swapActions[i].WasPressedThisFrame()) { SwapSlotRequested = i; break; }
-        }
-
-        // 움츠리기에는 마우스 위치나 휠 대신 키와 마우스 버튼만 입력으로 셉니다.
-        private bool ReadButtonInput()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.anyKey.isPressed || keyboard.anyKey.wasPressedThisFrame)) return true;
-            var mouse = Mouse.current;
-            return mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame ||
-                mouse.rightButton.isPressed || mouse.rightButton.wasPressedThisFrame ||
-                mouse.middleButton.isPressed || mouse.middleButton.wasPressedThisFrame ||
-                mouse.forwardButton.isPressed || mouse.forwardButton.wasPressedThisFrame ||
-                mouse.backButton.isPressed || mouse.backButton.wasPressedThisFrame);
         }
 
         private void OnDisable()
@@ -214,7 +199,6 @@ namespace AniWay
             HasAimInput = false;
             AttackPressedThisFrame = false;
             AttackHeld = false;
-            HasButtonInput = false;
             DashPressedThisFrame = false;
             SkillPressedThisFrame = false;
             CycleSkillPressedThisFrame = false;

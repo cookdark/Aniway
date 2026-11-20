@@ -8,14 +8,12 @@ namespace AniWay
     {
         private PlayerTraits _traits;
         private FoxFireTrait _fox;
-        private TurtleShellTrait _shell;
         private RhinoImpactTrait _impact;
 
         private void Awake()
         {
             _traits = GetComponent<PlayerTraits>();
             _fox = GetComponent<FoxFireTrait>();
-            _shell = GetComponent<TurtleShellTrait>();
             _impact = GetComponent<RhinoImpactTrait>();
         }
         private void OnGUI()
@@ -27,10 +25,9 @@ namespace AniWay
             if (_traits.HasTrait(PlayerTraitKind.PoisonFangs)) text += "  맹독 송곳니: 기본 공격 중독 +1";
             if (DebugGui.English && text.Length > 0)
                 text = $"Traits: Fox={_traits.HasTrait(PlayerTraitKind.FoxFire)} ({_fox.Remaining:0.0}s), Wind={_traits.HasTrait(PlayerTraitKind.WindStep)}, Poison={_traits.HasTrait(PlayerTraitKind.PoisonFangs)}";
-            if (_traits.HasTrait(PlayerTraitKind.TurtleShell))
-                text += _shell.IsProtected
-                    ? (DebugGui.English ? "  Shell: invulnerable" : "  움츠리기: 무적")
-                    : (DebugGui.English ? $"  Shell: {_shell.Remaining:0.0}s" : $"  움츠리기: {_shell.Remaining:0.0}초");
+            if (_traits.HasTrait(PlayerTraitKind.TurtlePurification))
+                text += DebugGui.English ? $"  Purification +{_traits.PurificationSpeedMultiplier - 1f:0%}"
+                    : $"  정화 효율 +{_traits.PurificationSpeedMultiplier - 1f:0%}";
             if (_traits.HasTrait(PlayerTraitKind.RhinoImpact))
                 text += _impact.IsReady
                     ? (DebugGui.English ? "  Impact: ready" : "  탄력 공격: 준비 완료")

@@ -219,15 +219,12 @@ namespace AniWay
         {
             var holder = new GameObject("BossPillar");
             var art = EnemyTestPrefabBuilder.Child(holder, "Art", 0);
-            holder.layer = art.layer = EnemyTestPrefabBuilder.Layer("Wall");
             var pillarArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Aniway/Art/Enemies/PurificationPillar.png");
             Color dirty = pillarArt != null ? new Color(0.82f, 0.65f, 0.95f) : new Color(0.62f, 0.3f, 0.85f);
             var sprite = EnemyTestPrefabBuilder.AddSprite(art, pillarArt != null ? pillarArt : circle, dirty, 0);
             if (pillarArt == null) art.transform.localScale = Vector3.one / circle.bounds.size.x;
-            var solid = art.AddComponent<PolygonCollider2D>();
             var so = new SerializedObject(holder.AddComponent<BossPillar>());
             so.FindProperty("_sprite").objectReferenceValue = sprite;
-            so.FindProperty("_solid").objectReferenceValue = solid;
             if (pillarArt != null)
             {
                 so.FindProperty("_dirtyColor").colorValue = dirty;

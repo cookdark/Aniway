@@ -20,9 +20,8 @@ MonoBehaviour:
   SkillName: "\uC790\uAE30\uBCF4\uD638"
   SkillIcon: {fileID: 21300000, guid: 4c3dea6f873354d3ab77b1129f3c79de, type: 3}
   SkillRound: {fileID: 21300000, guid: 8d473bdcd8cd44672aec3023a1e80631, type: 3}
-  SkillLine: "\uC989\uC2DC \uBCF4\uD638\uB9C9, \uD53C\uD574\uB97C \uB2E4 \uB9C9\uC73C\uBA74
-    \uC815\uD654\uAC00 \uC774\uC5B4\uC9D0"
-  TraitName: "\uC6C0\uCE20\uB9AC\uAE30"
+  SkillLine: "2\ucd08 \ub3d9\uc548 \uac10\uc18c\ud558\ub294 \ubcf4\ud638\ub9c9, \uc885\ub8cc \uc2dc \uc8fc\ubcc0 \uc801\uc5d0\uac8c \uc816\uc74c"
+  TraitName: "\uc815\ud654 \ud6a8\uc728"
   TraitIcon: {fileID: 21300000, guid: 762f78604c229423b84a2e71d03934ae, type: 3}
-  TraitLine: "2\uCD08 \uB3D9\uC548 \uAC00\uB9CC\uD788 \uC788\uC73C\uBA74 \uBB34\uC801"
+  TraitLine: "\uc7a1\ubab9\u00b7\ubcf4\uc2a4 \ubcf8\uccb4\u00b7\uae30\ub465 \uc815\ud654 \uc18d\ub3c4 25% \uc99d\uac00"
   EnemyStyle: "\uBC84\uD2F0\uBA70 \uC911\uAC70\uB9AC \uD3EC\uACA9"

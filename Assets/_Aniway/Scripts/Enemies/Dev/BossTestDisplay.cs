@@ -59,14 +59,15 @@ namespace AniWay
             DrawLines(boss, k);
         }
 
-        // 위쪽 가운데 HP 막대. 35% 지점에 흰 눈금
+        // 위쪽 가운데 HP 막대. 격앙 전에는 35% 지점에 흰 눈금을 표시한다
         void DrawHpBar(BossBrain boss, float k)
         {
             var bar = new Rect(Screen.width * 0.5f - 400f * k, 16f * k, 800f * k, 24f * k);
             DebugGui.Box(bar, new Color(0f, 0f, 0f, 0.7f));
             var fill = new Rect(bar.x, bar.y, bar.width * boss.Health.Hp / boss.Health.MaxHp, bar.height);
             DebugGui.Box(fill, boss.IsWeakened ? new Color(0.4f, 0.95f, 1f) : new Color(0.9f, 0.3f, 0.3f));
-            DebugGui.Box(new Rect(bar.x + bar.width * boss.Data.WeakenRatio - 1.5f * k, bar.y - 4f * k, 3f * k, bar.height + 8f * k), Color.white);
+            if (!boss.IsEnraged)
+                DebugGui.Box(new Rect(bar.x + bar.width * boss.Data.WeakenRatio - 1.5f * k, bar.y - 4f * k, 3f * k, bar.height + 8f * k), Color.white);
         }
 
         void DrawLines(BossBrain boss, float k)

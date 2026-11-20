@@ -10,58 +10,67 @@ namespace AniWay
         private readonly List<PlayerShieldLayer> _layers = new List<PlayerShieldLayer>();
         public event Action Changed;
         public event Action<UnityEngine.Object> Granted;
-        internal event Action TurtleShieldDamaged, TurtleShieldBlockedHit;
+        internal event Action TurtleShieldDamaged;
         public int Total
         {
-            get { RemoveExpired(); int total = 0; foreach (var layer in _layers) total += layer.Amount; return total; }
+            get
+            {
+                float now = Time.time;
+                RemoveExpired(now);
+                int total = 0;
+                foreach (var layer in _layers) total += layer.RemainingAt(now);
+                return total;
+            }
         }
         internal bool HasShieldFrom(UnityEngine.Object source)
         {
-            RemoveExpired();
+            RemoveExpired(Time.time);
             foreach (var layer in _layers)
                 if (ReferenceEquals(layer.Source, source)) return true;
             return false;
         }
 
-        public void Grant(int amount, float duration, UnityEngine.Object source)
+        public void Grant(int amount, float duration, UnityEngine.Object source, bool decays = false)
         {
             if (!isActiveAndEnabled || amount <= 0 || duration <= 0f) return;
-            RemoveExpired();
-            _layers.Add(new PlayerShieldLayer { Amount = amount, ExpiresAt = Time.time + duration, Source = source });
+            float now = Time.time;
+            RemoveExpired(now);
+            _layers.Add(new PlayerShieldLayer(amount, now, now + duration, source, decays));
             Changed?.Invoke();
             Granted?.Invoke(source);
         }
-        public int Absorb(int damage, bool directHit = false)
+        public int Absorb(int damage)
         {
             if (!isActiveAndEnabled || damage <= 0) return Mathf.Max(0, damage);
-            RemoveExpired();
+            float now = Time.time;
+            RemoveExpired(now);
             // 끝나는 시간이 빠른 보호막부터 사용합니다. 다른 보호막의 시각은 바꾸지 않습니다.
             _layers.Sort((a, b) => a.ExpiresAt.CompareTo(b.ExpiresAt));
             int remaining = damage;
             int turtleAbsorbed = 0;
             foreach (var layer in _layers)
             {
-                int used = Mathf.Min(layer.Amount, remaining); layer.Amount -= used; remaining -= used;
+                int used = layer.Absorb(remaining, now);
+                remaining -= used;
                 if (layer.Source is TurtleShieldSkill) turtleAbsorbed += used;
                 if (remaining == 0) break;
             }
-            _layers.RemoveAll(layer => layer.Amount <= 0);
+            _layers.RemoveAll(layer => layer.RemainingAt(now) <= 0);
             if (remaining != damage) Changed?.Invoke();
             if (turtleAbsorbed > 0) TurtleShieldDamaged?.Invoke();
-            if (directHit && turtleAbsorbed == damage) TurtleShieldBlockedHit?.Invoke();
             return remaining;
         }
         public void RemoveSource(UnityEngine.Object source)
         {
             if (_layers.RemoveAll(layer => ReferenceEquals(layer.Source, source)) > 0) Changed?.Invoke();
         }
-        private void RemoveExpired()
+        private void RemoveExpired(float now)
         {
-            int count = _layers.RemoveAll(layer => layer.Amount <= 0 || Time.time >= layer.ExpiresAt ||
+            int count = _layers.RemoveAll(layer => layer.RemainingAt(now) <= 0 ||
                 (!ReferenceEquals(layer.Source, null) && layer.Source == null));
             if (count > 0) Changed?.Invoke();
         }
-        private void Update() => RemoveExpired();
+        private void Update() => RemoveExpired(Time.time);
         private void OnDisable() { _layers.Clear(); Changed?.Invoke(); }
     }
 }

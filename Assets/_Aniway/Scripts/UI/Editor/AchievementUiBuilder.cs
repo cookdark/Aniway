@@ -16,31 +16,30 @@ namespace AniWay
         const string CatalogPath = "Assets/_Aniway/ScriptableObjects/UI/Resources/AchievementCatalog.asset";
         const string ViewPath = "Assets/_Aniway/Prefabs/UI/Resources/AchievementsUI.prefab";
         static readonly Color Cream = new(1f, .91f, .77f), Muted = new(.85f, .73f, .61f);
-        static readonly (string title, string condition, int goal)[] Entries =
+        static readonly (AchievementId id, string title, string condition, int goal)[] Entries =
         {
-            ("첫 번째 탈출", "1스테이지 보스를 처치하거나 정화하기", 1),
-            ("구해 준 숨", "잡몹을 처음으로 정화하기", 1),
-            ("첫 번째 씨앗", "보스를 처음으로 정화하여 정화의 씨앗 얻기", 1),
-            ("남겨진 힘", "한 판에서 두 번의 작별을 모두 포식으로 선택하기", 1),
-            ("남겨진 마음", "한 판에서 두 번의 작별을 모두 귀향으로 선택하기", 1),
-            ("엇갈린 선택", "한 판에서 포식과 귀향을 각각 한 번 선택하기", 1),
-            ("등 뒤의 온기", "귀향 축복으로 동물의 전투 불능을 막기", 1),
-            ("여섯 번의 작별", "여섯 동물을 모두 한 번 이상 작별 대상으로 선택하기", 6),
-            ("변화의 땅", "정화의 씨앗 0개로 ‘새로 지은 집’ 엔딩에 도달하기", 1),
-            ("서로의 자리", "정화의 씨앗 1~2개로 ‘함께 사는 집’ 엔딩에 도달하기", 1),
-            ("원래의 숲으로", "정화의 씨앗 3개로 ‘되찾은 집’ 엔딩에 도달하기", 1),
-            ("세 갈래의 길", "서로 다른 엔딩 3종에 모두 도달하기", 3),
-            ("남김없이 구한 방", "전투방 한 곳의 잡몹을 모두 정화하여 클리어하기", 1),
-            ("정화를 선택한 하루", "한 판에서 잡몹을 30마리 이상 정화하기", 30),
-            ("끊어지지 않은 여정", "동물의 전투 불능 없이 엔딩에 도달하기", 1),
-            ("상처 없는 승리", "보스전 한 번을 직접 피격 없이 클리어하기\n보호막으로 막아도 피격으로 셉니다.", 1),
-            ("발 빠른 귀향", $"{AchievementCatalog.FastReturnMinutes}분 이내에 엔딩에 도달하기", 1),
-            ("불꽃이 닿는 곳", "여우불 도약 한 번으로 적 3마리 이상 적중시키기", 1),
-            ("흔들림 없는 손길", "자기보호를 먼저 사용하고, 정화 중 받은 공격을 모두 막으며 정화 완료하기", 1),
-            ("대지의 울림", "대지 돌진의 내려찍기 한 번으로 적 3마리 이상 적중시키기", 1),
-            ("휘몰아치는 바람", "돌풍 모으기 한 번으로 잡몹 4마리 이상 끌어모으기", 1),
-            ("예고된 빈틈", "감지 파동 한 번으로 잡몹 2마리 이상의 공격 예고를 취소하기", 1),
-            ("퍼져 가는 맹독", "껍질에 숨은 거북이에게 중독 5중첩 적용하기", 1),
+            (AchievementId.FirstEscape, "첫 번째 탈출", "1스테이지 보스를 처치하거나 정화하기", 1),
+            (AchievementId.SavedBreath, "구해 준 숨", "잡몹을 처음으로 정화하기", 1),
+            (AchievementId.FirstSeed, "첫 번째 씨앗", "보스를 처음으로 정화하여 정화의 씨앗 얻기", 1),
+            (AchievementId.Power, "남겨진 힘", "한 판에서 두 번의 작별을 모두 포식으로 선택하기", 1),
+            (AchievementId.Heart, "남겨진 마음", "한 판에서 두 번의 작별을 모두 귀향으로 선택하기", 1),
+            (AchievementId.CrossedChoice, "엇갈린 선택", "한 판에서 포식과 귀향을 각각 한 번 선택하기", 1),
+            (AchievementId.Warmth, "등 뒤의 온기", "귀향 축복으로 동물의 전투 불능을 막기", 1),
+            (AchievementId.SixFarewells, "여섯 번의 작별", "여섯 동물을 모두 한 번 이상 작별 대상으로 선택하기", 6),
+            (AchievementId.ChangedLand, "변화의 땅", "정화의 씨앗 0개로 ‘새로 지은 집’ 엔딩에 도달하기", 1),
+            (AchievementId.SharedHome, "서로의 자리", "정화의 씨앗 1~2개로 ‘함께 사는 집’ 엔딩에 도달하기", 1),
+            (AchievementId.RestoredHome, "원래의 숲으로", "정화의 씨앗 3개로 ‘되찾은 집’ 엔딩에 도달하기", 1),
+            (AchievementId.ThreeEndings, "세 갈래의 길", "서로 다른 엔딩 3종에 모두 도달하기", 3),
+            (AchievementId.PureRoom, "남김없이 구한 방", "전투방 한 곳의 잡몹을 모두 정화하여 클리어하기", 1),
+            (AchievementId.PurificationDay, "정화를 선택한 하루", "한 판에서 잡몹을 30마리 이상 정화하기", 30),
+            (AchievementId.Unbroken, "끊어지지 않은 여정", "동물의 전투 불능 없이 엔딩에 도달하기", 1),
+            (AchievementId.Flawless, "상처 없는 승리", "보스전 한 번을 직접 피격 없이 클리어하기\n보호막으로 막아도 피격으로 셉니다.", 1),
+            (AchievementId.FastReturn, "발 빠른 귀향", $"{AchievementCatalog.FastReturnMinutes}분 이내에 엔딩에 도달하기", 1),
+            (AchievementId.FoxLeap, "불꽃이 닿는 곳", "여우불 도약 한 번으로 적 3마리 이상 적중시키기", 1),
+            (AchievementId.RhinoSlam, "대지의 울림", "대지 돌진의 내려찍기 한 번으로 적 3마리 이상 적중시키기", 1),
+            (AchievementId.WindGather, "휘몰아치는 바람", "돌풍 모으기 한 번으로 잡몹 4마리 이상 끌어모으기", 1),
+            (AchievementId.DetectionPulse, "예고된 빈틈", "감지 파동 한 번으로 잡몹 2마리 이상의 공격 예고를 취소하기", 1),
+            (AchievementId.Venom, "퍼져 가는 맹독", "껍질에 숨은 거북이에게 중독 5중첩 적용하기", 1),
         };
 
         [MenuItem("AniWay/업적 화면 만들기")]
@@ -98,12 +97,10 @@ namespace AniWay
             }
             var colors = IconPaths("Color");
             var locked = IconPaths("Monochrome");
-            if (colors.Length != Entries.Length || locked.Length != Entries.Length)
-                throw new InvalidOperationException("업적 아이콘 23쌍을 확인해 주세요.");
-            catalog.Entries = Entries.Select((entry, i) => new AchievementCatalog.Entry
+            catalog.Entries = Entries.Select(entry => new AchievementCatalog.Entry
             {
-                Id = (AchievementId)(i + 1), Title = entry.title, Condition = entry.condition, Goal = entry.goal,
-                ColorIcon = AssetDatabase.LoadAssetAtPath<Sprite>(colors[i]), LockedIcon = AssetDatabase.LoadAssetAtPath<Sprite>(locked[i])
+                Id = entry.id, Title = entry.title, Condition = entry.condition, Goal = entry.goal,
+                ColorIcon = LoadIcon(colors, entry.id), LockedIcon = LoadIcon(locked, entry.id)
             }).ToArray();
             catalog.TurtleEnemy = AssetDatabase.LoadAssetAtPath<EnemyData>("Assets/_Aniway/ScriptableObjects/Enemies/Enemy_Turtle.asset");
             if (catalog.TurtleEnemy == null || catalog.Entries.Any(e => e.ColorIcon == null || e.LockedIcon == null))
@@ -113,7 +110,15 @@ namespace AniWay
         }
 
         static string[] IconPaths(string folder) => AssetDatabase.FindAssets("t:Sprite", new[] { Art + "/" + folder })
-            .Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(path => path, StringComparer.Ordinal).ToArray();
+            .Select(AssetDatabase.GUIDToAssetPath).Distinct().ToArray();
+
+        // 아이콘 파일의 번호는 저장용 업적 ID와 같습니다.
+        static Sprite LoadIcon(string[] paths, AchievementId id)
+        {
+            string prefix = $"{(int)id:00}_";
+            string path = Array.Find(paths, candidate => Path.GetFileName(candidate).StartsWith(prefix, StringComparison.Ordinal));
+            return path == null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
 
         static void BuildView()
         {

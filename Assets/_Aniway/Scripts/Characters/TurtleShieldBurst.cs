@@ -4,13 +4,12 @@ using UnityEngine;
 
 namespace AniWay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(PlayerHealth), typeof(PlayerStatCalculator))]
+    [DisallowMultipleComponent, RequireComponent(typeof(PlayerHealth))]
     public sealed class TurtleShieldBurst : MonoBehaviour
     {
         private readonly List<TurtleShieldBurstCast> _pending = new List<TurtleShieldBurstCast>();
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private PlayerHealth _health;
-        private PlayerStatCalculator _stats;
         private PlayerMovement _movement;
         public int PendingCount => _pending.Count;
         public float Remaining => _pending.Count > 0 ? Mathf.Max(0f, _pending[0].BurstAt - Time.time) : 0f;
@@ -23,21 +22,17 @@ namespace AniWay
         {
             _health = GetComponent<PlayerHealth>();
             _movement = GetComponent<PlayerMovement>();
-            _stats = GetComponent<PlayerStatCalculator>();
         }
 
-        public bool Schedule(TurtleShieldData data, PlayerSkillHitContext context, LayerMask targets)
+        public bool Schedule(TurtleShieldData data, LayerMask targets)
         {
             if (!isActiveAndEnabled || data == null || targets.value == 0 || !_health.IsAlive) return false;
             _pending.Add(new TurtleShieldBurstCast
             {
-                BurstAt = Time.time + Mathf.Max(0f, data.BurstDelay),
+                BurstAt = Time.time + data.Duration,
                 Radius = Mathf.Max(0f, data.BurstRadius),
                 PreviewDuration = Mathf.Max(0f, data.PreviewDuration),
                 TargetLayers = targets,
-                Damage = new DamageInfo { Amount = _stats.CalculateSkillPower(data.BurstDamage),
-                    Element = Element.Water, AttackName = "자기보호 폭발", Source = gameObject },
-                HitContext = context,
             });
             return true;
         }
@@ -50,11 +45,11 @@ namespace AniWay
                 TurtleShieldBurstCast cast = _pending[i];
                 if (Time.time < cast.BurstAt) continue;
                 _pending.RemoveAt(i);
-                Explode(cast);
+                ApplyWet(cast);
             }
         }
 
-        private void Explode(TurtleShieldBurstCast cast)
+        private void ApplyWet(TurtleShieldBurstCast cast)
         {
             LastCenter = _movement != null ? _movement.AttackOrigin : (Vector2)transform.position;
             LastRadius = cast.Radius;
@@ -62,16 +57,17 @@ namespace AniWay
             HitScan.Circle(LastCenter, cast.Radius, cast.TargetLayers, _targets);
             foreach (IDamageable target in _targets)
             {
-                if (target is UnityEngine.Object obj && obj == null) continue;
-                if (!target.IsAlive) continue;
-                bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
-                if (PlayerSkillHitContext.Deal(cast.HitContext, target, cast.Damage) && cast.HitContext != null)
-                    cast.HitContext.Apply(target, LastCenter, preparing);
+                if (target is not Component component || component == null || !target.IsAlive) continue;
+                component.GetComponentInParent<IStatusReceiver>()?.ApplyStatus(new StatusRequest
+                {
+                    Effect = StatusEffect.Wet,
+                    Source = gameObject,
+                });
             }
             BurstPerformed?.Invoke();
         }
 
-        // 동물 교대는 이 컴포넌트를 끄지 않으므로 이미 예약된 폭발은 유지됩니다.
+        // 동물 교대는 이 컴포넌트를 끄지 않으므로 이미 예약된 젖음은 유지됩니다.
         private void OnDisable() => _pending.Clear();
     }
 }
