@@ -103,6 +103,17 @@ namespace AniWay
         public event Action Weakened, PermanentlyStunned, Killed, Purified, MinionKilled;
         /// <summary>35% 아래로 내려간 바로 그 순간(1초 무적 전환이 시작될 때). Weakened는 전환이 끝나고 기둥이 생길 때 온다.</summary>
         public event Action WeakenStarted;
+        internal static event Action<BossBrain, BossPatternData, BossCast, float> AnyTelegraphed;
+        internal static event Action<BossBrain, BossPatternData, BossCast> AnyAttackPerformed;
+        internal static event Action<BossBrain, BossAreaPattern> AnyBurrowTravelStarted;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAttackFxEvents()
+        {
+            AnyTelegraphed = null;
+            AnyAttackPerformed = null;
+            AnyBurrowTravelStarted = null;
+        }
 
         // 격앙 때 패턴 사이 시간에 곱하는 값
         float Haste => _enraged ? 1f / _settings.EnragedSpeed : 1f;
@@ -277,6 +288,7 @@ namespace AniWay
             _tailPhaseStartedAt = Time.time;
             BossCast cast = pattern.ShowTelegraph(this);
             float telegraphSeconds = comboTelegraph ?? pattern.TelegraphSeconds;
+            AnyTelegraphed?.Invoke(this, pattern, cast, telegraphSeconds);
             if (pattern is BossAreaPattern area && area.Burrow)
                 yield return BurrowTelegraph(area, cast, telegraphSeconds);
             else if (pattern is BossAreaPattern step && cast.StepDestination.HasValue)
@@ -287,6 +299,7 @@ namespace AniWay
             Current = State.Attack;
             _tailPhaseStartedAt = Time.time;
             pattern.Perform(this, cast);
+            AnyAttackPerformed?.Invoke(this, pattern, cast);
             if (waitForActive) yield return new WaitForSeconds(pattern.Active);
             ResetTailPose();
         }
@@ -373,6 +386,7 @@ namespace AniWay
                 if (area.TravelsWhileBurrowed)
                 {
                     float arrivalAt = Mathf.Min(lockAt + area.BurrowTravelSeconds, attackAt - 0.01f);
+                    AnyBurrowTravelStarted?.Invoke(this, area);
                     yield return TravelWhileBurrowed(cast.Aim, lockAt, arrivalAt);
                 }
                 else

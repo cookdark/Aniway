@@ -26,7 +26,9 @@ namespace AniWay
 
         public bool BlocksMovement => Time.time < Mathf.Max(_rollUntil, Mathf.Max(_rootUntil, _launchUntil));
         public bool BlocksAttack => Time.time < _launchUntil;
-        public bool BlocksSkill => BlocksAttack || Time.time < _silenceUntil;
+        public bool BlocksSkill => BlocksAttack || HasSilence;
+        internal bool HasSilence => Time.time < _silenceUntil;
+        internal bool HasDeathRoll => Time.time < _rollUntil;
         public float MoveMultiplier
         {
             get

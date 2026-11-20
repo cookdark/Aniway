@@ -25,6 +25,9 @@ namespace AniWay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { AnyLaunched = null; AnyFinished = null; }
 
+        internal GameObject Source => _shot.Source;
+        internal bool HitTarget { get; private set; }
+
         /// <summary>탄 몸의 반지름(m). 프리팹에서도 읽을 수 있어 공격 전 굵은 확인이 쓴다.</summary>
         public float Radius
         {
@@ -50,6 +53,7 @@ namespace AniWay
             if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
             if (_baseVisual != null) _baseVisual.enabled = _baseVisualEnabled;
             _shot = shot;
+            HitTarget = false;
             _flying = true;
             _dir = dir.normalized;
             _traveled = 0f;
@@ -108,6 +112,7 @@ namespace AniWay
                 PlayerBossEffects.Hit(target, damage, _shot.BossEffect, _shot.BossEffectSeconds, 0f);
             else
                 target.TakeDamage(damage);
+            HitTarget = true;
             Finish();
         }
 

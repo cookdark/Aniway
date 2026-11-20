@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99d64f363f731f342a198325cee99b85, type: 3}
+  m_Name: BossWildlifeFxData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossWildlifeFxData
+  Mud: {fileID: 11400000, guid: d5ea8301bc723934985904fd26737c72, type: 2}
+  Ambush: {fileID: 11400000, guid: d6f4ad04159c5aa4ebee37c841739b4e, type: 2}
+  Bite: {fileID: 11400000, guid: 83c52c0ada6841e458b581a7716a2f43, type: 2}
+  Roll: {fileID: 11400000, guid: 7dd212b462dbde240b5f7daa82a912ca, type: 2}
+  Tail: {fileID: 11400000, guid: 557972629fb74c0b849afaac68330591, type: 2}
+  MudFlight:
+    Prefab: {fileID: 1519139744529885150, guid: 0d7ba86dc036ce84d8840e297bbf3624, type: 3}
+    Scale: 1
+  MudPuddle:
+    Prefab: {fileID: 7563341037643003929, guid: 364dcd34a9edb594cb5dc96578f0f49e, type: 3}
+    Scale: 1
+  MudBurst:
+    Prefab: {fileID: 6158283835241280064, guid: b76179c2873ea724db9b32e54bbfc17f, type: 3}
+    Scale: 1
+  AmbushDive:
+    Prefab: {fileID: 547102883904529719, guid: 5270d4e6f9288bf4db7f47e59d20e85f, type: 3}
+    Scale: 1
+  AmbushTravel:
+    Prefab: {fileID: 7794124350084414947, guid: adef9b7adc5442544ac7e9fe72ef8f95, type: 3}
+    Scale: 1
+  AmbushEmerge:
+    Prefab: {fileID: 864013759295416714, guid: 428e7875d1d381548965c8df2e8dcc5b, type: 3}
+    Scale: 1
+  BiteHit:
+    Prefab: {fileID: 918240775419576911, guid: 5318a89d3f3a5754faa40d576bed0ff7, type: 3}
+    Scale: 1
+  DeathRoll:
+    Prefab: {fileID: 7963601655316511088, guid: 9b30822e8eeb6854e8837a62d8d5e4f1, type: 3}
+    Scale: 1
+  Binding:
+    Prefab: {fileID: 9028779580457945574, guid: dd3305795f197f34bbda08e0eb389597, type: 3}
+    Scale: 1
+  TailSwipe:
+    Prefab: {fileID: 5991584251027628907, guid: 2e84b524fa1ef394888b29db1232e372, type: 3}
+    Scale: 1
+  Spread: {fileID: 0}
+  SandLaunch: {fileID: 0}
+  SandBurrow: {fileID: 0}
+  Silence: {fileID: 0}
+  Sting: {fileID: 0}
+  PoisonPuddle:
+    Prefab: {fileID: 0}
+    Scale: 1
+  SandBurst:
+    Prefab: {fileID: 0}
+    Scale: 1
+  SilenceFan:
+    Prefab: {fileID: 0}
+    Scale: 1
+  SilenceIcon:
+    Prefab: {fileID: 0}
+    Scale: 1
+  VenomCharge:
+    Prefab: {fileID: 0}
+    Scale: 1
+  SandSting:
+    Prefab: {fileID: 0}
+    Scale: 1
+  HomingSting:
+    Prefab: {fileID: 0}
+    Scale: 1
+  ChargedSting:
+    Prefab: {fileID: 0}
+    Scale: 1
+  PoisonSplash:
+    Prefab: {fileID: 0}
+    Scale: 1
