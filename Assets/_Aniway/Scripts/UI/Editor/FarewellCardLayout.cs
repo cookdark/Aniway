@@ -69,9 +69,8 @@ namespace AniWay
             Vector2 size = new Vector2(730f, 357f);
             Button button = Pressable(parent, name, position, size, normal);
             Transform t = button.transform;
-            // 선택한 귀향 그림은 투명 여백이 작아 실제 테두리 높이를 맞춥니다.
-            Vector2 selectedSize = consume ? size : new Vector2(size.x, size.y * 207f / 217f);
-            GameObject selected = Overlay(t, "SelectedLook", picked, selectedSize);
+            GameObject selected = Overlay(t, "SelectedLook", picked, size);
+            ((RectTransform)selected.transform).anchoredPosition = Vector2.zero;
             if (normal == null)
             {
                 Label(t, "Title", consume ? "포식" : "귀향", font, 54f, new Vector2(0f, 88f), new Vector2(300f, 70f),
