@@ -14,7 +14,13 @@ namespace AniWay
 
         public void Show(AnimalCardData card, bool selected)
         {
-            _selectedLook.SetActive(selected && card != null);
+            bool showSelection = selected && card != null;
+            Image face = GetComponent<Image>();
+            Image selectedFace = _selectedLook.GetComponent<Image>();
+            bool canSwapSprite = face != null && face.sprite != null && selectedFace != null && selectedFace.sprite != null;
+            if (canSwapSprite)
+                face.overrideSprite = showSelection ? selectedFace.sprite : null;
+            _selectedLook.SetActive(showSelection && !canSwapSprite);
             Sprite icon = card == null ? null : _isConsume ? card.SkillIcon : card.TraitIcon;
             _icon.sprite = icon;
             _icon.enabled = icon != null;
