@@ -82,10 +82,11 @@ namespace AniWay
             _face.sprite = corrupted && _corruptedFrame != null ? _corruptedFrame : _normalFrame;
             _name.text = corrupted ? $"실험체 {number:00}" : data.Animal.DisplayName;
             _name.color = corrupted ? _corruptedName : _normalName;
-            var portrait = corrupted && data.CorruptedPortrait != null ? data.CorruptedPortrait : data.Portrait;
+            bool hasCorruptedPortrait = corrupted && data.CorruptedPortrait != null;
+            Sprite portrait = hasCorruptedPortrait ? data.CorruptedPortrait : GetSelectionPortrait(data);
             SetPortrait(portrait, portrait != null ? _portraitTint : data.Animal.BodyColor,
-                corrupted && data.CorruptedPortrait == null ? palette.CorruptedTint : Color.white,
-                corrupted && data.CorruptedPortrait != null);
+                corrupted && !hasCorruptedPortrait ? palette.CorruptedTint : Color.white,
+                hasCorruptedPortrait || data.SelectionPortrait != null);
         }
 
         /// <summary>고를 카드로 보인다.</summary>
@@ -130,11 +131,15 @@ namespace AniWay
             PlayerAnimalData animal = data.Animal;
             _name.text = animal.DisplayName;
             // 그림이 아직 없으면 몸 색 상자로 대신한다. 적이면 오염 색을 곱한다
-            SetPortrait(data.Portrait, data.Portrait != null ? _portraitTint : animal.BodyColor,
-                asEnemy ? palette.CorruptedTint : Color.white, false);
+            Sprite portrait = asEnemy ? data.Portrait : GetSelectionPortrait(data);
+            SetPortrait(portrait, portrait != null ? _portraitTint : animal.BodyColor,
+                asEnemy ? palette.CorruptedTint : Color.white, !asEnemy && data.SelectionPortrait != null);
             _playerOnly.SetActive(!asEnemy);
             _enemyOnly.SetActive(asEnemy);
         }
+
+        static Sprite GetSelectionPortrait(AnimalCardData data)
+            => data.SelectionPortrait != null ? data.SelectionPortrait : data.Portrait;
 
         void SetPortrait(Sprite sprite, Color color, Color tint, bool cropped)
         {
@@ -143,7 +148,7 @@ namespace AniWay
             float scale = cropped ? Mathf.Min(140f / source.x, 120f / source.y) : _portraitScale;
             Vector2 size = source * scale;
             _portrait.rectTransform.sizeDelta = size;
-            // 여백을 잘라낸 오염 초상도 48px 기본 초상의 발밑에 맞춥니다.
+            // 여백을 잘라낸 초상도 48px 기본 초상의 발밑에 맞춥니다.
             Vector2 position = _portraitAt;
             if (cropped) position.y += size.y * .5f - 24f * _portraitScale;
             _portrait.rectTransform.anchoredPosition = position;
