@@ -167,8 +167,17 @@ namespace AniWay
             return right;
         }
 
-        private void UpdateSwampCamera(Vector2 position)
+        private void LateUpdate()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            ContinueDeveloperTravel();
+#endif
+            // 몸체가 화면에 그려지는 보간 위치에 맞춰 카메라와 방 표시를 갱신합니다.
+            Vector2 position = _player.transform.position;
+            _roomIndex = 0;
+            for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
+                _roomIndex = i;
+
             // Switch only the camera after an open exit is crossed. Gameplay/HUD
             // room selection retains its original floor-based transition point.
             int cameraRoomIndex = _roomIndex;
@@ -197,39 +206,6 @@ namespace AniWay
             float low = center.y - verticalHalf + height, high = center.y + verticalHalf - height;
             _camera.transform.position = new Vector3(
                 Mathf.Clamp(position.x, left + view.x, right - view.x),
-                low <= high ? Mathf.Clamp(position.y, low, high) : (low + high) * 0.5f,
-                _camera.transform.position.z);
-        }
-
-        private void LateUpdate()
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            ContinueDeveloperTravel();
-#endif
-            // 몸체가 화면에 그려지는 보간 위치에 맞춰 카메라와 방 표시를 갱신합니다.
-            Vector2 position = _player.transform.position;
-            _roomIndex = 0;
-            for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
-                _roomIndex = i;
-
-            if (StageNumber == 2)
-            {
-                UpdateSwampCamera(position);
-                return;
-            }
-
-            Vector2 center = CurrentRoom.Center;
-            Vector2 half = CurrentRoom.SizeWithWalls * 0.5f;
-            // 화면 끝 UI 띠만큼 벽 너머로 더 간다(아래 = 파티·스킬 칸, 위 = 웨이브 띠 등 위쪽 판, 모든 방 같음) → 벽에 붙어도 UI에 안 가려진다
-            float below = HudScreenBands.Bottom, above = HudScreenBands.Top;
-            float height = Mathf.Min(_viewHalfHeight, half.y + (below + above) * 0.5f, half.x / _camera.aspect);
-            _camera.orthographicSize = height;
-            Vector2 view = new Vector2(height * _camera.aspect, height);
-            Vector2 travel = Vector2.Max(Vector2.zero, half - view);
-            Vector2 offset = position - center;
-            float low = center.y - half.y - below + height, high = center.y + half.y + above - height;
-            _camera.transform.position = new Vector3(
-                center.x + Mathf.Clamp(offset.x, -travel.x, travel.x),
                 low <= high ? Mathf.Clamp(position.y, low, high) : (low + high) * 0.5f,
                 _camera.transform.position.z);
         }
