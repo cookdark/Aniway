@@ -23,11 +23,16 @@ namespace AniWay
         [Tooltip("몇 초 간격으로 한 발씩 쏘나. 0이면 동시에")]
         public float Interval = 0f;
 
-        /// <summary>쏘는 자리에서 플레이어까지 탄이 지나가는지 굵은 원으로 본다. 산탄은 가운데 탄만 본다(옆 탄이 벽에 막히는 것은 약점으로 둔다).</summary>
+        [Tooltip("켜면 '탄이 벽보다 플레이어 몸에 먼저 닿나'로 쏠지 본다 → 아래 벽에 붙은 플레이어에게도 쏜다. 끄면 예전처럼 플레이어 발끝까지 굵은 원이 안 걸리는지 본다")]
+        public bool ReachBodyFirst;
+
+        /// <summary>쏘는 자리에서 플레이어까지 탄이 지나가는지 굵은 원으로 본다. ReachBodyFirst면 벽보다 플레이어 몸에 먼저 닿을 때 통과(플레이어 자리는 발끝이라 벽에 붙으면 끝점이 벽에 걸린다).
+        /// 산탄은 가운데 탄만 본다(옆 탄이 벽에 막히는 것은 약점으로 둔다).</summary>
         public override bool CanReach(EnemyBrain owner, Vector2 aimPoint)
         {
             if (Prefab == null) return !owner.WallBetween(aimPoint);
             Vector2 muzzle = Vector2.MoveTowards(owner.Position, aimPoint, MuzzleOffset);
+            if (ReachBodyFirst) return WallCheck.ReachesBody(muzzle, aimPoint, Prefab.Radius, owner.Data.MoveRules.AttackPathMargin, owner.WallLayers, owner.TargetLayers);
             return WallCheck.IsClear(muzzle, aimPoint, Prefab.Radius, owner.Data.MoveRules.AttackPathMargin, owner.WallLayers);
         }
 
