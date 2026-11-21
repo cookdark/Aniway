@@ -112,7 +112,7 @@ namespace AniWay
         {
             StopPreparation(boss);
             if (pattern == _data.Tail && pattern is BossTailSweepPattern tail)
-                FrameFx.Spawn(_data.TailSwipe, boss.Position, AngleOf(cast.Dir) - 90f, scaleMultiplier: tail.Radius);
+                FrameFx.Spawn(_data.TailSwipe, boss.Position, AngleOf(cast.Dir), scaleMultiplier: tail.Radius);
             else if (pattern == _data.Sting && pattern is BossHomingPattern sting)
                 FrameFx.Spawn(_data.ChargedSting, boss.Position + cast.Dir * sting.Muzzle, AngleOf(cast.Dir));
             else if (pattern is BossAreaPattern area)
@@ -123,9 +123,9 @@ namespace AniWay
         {
             float direction = AngleOf(cast.Dir);
             if (area == _data.Bite)
-                FrameFx.Spawn(_data.BiteHit, boss.Position, direction - 90f, scaleMultiplier: area.Radius * .78f);
+                FrameFx.Spawn(_data.BiteHit, boss.Position, direction - 90f, scaleMultiplier: area.Radius);
             else if (area == _data.Roll)
-                FrameFx.Spawn(_data.DeathRoll, boss.Position, direction - 90f, scaleMultiplier: area.Radius * .8f);
+                FrameFx.Spawn(_data.DeathRoll, boss.Position, direction - 90f, scaleMultiplier: area.Radius);
             else if (area == _data.Ambush)
                 FrameFx.Spawn(_data.AmbushEmerge, cast.Aim, scaleMultiplier: area.Radius);
             else if (area == _data.SandLaunch || area == _data.SandBurrow)
@@ -137,7 +137,10 @@ namespace AniWay
         void OnMudThrown(LobProjectile lob)
         {
             if (_data.Mud == null || lob.Data != _data.Mud.Lob) return;
-            if (FrameFx.Spawn(_data.MudFlight, lob.Drop.position, follow: lob.Drop) != null &&
+            Vector2 direction = lob.LandPoint - (Vector2)lob.Drop.position;
+            // 투사체 원본은 오른쪽 위를 향합니다.
+            float angle = direction.sqrMagnitude > 0f ? AngleOf(direction) - 25f : 0f;
+            if (FrameFx.Spawn(_data.MudFlight, lob.Drop.position, angle, follow: lob.Drop) != null &&
                 lob.Drop.TryGetComponent(out SpriteRenderer placeholder))
                 placeholder.enabled = false;
         }
