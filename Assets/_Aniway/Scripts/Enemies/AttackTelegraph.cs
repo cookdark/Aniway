@@ -88,13 +88,15 @@ namespace AniWay
         }
 
         /// <summary>start에서 dir 방향으로 length, 폭 width인 직사각형.</summary>
-        public void ShowLine(Vector2 start, Vector2 dir, float length, float width)
+        public void ShowLine(Vector2 start, Vector2 dir, float length, float width, bool followBody = true)
         {
             Begin();
             _shape.sprite = _squareSprite;
             _shape.enabled = true;
             dir.Normalize();
-            _shape.transform.SetPositionAndRotation(start + dir * (length * 0.5f), Quaternion.Euler(0f, 0f, MathUtil.AngleOf(dir)));
+            _pinned = !followBody;
+            _pinnedPoint = start + dir * (length * 0.5f);
+            _shape.transform.SetPositionAndRotation(_pinnedPoint, Quaternion.Euler(0f, 0f, MathUtil.AngleOf(dir)));
             var size = _squareSprite.bounds.size;
             _shape.transform.localScale = new Vector3(length / size.x, width / size.y, 1f);
         }
@@ -132,7 +134,9 @@ namespace AniWay
         }
 
         // 몸을 따라가는 그림은 이 오브젝트(적의 자식)와 같이 저절로 움직인다. 고정한 그림만 매 프레임 처음 자리로 되돌린다
-        void LateUpdate()
+        void LateUpdate() => RefreshPinnedPoint();
+
+        internal void RefreshPinnedPoint()
         {
             if (_visible && _pinned) _shape.transform.position = _pinnedPoint;
         }

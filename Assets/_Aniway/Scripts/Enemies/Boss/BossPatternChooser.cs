@@ -9,11 +9,11 @@ namespace AniWay
     {
         readonly System.Random _rng;
         BossPatternData _last;
-        readonly Dictionary<BossPatternData, float> _nextUse = new Dictionary<BossPatternData, float>();
+        readonly Dictionary<BossPatternData, float> _lastUsedAt = new Dictionary<BossPatternData, float>();
 
         public void MarkUsed(BossPatternData pattern)
         {
-            if (pattern.ReuseSeconds > 0f) _nextUse[pattern] = Time.time + pattern.ReuseSeconds;
+            if (pattern.ReuseSeconds > 0f) _lastUsedAt[pattern] = Time.time;
         }
 
         /// <summary>시험 키로 고정한 패턴. 비어 있으면 평소처럼 뽑는다.</summary>
@@ -53,7 +53,8 @@ namespace AniWay
         }
 
         bool IsUsable(BossPatternData pattern, BossBrain boss, BossPatternData banned) =>
-            pattern != null && pattern != banned && (!_nextUse.TryGetValue(pattern, out float next) || Time.time >= next) &&
+            pattern != null && pattern != banned &&
+            (!_lastUsedAt.TryGetValue(pattern, out float usedAt) || Time.time >= usedAt + boss.ReuseDuration(pattern)) &&
             pattern.CanUse(boss);
 
         static float WeightOf(BossPatternData pattern, float distance, BossData data)

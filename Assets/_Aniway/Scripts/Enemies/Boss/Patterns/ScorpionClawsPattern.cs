@@ -1,0 +1,59 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AniWay
+{
+    [CreateAssetMenu(menuName = "AniWay/적/전갈 패턴/엇갈리는 집게")]
+    public sealed class ScorpionClawsPattern : ScorpionSequencePattern
+    {
+        [Min(1)] public int HitDamage = 14;
+        [Min(0.1f)] public float Radius = 3.1f;
+        [Range(1f, 90f)] public float SideOffset = 45f;
+        [Range(1f, 90f)] public float HalfAngle = 47f;
+        [Min(0.4f)] public float SecondWarning = 0.62f;
+
+        public override bool CanUse(BossBrain boss) =>
+            Vector2.Distance(boss.Position, boss.TargetPosition) <= Radius + 0.45f;
+
+        public override BossCast ShowTelegraph(BossBrain boss)
+        {
+            BossCast cast = LockAim(boss);
+            float side = boss.Rng.Next(2) == 0 ? -SideOffset : SideOffset;
+            cast.Aim = MathUtil.Rotate(cast.Dir, side);
+            Warn(boss, cast, cast.Aim, TelegraphSeconds);
+            return cast;
+        }
+
+        public override void Perform(BossBrain boss, BossCast cast) => Strike(boss, cast, cast.Aim);
+
+        internal override IEnumerator FinishSequence(BossBrain boss, BossCast cast)
+        {
+            yield return new WaitForSeconds(Active);
+            // 첫 집게가 지나간 뒤에도 같은 방향을 기준으로 반대쪽을 벱니다.
+            Vector2 opposite = MathUtil.Rotate(cast.Dir, -Vector2.SignedAngle(cast.Dir, cast.Aim));
+            boss.BeginSequenceWarning(cast.Dir);
+            Warn(boss, cast, opposite, SecondWarning);
+            yield return new WaitForSeconds(SecondWarning);
+            boss.EndSequenceWarning();
+            Strike(boss, cast, opposite);
+            yield return new WaitForSeconds(Active);
+        }
+
+        void Warn(BossBrain boss, BossCast cast, Vector2 direction, float seconds)
+        {
+            boss.Telegraphs[0].ShowSector(cast.Origin, direction, Radius, HalfAngle);
+            float side = Mathf.Sign(Vector2.SignedAngle(cast.Dir, direction));
+            boss.SequencePose.Turn(boss.BodySprite, 0f, side * 13f, seconds);
+        }
+
+        void Strike(BossBrain boss, BossCast cast, Vector2 direction)
+        {
+            float side = Mathf.Sign(Vector2.SignedAngle(cast.Dir, direction));
+            boss.SequencePose.Turn(boss.BodySprite, side * 13f, -side * 16f, Active);
+            var hits = new List<IDamageable>();
+            HitScan.Sector(cast.Origin, direction, Radius, HalfAngle, boss.TargetLayers, hits);
+            Damage(boss, hits, HitDamage);
+        }
+    }
+}

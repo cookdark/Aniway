@@ -46,6 +46,8 @@ namespace AniWay
         float _tailPhaseStartedAt;
         Quaternion _tailRestRotation;
         bool _tailPoseActive;
+        ScorpionAttackPose _sequencePose;
+        float _fullRecoveryUntil;
 
         internal Vector2 RenderedFacing
         {
@@ -82,6 +84,8 @@ namespace AniWay
         public LayerMask GroundObstacleLayers => _wallLayers.value | SwampTerrain.Mask;
         public Vector2 Position => _rb.position;
         public Vector2 TargetPosition => Target != null ? (Vector2)Target.position : Position;
+        internal ScorpionAttackPose SequencePose => _sequencePose != null ? _sequencePose
+            : (_sequencePose = gameObject.AddComponent<ScorpionAttackPose>());
 
         // 다른 담당이 읽는 값(읽기 전용)
         public bool IsBoss => true;
@@ -119,6 +123,8 @@ namespace AniWay
 
         // 격앙 때 패턴 사이 시간에 곱하는 값
         float Haste => _enraged ? 1f / _settings.EnragedSpeed : 1f;
+        internal float ReuseDuration(BossPatternData pattern) =>
+            pattern.ReuseSeconds * (_enraged ? _settings.EnragedReuseMultiplier : 1f);
 
         void Awake()
         {
@@ -237,6 +243,14 @@ namespace AniWay
         // 평소의 흐름: 움직이고 → 패턴을 고르고 → 예고 → 공격 → 회복
         IEnumerator MainLoop()
         {
+            // 경직이나 35% 전환이 시작되어도 이미 확보한 반격 시간은 줄지 않습니다.
+            float protectedRecovery = _fullRecoveryUntil - Time.time;
+            if (protectedRecovery > 0f)
+            {
+                Current = State.Recover;
+                yield return new WaitForSeconds(protectedRecovery);
+            }
+
             while (true)
             {
                 Current = State.Move;
@@ -274,9 +288,13 @@ namespace AniWay
             }
             else yield return AttackStep(pattern);
 
+            bool fullRecovery = pattern is ScorpionSequencePattern sequence && sequence.KeepsFullRecovery;
+            float recoverySeconds = fullRecovery ? recover : recover * Haste;
+            if (fullRecovery) _fullRecoveryUntil = Time.time + recoverySeconds;
             Current = State.Recover;
             CurrentPattern = null;
-            yield return new WaitForSeconds(recover * Haste);
+            yield return new WaitForSeconds(recoverySeconds);
+            if (_sequencePose != null) _sequencePose.Clear();
         }
 
         bool CanContinueCombo => _pendingStagger <= 0f && Target != null;
@@ -302,8 +320,32 @@ namespace AniWay
             _tailPhaseStartedAt = Time.time;
             pattern.Perform(this, cast);
             AnyAttackPerformed?.Invoke(this, pattern, cast);
-            if (waitForActive) yield return new WaitForSeconds(pattern.Active);
+            if (pattern is ScorpionSequencePattern sequence)
+            {
+                yield return sequence.FinishSequence(this, cast);
+                if (!sequence.KeepsFullRecovery && _sequencePose != null) _sequencePose.Clear();
+            }
+            else if (waitForActive) yield return new WaitForSeconds(pattern.Active);
             ResetTailPose();
+        }
+
+        internal void BeginSequenceWarning(Vector2 facing)
+        {
+            Current = State.Telegraph;
+            _attackFacing = facing;
+        }
+
+        internal void EndSequenceWarning()
+        {
+            HideTelegraphs();
+            Current = State.Attack;
+        }
+
+        internal void MoveSequenceBody(Vector2 position)
+        {
+            SetBodyPosition(position);
+            foreach (AttackTelegraph telegraph in _telegraphs)
+                if (telegraph != null) telegraph.RefreshPinnedPoint();
         }
 
         internal Vector2 FindStepEnd(Vector2 origin, Vector2 destination, bool includeTargets = true)
@@ -467,6 +509,7 @@ namespace AniWay
             IsWeakened = true;
             _health.HpFloor = 0;
             InterruptAll();
+            if (_settings.TransitionClearsHazards) _hazards.ClearAll();
             StartCoroutine(TransitionRoutine());
             WeakenStarted?.Invoke();
         }
@@ -574,6 +617,7 @@ namespace AniWay
             StopAllCoroutines();
             _stepping = false;
             ResetTailPose();
+            if (_sequencePose != null) _sequencePose.Clear();
             // 벽 아래에서 매복이 끊겼다면 안전한 잠수 시작점에서 다시 드러납니다.
             if (IsBurrowed && Physics2D.OverlapCircle(Position, _data.BodyRadius, GroundObstacleLayers) != null)
                 SetBodyPosition(_burrowOrigin);

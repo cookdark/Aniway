@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3275eb4aae0c404889b122cdf4cd2ff3, type: 3}
+  m_Name: Pattern_Scorpion_TailStomp
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ScorpionTailStompPattern
+  PatternName: 꼬리 세 번 찍기
+  Telegraph: 0.57
+  Active: 0.12
+  ReuseSeconds: 8
+  Recover: 2.5
+  Weight: 3
+  ImpactArt:
+    Prefab: {fileID: 3836845294806713822, guid: bd5b71998b9fc78469fd4a896bdd165f, type: 3}
+    Scale: 0.75
+  HeavyImpactArt:
+    Prefab: {fileID: 4714685361007386212, guid: 0a852590874270e4a986d8b4646bae44, type: 3}
+    Scale: 1.2
+  LightDamage: 12
+  HeavyDamage: 22
+  LightRadius: 1.25
+  HeavyRadius: 2.4
+  SecondWarning: 0.52
+  HeavyWarning: 0.76
