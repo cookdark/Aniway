@@ -47,6 +47,10 @@ namespace AniWay
         public float TransitionSeconds = 1f;
         [Tooltip("격앙 때 패턴 사이 시간(이동·회복)을 이 값으로 나눈다. 예고·이동 속도·보스가 주는 피해는 그대로다")]
         public float EnragedSpeed = 1.3f;
+        [Tooltip("격앙 시 패턴별 재사용 대기시간에 곱합니다. 예고와 공격 시간은 그대로입니다.")]
+        [Range(0.1f, 1f)] public float EnragedReuseMultiplier = 1f;
+        [Tooltip("35% 전환 때 이 보스가 남긴 탄과 장판을 제거합니다.")]
+        public bool TransitionClearsHazards;
         [Tooltip("격앙 중 받는 직접 피해와 상태 피해의 감소율")]
         [Range(0f, 1f)] public float EnragedDamageReduction = 0.5f;
 
