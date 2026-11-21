@@ -36,6 +36,8 @@ namespace AniWay
         [Tooltip("보이는 동안 옆으로 흘러가는 거리(m). 왼쪽·오른쪽은 숫자마다 무작위")]
         [SerializeField] float _numberDrift = 0.35f;
         [SerializeField] Color _wallHitColor = new Color(1f, 0.45f, 0.45f);      // 넉백 벽 충돌
+        [SerializeField] Color _defendedColor = new Color(0.62f, 0.64f, 0.68f);  // 격앙 보스가 줄여 받은 직접 피해(회색)
+        [SerializeField] float _defendedScale = 0.75f;                           // 그 숫자의 크기 배율(작게)
 
         // 지켜보는 적 하나: 피해 알림을 듣기 시작한 적과, 마지막 알림으로 정한 바의 길이·색
         class Watched
@@ -55,6 +57,7 @@ namespace AniWay
             public float Born;
             public float Side;            // 옆으로 흘러가는 쪽: −1 왼쪽, +1 오른쪽
             public string Note;           // 숫자 아래 작은 글자('막힘'). 없으면 null
+            public float Scale;           // 글자 크기 배율(보통 1)
         }
 
         readonly List<Watched> _watched = new List<Watched>();
@@ -121,7 +124,9 @@ namespace AniWay
             bool guarded = report.Type == EnemyDamageReport.Kind.Guarded;
             if (report.Amount <= 0 && !guarded) return;
             string note = guarded ? (DebugGui.English ? "blocked" : "막힘") : null;
-            AddPopup(report.Enemy.Position, DebugGui.HeadHeight(report.Enemy), NumberText(report), NumberColor(report), note);
+            bool defended = BossDefense.Reduced(report);   // 지속 피해 숫자는 원래 색 그대로
+            AddPopup(report.Enemy.Position, DebugGui.HeadHeight(report.Enemy), NumberText(report),
+                defended ? _defendedColor : NumberColor(report), note, defended ? _defendedScale : 1f);
         }
 
         // 플레이어 머리 = 몸 충돌 상자의 위끝(상자가 없으면 0.5m). 동물마다 상자 크기가 달라서 매번 잰다
@@ -133,10 +138,10 @@ namespace AniWay
         }
 
         // 겹치지 않게 좌우로 조금 흩어 놓고, 흘러갈 쪽을 무작위로 고른다
-        void AddPopup(Vector2 position, float head, string text, Color color, string note = null)
+        void AddPopup(Vector2 position, float head, string text, Color color, string note = null, float scale = 1f)
         {
             Vector2 at = position + new Vector2(Random.Range(-_numberSpread, _numberSpread), head);
-            _popups.Add(new Popup { At = at, Text = text, Color = color, Born = Time.time, Side = Random.value < 0.5f ? -1f : 1f, Note = note });
+            _popups.Add(new Popup { At = at, Text = text, Color = color, Born = Time.time, Side = Random.value < 0.5f ? -1f : 1f, Note = note, Scale = scale });
         }
 
         void OnGUI()
@@ -279,7 +284,7 @@ namespace AniWay
             Color c = p.Color;
             c.a = 1f - t * t;
             Vector2 center = DebugGui.ToGui(cam, p.At + offset);
-            int size = Mathf.RoundToInt(_fontSize * pop);
+            int size = Mathf.RoundToInt(_fontSize * pop * p.Scale);
             DebugGui.TextAt(center, p.Text, c, size);
             // 작은 글자는 숫자 바로 아래(IMGUI는 아래로 갈수록 y가 크다), 숫자의 60% 크기
             if (p.Note != null) DebugGui.TextAt(center + Vector2.up * (size * 0.8f * DebugGui.Scale), p.Note, c, Mathf.RoundToInt(size * 0.6f));

@@ -110,6 +110,11 @@ MonoBehaviour:
     Volume: 1
     PitchJitter: 0
     MinGap: 0.03
+  BossGuarded:
+    Clip: {fileID: 8300000, guid: a1bc62d3e37fe4d3c8bc35ccbf911d77, type: 3}
+    Volume: 0.8
+    PitchJitter: 0.06
+    MinGap: 0.08
   Pierce:
     Clip: {fileID: 8300000, guid: 76fab025cc3694126a9c89c3b8c0ecef, type: 3}
     Volume: 1
