@@ -51,7 +51,7 @@ namespace AniWay
             var shot = new CobraProjectileShot
             {
                 Damage = new DamageInfo { Amount = _stats.CalculateBasicDamage(_attackData.Damage), Element = Element.Poison,
-                    AttackName = _attackData.AttackName, Source = gameObject },
+                    AttackName = _attackData.AttackName, Source = gameObject, IsBasicAttack = true },
                 Speed = _attackData.Speed, Range = _attackData.Range, Radius = _attackData.Radius,
                 // 독 속성의 기본 공격이어도 중독을 자동으로 부여하지 않습니다.
                 PoisonStacks = 0,
@@ -63,6 +63,7 @@ namespace AniWay
             {
                 shot.Damage.Amount = extraDamage;
                 shot.Damage.AttackName = "갈라지는 탄환";
+                shot.Damage.IsBasicAttack = false;
                 shot.BasicAttack = null;
                 _pool.Fire(shot, LastAttackPosition, turn * LastAttackDirection);
             }

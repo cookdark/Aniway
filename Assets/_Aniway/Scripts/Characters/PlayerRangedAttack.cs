@@ -49,7 +49,7 @@ namespace AniWay
             var shot = new PlayerBasicProjectileShot
             {
                 Damage = new DamageInfo { Amount = _stats.CalculateBasicDamage(_attackData.Damage), Element = _attackData.Element,
-                    AttackName = _attackData.AttackName, Source = gameObject },
+                    AttackName = _attackData.AttackName, Source = gameObject, IsBasicAttack = true },
                 Speed = _attackData.Speed, Range = _attackData.Range, Radius = _attackData.Radius,
                 SplashRadius = Mathf.Max(0f, _attackData.SplashRadius), SplashPreviewDuration = _attackData.SplashPreviewDuration,
                 Color = _attackData.ProjectileColor,
@@ -69,6 +69,7 @@ namespace AniWay
             {
                 shot.Damage.Amount = extraDamage;
                 shot.Damage.AttackName = "갈라지는 탄환";
+                shot.Damage.IsBasicAttack = false;
                 shot.BasicAttack = null;
                 shot.SplashRadius = 0f;
                 _pool.Fire(shot, LastAttackPosition, turn * LastAttackDirection);

@@ -42625,6 +42625,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -14
       objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: fe19d34bfc0940cb95c1c02b039b969f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -42679,6 +42683,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -14
       objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: c115ff8dabbd4832bb3a5369ff583df2, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -42728,6 +42736,10 @@ PrefabInstance:
     - target: {fileID: 21200000, guid: 456df71969e64e2697b76f57e2e42ee6, type: 3}
       propertyPath: m_SortingOrder
       value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: 456df71969e64e2697b76f57e2e42ee6, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42783,6 +42795,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -14
       objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: 814d731030264a92ab3a0edd56120ea1, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -42832,6 +42848,10 @@ PrefabInstance:
     - target: {fileID: 21200000, guid: 999af17034f544f78b3333b81b9d66c2, type: 3}
       propertyPath: m_SortingOrder
       value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: 999af17034f544f78b3333b81b9d66c2, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42953,6 +42973,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -14
       objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: fe19d34bfc0940cb95c1c02b039b969f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43007,6 +43031,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -14
       objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: c115ff8dabbd4832bb3a5369ff583df2, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43056,6 +43084,10 @@ PrefabInstance:
     - target: {fileID: 21200000, guid: 456df71969e64e2697b76f57e2e42ee6, type: 3}
       propertyPath: m_SortingOrder
       value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: 456df71969e64e2697b76f57e2e42ee6, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -43110,6 +43142,10 @@ PrefabInstance:
     - target: {fileID: 21200000, guid: 814d731030264a92ab3a0edd56120ea1, type: 3}
       propertyPath: m_SortingOrder
       value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 610000, guid: 814d731030264a92ab3a0edd56120ea1, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
