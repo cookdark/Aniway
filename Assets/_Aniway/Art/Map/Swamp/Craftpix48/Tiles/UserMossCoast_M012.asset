@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: 564f1d513cee48acafd0123b27eea786
+    type: 3
+  m_Name: UserMossCoast_M012
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwampShoreAnimatedTile
+  m_AnimatedSprites:
+  - fileID: 21300072
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300073
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300074
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300075
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300076
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300077
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  m_MinSpeed: 1
+  m_MaxSpeed: 1
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
+  _walkableRows:
+  - 35184372088768
+  - 35184372088768
+  - 35184372088768
+  - 35184372088824
+  - 35184372088824
+  - 35184372088824
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 35184372088831
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 281474976710655
+  - 68719476735
+  - 68719476735
+  - 68719476735
+  - 68719476735
+  - 68719476735
+  - 68719476735
+  - 8589934591
+  - 8589934591
+  - 8589934591
+  - 1073741823
+  - 1073741823
+  - 1073741823
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215
+  - 16777215

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400000}
   - component: {fileID: 21200000}
+  - component: {fileID: 11400000}
   m_Layer: 0
   m_Name: Swamp_WallHorizontal
   m_TagString: Untagged
@@ -89,3 +90,17 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d1a62f1d4a94c288a98a8766e6a8d52, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwampDeepWaterBorder
+  _source: {fileID: 2800000, guid: f68367842429441f9ed509c6ff2c7d89, type: 3}
+  _reeds: {fileID: 21300004, guid: 4c5985179f814f1b95759d2e6ae14259, type: 3}

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 400000}
   - component: {fileID: 21200000}
   - component: {fileID: 610000}
-  m_Layer: 4
+  m_Layer: 10
   m_Name: Swamp_LilyPool
   m_TagString: Untagged
   m_Icon: {fileID: 0}

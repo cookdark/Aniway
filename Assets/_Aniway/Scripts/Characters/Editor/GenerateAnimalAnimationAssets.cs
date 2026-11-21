@@ -31,9 +31,11 @@ namespace AniWay
                 string prefix = $"{Root}/{animal}/{animal}";
                 AnimationClip idle = CreateClip(prefix + "_Idle", 8, 8);
                 string walkPath = prefix + "_Walk";
+                // 여우는48px 그림의 별도 표시 크기·발 기준을 유지한다.
                 AnimationClip walk = File.Exists(walkPath + ".png")
-                    ? CreateClip(walkPath, animal == "Cobra" ? 12 : 8, 12,
-                        cellSize: animal == "Fox" ? 64 : 48, pivotY: animal == "Fox" ? 6 : 4)
+                    ? (animal == "Fox"
+                        ? AssetDatabase.LoadAssetAtPath<AnimationClip>(walkPath + ".anim")
+                        : CreateClip(walkPath, animal == "Cobra" ? 12 : 8, 12))
                     : null;
                 var controller = AnimatorController.CreateAnimatorControllerAtPath(prefix + ".controller");
                 controller.AddParameter("Moving", AnimatorControllerParameterType.Bool);
