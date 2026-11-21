@@ -20,4 +20,10 @@ MonoBehaviour:
   StuckSeconds: 0.5
   StuckMinMove: 0.05
   FieldOnlySeconds: 1.5
+  RescueSeconds: 1.5
+  RescueStillDistance: 0.3
+  RescueSearchCells: 3
+  RescuePlayerGap: 1.5
+  RescueRing: {fileID: 8135877006761871925, guid: 95cd266749cbd4c72a5abddba6b821db, type: 3}
+  RescueRingSeconds: 0.4
   BodyMaterial: {fileID: 6200000, guid: ef71ff6108c6a48d19d484d4589eefc4, type: 2}
