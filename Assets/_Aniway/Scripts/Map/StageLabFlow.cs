@@ -13,6 +13,7 @@ namespace AniWay
         [SerializeField] private Rigidbody2D _player;
         [SerializeField] private Camera _camera;
         [SerializeField, Min(1f)] private float _viewHalfHeight = 5.625f;
+        [SerializeField, Min(0f)] private float _verticalCameraMargin = 3f;
         [SerializeField] private StageRunResult _result;
 
         private PlayerPartyController _party;
@@ -156,6 +157,16 @@ namespace AniWay
         }
 #endif
 
+        private float CameraRightLimit(int roomIndex)
+        {
+            StageLabRoom room = _rooms[roomIndex];
+            float right = room.Center.x + room.SizeWithWalls.x * 0.5f;
+            if (room.Exit != null) right = Mathf.Min(right, room.Exit.CameraRightEdge);
+            if (roomIndex + 1 < _rooms.Length)
+                right = Mathf.Min(right, _rooms[roomIndex + 1].transform.position.x - 0.05f);
+            return right;
+        }
+
         private void LateUpdate()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -167,18 +178,34 @@ namespace AniWay
             for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
                 _roomIndex = i;
 
-            Vector2 center = CurrentRoom.Center;
-            Vector2 half = CurrentRoom.SizeWithWalls * 0.5f;
-            // 화면 끝 UI 띠만큼 벽 너머로 더 간다(아래 = 파티·스킬 칸, 위 = 웨이브 띠 등 위쪽 판, 모든 방 같음) → 벽에 붙어도 UI에 안 가려진다
-            float below = HudScreenBands.Bottom, above = HudScreenBands.Top;
-            float height = Mathf.Min(_viewHalfHeight, half.y + (below + above) * 0.5f, half.x / _camera.aspect);
+            // Switch only the camera after an open exit is crossed. Gameplay/HUD
+            // room selection retains its original floor-based transition point.
+            int cameraRoomIndex = _roomIndex;
+            while (cameraRoomIndex + 1 < _rooms.Length && _rooms[cameraRoomIndex].Exit != null &&
+                _rooms[cameraRoomIndex].Exit.IsOpen && position.x >= CameraRightLimit(cameraRoomIndex) - 0.3f)
+                cameraRoomIndex++;
+            StageLabRoom cameraRoom = _rooms[cameraRoomIndex];
+            Vector2 center = cameraRoom.Center;
+            Vector2 half = cameraRoom.SizeWithWalls * 0.5f;
+            // Stop at the exit artwork instead of exposing its outgoing passage.
+            float left = center.x - half.x, right = CameraRightLimit(cameraRoomIndex);
+            const float neighborInset = 0.05f;
+            if (cameraRoomIndex > 0)
+            {
+                StageLabRoom previous = _rooms[cameraRoomIndex - 1];
+                float previousFloorRight = previous.Center.x * 2f - previous.transform.position.x;
+                left = Mathf.Max(Mathf.Min(left, CameraRightLimit(cameraRoomIndex - 1) - 0.3f),
+                    previousFloorRight + neighborInset);
+            }
+            // Clamp the complete viewport to the floor plus this fixed margin.
+            // HUD bands must not extend the camera beyond the wall exterior.
+            float verticalHalf = center.y - cameraRoom.transform.position.y + _verticalCameraMargin;
+            float height = Mathf.Min(_viewHalfHeight, verticalHalf, (right - left) * 0.5f / _camera.aspect);
             _camera.orthographicSize = height;
             Vector2 view = new Vector2(height * _camera.aspect, height);
-            Vector2 travel = Vector2.Max(Vector2.zero, half - view);
-            Vector2 offset = position - center;
-            float low = center.y - half.y - below + height, high = center.y + half.y + above - height;
+            float low = center.y - verticalHalf + height, high = center.y + verticalHalf - height;
             _camera.transform.position = new Vector3(
-                center.x + Mathf.Clamp(offset.x, -travel.x, travel.x),
+                Mathf.Clamp(position.x, left + view.x, right - view.x),
                 low <= high ? Mathf.Clamp(position.y, low, high) : (low + high) * 0.5f,
                 _camera.transform.position.z);
         }

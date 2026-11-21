@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: 056858154cbe48649deb1e09d6eee4c1
+    type: 3
+  m_Name: water_coasts_0093_R270
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwampOrientedAnimatedTile
+  m_AnimatedSprites:
+  - fileID: 21300093
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300208
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300323
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300438
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300553
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300668
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  m_MinSpeed: 1
+  m_MaxSpeed: 1
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
+  _quarterTurns: 3
+  _mirrorX: 0

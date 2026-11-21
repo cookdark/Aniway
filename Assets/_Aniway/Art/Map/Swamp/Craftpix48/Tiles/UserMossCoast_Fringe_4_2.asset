@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: 564f1d513cee48acafd0123b27eea786
+    type: 3
+  m_Name: UserMossCoast_Fringe_4_2
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwampShoreAnimatedTile
+  m_AnimatedSprites:
+  - fileID: 21300354
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300355
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300356
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300357
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300358
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  - fileID: 21300359
+    guid: 74b34d668ad64e77b26202b6d70db793
+    type: 3
+  m_MinSpeed: 1
+  m_MaxSpeed: 1
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
+  _walkableRows:
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
