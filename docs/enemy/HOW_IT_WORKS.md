@@ -614,3 +614,20 @@ Intro(1.6초 무적) → Move → Telegraph → Attack → Recover → Move …
 잡몹 6종의 기준 색상은 제공받은 mobs.zip의 idle·walk/run 이미지다. 저장소에서는 `Assets/_Aniway/Animation/Enemies/<동물>/Enemy_<동물>_Idle.png`와 `_Walk.png`를 기준 원본으로 사용한다. 다른 공격·이동 공격 모션도 이 색상과 오염 표현에 맞추며, 얼굴·배까지 일괄 보라색으로 바꾸지 않는다.
 
 기본 상태의 SpriteRenderer 색은 흰색으로 두어 PNG 원색을 사용한다. 상태 효과의 일시적인 색상 표시는 별도 규칙을 따른다. 가져오기 설정은 Point·압축 없음·밉맵 없음·sRGB를 유지한다. 모션 색을 바꿀 때는 기존 스프라이트 GUID·프레임 번호·피벗·PPU·공격 타이밍을 보존한다.
+
+## 23. 보스 약해짐·격앙 방어 연출 — `Boss/BossDefense.cs`·`Dev/EnemyHpBars.cs`·`Sound/WorldSoundCues.cs` (11/21)
+
+**격앙 방어(개발 팀원).** 격앙(35% 아래 → 1초 전환 뒤)부터 영구 기절 전까지 보스가 받는 직접 피해와 지속 피해가 `EnragedDamageReduction`(0.5)만큼 줄어든다(`EnemyHealth`가 계산, 올림이라 1 피해도 들어간다). 보스 몸 오른쪽 위에 방어 강화 그림이 붙는다.
+
+**들려주고 숫자로 보여 주기만 한다(관찰자).** `BossDefense.IsOn(적)` = 그 적이 보스이고 지금 감소율 > 0인가, `BossDefense.Reduced(보고)` = 줄어든 직접 피해인가. 이 기준 하나를 두 곳이 묻는다.
+- 피해 숫자(`EnemyHpBars`): 회색·0.75배. 지속 피해 숫자는 그대로.
+- 소리(`WorldSoundCues`): 평소 타격음 대신 `BossGuarded` 칸(막힘 소리, 0.08초에 한 번).
+
+**35% 순간 소리.** 잡몹처럼 보스도 처음 35% 아래로 내려간 피해 보고에서 `weaken.wav`. 1초 뒤 기둥이 생길 때 `boss_break.wav`(보스 방 알림).
+
+**약해짐이 유지되는 이유.** 보스의 약해짐은 `BossBrain.IsWeakened`(한 번 켜지면 끄는 코드가 없다)와 격앙 값에 저장된다. HP가 35% 위로 회복돼도(악어 매복 회복, 개발자 HP 설정) 기둥·격앙·방어·정화 경로가 그대로다. 본체 정화는 HP가 아니라 '기둥을 다 정화해 영구 기절'일 때만.
+
+**수치가 있는 곳.** 피해 숫자: `Enemy Combat Display`의 `_defendedColor`·`_defendedScale` 0.75. 소리: `SoundData`의 `BossGuarded`(메뉴 **AniWay → 소리 데이터 만들기**가 `blocked.wav`를 잇는다).
+
+**교수님께 설명하는 말**
+- "보스가 격앙하면 받는 피해가 절반이 되는데, 그걸 작은 회색 숫자와 '팅' 소리로 알려 줍니다. 피해 계산은 그대로 두고, '지금 피해를 덜 받는 보스인가'를 판단하는 함수 하나를 숫자와 소리가 같이 씁니다."
