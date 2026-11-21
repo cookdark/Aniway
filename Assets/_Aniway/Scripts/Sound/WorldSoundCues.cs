@@ -49,12 +49,14 @@ namespace AniWay
             {
                 case EnemyDamageReport.Kind.Guarded: Play(Data.Blocked); break;
                 case EnemyDamageReport.Kind.Direct:
-                    if (report.Amount > 0) Play(report.Amount >= Data.HeavyHitDamage ? Data.HitHeavy : Data.Hit);
+                    // 격앙 보스가 줄여 받으면 평소 타격음 대신 막힘 소리(작게·짧게 몰리면 한 번)
+                    if (BossDefense.Reduced(report)) Play(Data.BossGuarded);
+                    else if (report.Amount > 0) Play(report.Amount >= Data.HeavyHitDamage ? Data.HitHeavy : Data.Hit);
                     break;
                 default: Play(report.Cause == StatusEffect.Knockback ? Data.WallHit : Data.DotTick); break;
             }
-            // 보스의 약해짐은 보스 방 알림이 따로 낸다
-            if (report.Weakened && _weakened.Add(report.Enemy) && report.Enemy.GetComponent<BossBrain>() == null) Play(Data.Weaken);
+            // 처음 35% 아래로 내려간 순간(보스도 같은 소리). 보스는 1초 뒤 기둥이 생길 때 보스 방 알림이 boss_break를 따로 낸다
+            if (report.Weakened && _weakened.Add(report.Enemy)) Play(Data.Weaken);
         }
 
         void OnResolved(EnemyHealth enemy, bool purified)

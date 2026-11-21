@@ -25,7 +25,7 @@ namespace AniWay
             ("Hit", "hit"), ("HitHeavy", "hit_heavy"), ("PlayerHurt", "player_hurt"), ("EnemyDie", "enemy_die"),
             ("Weaken", "weaken"), ("DotTick", "poison_tick"),
             ("Dash", "dash"), ("WindStepDash", "skill_roadrunner"), ("Swap", "swap"), ("Telegraph", "telegraph"),
-            ("Blocked", "blocked"), ("Pierce", "pierce"), ("Cancel", "cancel"), ("Bind", "bind"), ("WallHit", "wall_hit"),
+            ("Blocked", "blocked"), ("BossGuarded", "blocked"), ("Pierce", "pierce"), ("Cancel", "cancel"), ("Bind", "bind"), ("WallHit", "wall_hit"),
             ("FoxLeap", "skill_fox_leap"), ("FoxLand", "skill_fox_land"), ("RhinoCharge", "skill_rhino_charge"),
             ("RhinoSlam", "skill_rhino_slam"), ("WindGather", "skill_wind"), ("PlatypusZap", "skill_platypus_zap"),
             ("CobraFang", "skill_cobra_fang"), ("CobraPop", "skill_cobra_pop"),

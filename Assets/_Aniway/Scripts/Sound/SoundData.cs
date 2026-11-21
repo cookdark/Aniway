@@ -58,6 +58,8 @@ namespace AniWay
         [Header("상성 순간")]
         [Tooltip("껍질에 막힘")]
         public SoundSlot Blocked = new SoundSlot();
+        [Tooltip("격앙으로 피해가 줄어든 보스를 직접 때림 — 평소 타격음 대신(껍질 막힘과 같은 소리, 조금 작게)")]
+        public SoundSlot BossGuarded = new SoundSlot { Volume = 0.8f, PitchJitter = 0.06f, MinGap = 0.08f };
         [Tooltip("껍질을 뚫음 — 아직 표시가 없어 연결하지 않았다(칸만)")]
         public SoundSlot Pierce = new SoundSlot();
         [Tooltip("감지 파동 마비로 공격 예고가 끊김")]
