@@ -31,8 +31,11 @@ namespace AniWay
             _until = Time.time + pattern.ZoneSeconds;
             _running = true;
             transform.localScale = Vector3.one * (pattern.ZoneRadius * 2f);   // 그림은 지름 1m 기준
+            GroundHazards.Add(transform, pattern.ZoneRadius);                 // 끼임 구조가 적을 이 위로 옮기지 않게
             AnyStarted?.Invoke(this);
         }
+
+        void OnDestroy() => GroundHazards.Remove(transform);
 
         void Update()
         {

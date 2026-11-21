@@ -27,3 +27,4 @@ MonoBehaviour:
   MaxDistance: 6.5
   HomingDegreesPerSecond: 0
   Interval: 0
+  ReachBodyFirst: 1

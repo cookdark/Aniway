@@ -27,7 +27,7 @@ namespace AniWay
         {
             if (ShotPrefab == null) return false;
             Vector2 muzzle = Vector2.MoveTowards(boss.Position, boss.TargetPosition, MuzzleOffset);
-            return WallCheck.IsClear(muzzle, boss.TargetPosition, ShotPrefab.Radius, boss.Data.MoveRules.AttackPathMargin, boss.WallLayers);
+            return WallCheck.ReachesBody(muzzle, boss.TargetPosition, ShotPrefab.Radius, boss.Data.MoveRules.AttackPathMargin, boss.WallLayers, boss.TargetLayers);
         }
 
         public override BossCast ShowTelegraph(BossBrain boss)

@@ -124,9 +124,10 @@ namespace AniWay
         /// <summary>격자 왼쪽 아래 모서리(월드 좌표).</summary>
         public Vector2 Origin => _origin;
         public bool IsBlocked(int x, int y) => Inside(x, y) && _blocked[x + y * _cols];
-        /// <summary>그 칸에서 플레이어까지 걸음 수. 숫자가 없으면(막힌 칸·닿을 수 없는 칸) −1.</summary>
-        public int StepsAt(int x, int y) => DistAt(x, y, 1);
+        /// <summary>그 칸에서 플레이어까지 걸음 수(wallSteps 크기의 지도). 숫자가 없으면(막힌 칸·몸이 안 들어가는 칸·닿을 수 없는 칸) −1.</summary>
+        public int StepsAt(int x, int y, int wallSteps = 1) => DistAt(x, y, wallSteps);
         public Vector2 CellCenter(int x, int y) => CenterOf(x, y);
+        public Vector2Int CellAt(Vector2 p) => CellOf(p);
 
         public bool Contains(Vector2 p)
         {

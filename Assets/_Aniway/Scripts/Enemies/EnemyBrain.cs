@@ -155,6 +155,8 @@ namespace AniWay
             // 끌려가거나 정화로 느려진 동안은 끼임으로 세지 않는다
             _chase.WatchStuck(Position, walking && v.sqrMagnitude > 0f && !beingPulled && !beingPurified);
             RigidbodyUtil.SetVelocity(_rb, v);
+            // 끼임 구조(잡몹만): 추격 중 오래 못 움직이면 가까운 빈칸으로. 등장·속박·예고·공격·당김·정화 중은 세지 않는다
+            _chase.Rescue(_rb, Target, walking && Current == State.Chase && !IsBoss && !beingPulled && !beingPurified, v.sqrMagnitude > 0f);
         }
 
         // 걷기: 추격 중이거나, 스폰 중이라도 움직이기 시작할 시각이 지났으면. 속박 중엔 못 걷는다(남은 속박 시간 동안)
