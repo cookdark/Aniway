@@ -25,6 +25,20 @@ namespace AniWay
         [Tooltip("끼이면 이 시간(초) 동안 곧장 가기를 끄고 거리 지도만 따라간다")]
         public float FieldOnlySeconds = 1.5f;
 
+        [Header("끼임 구조(잡몹만, 시험값)")]
+        [Tooltip("갈 칸이 없거나 벽에 막힌 채 이 시간(초) 동안 거의 못 움직이면 가까운 빈칸으로 옮긴다. 0이면 끈다")]
+        public float RescueSeconds = 1.5f;
+        [Tooltip("이 거리(m)보다 멀리 움직이면 처음부터 다시 잰다")]
+        public float RescueStillDistance = 0.3f;
+        [Tooltip("옮길 칸을 찾는 범위(칸). 이 안에 없으면 옮기지 않고 Console에만 적는다")]
+        [Min(1)] public int RescueSearchCells = 3;
+        [Tooltip("플레이어에게서 이만큼(m)은 떨어진 칸으로만 옮긴다")]
+        public float RescuePlayerGap = 1.5f;
+        [Tooltip("옮긴 자리에 보일 등장 고리(Prefabs/Enemies/SpawnRing). 비우면 고리 없이 옮긴다")]
+        public SpawnRing RescueRing;
+        [Tooltip("등장 고리가 보이는 시간(초)")]
+        public float RescueRingSeconds = 0.4f;
+
         [Header("몸 재질")]
         [Tooltip("마찰 0 재질. 벽에 닿아도 걸리지 않고 미끄러져 지나가게 한다")]
         public PhysicsMaterial2D BodyMaterial;
