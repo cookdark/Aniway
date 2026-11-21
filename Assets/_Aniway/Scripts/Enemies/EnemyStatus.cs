@@ -30,7 +30,8 @@ namespace AniWay
         int _poisonStacks;
         GameObject _burnSource, _poisonSource;
         float _burnCarry, _poisonCarry, _nextDot;      // 지속 피해를 소수점까지 모아 두는 칸과 다음에 줄 시각
-        float _gauge, _gaugeNeed;                       // 보스 경직 게이지와 다음 경직에 필요한 양
+        double _gauge;                                 // 0.1씩 누적할 때 오차가 커지지 않게 보관합니다.
+        float _gaugeNeed;
         readonly float[] _appliedAt = new float[6];     // 효과마다 마지막으로 걸린 시각(몸 색은 가장 최근 것)
 
         /// <summary>상성 순간(잡몹만, 몸 가운데 자리): 예고 중인 공격이 마비로 끊김 / 속박이 걸림(돌진·도약을 못 고른다). 연출만 듣는다.</summary>
@@ -48,7 +49,7 @@ namespace AniWay
         /// <summary>켜져 있으면 경직 게이지가 차지 않는다(보스의 등장·전환·영구 기절).</summary>
         public bool GaugeLocked { get; set; }
         /// <summary>보스 경직 게이지와 다음 경직에 필요한 양(표시용).</summary>
-        public float Gauge => _gauge;
+        public float Gauge => (float)_gauge;
         public float GaugeNeed => _gaugeNeed;
 
         /// <summary>속박 중이면 걷지 못한다(공격은 된다).</summary>
@@ -121,6 +122,12 @@ namespace AniWay
             return false;
         }
 
+        internal void ApplyBasicAttackStagger()
+        {
+            if (isActiveAndEnabled && !GaugeLocked && _rules.BasicAttackGauge > 0f)
+                AccumulateGauge(_rules.BasicAttackGauge);
+        }
+
         // 당김 스킬은 자기 점수를 사용합니다. 일반 넉백의 점수와 보스의 속성 면역은 유지합니다.
         public bool ApplyPullStagger(float amount, GameObject source)
         {
@@ -140,7 +147,7 @@ namespace AniWay
                 return;
             }
             float now = Time.time;
-            if (_gauge > 0f && _rules.GaugeDecayPerSecond > 0f) _gauge = Mathf.Max(0f, _gauge - _rules.GaugeDecayPerSecond * Time.deltaTime);
+            if (_gauge > 0f && _rules.GaugeDecayPerSecond > 0f) _gauge = System.Math.Max(0d, _gauge - _rules.GaugeDecayPerSecond * Time.deltaTime);
             bool burning = now < _burnUntil, poisoned = now < _poisonUntil;
             if (burning) _burnCarry += _rules.BaseDamage * _rules.BurnDamageRatio * Time.deltaTime
                 * PlayerSatiety.DamageMultiplierFrom(_burnSource);
@@ -235,13 +242,20 @@ namespace AniWay
         bool AddGauge(StatusRequest request, float amount)
         {
             if (GaugeLocked) return Report(request, "게이지 잠김", false);
-            _gauge += amount;
-            if (_gauge < _gaugeNeed) return Report(request, $"경직 게이지 {_gauge:0}/{_gaugeNeed:0}", true);
             float need = _gaugeNeed;
-            _gauge = 0f;
+            if (!AccumulateGauge(amount))
+                return Report(request, $"경직 누적 {_gauge:0.#}/{_gaugeNeed:0.#}", true);
+            return Report(request, $"경직 게이지 {need:0} 다 참 → {_rules.StaggerSeconds:0.#}초 경직(다음엔 {_gaugeNeed:0})", true);
+        }
+
+        bool AccumulateGauge(float amount)
+        {
+            _gauge += amount;
+            if (_gauge < _gaugeNeed) return false;
+            _gauge = 0d;
             _gaugeNeed *= _rules.GaugeGrowth;
             _brain.Stun(_rules.StaggerSeconds, EnemyBrain.StunReason.BossStagger);
-            return Report(request, $"경직 게이지 {need:0} 다 참 → {_rules.StaggerSeconds:0.#}초 경직(다음엔 {_gaugeNeed:0})", true);
+            return true;
         }
 
         // 지속 시간: 요청이 따로 정했으면 그 값(감지 파동의 마비 0.5초), 아니면 규칙의 값. 약한 효과면 절반

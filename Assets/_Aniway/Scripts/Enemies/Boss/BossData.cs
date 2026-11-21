@@ -45,8 +45,10 @@ namespace AniWay
         [Header("35% 전환과 격앙")]
         [Tooltip("전환하는 동안의 무적 시간(초)")]
         public float TransitionSeconds = 1f;
-        [Tooltip("격앙 때 패턴 사이 시간(이동·회복)을 이 값으로 나눈다. 예고·이동 속도·피해는 그대로다")]
+        [Tooltip("격앙 때 패턴 사이 시간(이동·회복)을 이 값으로 나눈다. 예고·이동 속도·보스가 주는 피해는 그대로다")]
         public float EnragedSpeed = 1.3f;
+        [Tooltip("격앙 중 받는 직접 피해와 상태 피해의 감소율")]
+        [Range(0f, 1f)] public float EnragedDamageReduction = 0.5f;
 
         [Header("경직 — 아직 안 정해진 규칙이라 끌 수 있게 둔다")]
         [Tooltip("경직하면 예고·공격 중인 패턴을 끊는다. 끄면 그 패턴을 끝낸 뒤에 경직한다")]

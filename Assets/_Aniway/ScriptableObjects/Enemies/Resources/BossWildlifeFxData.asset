@@ -19,13 +19,13 @@ MonoBehaviour:
   Tail: {fileID: 11400000, guid: 557972629fb74c0b849afaac68330591, type: 2}
   MudFlight:
     Prefab: {fileID: 1519139744529885150, guid: 0d7ba86dc036ce84d8840e297bbf3624, type: 3}
-    Scale: 1
+    Scale: 0.5
   MudPuddle:
     Prefab: {fileID: 7563341037643003929, guid: 364dcd34a9edb594cb5dc96578f0f49e, type: 3}
-    Scale: 1
+    Scale: 0.821
   MudBurst:
     Prefab: {fileID: 6158283835241280064, guid: b76179c2873ea724db9b32e54bbfc17f, type: 3}
-    Scale: 1
+    Scale: 0.835
   AmbushDive:
     Prefab: {fileID: 547102883904529719, guid: 5270d4e6f9288bf4db7f47e59d20e85f, type: 3}
     Scale: 1
@@ -34,19 +34,19 @@ MonoBehaviour:
     Scale: 1
   AmbushEmerge:
     Prefab: {fileID: 864013759295416714, guid: 428e7875d1d381548965c8df2e8dcc5b, type: 3}
-    Scale: 1
+    Scale: 0.932
   BiteHit:
     Prefab: {fileID: 918240775419576911, guid: 5318a89d3f3a5754faa40d576bed0ff7, type: 3}
-    Scale: 1
+    Scale: 0.505
   DeathRoll:
     Prefab: {fileID: 7963601655316511088, guid: 9b30822e8eeb6854e8837a62d8d5e4f1, type: 3}
-    Scale: 1
+    Scale: 0.479
   Binding:
     Prefab: {fileID: 9028779580457945574, guid: dd3305795f197f34bbda08e0eb389597, type: 3}
-    Scale: 1
+    Scale: 0.46
   TailSwipe:
     Prefab: {fileID: 5991584251027628907, guid: 2e84b524fa1ef394888b29db1232e372, type: 3}
-    Scale: 1
+    Scale: 0.574
   Spread: {fileID: 0}
   SandLaunch: {fileID: 0}
   SandBurrow: {fileID: 0}

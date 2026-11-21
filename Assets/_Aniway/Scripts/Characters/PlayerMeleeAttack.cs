@@ -58,6 +58,7 @@ namespace AniWay
                 Element = _attackData.Element,
                 AttackName = _attackData.AttackName,
                 Source = gameObject,
+                IsBasicAttack = true,
             };
             PlayerBasicAttackContext context = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage);
             foreach (IDamageable target in _targets)

@@ -95,12 +95,14 @@ namespace AniWay
         internal bool IsChannelingPillar => _purifyChannel != null && _purifyChannel.IsChannelingPillar;
         public float StationarySeconds => IsChannelingPillar ? 0f : Time.time - _stillSince;
         public bool IsEnraged => _enraged;
+        internal float EnragedDamageReduction => IsEnraged && !IsPermanentlyStunned
+            ? _settings.EnragedDamageReduction : 0f;
         public bool IsPermanentlyStunned => Current == State.Stunned;
         public int PillarCount => _pillars.Count;
         public float PillarProgress(int index) => _pillars.ProgressOf(index);
 
         // 다른 담당이 듣는 알림. 방(BossRoom)이 Inspector용 이벤트로 넘긴다
-        public event Action Weakened, PermanentlyStunned, Killed, Purified, MinionKilled;
+        public event Action Weakened, Staggered, PermanentlyStunned, Killed, Purified, MinionKilled;
         /// <summary>35% 아래로 내려간 바로 그 순간(1초 무적 전환이 시작될 때). Weakened는 전환이 끝나고 기둥이 생길 때 온다.</summary>
         public event Action WeakenStarted;
         internal static event Action<BossBrain, BossPatternData, BossCast, float> AnyTelegraphed;
@@ -247,7 +249,7 @@ namespace AniWay
                 if (_pendingStagger <= 0f) continue;
                 float wait = _pendingStagger;
                 _pendingStagger = 0f;
-                Current = State.Stagger;
+                BeginStagger();
                 yield return new WaitForSeconds(wait);
             }
         }
@@ -447,9 +449,15 @@ namespace AniWay
 
         IEnumerator StaggerRoutine(float seconds)
         {
-            Current = State.Stagger;
+            BeginStagger();
             yield return new WaitForSeconds(seconds);
             yield return MainLoop();
+        }
+
+        void BeginStagger()
+        {
+            Current = State.Stagger;
+            Staggered?.Invoke();
         }
 
         // 처음 35% 아래로 내려간 순간 한 번만 전환한다

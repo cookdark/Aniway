@@ -33,6 +33,7 @@ MonoBehaviour:
   Seed: 43
   TransitionSeconds: 1
   EnragedSpeed: 1.3
+  EnragedDamageReduction: 0.5
   StaggerCancelsPattern: 1
   StaggerClearsHazards: 0
   PillarPrefab: {fileID: 4742948066912967216, guid: d26ead414377e407482560129515e57f, type: 3}

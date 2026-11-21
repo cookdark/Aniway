@@ -49,7 +49,9 @@ namespace AniWay
         [Tooltip("약한 중독의 중첩 수(SFR-008: 1)")]
         public int WeakPoisonStacks = 1;
 
-        [Header("보스 경직 게이지 — 속박·마비·넉백 대신 채운다")]
+        [Header("보스 경직 게이지 — 기본 공격과 제어 효과로 소모")]
+        [Tooltip("플레이어 기본 공격이 맞을 때 깎이는 양")]
+        [Min(0f)] public float BasicAttackGauge = 0.2f;
         public float RootGauge = 30f;
         public float ParalyzeGauge = 40f;
         public float KnockbackGauge = 20f;

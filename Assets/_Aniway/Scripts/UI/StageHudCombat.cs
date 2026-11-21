@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>HUD 가운데의 전투 정보: 위쪽 웨이브 판 · 보스 막대(이름·상태, 격앙 전 35% 선) · 오염 기둥 3개, 화면 가운데 방 이름 띠,
+    /// <summary>HUD 가운데의 전투 정보: 위쪽 웨이브 판 · 보스 체력·경직 막대(이름·상태, 격앙 전 35% 선) · 오염 기둥 3개, 화면 가운데 방 이름 띠,
     /// 정화 게이지, 화면 밖 적 화살표(네 방향, 그쪽 적 수).
     /// 띠는 줄 세우기(큐): 방에 들어가면 방 이름 → 웨이브가 시작되면 '웨이브 n' → 다 깨면 '방 클리어'를 차례로 1.5초씩 보인다.
     /// 띠가 떠 있는 동안은 띠 자리를 DebugGui에 알린다 → 띠와 겹치는 적 머리 위 표시(IMGUI — 캔버스보다 위에 그려진다)는 그리지 않는다.</summary>
@@ -22,7 +22,7 @@ namespace AniWay
         [Header("보스")]
         [SerializeField] private GameObject _bossPanel, _pillarPanel;
         [SerializeField] private TMP_Text _bossName;
-        [SerializeField] private Image _bossFill;
+        [SerializeField] private Image _bossFill, _staggerFill;
         [Tooltip("격앙 전에만 표시하는 35% 선. 보스 막대의 자식이다")]
         [SerializeField] private RectTransform _weakMarker;
         [SerializeField] private Image[] _pillars = new Image[0];
@@ -138,6 +138,7 @@ namespace AniWay
             string state = boss.IsPermanentlyStunned ? " · 기절" : boss.IsEnraged ? " · 격앙" : boss.IsWeakened ? " · 약해짐" : "";
             _bossName.text = boss.Data.DisplayName + state;
             _bossFill.fillAmount = boss.Health.Hp / (float)boss.Health.MaxHp;
+            ShowStaggerGauge(boss);
             _weakMarker.gameObject.SetActive(!boss.IsEnraged);
             _weakMarker.anchorMin = _weakMarker.anchorMax = new Vector2(boss.Data.WeakenRatio, 0.5f);
             bool pillars = boss.IsWeakened && boss.PillarCount > 0;
@@ -145,6 +146,14 @@ namespace AniWay
             if (!pillars) return;
             for (int i = 0; i < _pillars.Length; i++)
                 _pillars[i].sprite = _skin.Pillar(i < boss.PillarCount ? boss.PillarProgress(i) : 0f);
+        }
+
+        private void ShowStaggerGauge(BossBrain boss)
+        {
+            if (_staggerFill == null) return;
+            _staggerFill.transform.parent.gameObject.SetActive(!boss.IsPermanentlyStunned);
+            EnemyStatus status = boss.Status;
+            _staggerFill.fillAmount = status.GaugeNeed > 0f ? 1f - Mathf.Clamp01(status.Gauge / status.GaugeNeed) : 0f;
         }
 
         private void ShowPurify(BossBrain boss)

@@ -11,5 +11,6 @@ namespace AniWay
         public Element Element;     // 속성 (상태 효과는 맞는 쪽이 정한다)
         public string AttackName;   // 어떤 공격이었나 (로그·쓰러짐 원인 기록용)
         public GameObject Source;   // 누가 때렸나
+        internal bool IsBasicAttack; // 플레이어 기본 공격에서 나온 피해인가
     }
 }

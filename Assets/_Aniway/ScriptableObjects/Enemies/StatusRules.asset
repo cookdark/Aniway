@@ -30,6 +30,7 @@ MonoBehaviour:
   PoisonDamageRatio: 0.1
   PoisonMaxStacks: 5
   WeakPoisonStacks: 1
+  BasicAttackGauge: 0.2
   RootGauge: 30
   ParalyzeGauge: 40
   KnockbackGauge: 20

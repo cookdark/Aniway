@@ -161,7 +161,7 @@ namespace AniWay
         {
             EnemyHealth health = _boss.Health;
             int amount = finish ? health.Hp : health.Hp - health.HpFloor;
-            health.TakeDamage(new DamageInfo { Amount = amount, AttackName = "개발자 모드", Source = _body.gameObject });
+            health.ApplyDeveloperDamage(amount);
             Refresh();
         }
 

@@ -36,7 +36,9 @@ namespace AniWay
         public float WeakenRingRadius = 3f;
         public string WeakenText = "약해짐!";
 
-        [Header("격앙 — 몸 뒤 오라")]
+        [Header("격앙 — 몸 뒤 오라와 방어 강화")]
+        [Tooltip("격앙 중 보스 오른쪽 위에 표시하는 방어 강화 그림")]
+        public Sprite DefenseBadge;
         public Color AuraColor = new Color(1f, 0.42f, 0.18f, 0.6f);
         [Tooltip("1초에 몇 번 맥박치는지")]
         public float AuraPulsePerSecond = 1f;

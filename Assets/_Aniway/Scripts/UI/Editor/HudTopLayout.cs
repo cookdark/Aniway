@@ -77,6 +77,7 @@ namespace AniWay
             Image marker = HudArt.Art(fill.transform, "WeakMarker", skin.BossMarker, new Vector2(0.35f, 0.5f), Vector2.zero, new Vector2(4f, 50f));
             TMP_Text bossName = HudArt.Text(boss.transform, "Name", "보스 이름", font, 28f, new Vector2(0f, BossNameY), new Vector2(360f, 40f), true);
             Image pillarPanel = HudArt.Child(boss.transform, "Pillars", skin.PillarPanel, PillarsAt, new Vector2(160f, 66f));
+            Image staggerFill = AddStaggerGauge(boss.transform, square);
             var pillars = new Image[PillarX.Length];
             for (int i = 0; i < pillars.Length; i++)
                 pillars[i] = HudArt.Child(pillarPanel.transform, "Pillar" + (i + 1), skin.PillarOff, new Vector2(PillarX[i], PillarY), new Vector2(30f, 53f));
@@ -98,6 +99,7 @@ namespace AniWay
             UiPrefabBuilder.Set(combat, "_pillarPanel", pillarPanel.gameObject);
             UiPrefabBuilder.Set(combat, "_bossName", bossName);
             UiPrefabBuilder.Set(combat, "_bossFill", fill);
+            UiPrefabBuilder.Set(combat, "_staggerFill", staggerFill);
             UiPrefabBuilder.Set(combat, "_weakMarker", marker.rectTransform);
             BuffCardLayout.SetArray(combat.FindProperty("_pillars"), pillars);
             UiPrefabBuilder.Set(combat, "_banner", banner.gameObject);
@@ -107,6 +109,19 @@ namespace AniWay
             BuffCardLayout.SetArray(combat.FindProperty("_edgeMarks"), marks);
             BuffCardLayout.SetArray(combat.FindProperty("_edgeCounts"), counts);
             ShowSample(wave, boss, fill, pillars, skin);
+        }
+
+        internal static Image AddStaggerGauge(Transform boss, Sprite square)
+        {
+            var track = UiFactory.Box(boss, "StaggerGauge", new Vector2(BossFillAt.x, -55f),
+                new Vector2(580f, 8f), new Color(0.13f, 0.09f, 0.04f, 0.92f));
+            track.raycastTarget = false;
+            var yellow = new Color(1f, 0.82f, 0.27f);
+            var fill = UiFactory.Box(track.transform, "Fill", Vector2.zero, new Vector2(578f, 6f), yellow);
+            fill.raycastTarget = false;
+            HudArt.Filled(fill, square, yellow);
+            fill.fillAmount = 1f;
+            return fill;
         }
 
         static (GameObject panel, Image fill) Purify(Transform root, TMP_FontAsset font, Sprite square)
