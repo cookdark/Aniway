@@ -126,18 +126,19 @@ namespace AniWay
             ISpriteEditorDataProvider provider = factory.GetSpriteEditorDataProviderFromObject(importer);
             provider.InitSpriteEditorDataProvider();
             string name = Path.GetFileNameWithoutExtension(path);
-            var existing = provider.GetSpriteRects().ToDictionary(rect => rect.name, rect => rect.spriteID);
+            var existing = provider.GetSpriteRects().ToDictionary(rect => rect.name);
             SpriteRect[] rects = Enumerable.Range(0, count).Select(i =>
             {
                 string frameName = $"{name}_{i:D2}";
-                return new SpriteRect
+                SpriteRect frame = existing.TryGetValue(frameName, out SpriteRect previous) ? previous : new SpriteRect
                 {
                     name = frameName,
-                    spriteID = existing.TryGetValue(frameName, out GUID id) ? id : GUID.Generate(),
-                    rect = new Rect(i * cell, 0, cell, height),
+                    spriteID = GUID.Generate(),
                     alignment = SpriteAlignment.Center,
                     pivot = new Vector2(0.5f, 0.5f),
                 };
+                frame.rect = new Rect(i * cell, 0, cell, height);
+                return frame;
             }).ToArray();
             provider.SetSpriteRects(rects);
             provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(rects.Select(rect => new SpriteNameFileIdPair(rect.name, rect.spriteID)));
