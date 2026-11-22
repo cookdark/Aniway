@@ -13,6 +13,7 @@ namespace AniWay
         FrameFx _frontArt;
         SpriteRenderer _crest;
         Transform _front;
+        SpriteRenderer _frontRenderer;
         Vector2 _ridgeUnit;
         Sprite _sprite;
         float _span, _length, _thickness;
@@ -24,6 +25,7 @@ namespace AniWay
             var view = root.AddComponent<ScorpionSandWaveView>();
             view._sprite = sprite;
             view._front = view.Piece("파면", new Color(0.69f, 0.40f, 0.14f, 0.60f), -2);
+            view._frontRenderer = view._front.GetComponent<SpriteRenderer>();
             view._frontArt = frontArt;
             if (frontArt != null)
                 view._crest = view.Piece("모래 파도 이펙트", Color.white, -1).GetComponent<SpriteRenderer>();
@@ -72,6 +74,8 @@ namespace AniWay
             Place(_front, distance, 0, width, _length, _sprite.bounds.size);
             if (_crest != null)
             {
+                // 능선이 움직일 때는 바탕을 옅게 남겨 연기와 판정 폭이 함께 보이게 합니다.
+                _frontRenderer.color = new Color(0.69f, 0.40f, 0.14f, warning ? 0.60f : 0.24f);
                 _crest.enabled = !warning;
                 if (!warning)
                 {

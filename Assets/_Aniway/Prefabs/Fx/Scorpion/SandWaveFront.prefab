@@ -87,7 +87,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.2600000, y: 2.6600000}
+  m_Size: {x: 1.76, y: 7}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -109,10 +109,8 @@ MonoBehaviour:
   - {fileID: 144739470, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
   - {fileID: 255973441, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
   - {fileID: 7254517, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
-  - {fileID: 267016952, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
-  - {fileID: 75641505, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
-  - {fileID: 101687157, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
-  - {fileID: 45046506, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
-  _fps: 15.384615
+  - {fileID: 255973441, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
+  - {fileID: 144739470, guid: dedd2a9f6d865e45aeb34cb116cf392b, type: 3}
+  _fps: 10
   _loop: 1
   _loopStartFrame: 0
