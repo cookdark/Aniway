@@ -64,15 +64,16 @@ namespace AniWay
             return true;
         }
 
-        internal static float WidthInPixels(string animalId) => animalId switch
+        // 동물 원본 스프라이트의 48px/m를 기준으로 잡은 기본 왕관의 실제 너비입니다.
+        internal static float WorldWidth(string animalId) => (animalId switch
         {
-            "Roadrunner" => 11f,
-            "Fox" => 15f,
-            "Cobra" => 13f,
-            "Turtle" => 13f,
-            "Platypus" => 12f,
-            "Rhino" => 15f,
+            "Roadrunner" => 15f,
+            "Fox" => 19f,
+            "Cobra" => 18f,
+            "Turtle" => 17f,
+            "Platypus" => 16f,
+            "Rhino" => 19f,
             _ => 0f,
-        };
+        }) / 48f;
     }
 }

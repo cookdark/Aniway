@@ -9,14 +9,15 @@ namespace AniWay
     {
         private enum Crown { None, Predation1, Predation2, Homecoming1, Homecoming2, Coexistence }
 
-        private static readonly (string Name, int RightWidth, int LeftWidth, float Size)[] Art =
+        // 밑단 높이는 PNG 피벗에서 왕관 띠의 가운데 밑면까지 잰 픽셀입니다.
+        private static readonly (string Name, int RightWidth, int LeftWidth, int RightBand, int LeftBand, float Size)[] Art =
         {
             default,
-            ("Predation_1", 212, 210, 1f),
-            ("Predation_2", 308, 308, 1.22f),
-            ("Homecoming_1", 246, 238, 1f),
-            ("Homecoming_2", 332, 326, 1.22f),
-            ("Coexistence", 310, 308, 1.22f),
+            ("Predation_1", 212, 210, 23, 25, 1f),
+            ("Predation_2", 308, 308, 39, 37, 1.22f),
+            ("Homecoming_1", 246, 238, 25, 22, 1f),
+            ("Homecoming_2", 332, 326, 33, 33, 1.22f),
+            ("Coexistence", 310, 308, 39, 35, 1.22f),
         };
 
         private static readonly Sprite[,] Sprites = new Sprite[Art.Length, 2];
@@ -123,11 +124,13 @@ namespace AniWay
             _visual.sortingLayerID = _body.sortingLayerID;
             _visual.sortingOrder = _body.sortingOrder + 1;
             var art = Art[(int)_crown];
-            // PNG마다 투명 여백이 다르므로 실제 왕관의 너비를 기준으로 맞춥니다.
-            float desiredWidth = PlayerCrownAnchors.WidthInPixels(_party.CurrentState.Data.AnimalId) /
-                _headFrame.pixelsPerUnit * art.Size;
-            float scale = desiredWidth * sprite.pixelsPerUnit / (left ? art.LeftWidth : art.RightWidth);
+            // 머리는 프레임에 맞춰 움직이고 왕관 너비는 동물과 왕관 종류에 고정합니다.
+            float desiredWidth = PlayerCrownAnchors.WorldWidth(_party.CurrentState.Data.AnimalId) * art.Size;
+            float unitsPerPixel = desiredWidth / (left ? art.LeftWidth : art.RightWidth);
+            float scale = unitsPerPixel * sprite.pixelsPerUnit;
             _visual.transform.localScale = new Vector3(scale, scale, 1f);
+            // 크기가 달라져도 띠가 머리에서 뜨지 않도록 PNG 자체의 여백을 보정합니다.
+            _visual.transform.localPosition = Vector3.down * ((left ? art.LeftBand : art.RightBand) * unitsPerPixel);
         }
 
         private static Sprite GetSprite(Crown crown, bool left)
