@@ -56,6 +56,9 @@ namespace AniWay
                 return total;
             }
         }
+        /// <summary>이 방의 스테이지 배율(개발자 엘리트 창이 같은 배율로 부를 때 쓴다).</summary>
+        internal EnemyDifficulty StageDifficulty => _stageDifficulty;
+        int EliteCount => _stageDifficulty != null ? _stageDifficulty.EliteCountPerWave : 0;
         /// <summary>이 방에 나오는 적 3종(동물 선택 결과가 반영된 뒤의 값).</summary>
         public IReadOnlyList<EnemyBrain> Foes => _foes;
         /// <summary>시작한 웨이브 수(0이면 아직 없음). 웨이브는 고리를 띄울 때 시작한다.</summary>
@@ -188,7 +191,13 @@ namespace AniWay
             int count = _waveCounts[wave];
             float wait = Mathf.Max(0f, _nextSpawnAt - Time.time);
             List<Vector2> spots = SpawnSpotPicker.Pick(_candidates, _player.position, count, AlivePositions(), _rules, _rng);
-            foreach (Vector2 spot in spots) Instantiate(_ringPrefab, spot, Quaternion.identity).Play(wait);
+            List<int> elites = EliteEnemy.PickSpots(spots.Count, EliteCount, _rng);   // 엘리트가 나올 자리(시드로). 0마리면 난수를 안 쓴다
+            for (int i = 0; i < spots.Count; i++)
+            {
+                SpawnRing ring = Instantiate(_ringPrefab, spots[i], Quaternion.identity);
+                if (elites.Contains(i)) EliteEnemy.TintRing(ring);   // 엘리트 자리는 자홍 고리
+                ring.Play(wait);
+            }
             _pending = spots.Count;
             Log($"고리 {spots.Count}개");
             yield return new WaitForSeconds(wait);
@@ -198,10 +207,11 @@ namespace AniWay
             {
                 EnemyBrain enemy = Instantiate(foes[i], spots[i], Quaternion.identity);
                 enemy.ApplySpawnDifficulty(_stageDifficulty);
+                if (elites.Contains(i)) EliteEnemy.Make(enemy);
                 var health = enemy.GetComponent<EnemyHealth>();
                 health.WaveRoom = this;
                 _alive.Add(health);
-                Log($"웨이브 {wave + 1}/{WaveCount}: {enemy.Data.DisplayName} {spots[i]}");
+                Log($"웨이브 {wave + 1}/{WaveCount}: {enemy.Data.DisplayName}{(elites.Contains(i) ? " (엘리트)" : "")} {spots[i]}");
             }
             _pending = 0;
         }

@@ -39,7 +39,7 @@ namespace AniWay
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
             if (Count <= 1) telegraph.ShowLine(owner.Position, aimDir, Mathf.Min(MaxDistance, 4f), 0.35f);
-            else telegraph.ShowSector(owner.Position, aimDir, 2.5f, SpreadDegrees * 0.5f);
+            else telegraph.ShowSector(owner.Position, aimDir, 2.5f, EliteEnemy.SpreadDegrees(owner, this) * 0.5f);   // 엘리트 산탄은 넓게
         }
 
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
@@ -62,10 +62,12 @@ namespace AniWay
                 WallLayers = owner.WallLayers,
                 Target = owner.Target,
             };
-            for (int i = 0; i < Count; i++)
+            int count = EliteEnemy.ShotCount(owner, this);            // 엘리트 산탄은 발 수·각도가 다르다(이 에셋은 그대로)
+            float spread = EliteEnemy.SpreadDegrees(owner, this);
+            for (int i = 0; i < count; i++)
             {
-                // i번째 발의 각도: -Spread/2 … +Spread/2 사이를 Count개로 고르게 나눈다
-                float angle = Count == 1 ? 0f : Mathf.Lerp(-SpreadDegrees * 0.5f, SpreadDegrees * 0.5f, i / (float)(Count - 1));
+                // i번째 발의 각도: -Spread/2 … +Spread/2 사이를 count개로 고르게 나눈다
+                float angle = count == 1 ? 0f : Mathf.Lerp(-spread * 0.5f, spread * 0.5f, i / (float)(count - 1));
                 Vector2 dir = MathUtil.Rotate(aimDir, angle);
                 var p = ProjectilePool.Get(Prefab);
                 p.Launch(shot, owner.Position + dir * MuzzleOffset, dir);

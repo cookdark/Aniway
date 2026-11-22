@@ -89,8 +89,8 @@ namespace AniWay
         /// <summary>껍질 같은 막기 중인가. 정한 시간이 지나면 저절로 풀린다(마비로 공격이 끊겨도 그 시간까지는 유지).</summary>
         public bool IsGuarding => Time.time < _guardUntil;
 
-        float HpMultiplier => _brain is EnemyBrain enemy && !enemy.IsBoss && enemy.Difficulty != null
-            ? enemy.Difficulty.HpMultiplier : 1f;
+        float HpMultiplier => (_brain is EnemyBrain enemy && !enemy.IsBoss && enemy.Difficulty != null
+            ? enemy.Difficulty.HpMultiplier : 1f) * EliteEnemy.HpMultiplierOf(this);   // 엘리트면 스테이지 배율 × 엘리트 배율
 
         // 웨이브가 프리팹을 꺼낸 직후, 전투나 피해 알림 전에만 부릅니다.
         internal void RefreshSpawnHp() => Hp = MaxHp;

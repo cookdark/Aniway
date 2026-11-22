@@ -63,6 +63,7 @@ namespace AniWay
             EnemyAttackFx.Area(owner, land, LandRadius);
             HitScan.Circle(land, LandRadius, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
+            EliteEnemy.LeaveZone(owner, this, land, LandRadius);   // 엘리트면 착지 원 자리에 장판
             yield return new WaitForSeconds(0.1f);
         }
     }

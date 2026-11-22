@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyDifficulty
   HpMultiplier: 1.4
   DamageMultiplier: 1.2
+  EliteCountPerWave: 1
