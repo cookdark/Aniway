@@ -26,11 +26,21 @@ namespace AniWay
             _returnSeconds = returnSeconds;
         }
 
-        internal void Follow(FxSlot art, Transform owner, Vector2 at, Vector2 direction, float seconds)
+        internal void Follow(FxSlot art, Transform owner, Vector2 at, Vector2 direction, float seconds,
+            bool fitAnimation = false)
         {
             StopEffect();
+            float animationSeconds = fitAnimation && art?.Prefab != null ? art.Prefab.Duration : seconds;
             _effect = FrameFx.Spawn(art, at, MathUtil.AngleOf(direction), owner,
-                duration: seconds, followOffset: at - (Vector2)owner.position);
+                duration: animationSeconds, followOffset: at - (Vector2)owner.position,
+                speed: fitAnimation ? animationSeconds / Mathf.Max(0.01f, seconds) : 1f);
+        }
+
+        internal void FitTravel(Vector2 start, Vector2 end, float width)
+        {
+            if (_effect == null || !_effect.IsFollowing(transform)) return;
+            _effect.MoveFollowOffset((start + end) * 0.5f - (Vector2)transform.position);
+            _effect.Fit(new Vector2(Vector2.Distance(start, end), width));
         }
 
         internal void StopEffect()

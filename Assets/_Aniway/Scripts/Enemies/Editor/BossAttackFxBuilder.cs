@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using static AniWay.EnemyTestDataBuilder;
@@ -5,9 +6,9 @@ using static AniWay.EnemyTestDataBuilder;
 namespace AniWay
 {
     /// <summary>메뉴 'AniWay → 보스 공격 이펙트 프리팹 만들기'(에디터 전용). 동물 이펙트 메뉴와 같은 방식이고, 다시 눌러도 같은 결과다(같은 경로라 .meta가 그대로).
-    /// ① Art/Fx/Researcher/효과.png(가로 한 줄 시트)를 잘라 가져온다 → ② Prefabs/Fx/Researcher/효과.prefab을 만든다(있으면 프레임과 정렬만 새로 — 정렬은 아래 표가 정한다)
+    /// ① Art/Fx/Researcher/효과.png에서 프레임을 가져온다 → ② Prefabs/Fx/Researcher/효과.prefab을 만든다(있으면 프레임과 정렬만 새로 — 정렬은 아래 표가 정한다)
     /// → ③ Resources의 BossAttackFxData를 만들고 빈 칸에 프리팹과 연구원 패턴(주사기·탄막·가스통)을 잇는다.
-    /// 그림 변환(크기·기준점·번짐 지우기)은 이 메뉴가 하지 않는다 — 시트는 이미 48px = 1m, 칸 가운데 = 게임 속 자리로 만들어 둔 것이다(출처는 docs/REFERENCES.md).</summary>
+    /// 가스 장판은 128px = 1m로 미리 분할한 시트를 사용한다. 나머지는 48px = 1m인 가로 한 줄 시트다(출처는 docs/REFERENCES.md).</summary>
     static class BossAttackFxBuilder
     {
         const string Title = "보스 공격 이펙트 프리팹 만들기";
@@ -27,7 +28,7 @@ namespace AniWay
             ("BarrageBullet", 38, 16.7f, true, Flight),
             ("GasCanFlight", 3, 4.3f, false, Flight),   // 3장을 비행 시간 0.7초에 걸쳐(3 ÷ 0.7)
             ("GasCanBurst", 14, 8.3f, false, GroundBurst),
-            ("GasAreaSpread", 9, 8.3f, false, GroundArea),
+            ("GasAreaSpread", 9, 8.3f, true, GroundArea),
             ("GasAreaFade", 7, 8.3f, false, GroundArea),
         };
 
@@ -54,8 +55,17 @@ namespace AniWay
             int linked = 0;
             foreach (var e in Effects)
             {
-                Sprite[] frames = AnimalFxBuilder.ImportStrip($"{AnimalFxBuilder.ArtRoot}/{Boss}/{e.effect}.png", e.frames);
-                FrameFx prefab = AnimalFxBuilder.LoadOrCreatePrefab($"{AnimalFxBuilder.PrefabRoot}/{Boss}/{e.effect}.prefab", frames, e.fps, e.loop, e.order);
+                string path = $"{AnimalFxBuilder.ArtRoot}/{Boss}/{e.effect}.png";
+                Sprite[] frames = e.effect switch
+                {
+                    "GasAreaSpread" => LoadGasFrames(path, e.frames)
+                        .Concat(LoadGasFrames($"{AnimalFxBuilder.ArtRoot}/{Boss}/GasAreaHold.png", 8)).ToArray(),
+                    "GasAreaFade" => LoadGasFrames(path, e.frames),
+                    _ => AnimalFxBuilder.ImportStrip(path, e.frames),
+                };
+                int loopStartFrame = e.effect == "GasAreaSpread" ? e.frames : 0;
+                FrameFx prefab = AnimalFxBuilder.LoadOrCreatePrefab($"{AnimalFxBuilder.PrefabRoot}/{Boss}/{e.effect}.prefab",
+                    frames, e.fps, e.loop, e.order, loopStartFrame);
                 SetOrder(prefab, e.order);
                 linked += Link(so.FindProperty(e.effect + ".Prefab"), prefab);
             }
@@ -66,6 +76,14 @@ namespace AniWay
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssetIfDirty(data);
             Debug.Log($"[{Title}] 완료 — 효과 {Effects.Length}개 · 빈 칸 {linked}개 이음 · 데이터 {AssetDatabase.GetAssetPath(data)}", data);
+        }
+
+        static Sprite[] LoadGasFrames(string path, int count)
+        {
+            Sprite[] frames = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(sprite => sprite.name).ToArray();
+            if (frames.Length != count)
+                throw new System.InvalidOperationException($"{path}: 장판 프레임 {count}개가 필요하지만 {frames.Length}개를 읽었다");
+            return frames;
         }
 
         // 정렬은 이 표대로: 이미 있는 프리팹도 다시 누르면 맞춘다(바닥 그림이 적·예고를 덮지 않게). 빠르기·반복은 Inspector 값 그대로

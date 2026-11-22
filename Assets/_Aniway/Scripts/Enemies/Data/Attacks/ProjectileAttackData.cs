@@ -26,6 +26,10 @@ namespace AniWay
         [Tooltip("켜면 '탄이 벽보다 플레이어 몸에 먼저 닿나'로 쏠지 본다 → 아래 벽에 붙은 플레이어에게도 쏜다. 끄면 예전처럼 플레이어 발끝까지 굵은 원이 안 걸리는지 본다")]
         public bool ReachBodyFirst;
 
+        [Header("투사체 연출")]
+        public FxSlot FlightArt;
+        public FxSlot ImpactArt;
+
         /// <summary>쏘는 자리에서 플레이어까지 탄이 지나가는지 굵은 원으로 본다. ReachBodyFirst면 벽보다 플레이어 몸에 먼저 닿을 때 통과(플레이어 자리는 발끝이라 벽에 붙으면 끝점이 벽에 걸린다).
         /// 산탄은 가운데 탄만 본다(옆 탄이 벽에 막히는 것은 약점으로 둔다).</summary>
         public override bool CanReach(EnemyBrain owner, Vector2 aimPoint)
@@ -61,6 +65,8 @@ namespace AniWay
                 TargetLayers = owner.TargetLayers,
                 WallLayers = owner.WallLayers,
                 Target = owner.Target,
+                FlightArt = FlightArt,
+                ImpactArt = ImpactArt,
             };
             int count = EliteEnemy.ShotCount(owner, this);            // 엘리트 산탄은 발 수·각도가 다르다(이 에셋은 그대로)
             float spread = EliteEnemy.SpreadDegrees(owner, this);

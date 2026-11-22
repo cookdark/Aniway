@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.ScorpionSandWaveData
   GrainSprite: {fileID: 7482667652216324306, guid: 73fc71ec1463a4a3681ad391b7af7b90, type: 3}
   RidgeSprite: {fileID: -553025467, guid: 855f9e40377fb8f40bb774105be61834, type: 3}
+  FrontArt: {fileID: 609674189242570780, guid: bdc0db9e59915a2489209a694fbd6a6e, type: 3}
   FirstDelay: 5
   WarningSeconds: 1.2
   Speed: 4

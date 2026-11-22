@@ -80,7 +80,7 @@ namespace AniWay
             FrameFx.Spawn(_data.BarrageCore, device.transform.position, 0f, device.transform);
         }
 
-        // 가스 장판: 퍼지는 그림을 한 번 넘기고 마지막 장을 장판이 지워질 때까지 둔다. 장판의 원은 흐리게, 그림 바로 아래에 남긴다
+        // 가스 장판: 처음 퍼진 뒤 유지 프레임을 반복한다. 연기가 퍼지는 동안에도 흐린 원은 전체 범위를 표시한다.
         void OnZoneStarted(GasZone zone)
         {
             if (_data.GasAreaSpread.Prefab == null) return;
@@ -88,7 +88,7 @@ namespace AniWay
             FrameFx.Spawn(_data.GasAreaSpread, zone.transform.position, 0f, zone.transform, scaleMultiplier: AreaScale(zone), holdLastFrame: true);
         }
 
-        // 제 시간에 끝나면 그 자리에 사라지는 그림(퍼짐 그림은 장판이 지워지면서 같이 꺼진다)
+        // 제시간에 끝나면 그 자리에 소멸 그림이 남고, 유지 그림은 장판과 함께 꺼진다.
         void OnZoneEnded(GasZone zone) => FrameFx.Spawn(_data.GasAreaFade, zone.transform.position, scaleMultiplier: AreaScale(zone));
 
         float AreaScale(GasZone zone) => zone.Radius / Mathf.Max(0.1f, _data.GasAreaArtRadius);

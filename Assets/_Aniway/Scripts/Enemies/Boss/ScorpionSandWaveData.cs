@@ -7,6 +7,7 @@ namespace AniWay
     {
         public Sprite GrainSprite;
         public Sprite RidgeSprite;
+        public FrameFx FrontArt;
         [Min(0f)] public float FirstDelay = 5f;
         [Min(0.1f)] public float WarningSeconds = 1.2f;
         [Min(0.1f)] public float Speed = 4f;

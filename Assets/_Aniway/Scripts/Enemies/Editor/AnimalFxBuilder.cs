@@ -148,7 +148,7 @@ namespace AniWay
         }
 
         // 없으면 만들고(빠르기·반복·정렬을 넣음), 있으면 프레임만 새로 넣는다
-        internal static FrameFx LoadOrCreatePrefab(string path, Sprite[] frames, float fps, bool loop, int order)
+        internal static FrameFx LoadOrCreatePrefab(string path, Sprite[] frames, float fps, bool loop, int order, int loopStartFrame = 0)
         {
             EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
             bool exists = File.Exists(path);
@@ -169,6 +169,7 @@ namespace AniWay
                     renderer.sortingOrder = order;
                     so.FindProperty("_fps").floatValue = fps;
                     so.FindProperty("_loop").boolValue = loop;
+                    so.FindProperty("_loopStartFrame").intValue = loopStartFrame;
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
                 return PrefabUtility.SaveAsPrefabAsset(root, path).GetComponent<FrameFx>();

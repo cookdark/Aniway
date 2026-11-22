@@ -28,3 +28,9 @@ MonoBehaviour:
   HomingDegreesPerSecond: 0
   Interval: 0
   ReachBodyFirst: 1
+  FlightArt:
+    Prefab: {fileID: 609674189242570780, guid: 25c11fa68e2e55719e9068c6b5c991ff, type: 3}
+    Scale: 1
+  ImpactArt:
+    Prefab: {fileID: 609674189242570780, guid: 2cb6f8a8a4d75b6f9ae84e7775da103f, type: 3}
+    Scale: 1

@@ -35,7 +35,8 @@ namespace AniWay
 
         public override void Perform(BossBrain boss, BossCast cast)
         {
-            boss.SequencePose.Follow(TravelArt, boss.transform, cast.Origin, cast.Dir, Active);
+            boss.SequencePose.Follow(TravelArt, boss.transform, cast.Origin, cast.Dir, Active, fitAnimation: true);
+            boss.SequencePose.FitTravel(cast.Origin, cast.Origin, LaneWidth);
             DrawLane(boss, cast);
         }
 
@@ -58,6 +59,7 @@ namespace AniWay
                     hits.RemoveAll(target => !alreadyHit.Add(target));
                     Damage(boss, hits, TravelDamage);
                     boss.MoveSequenceBody(next);
+                    boss.SequencePose.FitTravel(cast.Origin, next, LaneWidth);
                     previous = next;
                 }
                 if (progress >= 1f) break;
@@ -68,17 +70,12 @@ namespace AniWay
             DrawLane(boss, cast);
             yield return new WaitForSeconds(EruptionWarning);
             boss.EndSequenceWarning();
-            HitScan.Box(cast.Origin, cast.Dir, Vector2.Distance(cast.Origin, cast.Aim), LaneWidth, boss.TargetLayers, hits);
+            float length = Vector2.Distance(cast.Origin, cast.Aim);
+            HitScan.Box(cast.Origin, cast.Dir, length, LaneWidth, boss.TargetLayers, hits);
             Damage(boss, hits, EruptionDamage);
             boss.EmergeAt(cast.Aim);
-            // 후속 타격이 일어난 능선 전체에 모래가 솟습니다.
-            float length = Vector2.Distance(cast.Origin, cast.Aim);
-            int segments = Mathf.Max(1, Mathf.CeilToInt(length / LaneWidth));
-            for (int i = 0; i <= segments; i++)
-            {
-                Vector2 point = Vector2.Lerp(cast.Origin, cast.Aim, i / (float)segments);
-                FrameFx.Spawn(EruptionArt, point, MathUtil.AngleOf(cast.Dir));
-            }
+            FrameFx eruption = FrameFx.Spawn(EruptionArt, (cast.Origin + cast.Aim) * 0.5f, MathUtil.AngleOf(cast.Dir));
+            if (eruption != null) eruption.Fit(new Vector2(length, LaneWidth));
         }
 
         Vector2 EndPoint(BossBrain boss, Vector2 origin, Vector2 offset)

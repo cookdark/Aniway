@@ -18,5 +18,7 @@ namespace AniWay
         public BossPlayerEffect BossEffect;
         public float BossEffectSeconds;
         public Transform Target;               // 유도할 대상. 직진이면 비어도 된다
+        public FxSlot FlightArt;
+        public FxSlot ImpactArt;
     }
 }

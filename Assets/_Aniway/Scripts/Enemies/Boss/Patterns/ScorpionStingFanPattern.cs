@@ -74,7 +74,8 @@ namespace AniWay
                 Vector2 dir = Direction(cast, i, rotation);
                 var projectile = ProjectilePool.Get(ShotPrefab);
                 projectile.Launch(shot, cast.Origin, dir);
-                projectile.ApplyFlightArt(FlightArt);
+                // 독침 그림의 폭은 0.36m인 기본 탄에 맞춰 두었습니다.
+                projectile.ApplyFlightArt(FlightArt, ShotPrefab.Radius * 2f / 0.36f);
                 boss.Hazards.AddProjectile(projectile);
             }
         }

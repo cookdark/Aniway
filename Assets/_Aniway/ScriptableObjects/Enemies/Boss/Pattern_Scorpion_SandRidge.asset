@@ -20,11 +20,11 @@ MonoBehaviour:
   Weight: 2.3
   PreferFar: 1
   TravelArt:
-    Prefab: {fileID: 609674189242570780, guid: 7d90d79ffe805a34387d7ec31254e72a, type: 3}
-    Scale: 0.9
+    Prefab: {fileID: 609674189242570780, guid: 915fe3271ce2583aa057dca54d3b4b8f, type: 3}
+    Scale: 1
   EruptionArt:
-    Prefab: {fileID: 3836845294806713822, guid: bd5b71998b9fc78469fd4a896bdd165f, type: 3}
-    Scale: 1.15
+    Prefab: {fileID: 609674189242570780, guid: 1d77a79077e65d84990dd9fb9afef6ab, type: 3}
+    Scale: 1
   TravelDamage: 14
   EruptionDamage: 18
   MinimumDistance: 4.8
