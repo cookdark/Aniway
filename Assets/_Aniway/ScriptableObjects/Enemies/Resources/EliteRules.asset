@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07cb96f51fce847a1b277c8f32562efd, type: 3}
+  m_Name: EliteRules
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EliteRules
+  HpMultiplier: 2.5
+  ArtScale: 1.3
+  MarkColor: {r: 1, g: 0.22, b: 0.82, a: 1}
+  BodyTint: {r: 0.85, g: 0.78, b: 0.88, a: 1}
+  OutlineMaterial: {fileID: 2100000, guid: 85e64038dec89455bb43c7ce6b22d3ab, type: 2}
+  AuraSprite: {fileID: -2413806693520163455, guid: 8c796ef0abd99479d8f48660dde83a4d, type: 3}
+  AuraColor: {r: 0.85, g: 0.25, b: 1, a: 0.45}
+  AuraWidth: 1.2
+  AuraPulsePerSecond: 0.8
+  SecondChargeTelegraph: 0.5
+  SpreadCount: 5
+  SpreadDegrees: 70
+  ShellWaveRadius: 3
+  ZoneSeconds: 3
+  ZoneInterval: 0.5
+  ZoneDamage: 2
+  FireLoopFrames: {x: 4, y: 6}
+  FireEndFrames: {x: 7, y: 8}
+  FireArtFps: 12
+  FireArtDelay: 0.15
+  FireArtStretchY: 1.2
+  PoisonPuddle:
+    Prefab: {fileID: 2739806440486026740, guid: 75c2b8e6c861e264b8c465763f70e276, type: 3}
+    Scale: 1
+  PoisonLoopFrames: {x: 5, y: 6}
+  PoisonEndFrames: {x: 7, y: 8}
+  PoisonArtFps: 4
+  PuddleSpacing: 0.9
+  PuddleDrop: 0.1
+  Roster: {fileID: 11400000, guid: 7365c630611d541cebba4a56f46d98ae, type: 2}
