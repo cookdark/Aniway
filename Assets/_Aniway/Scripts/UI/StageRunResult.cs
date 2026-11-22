@@ -42,7 +42,8 @@ namespace AniWay
             _previousTimeScale = Time.timeScale;
             _input.SetGameplayBlocked(this, true);
             Time.timeScale = 0f;
-            SceneFader.Switch(() => ShowResult(seeds));
+            // 결과 화면을 밑에 켜 두고 그 위에 씨앗 수에 맞는 엔딩 영상을 튼다 → 영상이 옅어지면 결과 화면이 드러난다
+            SceneFader.Switch(() => { ShowResult(seeds); CutscenePlayer.Play(CutsceneData.EndingFor(seeds), null); });
         }
 
         private void ShowResult(int seeds)
