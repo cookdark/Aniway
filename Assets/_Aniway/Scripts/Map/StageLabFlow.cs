@@ -20,6 +20,8 @@ namespace AniWay
         private PlayerFarewellController _farewell;
         private PlayerBuffs _buffs;
         private AchievementRun _achievements;
+        private StageContamination _contamination;
+        internal StageContamination Contamination => _contamination;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -46,6 +48,8 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _buffs = _player.GetComponent<PlayerBuffs>();
+            _contamination = gameObject.AddComponent<StageContamination>();
+            _contamination.Connect(_player);
             _achievements = _player.gameObject.AddComponent<AchievementRun>();
             _achievements.Connect(_rooms);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -167,6 +171,19 @@ namespace AniWay
             return right;
         }
 
+        private void RefreshContamination()
+        {
+            int killed = 0, purified = 0;
+            for (int stage = 1; stage <= StageCount; stage++)
+            {
+                bool? outcome = Outcome(stage);
+                if (outcome == true) purified++;
+                else if (outcome == false) killed++;
+            }
+            _contamination.Refresh(CurrentRoom, StageNumber, _result?.ElapsedSeconds ?? 0f, killed, purified,
+                IsRunComplete || _party.IsGameOver);
+        }
+
         private void LateUpdate()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -177,6 +194,8 @@ namespace AniWay
             _roomIndex = 0;
             for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
                 _roomIndex = i;
+
+            RefreshContamination();
 
             // Switch only the camera after an open exit is crossed. Gameplay/HUD
             // room selection retains its original floor-based transition point.

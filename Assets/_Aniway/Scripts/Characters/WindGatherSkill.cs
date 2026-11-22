@@ -42,7 +42,7 @@ namespace AniWay
             LastCenter = _movement.Position + direction * Mathf.Max(0f, _data.CenterDistance);
             LastRadius = Mathf.Max(0f, _data.Radius);
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
-            var damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
+            var damage = new DamageInfo { Amount = _stats.CalculateSkillDamage(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Wind, AttackName = _data.AttackName, Source = gameObject };
             PlayerSkillHitContext context = HitContext;
             int pulled = 0;

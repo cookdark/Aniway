@@ -73,7 +73,7 @@ namespace AniWay
             // 도약을 시작할 때 이번 피해를 기록해, 도중에 데이터가 바뀌어도 같은 값을 씁니다.
             _lastDamageInfo = new DamageInfo
             {
-                Amount = _stats.CalculateSkillPower(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier)),
+                Amount = _stats.CalculateSkillDamage(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier)),
                 Element = _leapData.Element,
                 AttackName = _leapData.AttackName,
                 Source = gameObject,

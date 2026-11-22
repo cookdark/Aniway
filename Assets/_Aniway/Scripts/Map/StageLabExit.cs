@@ -42,6 +42,23 @@ namespace AniWay
         }
         public event Action<StageLabExit, Rigidbody2D> Approached;
 
+        internal bool Overlaps(Rect area)
+        {
+            // 열린 문도 자리를 차지하므로 꺼진 콜라이더의 설정 크기를 읽습니다.
+            return OverlapsBox(area, _blocker) || OverlapsBox(area, GetComponent<BoxCollider2D>());
+        }
+
+        private static bool OverlapsBox(Rect area, BoxCollider2D box)
+        {
+            if (box == null) return false;
+            Vector2 center = box.transform.TransformPoint(box.offset);
+            Vector2 horizontal = box.transform.TransformVector(box.size.x * 0.5f, 0f, 0f);
+            Vector2 vertical = box.transform.TransformVector(0f, box.size.y * 0.5f, 0f);
+            Vector2 extent = new(Mathf.Abs(horizontal.x) + Mathf.Abs(vertical.x),
+                Mathf.Abs(horizontal.y) + Mathf.Abs(vertical.y));
+            return area.Overlaps(new Rect(center - extent, extent * 2f));
+        }
+
         private void Awake() => ApplyOpenState(_startsOpen);
 
         private void Start()

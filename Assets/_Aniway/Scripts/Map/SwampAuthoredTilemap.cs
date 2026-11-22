@@ -10,12 +10,17 @@ namespace AniWay
     public sealed class SwampAuthoredTilemap : MonoBehaviour
     {
         private readonly Dictionary<Tilemap, int> _collisionLayouts = new Dictionary<Tilemap, int>();
+        internal Tilemap LandTiles { get; private set; }
+
+        private const string LandTilemapName = "00_Existing_Moss_Floor_Tiles";
+
         private void OnEnable()
         {
             foreach (var map in GetComponentsInChildren<Tilemap>(true))
             {
                 map.animationFrameRate = 1000f / 150f;
                 map.RefreshAllTiles();
+                if (map.name == LandTilemapName) LandTiles = map;
                 if (IsTerrain(map)) _collisionLayouts[map] = LayoutHash(map);
             }
             Tilemap.tilemapTileChanged += OnTilesChanged;
@@ -37,7 +42,7 @@ namespace AniWay
             RefreshCollision();
         }
 
-        private static bool IsTerrain(Tilemap map) => map.name == "00_Existing_Moss_Floor_Tiles" ||
+        private static bool IsTerrain(Tilemap map) => map.name == LandTilemapName ||
             map.name == "03_Animated_Moss_Shore_Tiles";
 
         private static int LayoutHash(Tilemap map)

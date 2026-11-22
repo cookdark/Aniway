@@ -25,7 +25,12 @@ namespace AniWay
         [Tooltip("보스가 약해져 정화할 수 있는 동안 지금 여정 원이 이 밝기까지 깜박인다")]
         [SerializeField] private Color _pulseDim = new Color(0.55f, 0.55f, 0.55f, 1f);
         // 반투명(HudOcclusionFade)이 읽는 위쪽 구석 판: 왼쪽 위 여정 칸 · 오른쪽 위 방 순서 표시
-        internal RectTransform[] CornerPanels => new[] { (RectTransform)_journey[0].transform.parent, (RectTransform)_rooms[0].transform.parent };
+        internal RectTransform[] CornerPanels => new[]
+        {
+            (RectTransform)_journey[0].transform.parent,
+            (RectTransform)_rooms[0].transform.parent,
+            (RectTransform)_contamination.transform.parent
+        };
 
         /// <summary>방 진행 아이콘 칸의 종류(스테이지마다 방 4개와 같은 순서). 칸 수는 프리팹의 Rooms 칸 수와 같아야 한다.</summary>
         public static readonly HudSkin.RoomKind[] RoomKinds =
@@ -36,6 +41,9 @@ namespace AniWay
         private PlayerInputReader _input;
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
+        private TMP_Text _contamination;
+        private int _lastZoneCount = -1, _lastPenalty = -1;
+        private bool _wasContaminated;
         public float ElapsedSeconds { get; private set; }
 
         private void Awake()
@@ -43,6 +51,7 @@ namespace AniWay
             _input = _player.GetComponent<PlayerInputReader>();
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
+            CreateContaminationLabel();
         }
 
         private void OnDisable() => DebugGui.Covered = false;
@@ -64,12 +73,45 @@ namespace AniWay
             string time = $"{seconds / 60:00}:{seconds % 60:00}";
             _time.transform.parent.gameObject.SetActive(GameSettings.ShowPlayTime);
             _time.text = time;
+            ShowContamination(stage);
 
             bool show = _input.SummaryHeld && !_farewell.IsSelecting && !_flow.IsChoosingBuff;
             _summary.SetActive(show);
             DebugGui.Covered = show;   // 요약 창 위에 머리 위 글자·막대(IMGUI)가 겹쳐 그려지지 않게
             if (show)
                 _summaryText.text = $"{_location.text}   ·   {time}\n시작 — 전투 1 — 전투 2 — 보스\n여정  씨앗 {SeedCount()} / 3\n\n{_partyHud.Summary()}";
+        }
+
+        private void CreateContaminationLabel()
+        {
+            var timePanel = (RectTransform)_time.transform.parent;
+            var panel = Instantiate(timePanel, timePanel.parent);
+            panel.name = "Contamination";
+            panel.anchoredPosition += Vector2.down * (timePanel.rect.height * 0.5f + 27f);
+            panel.sizeDelta = new Vector2(268f, 42f);
+            _contamination = panel.GetComponentInChildren<TMP_Text>(true);
+            _contamination.rectTransform.sizeDelta = new Vector2(258f, 42f);
+            _contamination.fontSize = 24f;
+            _contamination.raycastTarget = false;
+            panel.gameObject.SetActive(false);
+        }
+
+        private void ShowContamination(int stage)
+        {
+            StageContamination contamination = _flow.Contamination;
+            bool show = stage >= 2 && contamination != null;
+            _contamination.transform.parent.gameObject.SetActive(show);
+            if (!show) return;
+
+            bool affected = contamination.IsAffected;
+            int count = contamination.ZoneCount;
+            int penalty = contamination.PenaltyPercent;
+            if (count == _lastZoneCount && penalty == _lastPenalty && affected == _wasContaminated) return;
+            _lastZoneCount = count;
+            _lastPenalty = penalty;
+            _wasContaminated = affected;
+            _contamination.text = $"오염도 {count}구역  ·  -{penalty}%";
+            _contamination.color = affected ? new Color(1f, 0.61f, 0.97f) : Color.white;
         }
 
         // 지금 방은 노란 테 그림, 지나온 방은 보통 그림, 아직 가지 않은 방은 어둡게

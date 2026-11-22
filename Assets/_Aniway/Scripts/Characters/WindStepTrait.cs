@@ -10,6 +10,7 @@ namespace AniWay
         private PlayerDash _dash;
         private PlayerTraits _traits;
         private PlayerMovement _movement;
+        private PlayerStatCalculator _stats;
         private Collider2D _body;
         private readonly HashSet<IDamageable> _hit = new HashSet<IDamageable>();
         private readonly RaycastHit2D[] _sweep = new RaycastHit2D[32];
@@ -21,14 +22,16 @@ namespace AniWay
         private Vector2 BodyCenter => _movement.Position +
             (_body != null ? (Vector2)_body.transform.TransformVector(_body.offset) : Vector2.zero);
         private void Awake()
-        { _dash = GetComponent<PlayerDash>(); _traits = GetComponent<PlayerTraits>(); _movement = GetComponent<PlayerMovement>(); _body = GetComponent<Collider2D>(); }
+        { _dash = GetComponent<PlayerDash>(); _traits = GetComponent<PlayerTraits>(); _movement = GetComponent<PlayerMovement>(); _body = GetComponent<Collider2D>(); _stats = GetComponent<PlayerStatCalculator>(); }
         private void OnEnable() { _dash.DashStarted += Begin; _dash.DashEnded += End; }
         private void OnDisable()
         { if (_dash != null) { _dash.DashStarted -= Begin; _dash.DashEnded -= End; } _tracking = false; _hit.Clear(); }
         private void Begin()
         {
             _tracking = _traits.HasTrait(PlayerTraitKind.WindStep); _hit.Clear(); _previous = BodyCenter;
-            if (_tracking) { _damage = Mathf.Max(0, Mathf.RoundToInt(_traits.Data.DashBaseDamage * _traits.Data.DashDamageMultiplier)); Scan(); }
+            if (!_tracking) return;
+            _damage = _stats.CalculateDirectDamage(_traits.Data.DashBaseDamage * _traits.Data.DashDamageMultiplier);
+            Scan();
         }
         private void FixedUpdate() { if (_tracking) Scan(); }
         private void End() { if (_tracking) Scan(); _tracking = false; }

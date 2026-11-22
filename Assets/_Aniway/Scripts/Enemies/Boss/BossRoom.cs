@@ -39,6 +39,7 @@ namespace AniWay
         public BossBrain Boss { get; private set; }
         public Vector2[] DeviceSpots { get; private set; }
         public Vector2[] PillarSpots { get; private set; }
+        internal float PillarRadius => _bossPrefab.Settings.PillarRadius;
         public Vector2[] DroneSpots { get; private set; }
 
         void Awake()

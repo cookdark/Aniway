@@ -16,6 +16,7 @@ namespace AniWay
         private GameObject _generated;
         private bool _dirty;
         private Tile[] _floorTiles;
+        internal Tilemap FloorTiles { get; private set; }
         private readonly List<Object> _owned = new List<Object>();
         private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
         private readonly List<Sprite> _originals = new List<Sprite>();
@@ -168,6 +169,7 @@ namespace AniWay
             var layer = new GameObject(label,typeof(Tilemap),typeof(TilemapRenderer)) { hideFlags = HideFlags.HideAndDontSave };
             layer.transform.SetParent(_generated.transform,false);
             var map = layer.GetComponent<Tilemap>();
+            if (!walls) FloorTiles = map;
             var renderer = layer.GetComponent<TilemapRenderer>();
             renderer.sharedMaterial = _material; renderer.sortingOrder = order;
             var positions = new List<Vector3Int>(); var values = new List<TileBase>();
@@ -212,6 +214,7 @@ namespace AniWay
             _renderers.Clear(); _originals.Clear();
             if (_generated != null) Dispose(_generated);
             _generated = null;
+            FloorTiles = null;
             _floorTiles = null;
             foreach (var value in _owned) if (value != null) Dispose(value);
             _owned.Clear();

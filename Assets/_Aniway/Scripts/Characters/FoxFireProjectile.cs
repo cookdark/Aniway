@@ -23,7 +23,9 @@ namespace AniWay
         public void Launch(FoxFirePool pool, IDamageable target, Vector2 position, GameObject source, PlayerTraitData data)
         {
             _pool = pool; _target = target; _speed = data.FoxSpeed; _expires = Time.time + data.FoxLifetime; _flying = true;
-            _damage = new DamageInfo { Amount = Mathf.Max(0, data.FoxDamage), Element = Element.Fire, AttackName = "여우불 준비", Source = source };
+            var stats = source != null ? source.GetComponent<PlayerStatCalculator>() : null;
+            int amount = stats != null ? stats.CalculateDirectDamage(data.FoxDamage) : Mathf.Max(0, data.FoxDamage);
+            _damage = new DamageInfo { Amount = amount, Element = Element.Fire, AttackName = "여우불 준비", Source = source };
             _body.position = position; transform.position = position;
             Launched?.Invoke(this);
         }

@@ -39,7 +39,7 @@ namespace AniWay
             context._comboVersion = buffs.ComboVersion;
             context._counterVersion = buffs.CounterVersion;
             context._origin = buffs.AttackOrigin;
-            context._baseDamage = baseDamage;
+            context._baseDamage = baseDamage * buffs.ContaminationMultiplier;
             context._baseMultiplier = baseMultiplier + buffs.BasicDamageBonus;
             return context;
         }

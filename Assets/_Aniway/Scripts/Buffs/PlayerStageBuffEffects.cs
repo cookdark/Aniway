@@ -30,6 +30,7 @@ namespace AniWay
             _buffs.Find(BuffStat.LongThreat) != null || _buffs.Find(BuffStat.ClosePressure) != null;
         internal Vector2 AttackOrigin => _movement.AttackOrigin;
         internal float BasicDamageBonus => _stats.BasicDamageBonus;
+        internal float ContaminationMultiplier => _stats.ContaminationMultiplier;
 
         private void Awake()
         {

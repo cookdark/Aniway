@@ -21,6 +21,9 @@ namespace AniWay
         public RoomWaves Waves => _waves;
         public BossRoom Boss => _boss;
 
+        internal bool OverlapsDoor(Rect area) => (_exit != null && _exit.Overlaps(area)) ||
+            (_entrance != null && _entrance.Overlaps(area));
+
         public bool IsBossHandled { get; private set; }
         public bool IsBossPurified { get; private set; }
 
