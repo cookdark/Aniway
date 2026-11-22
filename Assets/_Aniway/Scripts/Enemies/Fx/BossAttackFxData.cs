@@ -31,13 +31,13 @@ namespace AniWay
         public FxSlot GasCanFlight = new FxSlot();
         [Tooltip("통이 떨어진 자리의 폭발")]
         public FxSlot GasCanBurst = new FxSlot();
-        [Tooltip("장판이 퍼지는 그림. 마지막 장을 장판이 끝날 때까지 둔다")]
+        [Tooltip("처음 퍼진 뒤 장판이 살아 있는 동안 유지 프레임을 반복한다")]
         public FxSlot GasAreaSpread = new FxSlot();
         [Tooltip("장판이 제 시간에 끝날 때 사라지는 그림")]
         public FxSlot GasAreaFade = new FxSlot();
         [Tooltip("장판 그림 속 고리의 반지름(m, 배율 1). 장판 반지름(ZoneRadius)이 이와 다르면 그 비율로 키우거나 줄인다")]
         [Min(0.1f)] public float GasAreaArtRadius = 2f;
-        [Tooltip("장판 아래 범위 원의 진하기(0 = 안 보임). 원은 장판 그림 바로 아래에 그린다. 그림의 고리는 비스듬히 본 타원이라, 실제로 맞는 범위는 이 원이 보여 준다")]
+        [Tooltip("장판 아래 범위 원의 진하기(0 = 안 보임). 연기가 퍼지는 동안에도 실제 범위를 표시한다")]
         [Range(0f, 1f)] public float GasCircleAlpha = 0.2f;
 
         /// <summary>Resources 폴더에서 이름으로 읽는다. 없으면 null.</summary>
