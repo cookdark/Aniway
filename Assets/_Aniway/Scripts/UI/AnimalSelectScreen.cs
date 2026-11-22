@@ -60,7 +60,7 @@ namespace AniWay
 
         void Update()
         {
-            if (SceneFader.IsBusy) return;
+            if (SceneFader.IsBusy || CutscenePlayer.IsPlaying) return;   // 오프닝 중엔 확인·뒤로 키를 안 받는다
             if (Pressed(_confirmAction)) Depart();
             else if (Pressed(_backAction)) Back();
         }

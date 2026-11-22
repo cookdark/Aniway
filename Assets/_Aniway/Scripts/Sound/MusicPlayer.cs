@@ -77,6 +77,7 @@ namespace AniWay
 
         AudioClip ChooseTrack()
         {
+            if (CutscenePlayer.IsPlaying) return null;   // 컷씬 중엔 배경 음악을 멈춘다(끝나면 다시 고른다)
             if (_flow == null) return SceneManager.GetActiveScene().name == TitleScene ? _data.MusicTitle : null;
             if (_party != null && _party.IsGameOver) return null;
             StageLabRoom room = _flow.CurrentRoom;

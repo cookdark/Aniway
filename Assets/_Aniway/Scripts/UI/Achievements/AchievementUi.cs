@@ -158,7 +158,7 @@ namespace AniWay
 
         void ShowNextToast()
         {
-            if (_queued.Count == 0 || _toastRemaining > 0f || IsOpen || SceneFader.IsBusy ||
+            if (_queued.Count == 0 || _toastRemaining > 0f || IsOpen || SceneFader.IsBusy || CutscenePlayer.IsPlaying ||
                 (_run != null && !_run.CanShowToast)) return;
             var entry = _queued.Dequeue();
             _toastIcon.sprite = entry.ColorIcon;
