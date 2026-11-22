@@ -30,6 +30,8 @@ namespace AniWay
         private bool _bodyWasEnabled;
         private Vector3 _center;
 
+        internal float IncomingVisibility { get; private set; } = 1f;
+
         public void Capture(SpriteRenderer body)
         {
             Restore();
@@ -104,6 +106,7 @@ namespace AniWay
             SetMelt(_outgoing, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / RecallDuration)));
             _body.enabled = elapsed >= SummonStartsAt && _bodyWasEnabled;
             float incoming = Mathf.Clamp01((elapsed - SummonStartsAt + 0.04f) / (Duration - SummonStartsAt));
+            IncomingVisibility = _body.enabled ? incoming : 0f;
             SetMelt(_body, 1f - incoming);
             _groundRing.Sample(elapsed);
         }
@@ -131,6 +134,7 @@ namespace AniWay
                 if (_animator != null) _animator.speed = _animatorSpeed;
             }
             _playing = false;
+            IncomingVisibility = 1f;
             if (_groundRing != null) _groundRing.Stop();
             if (_input != null) _input.SetGameplayBlocked(this, false);
             if (_outgoing != null) _outgoing.enabled = false;

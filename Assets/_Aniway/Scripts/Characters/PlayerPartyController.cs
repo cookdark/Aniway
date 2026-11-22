@@ -160,7 +160,12 @@ namespace AniWay
         {
             if (!IsReady) return;
             if (CurrentSlotIndex < 0) EndParty();
-            else ApplyCurrentAnimal();
+            else
+            {
+                ApplyCurrentAnimal();
+                if (TryGetComponent(out PlayerFarewellController farewell))
+                    PlayerCrownDisplay.Attach(this, farewell);
+            }
         }
 
         // 교대는 조준 갱신 후, 대시·스킬·기본 공격보다 먼저 처리합니다.
