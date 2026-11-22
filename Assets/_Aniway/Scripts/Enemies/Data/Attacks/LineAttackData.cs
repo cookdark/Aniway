@@ -24,6 +24,7 @@ namespace AniWay
             EnemyAttackFx.Line(owner, aimDir, Length);
             HitScan.Box(owner.Position, aimDir, Length, Width, owner.TargetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++) Hit(_hits[i], owner);
+            EliteEnemy.LeaveZone(owner, this, owner.Position, aimDir, Length, Width);   // 엘리트면 때린 직사각형 자리에 장판
             yield return new WaitForSeconds(0.1f);
         }
     }

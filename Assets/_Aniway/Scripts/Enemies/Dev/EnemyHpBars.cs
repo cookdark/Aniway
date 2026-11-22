@@ -161,7 +161,9 @@ namespace AniWay
         void DrawBar(Camera cam, float ppm, Watched w)
         {
             Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
-            if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
+            float elite = EliteEnemy.BarScaleOf(w.Brain);   // 엘리트는 커진 그림만큼 큰 바 + 바 가운데 위에 작은 자홍 글자(상태 글자를 꺼도 보인다)
+            if (!DrawBarFrame(center, _barSize * ppm * elite, out Rect full)) return;
+            if (elite > 1f) DebugGui.TextAt(new Vector2(full.center.x, full.center.y - full.height - 9f * DebugGui.Scale), DebugGui.English ? "ELITE" : "엘리트", EliteEnemy.MarkColor, 13);
             DrawFill(full, 0f, w.Ratio, w.Weakened ? _purifiableColor : _barColor);
 
             float weakenRatio = w.Brain.Data.WeakenRatio;
