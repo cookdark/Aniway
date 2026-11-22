@@ -36,7 +36,8 @@ namespace AniWay
 
         void Start()
         {
-            if (_boss.Room == null || _settings == null || _settings.GrainSprite == null || _settings.RidgeSprite == null) { enabled = false; return; }
+            if (_boss.Room == null || _settings == null || _settings.GrainSprite == null ||
+                (_settings.FrontArt == null && _settings.RidgeSprite == null)) { enabled = false; return; }
             var room = _boss.Room.GetComponentInParent<StageLabRoom>();
             if (room != null)
             {
@@ -50,7 +51,7 @@ namespace AniWay
             }
             _length = Mathf.Min(_floor.width, _floor.height) * _settings.LengthFraction;
             _random = new System.Random(_boss.Settings.Seed + 137);
-            _view = ScorpionSandWaveView.Create(_boss.Room.transform, _settings.GrainSprite, _settings.RidgeSprite);
+            _view = ScorpionSandWaveView.Create(_boss.Room.transform, _settings.GrainSprite, _settings.RidgeSprite, _settings.FrontArt);
         }
 
         void OnDisable()

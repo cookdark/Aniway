@@ -7,6 +7,8 @@ namespace AniWay
     [CreateAssetMenu(menuName = "AniWay/적/전갈 패턴/엇갈리는 집게")]
     public sealed class ScorpionClawsPattern : ScorpionSequencePattern
     {
+        public FxSlot LeftArt;
+        public FxSlot RightArt;
         [Min(1)] public int HitDamage = 14;
         [Min(0.1f)] public float Radius = 3.1f;
         [Range(1f, 90f)] public float SideOffset = 45f;
@@ -51,6 +53,17 @@ namespace AniWay
         {
             float side = Mathf.Sign(Vector2.SignedAngle(cast.Dir, direction));
             boss.SequencePose.Turn(boss.BodySprite, side * 13f, -side * 16f, Active);
+            FxSlot art = side > 0f ? LeftArt : RightArt;
+            if (art?.Prefab != null)
+            {
+                FrameFx effect = FrameFx.Spawn(art, cast.Origin, MathUtil.AngleOf(direction),
+                    speed: art.Prefab.Duration / Mathf.Max(0.01f, Active));
+                // 원본 그림은 반경 3m, 중심 방향 양옆 47도로 맞춰 두었습니다.
+                float radiusScale = Radius / 3f;
+                float angleScale = Mathf.Sin(HalfAngle * Mathf.Deg2Rad) / Mathf.Sin(47f * Mathf.Deg2Rad);
+                effect.transform.localScale = Vector3.Scale(effect.transform.localScale,
+                    new Vector3(radiusScale, radiusScale * angleScale, 1f));
+            }
             var hits = new List<IDamageable>();
             HitScan.Sector(cast.Origin, direction, Radius, HalfAngle, boss.TargetLayers, hits);
             Damage(boss, hits, HitDamage);

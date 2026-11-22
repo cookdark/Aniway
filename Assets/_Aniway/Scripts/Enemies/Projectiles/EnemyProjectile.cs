@@ -65,11 +65,12 @@ namespace AniWay
             if (_attackArt != null && _baseVisual != null) _baseVisual.enabled = false;
         }
 
-        internal void ApplyFlightArt(FxSlot art)
+        internal void ApplyFlightArt(FxSlot art, float scaleMultiplier = 1f)
         {
             if (art == null || art.Prefab == null) return;
             if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
-            _attackArt = FrameFx.Spawn(art, transform.position, transform.eulerAngles.z, transform, followRotation: true);
+            _attackArt = FrameFx.Spawn(art, transform.position, transform.eulerAngles.z, transform,
+                scaleMultiplier: scaleMultiplier, followRotation: true);
             if (_attackArt != null && _baseVisual != null) _baseVisual.enabled = false;
         }
 

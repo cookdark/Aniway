@@ -19,11 +19,14 @@ MonoBehaviour:
   Recover: 2.5
   Weight: 3
   ImpactArt:
-    Prefab: {fileID: 3836845294806713822, guid: bd5b71998b9fc78469fd4a896bdd165f, type: 3}
-    Scale: 0.75
+    Prefab: {fileID: 609674189242570780, guid: 2381c2081df957cfb14a7efd4e2698a3, type: 3}
+    Scale: 1
+  SecondImpactArt:
+    Prefab: {fileID: 609674189242570780, guid: 6411e25dc58f5f11b9dbb3fadbe19793, type: 3}
+    Scale: 1
   HeavyImpactArt:
-    Prefab: {fileID: 4714685361007386212, guid: 0a852590874270e4a986d8b4646bae44, type: 3}
-    Scale: 1.2
+    Prefab: {fileID: 609674189242570780, guid: c99e357b97c856d1943779cd34585915, type: 3}
+    Scale: 1
   LightDamage: 12
   HeavyDamage: 22
   LightRadius: 1.25

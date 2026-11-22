@@ -36,6 +36,19 @@ namespace AniWay
         /// <summary>그림 한 장의 가로(m, 배율 1). 이펙트를 원하는 크기로 맞출 때 쓴다.</summary>
         internal float Width => _frames.Length > 0 && _frames[0] != null ? _frames[0].bounds.size.x : 1f;
 
+        internal void Fit(Vector2 size)
+        {
+            if (_frames.Length == 0 || _frames[0] == null) return;
+            Vector3 original = _frames[0].bounds.size;
+            transform.localScale = new Vector3(size.x / original.x, size.y / original.y, 1f);
+        }
+
+        internal void MoveFollowOffset(Vector2 offset)
+        {
+            _followOffset = offset;
+            transform.position = _follow.position + (Vector3)offset;
+        }
+
         internal Sprite FrameAt(float age)
         {
             if (_frames.Length == 0) return null;

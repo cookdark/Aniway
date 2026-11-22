@@ -20,8 +20,8 @@ MonoBehaviour:
   Weight: 2
   ShotPrefab: {fileID: 3077484353294484591, guid: b7528011f7b172144a736752dea8916f, type: 3}
   FlightArt:
-    Prefab: {fileID: 6730397756240605684, guid: 46b546e088e437c438fa0a86afaa4a66, type: 3}
-    Scale: 0.65
+    Prefab: {fileID: 609674189242570780, guid: badaee8255e15a3a8da76c9fb6e16bcc, type: 3}
+    Scale: 1
   WindupArt:
     Prefab: {fileID: 6766562010117600092, guid: da7fda874c7895144b7fc1d964797af1, type: 3}
     Scale: 0.75

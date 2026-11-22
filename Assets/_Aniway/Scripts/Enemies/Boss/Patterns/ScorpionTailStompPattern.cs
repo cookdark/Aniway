@@ -11,6 +11,7 @@ namespace AniWay
         const float FinalPoseReturnSeconds = 0.20f;
 
         public FxSlot ImpactArt;
+        public FxSlot SecondImpactArt;
         public FxSlot HeavyImpactArt;
         [Min(1)] public int LightDamage = 12;
         [Min(1)] public int HeavyDamage = 22;
@@ -28,7 +29,7 @@ namespace AniWay
             return cast;
         }
 
-        public override void Perform(BossBrain boss, BossCast cast) => Strike(boss, cast, false);
+        public override void Perform(BossBrain boss, BossCast cast) => Strike(boss, cast, 0);
 
         internal override IEnumerator FinishSequence(BossBrain boss, BossCast cast)
         {
@@ -43,7 +44,7 @@ namespace AniWay
                 Warn(boss, cast, heavy, seconds);
                 yield return new WaitForSeconds(seconds);
                 boss.EndSequenceWarning();
-                Strike(boss, cast, heavy);
+                Strike(boss, cast, i);
                 if (!heavy) yield return new WaitForSeconds(Active);
             }
             // 마지막 판정이 난 프레임에 곧바로 공통 회복으로 들어갑니다.
@@ -56,15 +57,22 @@ namespace AniWay
             SpawnPose(boss, cast, 0f, heavy ? -30f : -12f, seconds);
         }
 
-        void Strike(BossBrain boss, BossCast cast, bool heavy)
+        void Strike(BossBrain boss, BossCast cast, int strike)
         {
+            bool heavy = strike == 2;
+            float radius = heavy ? HeavyRadius : LightRadius;
             // 타격 자세는 반격 시간이 끝나기 전에 원래 각도로 돌아갑니다.
             SpawnPose(boss, cast, heavy ? -30f : -12f, heavy ? 24f : 12f, StrikePoseSeconds,
                 heavy ? FinalPoseReturnSeconds : 0f);
             var hits = new List<IDamageable>();
-            HitScan.Circle(cast.Aim, heavy ? HeavyRadius : LightRadius, boss.TargetLayers, hits);
+            HitScan.Circle(cast.Aim, radius, boss.TargetLayers, hits);
             Damage(boss, hits, heavy ? HeavyDamage : LightDamage);
-            FrameFx.Spawn(heavy ? HeavyImpactArt : ImpactArt, cast.Aim, MathUtil.AngleOf(cast.Dir));
+            FxSlot art = heavy ? HeavyImpactArt : strike == 1 && SecondImpactArt?.Prefab != null ? SecondImpactArt : ImpactArt;
+            if (art?.Prefab == null) return;
+            float seconds = heavy ? StrikePoseSeconds + FinalPoseReturnSeconds : Active;
+            // 세 그림 모두 원형 테두리의 반경을 1m로 가져옵니다.
+            FrameFx.Spawn(art, cast.Aim, MathUtil.AngleOf(cast.Dir), scaleMultiplier: radius,
+                speed: art.Prefab.Duration / Mathf.Max(0.01f, seconds));
         }
 
         static void SpawnPose(BossBrain boss, BossCast cast, float from, float to, float seconds, float returnSeconds = 0f)

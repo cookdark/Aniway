@@ -19,6 +19,12 @@ MonoBehaviour:
   Recover: 0.48
   Weight: 3
   PreferNear: 1
+  LeftArt:
+    Prefab: {fileID: 609674189242570780, guid: a70ac8166e9459bc9d0628b0d41a0dae, type: 3}
+    Scale: 1
+  RightArt:
+    Prefab: {fileID: 609674189242570780, guid: 32e90ce2ba7054259302c8afb364f00a, type: 3}
+    Scale: 1
   HitDamage: 14
   Radius: 3.7
   SideOffset: 45
