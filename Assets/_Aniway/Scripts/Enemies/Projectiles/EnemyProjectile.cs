@@ -51,6 +51,7 @@ namespace AniWay
         public void Launch(ProjectileShot shot, Vector2 start, Vector2 dir)
         {
             if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
+            _attackArt = null;
             if (_baseVisual != null) _baseVisual.enabled = _baseVisualEnabled;
             _shot = shot;
             HitTarget = false;
@@ -61,6 +62,11 @@ namespace AniWay
             transform.position = start;
             transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
             AnyLaunched?.Invoke(this);
+            if (shot.FlightArt?.Prefab != null)
+            {
+                ApplyFlightArt(shot.FlightArt);
+                return;
+            }
             _attackArt = EnemyAttackFx.Projectile(this, shot.Source, shot.Element, _dir);
             if (_attackArt != null && _baseVisual != null) _baseVisual.enabled = false;
         }
@@ -90,10 +96,11 @@ namespace AniWay
 
             Vector2 step = _dir * (_shot.Speed * Time.fixedDeltaTime);
             // 벽 판정(D13-B): 이번 걸음에 갈 거리만큼 탄 크기의 원을 미리 쓸어 본다. 벽에 걸리면 그 자리에서 사라진다(빠른 탄도 벽을 건너뛰지 않는다)
-            if (Physics2D.CircleCast(_rb.position, _radius, _dir, step.magnitude, _shot.WallLayers).collider != null)
+            RaycastHit2D wall = Physics2D.CircleCast(_rb.position, _radius, _dir, step.magnitude, _shot.WallLayers);
+            if (wall.collider != null)
             {
                 EnemyMoveLog.BlockedShot(_shot.AttackName, _rb.position);
-                Finish();
+                Finish(wall.point);
                 return;
             }
             _rb.MovePosition(_rb.position + step);
@@ -105,11 +112,16 @@ namespace AniWay
         {
             if (!_flying) return;
             int bit = 1 << other.gameObject.layer;                 // 층 번호 → 비트. LayerMask와 &로 포함 여부를 본다
-            if ((_shot.WallLayers.value & bit) != 0) { Finish(); return; }   // 움직이는 벽이 생기면 여기서도 잡힌다(평소의 벽은 FixedUpdate의 CircleCast가 찾는다)
+            if ((_shot.WallLayers.value & bit) != 0)
+            {
+                Finish(other.ClosestPoint(_rb.position));
+                return;
+            }
             if ((_shot.TargetLayers.value & bit) == 0) return;
 
             var target = other.GetComponentInParent<IDamageable>();
             if (target == null || !target.IsAlive) return;
+            Vector2 contact = other.ClosestPoint(_rb.position);
             var damage = new DamageInfo
             {
                 Amount = _shot.Damage,
@@ -122,13 +134,18 @@ namespace AniWay
             else
                 target.TakeDamage(damage);
             HitTarget = true;
-            Finish();
+            Finish(contact);
         }
 
-        void Finish()
+        void Finish(Vector2? contact = null)
         {
             _flying = false;
-            EnemyAttackFx.ProjectileEnded(_attackArt, transform, _shot.Element, _rb.position);
+            if (_shot.ImpactArt?.Prefab != null)
+            {
+                if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
+                if (contact.HasValue) FrameFx.Spawn(_shot.ImpactArt, contact.Value);
+            }
+            else EnemyAttackFx.ProjectileEnded(_attackArt, transform, _shot.Element, _rb.position);
             _attackArt = null;
             AnyFinished?.Invoke(this, _rb.position);
             ProjectilePool.Release(this);
