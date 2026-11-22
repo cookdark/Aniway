@@ -6,6 +6,12 @@ namespace AniWay
     public sealed class PlayerStatCalculator : MonoBehaviour
     {
         private PlayerSatiety _satiety;
+        internal float ContaminationMultiplier { get; private set; } = 1f;
+
+        internal void SetContaminationPenalty(float penalty) => ContaminationMultiplier = 1f - Mathf.Clamp01(penalty);
+
+        internal int CalculateDirectDamage(float damage) =>
+            Mathf.Max(0, Mathf.RoundToInt(damage * ContaminationMultiplier));
         public float MoveSpeedMultiplier { get; private set; } = 1f;
         public float DashDistanceMultiplier { get; private set; } = 1f;
         public float DashCooldownMultiplier { get; private set; } = 1f;
@@ -22,7 +28,7 @@ namespace AniWay
         public float CalculateMoveSpeed(float baseValue)
         {
             float satiety = _satiety != null ? _satiety.StatMultiplier : 1f;
-            return Mathf.Max(0f, baseValue * MoveSpeedMultiplier * satiety);
+            return Mathf.Max(0f, baseValue * MoveSpeedMultiplier * satiety * ContaminationMultiplier);
         }
 
         public float CalculateDashDistance(float baseValue)
@@ -49,7 +55,7 @@ namespace AniWay
         // 예: 피해 8, 최종타 1.75배, 버프 +20% → 8 × (1 + 0.75 + 0.2) = 15.6 → 16
         public int CalculateBasicDamage(float baseDamage, float damageMultiplier = 1f)
         {
-            return Mathf.Max(0, Mathf.RoundToInt(baseDamage * (damageMultiplier + BasicDamageBonus)));
+            return CalculateDirectDamage(baseDamage * (damageMultiplier + BasicDamageBonus));
         }
 
         // 공격 속도는 1초에 치는 횟수라서 간격을 나눕니다. 예: 0.4초 ÷ 1.15 = 약 0.35초
@@ -58,13 +64,16 @@ namespace AniWay
             return Mathf.Max(0f, baseInterval / Mathf.Max(0.01f, AttackSpeedMultiplier));
         }
 
-        // 스킬의 직접 피해·보호막량입니다. skillValue는 스킬 자체의 값(기본 피해 × 스킬 계수)이고,
-        // damageMultiplier는 벽 충돌처럼 상황에 따라 붙는 배율입니다. 이 배율과는 증가분끼리 더합니다.
+        // 스킬의 위력입니다. 직접 피해에는 CalculateSkillDamage를 사용합니다.
+        // 벽 충돌 같은 추가 배율과 스킬 위력 증가분은 더해서 적용합니다.
         // 예: 내려찍기 30, 벽 1.5배, 버프 +20% → 30 × (1 + 0.5 + 0.2) = 51
         public int CalculateSkillPower(float skillValue, float damageMultiplier = 1f)
         {
             return Mathf.Max(0, Mathf.RoundToInt(skillValue * (damageMultiplier + SkillPowerBonus)));
         }
+
+        public int CalculateSkillDamage(float skillValue, float damageMultiplier = 1f) =>
+            CalculateDirectDamage(skillValue * (damageMultiplier + SkillPowerBonus));
 
         public void SetSkillMultipliers(float cooldown, float satietyCost)
         {

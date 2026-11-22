@@ -49,7 +49,7 @@ namespace AniWay
             _direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : _aim.AttackDirection;
             _pending = new CobraProjectileShot
             {
-                Damage = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
+                Damage = new DamageInfo { Amount = _stats.CalculateSkillDamage(_data.BaseDamage * _data.DamageMultiplier),
                     Element = Element.Poison, AttackName = _data.AttackName, Source = gameObject },
                 Speed = _data.Speed, Range = _data.Range, Radius = _data.Radius, PoisonStacks = _data.PoisonStacks,
                 SkillHit = HitContext,

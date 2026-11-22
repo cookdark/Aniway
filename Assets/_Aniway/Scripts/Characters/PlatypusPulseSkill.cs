@@ -29,7 +29,7 @@ namespace AniWay
             LastCenter = _movement.Position; LastRadius = Mathf.Max(0f, _data.Radius);
             // 벽 너머의 적도 원형 검색에 포함합니다.
             HitScan.Circle(LastCenter, LastRadius, _targetLayers, _targets);
-            var info = new DamageInfo { Amount = _stats.CalculateSkillPower(_data.BaseDamage * _data.DamageMultiplier),
+            var info = new DamageInfo { Amount = _stats.CalculateSkillDamage(_data.BaseDamage * _data.DamageMultiplier),
                 Element = Element.Electric, AttackName = "감지 파동", Source = gameObject };
             PlayerSkillHitContext context = HitContext;
             int cancelled = 0;

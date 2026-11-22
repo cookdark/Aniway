@@ -12,6 +12,7 @@ namespace AniWay
         [SerializeField] private LayerMask _targetLayers;
 
         private PlayerMovement _movement;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
 
         public PlayerSwapData Data => _swapData;
@@ -20,7 +21,11 @@ namespace AniWay
         public Color LastAttackColor { get; private set; }
         public event Action AttackPerformed;
 
-        private void Awake() => _movement = GetComponent<PlayerMovement>();
+        private void Awake()
+        {
+            _movement = GetComponent<PlayerMovement>();
+            _stats = GetComponent<PlayerStatCalculator>();
+        }
 
         public void Perform(PlayerAnimalData animal)
         {
@@ -32,7 +37,7 @@ namespace AniWay
             HitScan.Circle(origin, LastAttackRadius, _targetLayers, _targets);
             var damage = new DamageInfo
             {
-                Amount = Mathf.Max(0, Mathf.RoundToInt(_swapData.BaseDamage * _swapData.AttackMultiplier)),
+                Amount = _stats.CalculateDirectDamage(_swapData.BaseDamage * _swapData.AttackMultiplier),
                 Element = animal.Element,
                 AttackName = _swapData.AttackName,
                 Source = gameObject,

@@ -8,6 +8,7 @@ namespace AniWay
     {
         [SerializeField] private PlayerTraitData _data;
         private PlayerPartyController _party;
+        private PlayerStatCalculator _stats;
         private FoxFireTrait _fox;
         private WindStepTrait _wind;
         private PoisonFangsTrait _poison;
@@ -21,6 +22,7 @@ namespace AniWay
         private void Awake()
         {
             _party = GetComponent<PlayerPartyController>();
+            _stats = GetComponent<PlayerStatCalculator>();
             _fox = GetComponent<FoxFireTrait>();
             _wind = GetComponent<WindStepTrait>();
             _poison = GetComponent<PoisonFangsTrait>();
@@ -65,7 +67,7 @@ namespace AniWay
             if (!target.IsAlive) return;
             if (target.TakeDamage(new DamageInfo
             {
-                Amount = _data.OpeningDamage,
+                Amount = _stats != null ? _stats.CalculateDirectDamage(_data.OpeningDamage) : _data.OpeningDamage,
                 Element = Element.Electric,
                 AttackName = "빈틈 감지",
                 Source = gameObject

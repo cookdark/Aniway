@@ -13,6 +13,7 @@ namespace AniWay
         private PlayerTraits _traits;
         private PlayerMovement _movement;
         private PlayerPartyController _party;
+        private PlayerStatCalculator _stats;
         private float _distance;
         private int _chargeVersion;
 
@@ -26,6 +27,7 @@ namespace AniWay
             _traits = GetComponent<PlayerTraits>();
             _movement = GetComponent<PlayerMovement>();
             _party = GetComponent<PlayerPartyController>();
+            _stats = GetComponent<PlayerStatCalculator>();
         }
 
         private void OnEnable()
@@ -62,7 +64,7 @@ namespace AniWay
             HitScan.Circle(center, _traits.Data.ImpactRadius, _targetLayers, _targets);
             var info = new DamageInfo
             {
-                Amount = _traits.Data.ImpactDamage,
+                Amount = _stats.CalculateDirectDamage(_traits.Data.ImpactDamage),
                 Element = Element.Earth,
                 AttackName = "탄력 공격",
                 Source = gameObject
