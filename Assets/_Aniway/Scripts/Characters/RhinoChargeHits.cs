@@ -37,9 +37,12 @@ namespace AniWay
                 filter, _castHits, offset.magnitude);
             for (int i = 0; i < count; i++)
             {
-                var target = _castHits[i].collider.GetComponentInParent<IDamageable>();
+                RaycastHit2D hit = _castHits[i];
+                var target = hit.collider.GetComponentInParent<IDamageable>();
                 if (target == null || !_pathHits.Add(target)) continue;
-                Deal(target, _pathDamage);
+                Vector2 contact = hit.fraction > 0f ? hit.point : hit.collider.ClosestPoint(from);
+                if (Deal(target, _pathDamage))
+                    StatusFx.Play(StatusFxKind.Knockback, contact, 1.28f, 0.9f, angle: MathUtil.AngleOf(-offset));
             }
         }
         public float Slam(Vector2 center, bool wall)

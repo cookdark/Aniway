@@ -22,6 +22,7 @@ namespace AniWay
 
         public int Count { get; private set; }
         public int Capacity => _data != null ? _data.Capacity : 0;
+        internal event System.Action PurifiedFoodCollected;
 
         private void Awake()
         {
@@ -72,9 +73,11 @@ namespace AniWay
                     !pickup.MoveAndCheckArrival(_movement.Position, _data)) continue;
 
                 Count++;
+                bool purified = pickup.IsPurifiedFood;
                 _drops.RemoveAt(i);
                 SceneManager.MoveGameObjectToScene(pickup.gameObject, gameObject.scene);
                 _pool.Release(pickup);
+                if (purified) PurifiedFoodCollected?.Invoke();
             }
         }
 

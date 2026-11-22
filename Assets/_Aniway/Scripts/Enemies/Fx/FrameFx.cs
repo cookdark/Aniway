@@ -49,6 +49,13 @@ namespace AniWay
             transform.position = _follow.position + (Vector3)offset;
         }
 
+        internal void SetOpacity(float opacity)
+        {
+            Color color = _renderer.color;
+            color.a = opacity;
+            _renderer.color = color;
+        }
+
         internal Sprite FrameAt(float age)
         {
             if (_frames.Length == 0) return null;

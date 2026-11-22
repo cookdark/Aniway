@@ -25,6 +25,8 @@ namespace AniWay
         // 효과마다 끝나는 시각. 속박은 '풀린 지 얼마나 됐나'를 보므로 아주 옛날 시각으로 시작한다
         float _burnUntil, _wetUntil, _paralyzeUntil, _poisonUntil, _paralyzeImmuneUntil;
         FrameFx _paralysisVisual;
+        StatusFxLoop _burnVisual, _wetVisual, _pulseStunVisual;
+        bool _fromDetectionPulse;
         PoisonStatusVisual _poisonVisual;
         float _rootUntil = -1000f;
         int _poisonStacks;
@@ -107,7 +109,9 @@ namespace AniWay
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
                     _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;
-                    ShowParalysis(para);
+                    _fromDetectionPulse = request.FromDetectionPulse;
+                    if (_fromDetectionPulse) StopParalysis();
+                    else ShowParalysis(para);
                     return Applied(request, $"{para:0.##}초");
                 case StatusEffect.Poison:
                     if (now >= _poisonUntil) _poisonStacks = 0;
@@ -179,6 +183,7 @@ namespace AniWay
 
         void LateUpdate()
         {
+            UpdateStatusVisuals();
             int stacks = _health.IsAlive && IsPoisoned ? _poisonStacks : 0;
             if (stacks > 0)
             {
@@ -191,7 +196,37 @@ namespace AniWay
         void OnDisable()
         {
             StopParalysis();
+            StopStatusVisuals();
             _poisonVisual?.Hide();
+        }
+
+        void UpdateStatusVisuals()
+        {
+            if (!_health.IsAlive)
+            {
+                StopStatusVisuals();
+                return;
+            }
+            float now = Time.time;
+            bool burning = now < _burnUntil, wet = now < _wetUntil;
+            bool stunned = _fromDetectionPulse && now < _paralyzeUntil;
+            if (!burning && !wet && !stunned && !_burnVisual.IsVisible && !_wetVisual.IsVisible && !_pulseStunVisual.IsVisible)
+                return;
+            Vector2 foot = transform.position;
+            Bounds body = _body != null ? _body.bounds : new Bounds(foot + Vector2.up * 0.35f, new Vector3(0.7f, 0.7f, 0f));
+            float size = Mathf.Clamp(body.size.x, 0.75f, 1.5f);
+            Vector2 lowBody = new Vector2(body.center.x, Mathf.Lerp(body.min.y, body.max.y, 0.38f));
+            _burnVisual.Refresh(StatusFxKind.Burn, burning, transform, lowBody, size, 0.82f);
+            _wetVisual.Refresh(StatusFxKind.Wet, wet, transform, foot + Vector2.up * 0.04f, size, 0.78f);
+            Vector2 head = new Vector2(body.center.x, body.max.y + 0.17f);
+            _pulseStunVisual.Refresh(StatusFxKind.Stun, stunned, transform, head, 0.74f, 0.94f, 0.08f);
+        }
+
+        void StopStatusVisuals()
+        {
+            _burnVisual.Stop(transform);
+            _wetVisual.Stop(transform);
+            _pulseStunVisual.Stop(transform);
         }
 
         // 모아 둔 피해의 정수 부분만 뺀다(소수점은 다음에, 효과가 끝났으면 버린다). 중독은 HP를 1 아래로 내리지 않는다

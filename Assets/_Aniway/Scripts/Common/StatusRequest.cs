@@ -13,5 +13,6 @@ namespace AniWay
         public float? BossGaugeOverride;    // 비어 있으면 기본 점수. 감지 파동처럼 보스 점수가 다른 경우 사용합니다.
         public Vector2 Direction;           // 넉백 방향 (길이 1). 넉백이 아니면 비워 둔다
         public GameObject Source;           // 누가 걸었나
+        internal bool FromDetectionPulse;   // 실제 마비가 적용됐을 때 감지 파동 연출에 사용합니다.
     }
 }
