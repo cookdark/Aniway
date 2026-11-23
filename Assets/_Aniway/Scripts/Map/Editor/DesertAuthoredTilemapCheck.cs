@@ -68,15 +68,17 @@ namespace AniWay.Editor
                 actor.transform.position = rect.center + Vector2.down;
                 obstacle.transform.position = rect.center;
                 Physics2D.SyncTransforms();
-                add.Invoke(depth, new object[] { actor.transform, actorCollider, null });
-                add.Invoke(depth, new object[] { obstacle.transform, obstacleCollider, sprite });
+                add.Invoke(depth, new object[] { actor.transform, actorCollider, null, true });
+                add.Invoke(depth, new object[] { obstacle.transform, obstacleCollider, sprite, false });
                 update.Invoke(depth, null);
                 var obstacleGroup = obstacle.GetComponent<SortingGroup>();
-                Require(original.sortingOrder > obstacleGroup.sortingOrder, "Actor below obstacle must draw in front.");
+                Require(original.sortingOrder > obstacleGroup.sortingOrder, "Characters must draw in front of props.");
+                int characterOrder = original.sortingOrder;
                 actor.transform.position = rect.center + Vector2.up * 2f;
                 Physics2D.SyncTransforms();
                 update.Invoke(depth, null);
-                Require(original.sortingOrder < obstacleGroup.sortingOrder, "Actor above obstacle must draw behind.");
+                Require(original.sortingOrder == characterOrder && characterOrder > obstacleGroup.sortingOrder,
+                    "Characters must stay in front of props regardless of their Y position.");
                 actor.transform.position = new Vector3(rect.xMin - 100f, rect.yMin - 100f, 0f);
                 update.Invoke(depth, null);
                 Require(actor.GetComponent<SortingGroup>() == original && original.sortingOrder == 15,

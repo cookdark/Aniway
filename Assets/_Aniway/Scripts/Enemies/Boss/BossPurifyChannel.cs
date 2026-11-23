@@ -18,7 +18,7 @@ namespace AniWay
         PlayerPartyController _party;
         PlayerSkillController _skills;
         PlayerPurification _purification;
-        LineRenderer _line;
+        PlayerPurificationDisplay _display;
         BossPillar _pillar;
         PurificationFx _visual;
         bool _onBody;
@@ -49,7 +49,7 @@ namespace AniWay
                 _party = player.GetComponent<PlayerPartyController>();
                 _skills = player.GetComponent<PlayerSkillController>();
                 _purification = player.GetComponent<PlayerPurification>();
-                _line = player.GetComponent<LineRenderer>();   // 몸에 바로 붙은 선이 정화 연결선이다. 자식의 선은 공격 미리보기다
+                _display = player.GetComponent<PlayerPurificationDisplay>();
             }
             if (_input == null || _movement == null || _health == null || _party == null || _boss.Settings.Purification == null)
             {
@@ -155,15 +155,14 @@ namespace AniWay
         // 잡몹 정화 표시(실행 순서 130)가 매 프레임 선을 끈 뒤에 여기(200)서 켠다 → 정화하는 동안만 보인다
         void DrawLine()
         {
-            if (_line == null || !IsChanneling) return;
-            _line.enabled = true;
-            _line.SetPosition(0, _line.transform.position);
-            _line.SetPosition(1, _pillar != null ? _pillar.transform.position : transform.position);
+            if (_display == null || !IsChanneling) return;
+            _display.ShowBossLink(this, _pillar != null ? _pillar.transform : transform);
         }
 
         void Stop()
         {
             _visual.Stop();
+            if (_display != null) _display.HideBossLink(this);
             _pillar = null;
             _onBody = false;
         }

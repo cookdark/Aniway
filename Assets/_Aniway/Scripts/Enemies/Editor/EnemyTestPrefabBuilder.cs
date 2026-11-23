@@ -134,7 +134,7 @@ namespace AniWay
             // 몸 그림은 자식에 둔다: 도약 때 그림만 위로 띄우는 연출을 이 자식이 맡는다
             var body = Child(root, "Body", layer);
             Sprite sprite = bodyArt != null ? bodyArt : circle;
-            var bodySprite = AddSprite(body, sprite, color, 0);
+            var bodySprite = AddSprite(body, sprite, color, CharacterOrder);
             Scale(body, radius * 2f, sprite);
 
             // AttackTelegraph는 Telegraph에, 원·직사각형 그림은 그 아래 Shape에 따로 둔다.
@@ -182,6 +182,8 @@ namespace AniWay
             t.ApplyModifiedPropertiesWithoutUndo();
             return telegraph;
         }
+
+        internal const int CharacterOrder = 10; // PlayerBase body sorting order.
 
         public static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int order)
         {
