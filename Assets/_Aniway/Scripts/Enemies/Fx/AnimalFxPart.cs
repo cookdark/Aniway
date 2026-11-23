@@ -9,12 +9,14 @@ namespace AniWay
         protected AnimalFxData Fx { get; private set; }
         protected Transform Player { get; private set; }
         bool _watching;
+        Material _skillTintMaterial;
 
         internal void Watch(GameObject player, AnimalFxData fx)
         {
             Unwatch();
             Player = player.transform;
             Fx = fx;
+            _skillTintMaterial = Resources.Load<Material>("InheritedSkillPalette");
             _watching = true;
             OnWatch(player);
         }
@@ -52,6 +54,19 @@ namespace AniWay
         protected static void StopIfFollowing(FrameFx fx, Transform target)
         {
             if (fx != null && fx.IsFollowing(target)) fx.Stop();
+        }
+
+        protected FrameFx SpawnSkillFx(Element castElement, FxSlot slot, Vector2 position,
+            float angle = 0f, Transform follow = null, bool flipX = false,
+            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default,
+            bool holdLastFrame = false)
+        {
+            Material tint = castElement != Element.None ? _skillTintMaterial : null;
+            FrameFx effect = FrameFx.Spawn(slot, position, angle, follow, flipX, scaleMultiplier,
+                duration, followOffset, holdLastFrame, materialOverride: tint);
+            if (effect != null && tint != null)
+                effect.ApplySkillPalette(AnimalFxData.InheritedSkillPalette(castElement), Fx.InheritedSkillToneRange(slot));
+            return effect;
         }
     }
 }

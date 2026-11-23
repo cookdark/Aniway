@@ -58,8 +58,8 @@ namespace AniWay
 
         internal static float HpMultiplierOf(Component enemy) => Is(enemy, out EliteEnemy e) ? e._rules.HpMultiplier : 1f;
 
-        /// <summary>HP 바 크기 배율(엘리트는 그림만큼 크게). 1이면 일반 적.</summary>
-        internal static float BarScaleOf(Component enemy) => Is(enemy, out EliteEnemy e) ? e._rules.ArtScale : 1f;
+        /// <summary>HP 바 크기 배율. 1이면 일반 적.</summary>
+        internal static float BarScaleOf(Component enemy) => Is(enemy, out EliteEnemy e) ? e._rules.HpBarScale : 1f;
 
         internal static Color MarkColor => EliteRules.Load().MarkColor;
 

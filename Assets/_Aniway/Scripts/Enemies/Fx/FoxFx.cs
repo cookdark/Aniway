@@ -71,7 +71,7 @@ namespace AniWay
 
         void OnLeapEnded() => _leaping = false;
 
-        void OnLanded() => FrameFx.Spawn(Fx.FoxLanding, _leap.LastLandingPosition);
+        void OnLanded() => SpawnSkillFx(_leap.CastElement, Fx.FoxLanding, _leap.LastLandingPosition);
 
         void Update()
         {
@@ -81,7 +81,7 @@ namespace AniWay
             if (_leaping && Vector2.Distance(here, _lastTrail) >= Fx.TrailSpacing)
             {
                 _lastTrail = here;
-                FrameFx.Spawn(Fx.FoxLeapTrail, here, AngleOf(_leapDirection));
+                SpawnSkillFx(_leap.CastElement, Fx.FoxLeapTrail, here, AngleOf(_leapDirection));
             }
             ShowReady();
         }

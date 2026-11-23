@@ -29,8 +29,8 @@ namespace AniWay
         private PlayerStatCalculator _stats;
         private Tilemap _swampFloor;
         private RoomZones _current;
-        private Sprite _sprite;
-        private Texture2D _texture;
+        private Sprite _swampSprite;
+        private Sprite _desertSprite;
         private ContactFilter2D _playerFilter;
         private ContactFilter2D _terrainFilter;
         private bool _wasInside;
@@ -94,11 +94,13 @@ namespace AniWay
             }
 
             if (zones.Count >= target || Time.time < _current.RetryAt) return;
+            Sprite sprite = stage == 2
+                ? (_swampSprite ??= Resources.Load<Sprite>("ContaminationSwamp"))
+                : (_desertSprite ??= Resources.Load<Sprite>("ContaminationDesert"));
             foreach (Rect area in _current.Candidates)
             {
                 if (OverlapsPlayer(area) || zones.Exists(zone => zone.Area.Overlaps(area))) continue;
-                _sprite ??= ContaminationZone.CreateSprite(out _texture);
-                zones.Add(ContaminationZone.Spawn(room.transform, area, _sprite));
+                zones.Add(ContaminationZone.Spawn(room.transform, area, sprite));
                 if (zones.Count >= target) return;
             }
             _current.RetryAt = Time.time + 0.25f;
@@ -188,11 +190,5 @@ namespace AniWay
         }
 
         private void OnDisable() => ResetExposure();
-
-        private void OnDestroy()
-        {
-            if (_sprite != null) Destroy(_sprite);
-            if (_texture != null) Destroy(_texture);
-        }
     }
 }

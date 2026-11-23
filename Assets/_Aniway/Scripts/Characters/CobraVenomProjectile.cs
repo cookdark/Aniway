@@ -17,6 +17,7 @@ namespace AniWay
         public Vector2 Direction => _direction;
         public float Traveled => _traveled;
         internal bool IsFangShot => _shot.IsFangShot;
+        internal Element CastElement => _shot.SkillHit?.CastElement ?? Element.None;
 
         internal void HideBaseVisual()
         {

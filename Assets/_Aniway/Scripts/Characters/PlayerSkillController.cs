@@ -40,6 +40,13 @@ namespace AniWay
             ? GetCooldownRemaining(_skillBehaviour.SkillId) : 0f;
         public event Action<PlayerSkillBehaviour> SkillUsed;
 
+        internal void RearmGallerySkill()
+        {
+            if (!_input.GalleryControlled || _skillBehaviour == null) return;
+            _nextUseTimes.Remove(_skillBehaviour.SkillId);
+            _satiety.Restore(_satiety.Maximum);
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal void ResetDeveloperCooldowns()
         {

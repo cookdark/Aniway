@@ -23,6 +23,7 @@ namespace AniWay
         private readonly List<SpriteRenderer> _passageMarkers = new List<SpriteRenderer>();
         private readonly List<Collider2D> _passageBlockers = new List<Collider2D>();
         public bool IsOpen { get; private set; }
+        internal Vector2 FarewellDoorPosition => _marker != null ? _marker.transform.position : transform.position;
         // Use the closed artwork so opening/hiding the door cannot move the camera limit.
         public float CameraRightEdge
         {

@@ -37,18 +37,16 @@ namespace AniWay
             return _usable.Count == 0 ? -1 : _usable[Random.Range(0, _usable.Count)];
         }
 
-        /// <summary>사거리 안에 공격이 있는데 모두 벽에 막혔나(재사용 대기는 보지 않는다). 그러면 서 있어도 공격을 못 하니 움직여야 한다.</summary>
-        public bool IsBlocked(Vector2 target)
+        // Checks range and the attack path without waiting for its cooldown.
+        public bool HasReachableAttack(Vector2 target)
         {
             float distance = Vector2.Distance(_owner.Position, target);
-            bool inRange = false;
             foreach (EnemyAttackData attack in _attacks)
             {
                 if (attack == null || !attack.InRange(distance)) continue;
-                if (attack.CanReach(_owner, target)) return false;
-                inRange = true;
+                if (attack.CanReach(_owner, target)) return true;
             }
-            return inRange;
+            return false;
         }
 
         public void StartCooldown(int index, float seconds) => _cooldownUntil[index] = Time.time + seconds;

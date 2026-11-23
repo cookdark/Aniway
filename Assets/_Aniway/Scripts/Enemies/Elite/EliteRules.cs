@@ -14,21 +14,21 @@ namespace AniWay
         public float HpMultiplier = 2.5f;
 
         [Header("겉모습")]
-        [Tooltip("그림만 키우는 배율(발 기준). 몸 콜라이더·거리 지도 크기 등급은 그대로")]
+        [Tooltip("엘리트 HP 바의 크기 배율")]
+        public float HpBarScale = 1.3f;
+        [Min(1f)]
+        [Tooltip("발 위치를 기준으로 한 스프라이트 배율")]
         public float ArtScale = 1.3f;
-        [Tooltip("외곽선·나올 자리 고리·HP 바 옆 글자 색. 예고(빨강)·방패(금색)와 헷갈리지 않는 자홍")]
+        [Tooltip("외곽선과 나올 자리 고리, HP 바 옆 글자 색")]
         public Color MarkColor = new Color(1f, 0.22f, 0.82f);
-        [Tooltip("몸 원래 색(조금 더 진하게). 상태 효과 색은 이 위에 섞인다")]
-        public Color BodyTint = new Color(0.85f, 0.78f, 0.88f);
-        [Tooltip("1px 외곽선을 그리는 단색 실루엣 재질(맞음 번쩍임과 같은 SpriteFlash)")]
         public Material OutlineMaterial;
-        [Tooltip("발밑 오라 그림(보스 오라와 같은 원)")]
-        public Sprite AuraSprite;
-        public Color AuraColor = new Color(0.85f, 0.25f, 1f, 0.45f);
-        [Tooltip("오라 너비 = 커진 그림 너비 × 이 값. 세로는 너비의 0.4배(바닥에 깔린 타원)")]
-        public float AuraWidth = 1.2f;
-        [Tooltip("오라가 1초에 몇 번 진해졌다 옅어지나")]
-        public float AuraPulsePerSecond = 0.8f;
+        public Visual[] Visuals = System.Array.Empty<Visual>();
+
+        [System.Serializable]
+        public struct Visual
+        {
+            public AnimatorOverrideController Controller;
+        }
 
         [Header("강화")]
         [Tooltip("돌진 2연속의 두 번째 예고(초). 0.4초보다 짧게는 안 된다")]
@@ -81,13 +81,13 @@ namespace AniWay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => _loaded = null;
 
-        /// <summary>규칙 에셋. 없으면 경고 한 번 뒤 기본 수치로(외곽선·오라·개발자 창 없이) 돌아간다.</summary>
+        /// <summary>규칙 에셋. 없으면 경고 한 번 뒤 기본 수치로(시각 효과·개발자 창 없이) 돌아간다.</summary>
         public static EliteRules Load()
         {
             if (_loaded != null) return _loaded;
             _loaded = Resources.Load<EliteRules>(ResourceName);
             if (_loaded != null) return _loaded;
-            Debug.LogWarning("[엘리트] EliteRules 에셋이 없다. 메뉴 AniWay → 엘리트 규칙 만들기를 한 번 누른다(지금은 기본 수치, 외곽선·오라 없이)");
+            Debug.LogWarning("[엘리트] EliteRules 에셋이 없다. 메뉴 AniWay → 엘리트 규칙 만들기를 한 번 누른다(지금은 기본 수치, 시각 효과 없이)");
             _loaded = CreateInstance<EliteRules>();
             return _loaded;
         }

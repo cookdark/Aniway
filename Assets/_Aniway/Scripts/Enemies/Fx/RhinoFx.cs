@@ -56,7 +56,7 @@ namespace AniWay
         // 스킬을 쓴 순간(돌진 준비가 시작될 때) 발밑에 먼지가 모인다
         void OnSkillUsed(PlayerSkillBehaviour skill)
         {
-            if (_charge != null && skill == _charge) FrameFx.Spawn(Fx.RhinoChargePrep, Player.position);
+            if (_charge != null && skill == _charge) SpawnSkillFx(_charge.CastElement, Fx.RhinoChargePrep, Player.position);
         }
 
         // 돌진이 몸을 움직이는 동안만 자취를 남긴다(움직임의 주인이 돌진 스킬일 때)
@@ -78,11 +78,11 @@ namespace AniWay
             Vector2 here = Player.position;
             if (Vector2.Distance(here, _lastTrail) < Fx.TrailSpacing) return;
             // 흙먼지는 바닥 그림이라 돌리지 않고, 왼쪽으로 달리면 좌우만 뒤집는다
-            FrameFx.Spawn(Fx.RhinoChargeTrail, here, 0f, null, here.x < _lastTrail.x);
+            SpawnSkillFx(_charge.CastElement, Fx.RhinoChargeTrail, here, 0f, null, here.x < _lastTrail.x);
             _lastTrail = here;
         }
 
-        void OnSlam() => FrameFx.Spawn(Fx.RhinoSlam, _charge.LastSlamPosition);
+        void OnSlam() => SpawnSkillFx(_charge.CastElement, Fx.RhinoSlam, _charge.LastSlamPosition);
 
         void OnImpact() => FrameFx.Spawn(Fx.RhinoElastic, _impact.LastImpactPosition);
     }

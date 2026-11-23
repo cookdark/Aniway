@@ -27,6 +27,7 @@ namespace AniWay
         EnemyAttackMotion _attackMotion;
         bool _walking;
         Collider2D _body;
+        RaycastHit2D[] _chargeObstacles;
         EnemyStatus _status;          // 상태 효과(젖음·속박). 없어도 된다
         EnemyHealth _health;
         EnemyPullMotion _pull;
@@ -151,6 +152,8 @@ namespace AniWay
             bool beingPurified = _health != null && _health.PurificationSpeed < 1f;
             if (beingPulled) v = pulled;
             else if (_health != null) v *= _health.PurificationSpeed;
+            if (!beingPulled && Current == State.Attack && _currentAttack is ChargeAttackData && v.sqrMagnitude > 0f)
+                v = LimitChargeAgainstTerrain(v);
             _walking = walking && !beingPulled && v.sqrMagnitude > 0.0001f;
             // 끌려가거나 정화로 느려진 동안은 끼임으로 세지 않는다
             _chase.WatchStuck(Position, walking && v.sqrMagnitude > 0f && !beingPulled && !beingPurified);
@@ -168,8 +171,9 @@ namespace AniWay
             Vector2 to = (Vector2)Target.position - Position;
             if (to.sqrMagnitude > 0.0001f) Facing = to.normalized;
             float speed = _data.MoveSpeed * (_status != null ? _status.MoveSpeedMultiplier : 1f);
-            bool attackBlocked = to.magnitude <= _data.StopDistance && _attacks.IsBlocked(Target.position);
-            return _chase.Velocity(Position, Target.position, Facing, speed, !IsWeakened, attackBlocked);
+            bool canAttack = to.sqrMagnitude <= _data.StopDistance * _data.StopDistance &&
+                _attacks.HasReachableAttack(Target.position);
+            return _chase.Velocity(Position, Target.position, Facing, speed, !IsWeakened, canAttack);
         }
 
         /// <summary>나와 point 사이에 벽이 있나(가는 선 하나로 본다). 근접·직선·파동처럼 굵기 없이 판정하는 공격이 쓴다.</summary>
@@ -267,10 +271,39 @@ namespace AniWay
             else _sprite.transform.localScale = Vector3.one * (1f + height * 0.25f);
         }
 
+        Vector2 LimitChargeAgainstTerrain(Vector2 velocity)
+        {
+            if (_body == null || !_body.enabled) return velocity;
+
+            const float padding = 0.01f;
+            float speed = velocity.magnitude;
+            float distance = speed * Time.fixedDeltaTime;
+            Vector2 direction = velocity / speed;
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(GroundObstacleLayers);
+            _chargeObstacles ??= new RaycastHit2D[8];
+            int count = _body.Cast(direction, filter, _chargeObstacles, distance + padding);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit2D hit = _chargeObstacles[i];
+                if (hit.distance <= 0f)
+                {
+                    // A cast beginning at a wall can report a hit even when moving along it.
+                    Vector2 center = _body.bounds.center;
+                    Vector2 towardWall = hit.collider.ClosestPoint(center) - center;
+                    if (towardWall.sqrMagnitude > 0.000001f &&
+                        Vector2.Dot(direction, towardWall.normalized) <= 0.01f) continue;
+                }
+                WallHitTime = Time.time;
+                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - padding));
+            }
+            return direction * (distance / Time.fixedDeltaTime);
+        }
+
         // 벽 층에 부딪힌 시각을 기록한다 (돌진이 본다)
         void OnCollisionEnter2D(Collision2D collision)
         {
-            if ((_wallLayers.value & (1 << collision.gameObject.layer)) != 0) WallHitTime = Time.time;
+            if ((GroundObstacleLayers.value & (1 << collision.gameObject.layer)) != 0) WallHitTime = Time.time;
         }
 
         /// <summary>행동 정지: 예고·공격을 즉시 취소하고 seconds 동안 아무것도 못 한다.

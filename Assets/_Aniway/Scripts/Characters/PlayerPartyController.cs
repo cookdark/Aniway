@@ -137,6 +137,26 @@ namespace AniWay
             return null;
         }
 
+        internal bool ConfigureGalleryParty(string animalId, string donorId, out PlayerSkillBehaviour skill)
+        {
+            skill = null;
+            if (!IsReady || !_input.GalleryControlled) return false;
+            var actor = Array.Find(_animalLibrary, slot => slot?.Data?.AnimalId == animalId);
+            var donor = Array.Find(_animalLibrary, slot => slot?.Data?.AnimalId == donorId);
+            if (actor == null || donor?.Skill == null) return false;
+
+            bool inherited = actor != donor;
+            _slots = new[] { actor, inherited ? donor : null, null };
+            _states[0] = new PlayerAnimalState(actor.Data);
+            _states[1] = inherited ? new PlayerAnimalState(donor.Data) : null;
+            _states[2] = null;
+            _states[1]?.MarkRemoved(PlayerAnimalStatus.Consumed);
+            CurrentSlotIndex = 0;
+            ApplyCurrentAnimal();
+            skill = donor.Skill;
+            return true;
+        }
+
         private void OnEnable()
         {
             if (_skills != null) _skills.SkillUsed += OnSkillUsed;
@@ -344,6 +364,36 @@ namespace AniWay
         public PlayerAnimalSlot GetSlot(int index) => index >= 0 && index < 3 ? _slots[index] : null;
         public bool IsPlayable(int index) => GetState(index) != null && GetState(index).IsPlayable;
 
+        internal SpriteRenderer CreateFarewellBody(PlayerAnimalData animal, Transform parent, Vector2 position)
+        {
+            var body = new GameObject(animal.AnimalId);
+            body.layer = _bodyRenderer.gameObject.layer;
+            Transform source = _bodyRenderer.transform;
+            body.transform.SetParent(parent);
+            Vector3 bodyPosition = source.parent != null
+                ? source.parent.TransformPoint(_defaultBodyPosition) : _defaultBodyPosition;
+            body.transform.SetPositionAndRotation(
+                bodyPosition + (Vector3)(position - (Vector2)transform.position), source.rotation);
+            Vector3 parentScale = source.parent != null ? source.parent.lossyScale : Vector3.one;
+            body.transform.localScale = Vector3.Scale(parentScale, GetBodyScale(animal));
+
+            var renderer = body.AddComponent<SpriteRenderer>();
+            renderer.sharedMaterial = _bodyRenderer.sharedMaterial;
+            renderer.sortingLayerID = _bodyRenderer.sortingLayerID;
+            renderer.sortingOrder = _bodyRenderer.sortingOrder;
+            renderer.sprite = _defaultBodySprite;
+            renderer.color = animal.BodyTint;
+            renderer.flipX = _defaultBodyFlip;
+            if (animal.BodyAnimation != null)
+            {
+                var animator = body.AddComponent<Animator>();
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                animator.runtimeAnimatorController = animal.BodyAnimation;
+                animator.Update(0f);
+            }
+            return renderer;
+        }
+
         public int SurvivingCount
         {
             get
@@ -480,13 +530,16 @@ namespace AniWay
                 if (controller != null && _bodyAnimator.isActiveAndEnabled) _bodyAnimator.Update(0f);
             }
             // 48px짜리 그림을 1m 크기로 표시하고, 기존 시험용 그림은 원래 배율을 씁니다.
-            _bodyRenderer.transform.localScale = controller != null ? Vector3.one : _defaultBodyScale;
+            _bodyRenderer.transform.localScale = GetBodyScale(animal);
             if (controller == null)
             {
                 _bodyRenderer.sprite = _defaultBodySprite;
                 _bodyRenderer.flipX = _defaultBodyFlip;
             }
         }
+
+        private Vector3 GetBodyScale(PlayerAnimalData animal) =>
+            animal.BodyAnimation != null ? Vector3.one : _defaultBodyScale;
 
         internal bool TryRecoverAfterStage()
         {

@@ -144,6 +144,8 @@ namespace AniWay
         {
             if (_blocked == null) return;
             Vector2Int goal = CellOf(targetPosition);
+            goal.x = Mathf.Clamp(goal.x, 0, _cols - 1);
+            goal.y = Mathf.Clamp(goal.y, 0, _rows - 1);
             if (_goals.TryGetValue(wallSteps, out Vector2Int last) && last == goal) return;
             _goals[wallSteps] = goal;
             int[] dist = FieldFor(wallSteps);
@@ -201,7 +203,8 @@ namespace AniWay
 
         /// <summary>from에서 다음에 갈 칸의 가운데. away = false면 숫자가 가장 작은 이웃(다가가기), true면 가장 큰 이웃(물러나기).
         /// 대각선은 양옆 두 칸에도 몸이 들어갈 때만 간다(벽 모서리에 끼지 않게). 갈 칸이 없으면 false.</summary>
-        public bool TryGetStep(Vector2 from, bool away, out Vector2 next, int wallSteps = 1)
+        public bool TryGetStep(Vector2 from, bool away, out Vector2 next, int wallSteps = 1,
+            LayerMask obstacles = default, float radius = 0f, float margin = 0f)
         {
             next = from;
             if (_blocked == null) return false;
@@ -219,8 +222,10 @@ namespace AniWay
                 if (step.x != 0 && step.y != 0 && (!Fits(c.x + step.x, c.y, wallSteps) || !Fits(c.x, c.y + step.y, wallSteps))) continue;
                 if (away ? d > best : d < best)
                 {
+                    Vector2 candidate = CenterOf(nx, ny);
+                    if (obstacles.value != 0 && !WallCheck.IsClear(from, candidate, radius, margin, obstacles)) continue;
                     best = d;
-                    next = CenterOf(nx, ny);
+                    next = candidate;
                     found = true;
                 }
             }

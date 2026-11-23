@@ -65,9 +65,9 @@ namespace AniWay
 
         void ShowHit(Vector2 center) => FrameFx.Spawn(Fx.WindHit, center);
 
-        void ShowGatherHit(Vector2 center) => FrameFx.Spawn(Fx.WindImpact, center);
+        void ShowGatherHit(Vector2 center) => SpawnSkillFx(_gather.CastElement, Fx.WindImpact, center);
 
-        void ShowGather() => FrameFx.Spawn(Fx.WindGather, _gather.LastCenter,
+        void ShowGather() => SpawnSkillFx(_gather.CastElement, Fx.WindGather, _gather.LastCenter,
             scaleMultiplier: _gather.LastRadius * 2f, duration: _gather.Data.PullDuration);
 
         void LateUpdate()

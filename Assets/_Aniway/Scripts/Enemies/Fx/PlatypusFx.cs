@@ -27,7 +27,7 @@ namespace AniWay
             if (_traits != null) _traits.OpeningHitConfirmed -= ShowOpening;
         }
 
-        void ShowPulse() => FrameFx.Spawn(Fx.PlatypusDetectionWave, _pulse.LastCenter,
+        void ShowPulse() => SpawnSkillFx(_pulse.CastElement, Fx.PlatypusDetectionWave, _pulse.LastCenter,
             scaleMultiplier: _pulse.LastRadius * 2f);
 
         void ShowOpening(Vector2 center) => FrameFx.Spawn(Fx.PlatypusWeaknessSense, center);

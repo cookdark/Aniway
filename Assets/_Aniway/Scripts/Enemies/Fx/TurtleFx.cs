@@ -42,7 +42,7 @@ namespace AniWay
             else
             {
                 StopVisual(ref _shieldVisual);
-                FrameFx.Spawn(Fx.TurtleShieldBreak, _movement.VisualAttackOrigin);
+                SpawnSkillFx(_skill.CastElement, Fx.TurtleShieldBreak, _movement.VisualAttackOrigin);
             }
         }
 
@@ -62,7 +62,7 @@ namespace AniWay
         }
 
         FrameFx FollowBody(FxSlot slot, bool holdLastFrame = false) =>
-            FrameFx.Spawn(slot, _movement.VisualAttackOrigin, follow: Player,
+            SpawnSkillFx(_skill.CastElement, slot, _movement.VisualAttackOrigin, follow: Player,
                 followOffset: _movement.AttackOffset, holdLastFrame: holdLastFrame);
 
         void StopVisual(ref FrameFx visual)

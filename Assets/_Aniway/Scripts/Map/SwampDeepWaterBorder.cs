@@ -130,6 +130,10 @@ namespace AniWay
             // Art is authored in the persistent Swamp_Editable_Tilemaps prefab.
             // This component only removes legacy walls and supplies land collision.
             AddShoreCollision(region, ownRoom);
+            if (Application.isPlaying)
+                foreach (var room in rooms)
+                    foreach (var grid in room.GetComponentsInChildren<NavGrid>())
+                        if (grid.IsReady) grid.Rebuild();
         }
 
         private float LandDepth(Vector2 p)
@@ -278,7 +282,11 @@ namespace AniWay
                 if (entry.Key != null) entry.Key.forceRenderingOff = entry.Value;
             _hiddenWalls.Clear();
             if (_wall != null) _wall.forceRenderingOff = false;
-            if (_generated != null) Dispose(_generated);
+            if (_generated != null)
+            {
+                _generated.SetActive(false);
+                Dispose(_generated);
+            }
             _generated = null;
             foreach (Object resource in _resources) Dispose(resource);
             _resources.Clear();

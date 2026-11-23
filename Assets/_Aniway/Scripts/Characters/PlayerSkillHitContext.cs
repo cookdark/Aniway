@@ -20,6 +20,7 @@ namespace AniWay
             _pullDuration = Mathf.Max(0f, pullDuration);
         }
 
+        internal Element CastElement => _element;
         internal System.Action OnDirectKill { get; set; }
 
         internal static bool Deal(PlayerSkillHitContext context, IDamageable target, DamageInfo info)

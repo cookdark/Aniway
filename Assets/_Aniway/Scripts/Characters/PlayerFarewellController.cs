@@ -19,9 +19,12 @@ namespace AniWay
         private int _selectionStage;
         private bool _applying;
         private float _previousTimeScale;
+        private PlayerFarewellRecord _presentation;
 
         public int CompletedStage { get; private set; }
         public bool IsSelecting { get; private set; }
+        internal bool IsPresenting => _presentation != null;
+        internal Func<PlayerFarewellRecord, bool> PlayPresentation { get; set; }
         public IReadOnlyList<PlayerFarewellRecord> History => _history;
         public event Action Changed;
         public event Action<PlayerFarewellRecord> Completed;
@@ -69,7 +72,7 @@ namespace AniWay
 
         private bool CanAdvance(int stage)
         {
-            return isActiveAndEnabled && !_applying && _party.IsReady && !_party.IsGameOver &&
+            return isActiveAndEnabled && !_applying && !IsPresenting && _party.IsReady && !_party.IsGameOver &&
                 _blessings.isActiveAndEnabled && _blessings.Maximum > 0 &&
                 stage >= 1 && stage <= 2 && stage == CompletedStage + 1;
         }
@@ -99,11 +102,30 @@ namespace AniWay
             var record = new PlayerFarewellRecord(_selectionStage, slotIndex, animal.AnimalId, method);
             _history.Add(record);
             CompletedStage = _selectionStage;
-            CloseSelection();
+            IsSelecting = false;
+            _selectionStage = 0;
+            _presentation = record;
             _applying = false;
-            Changed?.Invoke();
-            Completed?.Invoke(record);
+            bool playing = false;
+            try
+            {
+                Changed?.Invoke();
+                playing = IsPresenting && PlayPresentation?.Invoke(record) == true;
+            }
+            finally
+            {
+                if (!playing) FinishPresentation();
+            }
             return true;
+        }
+
+        internal void FinishPresentation()
+        {
+            PlayerFarewellRecord record = _presentation;
+            if (record == null) return;
+            _presentation = null;
+            ReleasePause();
+            Completed?.Invoke(record);
         }
 
         public void CancelSelection()
@@ -115,15 +137,22 @@ namespace AniWay
 
         private void CloseSelection()
         {
-            if (IsSelecting && Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
+            if (!IsSelecting) return;
             IsSelecting = false;
             _selectionStage = 0;
+            ReleasePause();
+        }
+
+        private void ReleasePause()
+        {
+            if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
             _input.SetGameplayBlocked(this, false);
         }
 
         private void OnDisable()
         {
-            if (_input != null) CloseSelection();
+            FinishPresentation();
+            CloseSelection();
         }
     }
 }
