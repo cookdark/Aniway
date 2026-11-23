@@ -5,11 +5,13 @@ namespace AniWay
 {
     /// <summary>엘리트 장판(여우 착지 불·코브라 독 뿜기 독): 예고했던 범위와 같은 자리·크기에 ZoneSeconds 동안 남아, 위에 선 플레이어에게 피해만 준다.
     /// 피해는 틱 피해(TakeTickDamage) → 정화가 안 끊기고 맞은 횟수에 안 든다. 상태 효과는 걸지 않는다(잡몹 공격은 피해만).
-    /// 그림은 원래 이펙트를 빌려 쓴다: 불 = 여우 착지 불꽃 고리(적 이펙트 색), 독 = 전갈 독 웅덩이 두 줄. 장은 이 장판이 직접 고른다(오가다가 끝 장으로 꺼짐).
+    /// 장판 그림의 프레임을 직접 골라 재생한다. 불은 여우 착지 불꽃, 독은 코브라의 직선 장판을 쓴다.
     /// 끼임 구조가 적을 이 위로 옮기지 않게 GroundHazards에 넣는다(직사각형은 둘러싼 원으로).</summary>
     public sealed class EliteGroundZone : MonoBehaviour
     {
         const int Order = -6;   // 가스 장판과 같은 바닥 쪽: 예고(−1)·오라(−2)·몸(0) 아래
+        const float CobraIntroFps = 16f;
+        static readonly Vector2 CobraArtSize = new Vector2(6f, 1.2f);
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
         EliteRules _rules;
@@ -23,7 +25,7 @@ namespace AniWay
         readonly List<FrameFx> _arts = new List<FrameFx>();
         readonly List<int> _artOrders = new List<int>();
         Vector2Int _loop, _end;    // 오갈 장·끝 장(1부터 센 번호)
-        float _fps, _artFrom;      // 장 넘기는 빠르기(장/초), 그림을 시작하는 시각
+        float _fps, _introFps, _artFrom;
         System.Action _placeArt;   // _artFrom이 되면 그림을 깐다(불은 착지 터짐이 고리 장에 닿은 뒤)
 
         /// <summary>원 장판(여우 착지 원): 착지 불꽃 고리를 같은 자리·같은 크기로 이어서 태운다.</summary>
@@ -41,34 +43,46 @@ namespace AniWay
             zone._artFrom = Time.time + rules.FireArtDelay;
             float scale = radius * 2f / Mathf.Max(0.1f, slot.Scale * slot.Prefab.Width);   // 적 착지 불꽃(EnemyAttackFx.Area)과 같은 크기
             var material = Resources.Load<Material>("EnemyAttackFx");                      // 적 이펙트 색 그대로
-            zone._placeArt = () => zone.AddArt(slot, center, scale, rules.FireArtStretchY, material);
+            zone._placeArt = () => zone.AddArt(slot, center, new Vector2(scale, scale * rules.FireArtStretchY), material);
         }
 
         /// <summary>직사각형 장판(코브라 독 뿜기): start에서 dir 쪽으로 length, 폭 width — 공격 판정(HitScan.Box)과 같은 상자.
-        /// 독 웅덩이를 폭의 ±1/4 두 줄로 엇갈려 깔아 폭 전체를 덮는다(웅덩이는 돌리지 않는다 — 비스듬히 본 그림이라).</summary>
+        /// 코브라 그림을 조준 방향으로 돌린다. 전용 그림이 없는 규칙은 기존 웅덩이 배치를 사용한다.</summary>
         public static void Box(EnemyBrain owner, EnemyAttackData attack, EliteRules rules, Vector2 start, Vector2 dir, float length, float width)
         {
             dir = dir.normalized;
-            EliteGroundZone zone = Create(owner, attack, rules, start + dir * (length * 0.5f));
+            Vector2 center = start + dir * (length * 0.5f);
+            EliteGroundZone zone = Create(owner, attack, rules, center);
             zone._box = true;
             zone._dir = dir;
             zone._length = length;
             zone._width = width;
             GroundHazards.Add(zone.transform, Mathf.Sqrt(length * length + width * width) * 0.5f);
-            FxSlot slot = rules.PoisonPuddle;
-            if (slot == null || slot.Prefab == null)
-            {
-                Debug.LogWarning("[엘리트] 독 장판 그림이 비어 있다(피해만 준다) — 메뉴 AniWay → 엘리트 규칙 만들기를 한 번 누른다");
-                return;
-            }
             zone._loop = rules.PoisonLoopFrames;
             zone._end = rules.PoisonEndFrames;
             zone._fps = rules.PoisonArtFps;
             zone._artFrom = Time.time;
+
+            FxSlot strip = rules.CobraPoisonGround;
+            if (strip?.Prefab != null)
+            {
+                zone._introFps = CobraIntroFps;
+                var scale = new Vector2(length / CobraArtSize.x, width / CobraArtSize.y);
+                float angle = MathUtil.AngleOf(dir);
+                zone._placeArt = () => zone.AddArt(strip, center, scale, null, angle);
+                return;
+            }
+
+            FxSlot puddle = rules.PoisonPuddle;
+            if (puddle?.Prefab == null)
+            {
+                Debug.LogWarning("[엘리트] 독 장판 그림이 비어 있다(피해만 준다) — 메뉴 AniWay → 엘리트 규칙 만들기를 한 번 누른다");
+                return;
+            }
             zone._placeArt = () =>
             {
                 foreach (Vector2 spot in PuddleSpots(start, dir, length, width, rules.PuddleSpacing))
-                    zone.AddArt(slot, spot + Vector2.down * rules.PuddleDrop, 1f, 1f, null);   // 원래 그림 색 그대로
+                    zone.AddArt(puddle, spot + Vector2.down * rules.PuddleDrop, Vector2.one, null);
             };
         }
 
@@ -103,12 +117,11 @@ namespace AniWay
         }
 
         // 이펙트를 빌려 와 바닥 순서로 두고, 장은 이 장판이 고른다(SetFixedFrame — 혼자서는 넘기지도 끝나지도 않는다)
-        void AddArt(FxSlot slot, Vector2 at, float scale, float stretchY, Material material)
+        void AddArt(FxSlot slot, Vector2 at, Vector2 scale, Material material, float angle = 0f)
         {
-            FrameFx art = FrameFx.Spawn(slot, at, scaleMultiplier: scale, materialOverride: material);
+            FrameFx art = FrameFx.Spawn(slot, at, angle, materialOverride: material);
             if (art == null) return;
-            Vector3 size = art.transform.localScale;
-            art.transform.localScale = new Vector3(size.x, size.y * stretchY, size.z);
+            art.transform.localScale = Vector3.Scale(art.transform.localScale, new Vector3(scale.x, scale.y, scale.x));
             var sprite = art.GetComponent<SpriteRenderer>();
             _artOrders.Add(sprite.sortingOrder);
             sprite.sortingOrder = Order;
@@ -123,6 +136,12 @@ namespace AniWay
             float t = Time.time - _artFrom;
             float endAt = (_until - _artFrom) - (_end.y - _end.x + 1) / _fps;
             if (t >= endAt) return Mathf.Min(_end.x - 1 + Mathf.FloorToInt((t - endAt) * _fps), _end.y - 1);
+            if (_introFps > 0f)
+            {
+                float introSeconds = (_loop.x - 1) / _introFps;
+                if (t < introSeconds) return Mathf.FloorToInt(t * _introFps);
+                t -= introSeconds;
+            }
             int span = _loop.y - _loop.x;
             if (span <= 0) return _loop.x - 1;
             int step = (Mathf.FloorToInt(t * _fps) + phase) % (span * 2);   // 4~6이면 0 1 2 3 → 4 5 6 5

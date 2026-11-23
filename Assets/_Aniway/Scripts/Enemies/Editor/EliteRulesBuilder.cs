@@ -9,6 +9,7 @@ namespace AniWay
     {
         const string AssetPath = "Assets/_Aniway/Scenes/ScriptableObjects/Enemies/Resources/EliteRules.asset";
         const string OutlineMaterialPath = "Assets/_Aniway/Art/Fx/SpriteFlash.mat";
+        const string CobraPoisonGroundPath = "Assets/_Aniway/Prefabs/Fx/Cobra/ElitePoisonGround.prefab";
         const string PoisonPuddlePath = "Assets/_Aniway/Prefabs/Fx/Scorpion/PoisonPuddle.prefab";
         const string RosterPath = "Assets/_Aniway/Scenes/ScriptableObjects/Enemies/EnemyRoster.asset";
 
@@ -22,12 +23,13 @@ namespace AniWay
                 AssetDatabase.CreateAsset(rules, AssetPath);
             }
             if (rules.OutlineMaterial == null) rules.OutlineMaterial = Load<Material>(OutlineMaterialPath);
+            if (rules.CobraPoisonGround.Prefab == null) rules.CobraPoisonGround.Prefab = Load<FrameFx>(CobraPoisonGroundPath);
             if (rules.PoisonPuddle.Prefab == null) rules.PoisonPuddle.Prefab = Load<FrameFx>(PoisonPuddlePath);
             if (rules.Roster == null) rules.Roster = Load<EnemyRoster>(RosterPath);
             EditorUtility.SetDirty(rules);
             AssetDatabase.SaveAssets();
             Selection.activeObject = rules;
-            Debug.Log($"[엘리트] {AssetPath} — 엘리트 모션 {rules.Visuals.Length}종 · 독 웅덩이 {Name(rules.PoisonPuddle.Prefab)} · 적 표 {Name(rules.Roster)}");
+            Debug.Log($"[엘리트] {AssetPath} — 엘리트 모션 {rules.Visuals.Length}종 · 코브라 독 장판 {Name(rules.CobraPoisonGround.Prefab)} · 적 표 {Name(rules.Roster)}");
         }
 
         static T Load<T>(string path) where T : Object

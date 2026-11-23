@@ -48,7 +48,7 @@ namespace AniWay
         [Tooltip("한 번에 주는 피해(스테이지 피해 배율을 곱한다). 틱 피해라 정화가 안 끊기고 맞은 횟수에 안 든다")]
         public int ZoneDamage = 2;
 
-        [Header("장판 그림(원래 이펙트를 빌려 씀)")]
+        [Header("장판 그림")]
         [Tooltip("불: 여우 착지 불꽃 고리에서 오갈 장(1부터 센 번호, 4→5→6→5→4…)")]
         public Vector2Int FireLoopFrames = new Vector2Int(4, 6);
         [Tooltip("불: 장판이 끝날 때 넘기는 끝 장(꺼짐)")]
@@ -59,9 +59,11 @@ namespace AniWay
         public float FireArtDelay = 0.15f;
         [Tooltip("불꽃 고리는 판정 원보다 납작해서 세로만 이만큼 늘린다")]
         public float FireArtStretchY = 1.2f;
-        [Tooltip("독 장판 그림: 전갈 독 웅덩이 프리팹을 빌려 쓴다(메뉴가 연결). 보스 데이터의 같은 칸은 비어 있어서 따로 둔다")]
+        [Tooltip("코브라 전용 독 장판. 가로 6m, 세로 1.2m 기준으로 그린 중앙 피벗 스프라이트")]
+        public FxSlot CobraPoisonGround = new FxSlot();
+        [Tooltip("코브라 전용 그림이 비어 있을 때 사용하는 전갈 독 웅덩이")]
         public FxSlot PoisonPuddle = new FxSlot();
-        [Tooltip("독: 전갈 독 웅덩이에서 오갈 장(큰 웅덩이)")]
+        [Tooltip("독: 고인 독 장판에서 오갈 장(1부터 센 번호)")]
         public Vector2Int PoisonLoopFrames = new Vector2Int(5, 6);
         [Tooltip("독: 장판이 끝날 때 넘기는 끝 장(사라짐)")]
         public Vector2Int PoisonEndFrames = new Vector2Int(7, 8);

@@ -7,7 +7,7 @@ namespace AniWay
     {
         [SerializeField] private LayerMask _targetLayers;
         private readonly HashSet<IDamageable> _pathHits = new HashSet<IDamageable>();
-        private readonly HashSet<IDamageable> _rooted = new HashSet<IDamageable>();
+        private readonly HashSet<IDamageable> _skillTargets = new HashSet<IDamageable>();
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private readonly RaycastHit2D[] _castHits = new RaycastHit2D[32];
         private DamageInfo _pathDamage;
@@ -15,13 +15,14 @@ namespace AniWay
         private float _radius, _wallRadius;
         public LayerMask TargetLayers => _targetLayers;
         internal event System.Action<Vector2> RootApplied;
+        internal event System.Action<Vector2> HitWithoutRoot;
         private PlayerSkillHitContext _skillHit;
         private PlayerStatCalculator _stats;
         private void Awake() => _stats = GetComponent<PlayerStatCalculator>();
         public void Begin(RhinoChargeData data, PlayerSkillHitContext skillHit = null)
         {
             _skillHit = skillHit;
-            _pathHits.Clear(); _rooted.Clear();
+            _pathHits.Clear(); _skillTargets.Clear();
             _pathDamage = new DamageInfo { Amount = _stats.CalculateSkillDamage(data.BaseDamage * data.PathMultiplier),
                 Element = Element.Earth, AttackName = "대지 돌진 경로", Source = gameObject };
             // 벽 충돌 배율과 스킬 위력 버프는 곱하지 않고 증가분끼리 더합니다.
@@ -37,12 +38,9 @@ namespace AniWay
                 filter, _castHits, offset.magnitude);
             for (int i = 0; i < count; i++)
             {
-                RaycastHit2D hit = _castHits[i];
-                var target = hit.collider.GetComponentInParent<IDamageable>();
+                var target = _castHits[i].collider.GetComponentInParent<IDamageable>();
                 if (target == null || !_pathHits.Add(target)) continue;
-                Vector2 contact = hit.fraction > 0f ? hit.point : hit.collider.ClosestPoint(from);
-                if (Deal(target, _pathDamage))
-                    StatusFx.Play(StatusFxKind.Knockback, contact, 1.28f, 0.9f, angle: MathUtil.AngleOf(-offset));
+                Deal(target, _pathDamage);
             }
         }
         public float Slam(Vector2 center, bool wall)
@@ -61,18 +59,23 @@ namespace AniWay
             if (target is UnityEngine.Object obj && obj == null) return false;
             if (!target.IsAlive) return false;
             bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
+            Vector2 position = target.Position;
             if (!PlayerSkillHitContext.Deal(_skillHit, target, info)) return false;
-            if (!target.IsAlive) return true;
-            if (_rooted.Add(target) && target is Component component)
-            {
-                var receiver = component.GetComponentInParent<IStatusReceiver>();
-                var combat = component.GetComponentInParent<ICombatState>();
-                if (receiver != null && receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Root, Source = gameObject })
-                    && combat?.IsBoss != true)
-                    RootApplied?.Invoke(target.Position);
-            }
+            if (_skillTargets.Add(target) && !TryApplyRoot(target))
+                HitWithoutRoot?.Invoke(position);
             // 경로와 내려찍기에 모두 맞아도 추가 속성은 이번 스킬에서 한 번만 적용합니다.
-            if (_skillHit != null) _skillHit.Apply(target, transform.position, preparing);
+            if (target.IsAlive) _skillHit?.Apply(target, transform.position, preparing);
+            return true;
+        }
+
+        private bool TryApplyRoot(IDamageable target)
+        {
+            if (!target.IsAlive || !(target is Component component)) return false;
+            var receiver = component.GetComponentInParent<IStatusReceiver>();
+            var combat = component.GetComponentInParent<ICombatState>();
+            if (receiver == null || !receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Root, Source = gameObject })
+                || combat?.IsBoss == true) return false;
+            RootApplied?.Invoke(target.Position);
             return true;
         }
     }
