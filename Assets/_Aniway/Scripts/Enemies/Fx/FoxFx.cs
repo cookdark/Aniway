@@ -71,19 +71,31 @@ namespace AniWay
 
         void OnLeapEnded() => _leaping = false;
 
-        void OnLanded() => SpawnSkillFx(_leap.CastElement, Fx.FoxLanding, _leap.LastLandingPosition);
+        void OnLanded()
+        {
+            DrawLeapTrail(_leap.LastLandingPosition);
+            SpawnSkillFx(_leap.CastElement, Fx.FoxLanding, _leap.LastLandingPosition);
+        }
 
         void Update()
         {
             if (Player == null) return;
             // 도약 자취: 시간이 아니라 움직인 거리마다 하나(TrailSpacing m)
-            Vector2 here = Player.position;
-            if (_leaping && Vector2.Distance(here, _lastTrail) >= Fx.TrailSpacing)
-            {
-                _lastTrail = here;
-                SpawnSkillFx(_leap.CastElement, Fx.FoxLeapTrail, here, AngleOf(_leapDirection));
-            }
+            if (_leaping) DrawLeapTrail(Player.position);
             ShowReady();
+        }
+
+        void DrawLeapTrail(Vector2 here)
+        {
+            Vector2 offset = here - _lastTrail;
+            if (Vector2.Dot(offset, _leapDirection) <= 0f) return;
+            float spacing = Mathf.Max(0.05f, Fx.TrailSpacing);
+            Vector2 step = offset.normalized * spacing;
+            for (float remaining = offset.magnitude; remaining >= spacing; remaining -= spacing)
+            {
+                _lastTrail += step;
+                SpawnSkillFx(_leap.CastElement, Fx.FoxLeapTrail, _lastTrail, AngleOf(_leapDirection));
+            }
         }
 
         // 여우불이 준비되면(그 습성을 가진 동물일 때만) 몸 둘레를 도는 불꽃을 켜고, 쏘거나 습성이 없는 동물로 바뀌면 끈다

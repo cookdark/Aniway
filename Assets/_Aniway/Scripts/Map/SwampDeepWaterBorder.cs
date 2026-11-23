@@ -25,6 +25,14 @@ namespace AniWay
         private byte[] _terrainPixels;
         private int _pixelMinX, _pixelMinY, _pixelWidth, _pixelHeight;
 
+        // 외곽 물가는 맵 밖으로 나가지 못하게 벽 레이어를 사용합니다.
+        internal static bool IsShoreline(Collider2D collider)
+        {
+            if (collider is not EdgeCollider2D) return false;
+            var border = collider.GetComponentInParent<SwampDeepWaterBorder>();
+            return border != null && border._generated != null && collider.transform.parent == border._generated.transform;
+        }
+
         public void RefreshShoreline() => _dirty = true;
 
         private void OnEnable() => Rebuild();

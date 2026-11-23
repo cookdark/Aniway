@@ -86,9 +86,13 @@ namespace AniWay
             var filter = new ContactFilter2D(); filter.SetLayerMask(_wallLayers); filter.useTriggers = false;
             float step = Mathf.Min(_speed * Time.fixedDeltaTime, _movement.RemainingMotionDistance);
             int count = _collider.Cast(_direction, filter, _walls, step + 0.01f);
-            float distance = float.PositiveInfinity;
-            for (int i = 0; i < count; i++) distance = Mathf.Min(distance, Mathf.Max(0f, _walls[i].distance - 0.01f));
-            if (float.IsPositiveInfinity(distance)) return;
+            RaycastHit2D nearest = default;
+            for (int i = 0; i < count; i++)
+                if (!nearest || _walls[i].distance < nearest.distance) nearest = _walls[i];
+
+            // 외곽 물가에 막혀도 웅덩이처럼 돌진 종료 시 기본 내려찍기를 합니다.
+            if (!nearest || SwampDeepWaterBorder.IsShoreline(nearest.collider)) return;
+            float distance = Mathf.Max(0f, nearest.distance - 0.01f);
             if (distance <= 0.00001f) { FinishWithSlam(true); return; }
             _movement.LimitRemainingDistance(this, distance); _wallPending = true;
         }

@@ -265,7 +265,7 @@ namespace AniWay
         {
             float horizontal = _dash.LastDashDirection.x;
             if (Mathf.Abs(horizontal) > 0.01f) _bodyRenderer.flipX = horizontal < 0f;
-            PlayBodyAction("Dash", _dash.Data.Duration, fitDuration: true);
+            PlayBodyAction("Dash", Mathf.Max(0.01f, _movement.RemainingMotionTime), fitDuration: true);
         }
 
         private void OnDashEnded()
