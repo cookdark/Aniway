@@ -184,7 +184,9 @@ namespace AniWay
             }
             float now = Time.time;
             bool burning = now < _burnUntil, wet = now < _wetUntil;
-            bool stunned = now < _paralyzeUntil;
+            BossBrain boss = _brain as BossBrain;
+            // 패턴 종료까지 밀린 경직도 실제 경직 상태에 들어간 뒤부터 표시합니다.
+            bool stunned = now < _paralyzeUntil || (boss != null && boss.Current == BossBrain.State.Stagger);
             if (!burning && !wet && !stunned && !_burnVisual.IsVisible && !_wetVisual.IsVisible && !_stunVisual.IsVisible)
                 return;
             Vector2 foot = transform.position;
@@ -195,6 +197,13 @@ namespace AniWay
             _wetVisual.Refresh(StatusFxKind.Wet, wet, transform, foot + Vector2.up * 0.04f, size, 0.78f);
             float stunSize = Mathf.Clamp(body.size.x, 0.95f, 1.15f);
             Vector2 head = new Vector2(body.center.x, body.max.y + 0.54f);
+            if (boss != null)
+            {
+                // 악어와 전갈이 옆을 볼 때 꼬리 쪽이 아니라 머리 쪽에 표시합니다.
+                head.x += boss.RenderedFacing.x * body.size.x * 0.20f;
+                head.y = body.max.y + 0.44f;
+                stunSize = Mathf.Clamp(body.size.x * 0.65f, 1.25f, 1.60f);
+            }
             _stunVisual.Refresh(StatusFxKind.Stun, stunned, transform, head, stunSize, 1f, 0.08f);
         }
 
