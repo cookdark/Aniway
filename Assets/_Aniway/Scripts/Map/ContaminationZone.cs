@@ -24,7 +24,7 @@ namespace AniWay
             zone._beganAt = Time.time;
             zone._renderer = root.GetComponent<SpriteRenderer>();
             zone._renderer.sprite = sprite;
-            zone._renderer.sortingOrder = -5;
+            zone._renderer.sortingOrder = -7;
             zone._renderer.flipX = (Mathf.FloorToInt(area.xMin / area.width) & 1) != 0;
             zone._renderer.flipY = (Mathf.FloorToInt(area.yMin / area.height) & 1) != 0;
             zone._renderer.color = WarningColor;
