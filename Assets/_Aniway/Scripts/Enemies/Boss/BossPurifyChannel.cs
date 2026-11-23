@@ -20,6 +20,7 @@ namespace AniWay
         PlayerPurification _purification;
         LineRenderer _line;
         BossPillar _pillar;
+        PurificationFx _visual;
         bool _onBody;
         float _bodyStartedAt;
         bool _needsRelease;
@@ -67,6 +68,8 @@ namespace AniWay
             if (_party != null) _party.Swapped -= OnSwapped;
             if (_skills != null) _skills.SkillUsed -= OnSkillUsed;
         }
+
+        void OnDisable() => Stop();
 
         void LateUpdate()
         {
@@ -116,6 +119,7 @@ namespace AniWay
                 if (Vector2.Distance(_boss.Health.ClosestBodyPoint(feet), feet) > radius) return;
                 _onBody = true;
                 _bodyStartedAt = Time.time;
+                _visual.Begin(_boss.Health, _boss.BodySprite);
             }
             else
             {
@@ -135,7 +139,7 @@ namespace AniWay
                 else if (Progress >= 1f)
                 {
                     Stop();
-                    _boss.Health.Purify();
+                    if (_boss.Health.Purify()) PurificationFx.Finish(_boss.Health, _boss.BodySprite);
                 }
                 return;
             }
@@ -158,6 +162,7 @@ namespace AniWay
 
         void Stop()
         {
+            _visual.Stop();
             _pillar = null;
             _onBody = false;
         }
