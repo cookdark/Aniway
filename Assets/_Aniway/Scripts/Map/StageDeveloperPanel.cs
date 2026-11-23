@@ -19,6 +19,7 @@ namespace AniWay
         private PlayerDash _dash;
         private PlayerSkillController _skills;
         private Canvas _canvas;
+        private StageHudProgress _progress;
         private TMP_FontAsset _font;
         private TMP_Text _status;
         private Button _travelSwamp, _travelDesert, _skipMode, _stateLabels;
@@ -118,6 +119,12 @@ namespace AniWay
             Refresh();
         }
 
+        private void AddPlayMinute()
+        {
+            _progress.AddDeveloperMinute();
+            Refresh();
+        }
+
         private void ToggleProtection()
         {
             _protection.DeveloperInvulnerable = !_protection.DeveloperInvulnerable;
@@ -201,13 +208,15 @@ namespace AniWay
             _finishPillar.interactable = bossAlive && _boss.PillarCount > 0 && !_boss.IsPermanentlyStunned;
             PlayerAnimalState animal = _party.CurrentState;
             string boss = bossAlive ? $"   보스 HP {_boss.Health.Hp}/{_boss.Health.MaxHp}" : "";
-            _status.text = $"{room.DisplayName}   잡몹 {mobs}{boss}\n" +
+            int seconds = Mathf.FloorToInt(_progress != null ? _progress.ElapsedSeconds : 0f);
+            _status.text = $"{room.DisplayName}   잡몹 {mobs}{boss}   플레이 {seconds / 60:00}:{seconds % 60:00}\n" +
                 $"{animal.Data.DisplayName}   HP {animal.Hp}/{animal.MaxHp}   포만감 {animal.Satiety:0}/{animal.MaximumSatiety:0}\n" +
                 $"대시 {_dash.CooldownRemaining:0.0}초   스킬 {_skills.CooldownRemaining:0.0}초   시험 무적 {(_protection.DeveloperInvulnerable ? "켜짐" : "꺼짐")}";
         }
 
         private void BuildView()
         {
+            _progress = FindFirstObjectByType<StageHudProgress>();
             var hud = FindFirstObjectByType<StageHudParty>();
             TMP_Text hudText = hud != null ? hud.GetComponentInChildren<TMP_Text>(true) : null;
             _font = hudText != null ? hudText.font : TMP_Settings.defaultFontAsset;
@@ -248,6 +257,7 @@ namespace AniWay
             AddButton(panel, "대시·스킬 쿨 초기화", -125f, -62f, ResetCooldowns);
             AddButton(panel, "시험 무적 전환", 125f, -62f, ToggleProtection);
             AddButton(panel, "스테이지 다시 시작", 375f, -62f, Restart);
+            AddButton(panel, "플레이 타임 +1분", -375f, -144f, AddPlayMinute).interactable = _progress != null;
             _weakenMobs = AddButton(panel, "현재 방 잡몹 약화", -125f, -144f, () => HandleMobs(false));
             _purifyMobs = AddButton(panel, "약해진 잡몹 정화", 125f, -144f, () => HandleMobs(true));
             _stateLabels = AddButton(panel, "", 375f, -144f, () => { EnemyStateLabels.Showing = !EnemyStateLabels.Showing; Refresh(); });
