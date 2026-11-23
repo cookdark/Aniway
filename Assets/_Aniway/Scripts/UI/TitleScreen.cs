@@ -24,9 +24,6 @@ namespace AniWay
 
         void OnEnable() => RunSetup.Clear();
 
-        // 앱을 켜고 처음 한 번: 타이틀이 보이기 전에 오프닝(끝나면 옅어지며 타이틀이 드러난다). 다시 하기·타이틀로 돌아올 땐 안 나온다
-        void Start() => CutscenePlayer.PlayOpeningOnce(null);
-
         void StartGame()
         {
             if (SceneFader.IsBusy) return;
@@ -34,6 +31,8 @@ namespace AniWay
             {
                 _selectScreen.SetActive(true);
                 gameObject.SetActive(false);
+                // 영상이 옅어질 때 바로 동물 선택 화면이 보이도록 먼저 화면을 바꿉니다.
+                CutscenePlayer.PlayOpeningOnce(null);
             });
         }
 
