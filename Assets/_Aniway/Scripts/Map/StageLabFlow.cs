@@ -25,7 +25,6 @@ namespace AniWay
         internal StageContamination Contamination => _contamination;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
-        private int _farewellHoldRoom = -1;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private int _developerDestination;
 #endif
@@ -74,7 +73,6 @@ namespace AniWay
             if (_farewell == null) return;
             _farewell.PlayPresentation = null;
             EndFarewell();
-            _farewellHoldRoom = -1;
             _farewell.Completed -= OnFarewellCompleted;
         }
 
@@ -136,11 +134,6 @@ namespace AniWay
         private void EndFarewell()
         {
             if (_farewellCutscene == null) return;
-            if (_farewellCutscene.Finished)
-            {
-                int bossIndex = _farewell.CompletedStage * RoomsPerStage - 1;
-                if (_roomIndex == bossIndex) _farewellHoldRoom = bossIndex;
-            }
             _farewellCutscene.Dispose();
             _farewellCutscene = null;
             _farewell.FinishPresentation();
@@ -237,9 +230,6 @@ namespace AniWay
                 _roomIndex = i;
 
             RefreshContamination();
-
-            if (_farewellHoldRoom == _roomIndex) return;
-            _farewellHoldRoom = -1;
 
             // Switch only the camera after an open exit is crossed. Gameplay/HUD
             // room selection retains its original floor-based transition point.
