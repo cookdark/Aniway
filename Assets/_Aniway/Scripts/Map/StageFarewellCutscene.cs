@@ -23,6 +23,10 @@ namespace AniWay
         private const float AbsorbContact = .90f;
         private const float BlessingCast = .83f;
         private const float BlessingArrival = 1.96f;
+        private const float ShieldDetailDelay = .16f;
+        private const float ShieldDetailDuration = .34f;
+        private const float BlessingRelease = BlessingArrival + ShieldDetailDelay + ShieldDetailDuration;
+        private const float BlessingHaloDuration = .72f;
         private const float ReturnWalk = 2.72f;
         private const float ReturnCrossing = 4.46f;
         private static readonly int Moving = Animator.StringToHash("Moving");
@@ -61,6 +65,12 @@ namespace AniWay
         private readonly Stroke[] _shields;
         private readonly Stroke[] _shieldInsets;
         private readonly Stroke[] _shieldCrests;
+        private readonly SpriteRenderer[] _blessingHalos;
+        private readonly Sprite _blessingHaloSprite;
+        private readonly SpriteRenderer[] _blessingRings;
+        private readonly Sprite _blessingRingSprite;
+        private readonly Material _blessingLightMaterial;
+        private readonly Vector3 _returnCameraPosition;
         private readonly Stroke[] _absorbRings;
         private readonly SpriteFlash[] _absorbFlashes;
         private readonly float[] _absorbStarts;
@@ -175,6 +185,15 @@ namespace AniWay
             _shields = _returning ? new Stroke[_survivors.Count] : Array.Empty<Stroke>();
             _shieldInsets = _returning ? new Stroke[_survivors.Count] : Array.Empty<Stroke>();
             _shieldCrests = _returning ? new Stroke[_survivors.Count] : Array.Empty<Stroke>();
+            _blessingHalos = _returning ? new SpriteRenderer[_survivors.Count] : Array.Empty<SpriteRenderer>();
+            _blessingRings = _returning ? new SpriteRenderer[_survivors.Count] : Array.Empty<SpriteRenderer>();
+            if (_returning)
+            {
+                _blessingHaloSprite = CreateBlessingLightSprite(false);
+                _blessingRingSprite = CreateBlessingLightSprite(true);
+                Shader lightShader = Resources.Load<Shader>("FarewellRadiance");
+                if (lightShader != null) _blessingLightMaterial = new Material(lightShader);
+            }
             for (int i = 0; i < _survivors.Count; i++)
             {
                 if (!_returning)
@@ -188,6 +207,13 @@ namespace AniWay
                 _shields[i] = CreateStroke("Blessing outline", material);
                 _shieldInsets[i] = CreateStroke("Blessing inner border", material);
                 _shieldCrests[i] = CreateStroke("Blessing crest", material);
+                _blessingHalos[i] = CreateGroundRing("Blessing radiance", _blessingHaloSprite, _survivors[i]);
+                _blessingRings[i] = CreateGroundRing("Blessing radiance ring", _blessingRingSprite, _survivors[i]);
+                if (_blessingLightMaterial != null)
+                {
+                    _blessingHalos[i].sharedMaterial = _blessingLightMaterial;
+                    _blessingRings[i].sharedMaterial = _blessingLightMaterial;
+                }
             }
             if (!_returning)
             {
@@ -205,6 +231,11 @@ namespace AniWay
                 _playerRenderers[i].forceRenderingOff = true;
             }
             if (_hud != null) _hud.enabled = false;
+            if (_returning)
+            {
+                FrameReturn();
+                _returnCameraPosition = _camera.transform.position;
+            }
         }
 
         internal bool Tick()
@@ -218,10 +249,17 @@ namespace AniWay
             _effectFrame = _returning ? _recipientBounds[0] : _departing.bounds;
             foreach (Bounds recipient in _recipientBounds)
                 _effectFrame.Encapsulate(recipient);
-            if (_returning) UpdateReturn();
-            else UpdateAbsorb();
-            _effectFrame.Expand(new Vector3(.42f, .38f, 0f));
-            UpdateCamera();
+            if (_returning)
+            {
+                UpdateReturn();
+                UpdateReturnShake();
+            }
+            else
+            {
+                UpdateAbsorb();
+                _effectFrame.Expand(new Vector3(.42f, .38f, 0f));
+                UpdateAbsorbCamera();
+            }
 
             for (int i = 0; i < _survivors.Count; i++)
             {
@@ -248,14 +286,43 @@ namespace AniWay
             return Mathf.Min(wanted, _roomView.height * .5f, _roomView.width * .5f / aspect);
         }
 
-        private void UpdateCamera()
+        private void FrameReturn()
+        {
+            _effectFrame = _departing.bounds;
+            foreach (SpriteRenderer survivor in _survivors)
+            {
+                Bounds body = survivor.bounds;
+                Vector2 spread = BlessingHaloSpread(body, 1f) + Vector2.one * .20f;
+                _effectFrame.Encapsulate(new Bounds(BlessingHaloCenter(body), spread * 2f));
+            }
+
+            Vector2 approach = _door - _outward * .38f;
+            approach.x = Mathf.Clamp(approach.x, _roomView.xMin + .1f, _roomView.xMax - .1f);
+            approach.y = Mathf.Clamp(approach.y, _roomView.yMin + .1f, _roomView.yMax - .1f);
+            _effectFrame.Encapsulate(approach);
+            FitCamera(_groupCenter, FramingSize());
+        }
+
+        private void UpdateReturnShake()
+        {
+            float time = _elapsed - BlessingRelease;
+            float strength = BlessingLightEnvelope(BlessingHaloPhase(0f));
+            Vector3 position = _returnCameraPosition
+                + (Vector3)(_outward * (.080f * strength * Mathf.Sin(time * 42f))
+                    + _across * (.055f * strength * Mathf.Cos(time * 53f)));
+            float halfHeight = _camera.orthographicSize;
+            float halfWidth = halfHeight * _camera.aspect;
+            position.x = Mathf.Clamp(position.x, _roomView.xMin + halfWidth, _roomView.xMax - halfWidth);
+            position.y = Mathf.Clamp(position.y, _roomView.yMin + halfHeight, _roomView.yMax - halfHeight);
+            _camera.transform.position = position;
+        }
+
+        private void UpdateAbsorbCamera()
         {
             float gather = Ease((_elapsed - .42f) / .67f);
-            float transfer = _returning ? Ease((_elapsed - BlessingCast) / 1.24f) :
-                Ease((_elapsed - AbsorbPull) / 1.43f);
-            float departure = _returning ? Ease((_elapsed - ReturnWalk) / (ReturnCrossing - ReturnWalk)) : 0f;
-            float pan = .32f * gather - .75f * transfer + 1.4f * departure;
-            float rise = .13f * (gather - transfer) - .12f * transfer + .12f * departure;
+            float transfer = Ease((_elapsed - AbsorbPull) / 1.43f);
+            float pan = .32f * gather - .75f * transfer;
+            float rise = .13f * (gather - transfer) - .12f * transfer;
             Vector2 focus = _groupCenter + _outward * pan + _across * rise;
 
             float shake = 0f;
@@ -447,13 +514,31 @@ namespace AniWay
                     alpha = .68f * Ease(burst * 8f) * (1f - Ease(burst));
                     size = .80f;
                 }
+                if (index >= 12 && index < 24)
+                {
+                    float phase = BlessingHaloPhase(mote.Delay * .38f);
+                    float angle = (index - 12) * (2f * Mathf.PI / 12f) + mote.Tone * .24f;
+                    Vector2 spread = BlessingHaloSpread(_recipientBounds[recipient], phase);
+                    Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    Vector2 edge = Vector2.Scale(spread, direction);
+                    position = BlessingHaloCenter(_recipientBounds[recipient]) + edge;
+                    alpha = .90f * Ease(phase / .10f) * (1f - Ease(phase));
+                    size = 1.2f + .52f * mote.Tone;
+                    Vector2 ray = edge.normalized * (.12f + .19f * mote.Tone) * (1f - Ease(phase));
+                    Color light = Color.Lerp(new Color(1f, .93f, .68f), Color.white, mote.Tone);
+                    DrawMote(mote, position, alpha, size, .70f, ray, light);
+                    continue;
+                }
                 DrawMote(mote, position, alpha, size, index == 0 ? .70f : .31f);
             }
 
+            float lightPhase = BlessingHaloPhase(0f);
+            float lightStrength = BlessingLightEnvelope(lightPhase);
             for (int i = 0; i < _survivors.Count; i++)
             {
                 DrawArrivalRing(i, BlessingArrival, .54f, .87f);
                 DrawShield(i);
+                DrawBlessingLight(i, lightPhase, lightStrength);
             }
         }
 
@@ -495,20 +580,110 @@ namespace AniWay
             float phase = AbsorptionPhase(recipient);
             float opacity = AbsorptionEnvelope(phase);
             Bounds actor = _recipientBounds[recipient];
-            Vector2 center = new Vector2(actor.center.x, actor.min.y + 1f / 48f);
+            Vector2 center = GroundCenter(actor);
             float radius = Mathf.Lerp(.28f, Mathf.Max(.94f, actor.extents.x + .30f), Ease(phase));
             Vector2 spread = new Vector2(radius, radius * .29f);
+            TraceEllipse(center, spread);
+            Stroke ripple = _absorbRings[recipient];
+            SetLine(ripple.Glow, _strokePoints.Length, width * 2.3f, WithAlpha(_palette.Body, opacity * .47f));
+            SetLine(ripple.Core, _strokePoints.Length, width, WithAlpha(Color.Lerp(_palette.Body, _palette.Highlight, .38f), opacity));
+            if (opacity > .01f)
+                _effectFrame.Encapsulate(new Bounds(center, (spread + Vector2.one * width * 1.15f) * 2f));
+        }
+
+        private float BlessingHaloPhase(float delay) =>
+            Mathf.Clamp01((_elapsed - BlessingRelease - delay) / BlessingHaloDuration);
+
+        private float BlessingReleasePulse()
+        {
+            float time = _elapsed - BlessingRelease;
+            return Ease(time / .022f) * (1f - Ease((time - .034f) / .12f));
+        }
+
+        private float BlessingLightEnvelope(float phase)
+        {
+            float afterglow = .32f * Ease(phase / .10f) * (1f - Ease(phase));
+            return Mathf.Max(BlessingReleasePulse(), afterglow);
+        }
+
+        private static Vector2 GroundCenter(Bounds actor) =>
+            new Vector2(actor.center.x, actor.min.y + 1f / 48f);
+
+        private static Vector2 BlessingHaloCenter(Bounds actor) =>
+            (Vector2)actor.center + Vector2.up * .06f;
+
+        private static Vector2 BlessingHaloSpread(Bounds actor, float phase)
+        {
+            float expansion = 1f - (1f - phase) * (1f - phase);
+            return ((Vector2)actor.extents + new Vector2(.26f, .29f)) * Mathf.Lerp(.42f, 1.19f, expansion)
+                + new Vector2(1.15f, .95f) * expansion;
+        }
+
+        private void DrawBlessingLight(int recipient, float phase, float strength)
+        {
+            SpriteRenderer halo = _blessingHalos[recipient];
+            SpriteRenderer ring = _blessingRings[recipient];
+            halo.enabled = ring.enabled = strength > .01f;
+            if (!halo.enabled) return;
+
+            Bounds actor = _recipientBounds[recipient];
+            Vector2 spread = BlessingHaloSpread(actor, phase);
+            Vector3 center = OnActorPlane(BlessingHaloCenter(actor));
+            Vector3 scale = new Vector3(spread.x * 2f, spread.y * 2f, 1f);
+            halo.transform.position = ring.transform.position = center;
+            halo.transform.localScale = ring.transform.localScale = scale;
+            halo.color = WithAlpha(Color.white, strength);
+            ring.color = WithAlpha(Color.white, strength * Mathf.Lerp(.76f, 1f, Ease(phase / .24f)));
+        }
+
+        private static Sprite CreateBlessingLightSprite(bool ring)
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            Color paleGold = new Color(1f, .91f, .66f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 point = new Vector2((x + .5f) * 2f / size - 1f, (y + .5f) * 2f / size - 1f);
+                    float radius = point.magnitude;
+                    if (ring)
+                    {
+                        float distance = Mathf.Abs(radius - .82f);
+                        float core = 1f - Ease(distance / .037f);
+                        float glow = .40f * (1f - Ease(distance / .16f));
+                        Color color = Color.Lerp(Color.white, paleGold, Ease(distance / .10f));
+                        pixels[y * size + x] = WithAlpha(color, Mathf.Clamp01(core + glow));
+                        continue;
+                    }
+
+                    float angle = Mathf.Atan2(point.y, point.x);
+                    float rays = Mathf.Pow(.5f + .5f * Mathf.Cos(angle * 11f + .22f * Mathf.Sin(angle * 5f)), 9f);
+                    float haloCore = 1f - Ease(radius);
+                    float rayGlow = rays * .56f * Ease(radius / .30f) * (1f - Ease((radius - .34f) / .66f));
+                    Color haloColor = Color.Lerp(Color.white, paleGold, Ease((radius - .38f) / .62f));
+                    pixels[y * size + x] = WithAlpha(haloColor, Mathf.Clamp01(haloCore + rayGlow));
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(.5f, .5f), size,
+                0, SpriteMeshType.FullRect);
+        }
+
+        private void TraceEllipse(Vector2 center, Vector2 spread)
+        {
             for (int i = 0; i < _strokePoints.Length; i++)
             {
                 float angle = i * (2f * Mathf.PI) / (_strokePoints.Length - 1);
                 Vector2 offset = new Vector2(Mathf.Cos(angle) * spread.x, Mathf.Sin(angle) * spread.y);
                 _strokePoints[i] = OnActorPlane(center + offset);
             }
-            Stroke ripple = _absorbRings[recipient];
-            SetLine(ripple.Glow, _strokePoints.Length, width * 2.3f, WithAlpha(_palette.Body, opacity * .47f));
-            SetLine(ripple.Core, _strokePoints.Length, width, WithAlpha(Color.Lerp(_palette.Body, _palette.Highlight, .38f), opacity));
-            if (opacity > .01f)
-                _effectFrame.Encapsulate(new Bounds(center, (spread + Vector2.one * width * 1.15f) * 2f));
         }
 
         private void DrawArrivalRing(int recipient, float start, float duration, float intensity)
@@ -523,10 +698,9 @@ namespace AniWay
         {
             ring.enabled = ring.sprite != null && opacity > .01f;
             if (!ring.enabled) return;
-            ring.transform.position = OnActorPlane(new Vector2(actor.center.x, actor.min.y + 1f / 48f));
+            ring.transform.position = OnActorPlane(GroundCenter(actor));
             ring.transform.localScale = Vector3.one * size;
             ring.color = WithAlpha(Color.Lerp(Color.white, _palette.Highlight, .20f), opacity);
-            _effectFrame.Encapsulate(ring.bounds);
         }
 
         private void DrawShield(int recipient)
@@ -539,7 +713,7 @@ namespace AniWay
             Vector2 radius = (Vector2)bounds.extents + new Vector2(.23f, .24f);
             DrawShieldBorder(_shields[recipient], center, radius, trace, .041f, opacity);
 
-            float detail = Ease((elapsed - .16f) / .34f);
+            float detail = Ease((elapsed - ShieldDetailDelay) / ShieldDetailDuration);
             Vector2 inset = radius - new Vector2(.085f, .082f);
             DrawShieldBorder(_shieldInsets[recipient], center, inset, detail, .022f, opacity * .67f);
 
@@ -549,10 +723,9 @@ namespace AniWay
             _strokePoints[2] = OnActorPlane(crest - Vector2.up * .125f);
             _strokePoints[3] = OnActorPlane(crest - Vector2.right * .089f);
             _strokePoints[4] = _strokePoints[0];
-            DrawStroke(_shieldCrests[recipient], 5, .024f, opacity * detail);
+            float gleam = BlessingReleasePulse();
+            DrawStroke(_shieldCrests[recipient], 5, .024f + .018f * gleam, opacity * detail);
 
-            if (opacity > .01f)
-                _effectFrame.Encapsulate(new Bounds(center, new Vector2(radius.x + .07f, radius.y + .15f) * 2f));
         }
 
         private void DrawShieldBorder(Stroke stroke, Vector2 center, Vector2 radius, float trace, float width, float opacity)
@@ -571,10 +744,10 @@ namespace AniWay
             DrawStroke(stroke, count, width, opacity);
         }
 
-        private Stroke CreateStroke(string name, Material material) => new Stroke
+        private Stroke CreateStroke(string name, Material material, int order = 4) => new Stroke
         {
-            Glow = CreateLine(name + " glow", material, 3),
-            Core = CreateLine(name, material, 4)
+            Glow = CreateLine(name + " glow", material, order - 1),
+            Core = CreateLine(name, material, order)
         };
 
         private LineRenderer CreateLine(string name, Material material, int order)
@@ -643,7 +816,7 @@ namespace AniWay
         }
 
         private void DrawMote(Particle mote, Vector2 position, float alpha, float size, float highlight,
-            Vector2 trail = default)
+            Vector2 trail = default, Color? tint = null)
         {
             mote.Renderer.enabled = alpha > .01f;
             if (!mote.Renderer.enabled) return;
@@ -656,7 +829,7 @@ namespace AniWay
             Color color = tone < .36f
                 ? Color.Lerp(_palette.Shadow, _palette.Body, tone / .36f)
                 : Color.Lerp(_palette.Body, _palette.Highlight, (tone - .36f) / .64f);
-            mote.Renderer.color = WithAlpha(color, alpha);
+            mote.Renderer.color = WithAlpha(tint ?? color, alpha);
         }
 
         private static Color WithAlpha(Color color, float alpha)
@@ -703,6 +876,17 @@ namespace AniWay
                 _curtain.gameObject.SetActive(false);
                 Object.Destroy(_curtain.gameObject);
             }
+            if (_blessingHaloSprite != null)
+            {
+                Object.Destroy(_blessingHaloSprite.texture);
+                Object.Destroy(_blessingHaloSprite);
+            }
+            if (_blessingRingSprite != null)
+            {
+                Object.Destroy(_blessingRingSprite.texture);
+                Object.Destroy(_blessingRingSprite);
+            }
+            if (_blessingLightMaterial != null) Object.Destroy(_blessingLightMaterial);
             foreach (Sprite shape in _particleShapes) Object.Destroy(shape);
             if (_particleAtlas != null) Object.Destroy(_particleAtlas);
         }

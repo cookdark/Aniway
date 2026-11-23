@@ -250,7 +250,7 @@ namespace AniWay
             var firstFrame = AssetDatabase.LoadAllAssetsAtPath(MotionFolder + "/Researcher_IdleFront.png")
                 .OfType<Sprite>().FirstOrDefault(sprite => sprite.name == "Researcher_IdleFront_00");
             var bodySprite = EnemyTestPrefabBuilder.AddSprite(body, firstFrame != null ? firstFrame : circle,
-                firstFrame != null ? Color.white : new Color(0.9f, 0.92f, 0.95f), 0);
+                firstFrame != null ? Color.white : new Color(0.9f, 0.92f, 0.95f), EnemyTestPrefabBuilder.CharacterOrder);
             EnemyTestPrefabBuilder.Scale(body, data.BodyRadius * 2f, circle);
             Animator motionAnimator = null;
             if (controller != null && firstFrame != null)

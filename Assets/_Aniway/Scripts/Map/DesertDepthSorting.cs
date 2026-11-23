@@ -10,6 +10,7 @@ namespace AniWay
     {
         [SerializeField] private Rect[] _rooms;
         private const int DepthBase = 1000;
+        private const int CharacterOrder = 1800; // Above props and below the foreground rim (2000).
         private const int UnitsToOrder = 32;
         private readonly List<Target> _targets = new List<Target>();
         private float _nextScan;
@@ -20,7 +21,7 @@ namespace AniWay
             public SortingGroup Group;
             public Collider2D Feet;
             public SpriteRenderer Sprite;
-            public bool Owned;
+            public bool Owned, IsCharacter;
             public int OriginalLayer, OriginalOrder;
             public bool OriginalEnabled;
         }
@@ -61,7 +62,8 @@ namespace AniWay
                 float feet = target.Feet != null && target.Feet.enabled ? target.Feet.bounds.min.y :
                     target.Sprite != null ? target.Sprite.bounds.min.y : target.Root.position.y;
                 target.Group.sortingLayerID = 0;
-                target.Group.sortingOrder = DepthBase - Mathf.RoundToInt(feet * UnitsToOrder);
+                target.Group.sortingOrder = target.IsCharacter ? CharacterOrder :
+                    Mathf.Min(CharacterOrder - 1, DepthBase - Mathf.RoundToInt(feet * UnitsToOrder));
             }
         }
 
@@ -90,7 +92,7 @@ namespace AniWay
                             if (!candidate.isTrigger && candidate.enabled &&
                                 ((Vector2)candidate.transform.position - (Vector2)root.position).sqrMagnitude < 0.01f)
                             { collider = candidate; break; }
-                    Add(root, collider, renderer);
+                    Add(root, collider, renderer, false);
                 }
             }
             foreach (var body in FindObjectsByType<Rigidbody2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
@@ -98,11 +100,11 @@ namespace AniWay
                 if (body.gameObject.scene != gameObject.scene || !Inside(body.position, 1f)) continue;
                 if (body.GetComponent<PlayerPartyController>() == null && body.GetComponent<EnemyHealth>() == null &&
                     body.GetComponentInChildren<EnemyHealth>() == null) continue;
-                Add(body.transform, body.GetComponent<Collider2D>(), null);
+                Add(body.transform, body.GetComponent<Collider2D>(), null, true);
             }
         }
 
-        private void Add(Transform root, Collider2D feet, SpriteRenderer sprite)
+        private void Add(Transform root, Collider2D feet, SpriteRenderer sprite, bool isCharacter)
         {
             foreach (Target target in _targets)
                 if (target.Root != null && (target.Root == root || root.IsChildOf(target.Root))) return;
@@ -115,7 +117,7 @@ namespace AniWay
             }
             _targets.Add(new Target
             {
-                Root = root, Group = group, Feet = feet, Sprite = sprite, Owned = owned,
+                Root = root, Group = group, Feet = feet, Sprite = sprite, Owned = owned, IsCharacter = isCharacter,
                 OriginalLayer = group.sortingLayerID, OriginalOrder = group.sortingOrder,
                 OriginalEnabled = group.enabled
             });

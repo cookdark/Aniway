@@ -59,14 +59,14 @@ namespace AniWay
             // 몸의 자식이라 몸 크기를 따라간다: 오라는 몸 뒤(-2, 예고 그림보다도 뒤), 덮개는 몸 위(1)
             var aura = EnemyTestPrefabBuilder.AddSprite(EnemyTestPrefabBuilder.Child(body, "FxAura", layer), fx.DiscSprite, fx.AuraColor, -2);
             aura.gameObject.SetActive(false);
-            var overlay = EnemyTestPrefabBuilder.AddSprite(EnemyTestPrefabBuilder.Child(body, "FxOverlay", layer), fx.DiscSprite, Color.clear, 1);
+            var overlay = EnemyTestPrefabBuilder.AddSprite(EnemyTestPrefabBuilder.Child(body, "FxOverlay", layer), fx.DiscSprite, Color.clear, bodySprite.sortingOrder + 1);
 
             var stun = EnemyTestPrefabBuilder.Child(root, "FxStunMark", layer);
             stun.transform.localPosition = Vector3.up * (bodyRadius + fx.StarHeight);
             for (int i = 0; i < fx.StarCount; i++)
             {
                 var star = EnemyTestPrefabBuilder.Child(stun, $"Star_{i + 1}", layer);
-                EnemyTestPrefabBuilder.AddSprite(star, fx.StarSprite, fx.StarColor, 6);
+                EnemyTestPrefabBuilder.AddSprite(star, fx.StarSprite, fx.StarColor, bodySprite.sortingOrder + 6);
                 EnemyTestPrefabBuilder.Scale(star, fx.StarSize, fx.StarSprite);
                 star.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);   // 네모를 돌려 마름모로
             }

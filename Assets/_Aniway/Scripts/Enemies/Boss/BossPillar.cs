@@ -8,6 +8,7 @@ namespace AniWay
     public class BossPillar : MonoBehaviour
     {
         [SerializeField] SpriteRenderer _sprite;
+        [SerializeField] Sprite _purifiedSprite;
         [SerializeField] Color _dirtyColor = new Color(0.62f, 0.3f, 0.85f);
         [SerializeField] Color _cleanColor = new Color(0.6f, 0.9f, 1f);
 
@@ -68,7 +69,9 @@ namespace AniWay
 
         void Paint()
         {
-            if (_sprite != null) _sprite.color = Color.Lerp(_dirtyColor, _cleanColor, Progress);
+            if (_sprite == null) return;
+            if (IsDone && _purifiedSprite != null) _sprite.sprite = _purifiedSprite;
+            _sprite.color = Color.Lerp(_dirtyColor, _cleanColor, Progress);
         }
     }
 }
