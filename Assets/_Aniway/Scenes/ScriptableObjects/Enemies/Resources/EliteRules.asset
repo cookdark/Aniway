@@ -36,6 +36,9 @@ MonoBehaviour:
   FireArtFps: 12
   FireArtDelay: 0.15
   FireArtStretchY: 1.2
+  CobraPoisonGround:
+    Prefab: {fileID: 2739806440486026740, guid: 3dc641344c034a7ca74b23c5c09b6d0c, type: 3}
+    Scale: 1
   PoisonPuddle:
     Prefab: {fileID: 2739806440486026740, guid: 75c2b8e6c861e264b8c465763f70e276, type: 3}
     Scale: 1
