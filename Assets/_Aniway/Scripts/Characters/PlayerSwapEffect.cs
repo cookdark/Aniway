@@ -63,7 +63,7 @@ namespace AniWay
             _captured = true;
         }
 
-        public void Play(SpriteRenderer body, PlayerSwapGroundRing groundRing = null)
+        public void Play(SpriteRenderer body, PlayerSwapGroundRing groundRing = null, bool grantProtection = false)
         {
             if (!isActiveAndEnabled || !_captured || _outgoing == null || body == null) return;
             _captured = false;
@@ -88,7 +88,7 @@ namespace AniWay
             body.enabled = false;
             if (_movement != null) _movement.CancelCurrentMotion();
             if (_input != null) _input.SetGameplayBlocked(this, true);
-            GetComponent<PlayerInvulnerability>()?.GrantProtection(Duration);
+            if (grantProtection) GetComponent<PlayerInvulnerability>()?.GrantProtection(Duration);
             LateUpdate();
         }
 

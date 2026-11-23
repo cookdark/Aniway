@@ -480,7 +480,7 @@ namespace AniWay
             _input.ClearBlockedInput();
             ApplyCurrentAnimal();
             if (_swapAttack != null) _swapAttack.Perform(CurrentState.Data);
-            _swapEffect.Play(_bodyRenderer, _swapGroundRing);
+            _swapEffect.Play(_bodyRenderer, _swapGroundRing, grantProtection: automatic);
             _switching = false;
             Swapped?.Invoke(previous, index, automatic);
             StateChanged?.Invoke();

@@ -46,6 +46,10 @@ namespace AniWay
         private bool _wasContaminated;
         public float ElapsedSeconds { get; private set; }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void AddDeveloperMinute() => ElapsedSeconds += 60f;
+#endif
+
         private void Awake()
         {
             _input = _player.GetComponent<PlayerInputReader>();
