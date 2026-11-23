@@ -66,9 +66,9 @@ namespace AniWay
             if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true, passThroughEnemies: true, passThroughSwamp: true)) return false;
 
             _landingContext = HitContext;
-            LastTargetPosition = start + offset;
+            LastTargetPosition = start + offset.normalized * _movement.RemainingMotionDistance;
             LeapStartedAt = Time.time;
-            LastLeapDuration = _leapData.Duration;
+            LastLeapDuration = Mathf.Max(0.01f, _movement.RemainingMotionTime);
             LastLandingRadius = Mathf.Max(0f, _leapData.LandingRadius);
             // 도약을 시작할 때 이번 피해를 기록해, 도중에 데이터가 바뀌어도 같은 값을 씁니다.
             _lastDamageInfo = new DamageInfo
