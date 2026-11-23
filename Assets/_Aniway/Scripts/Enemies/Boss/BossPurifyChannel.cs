@@ -141,6 +141,7 @@ namespace AniWay
                     Stop();
                     if (_boss.Health.Purify()) PurificationFx.Finish(_boss.Health, _boss.BodySprite);
                 }
+                else _visual.AlignToFeet();
                 return;
             }
             if (_pillar.IsDone || _pillar.EdgeDistance(feet) > radius)

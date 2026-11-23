@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 444
+  spritePixelsToUnits: 320
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -101,11 +101,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 444
-        width: 444
-        height: 444
+        y: 416
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: AttackDown_01
       rect:
         serializedVersion: 2
-        x: 444
-        y: 444
-        width: 444
-        height: 444
+        x: 320
+        y: 416
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -144,12 +144,12 @@ TextureImporter:
       name: AttackDown_02
       rect:
         serializedVersion: 2
-        x: 888
-        y: 444
-        width: 444
-        height: 444
+        x: 640
+        y: 416
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -166,12 +166,12 @@ TextureImporter:
       name: AttackDown_03
       rect:
         serializedVersion: 2
-        x: 1332
-        y: 444
-        width: 444
-        height: 444
+        x: 960
+        y: 416
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -190,10 +190,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 444
-        height: 444
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -210,12 +210,12 @@ TextureImporter:
       name: AttackDown_05
       rect:
         serializedVersion: 2
-        x: 444
+        x: 320
         y: 0
-        width: 444
-        height: 444
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -232,12 +232,12 @@ TextureImporter:
       name: AttackDown_06
       rect:
         serializedVersion: 2
-        x: 888
+        x: 640
         y: 0
-        width: 444
-        height: 444
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -254,12 +254,12 @@ TextureImporter:
       name: AttackDown_07
       rect:
         serializedVersion: 2
-        x: 1332
+        x: 960
         y: 0
-        width: 444
-        height: 444
+        width: 320
+        height: 416
       alignment: 9
-      pivot: {x: 0.5, y: 0.49549550}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []

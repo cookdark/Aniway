@@ -48,7 +48,7 @@ namespace AniWay
                     var receiver = component.GetComponentInParent<IStatusReceiver>();
                     if (receiver != null && receiver.ApplyStatus(new StatusRequest { Effect = StatusEffect.Paralyze,
                         DurationOverride = _data.ParalyzeDuration, BossGaugeOverride = boss ? _data.BossStaggerGauge : (float?)null,
-                        Source = gameObject, FromDetectionPulse = true })
+                        Source = gameObject })
                         && !boss)
                     {
                         cancelled++;

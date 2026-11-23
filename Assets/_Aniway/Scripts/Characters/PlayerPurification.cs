@@ -78,6 +78,7 @@ namespace AniWay
             }
 
             if (Progress >= 1f) Complete();
+            else _visual.AlignToFeet();
         }
 
         private bool CanChannel()

@@ -8,15 +8,23 @@ namespace AniWay
         private static FxSlot _channelArt, _fadeArt;
         private FrameFx _active;
         private Transform _target;
+        private SpriteRenderer _body;
 
         internal void Begin(EnemyHealth target, SpriteRenderer body)
         {
             Stop();
             _target = target.transform;
-            Vector2 at = Position(target, body);
+            _body = body;
+            Vector2 at = Position(_target, body);
             _active = FrameFx.Spawn(
                 _channelArt ??= new FxSlot { Prefab = Resources.Load<FrameFx>("StatusEffects/PurifyChannel") },
                 at, follow: _target, followOffset: at - (Vector2)_target.position, scaleMultiplier: Scale(body));
+        }
+
+        internal void AlignToFeet()
+        {
+            if (_active != null && _active.IsFollowing(_target))
+                _active.MoveFollowOffset(Position(_target, _body) - (Vector2)_target.position);
         }
 
         internal void Stop()
@@ -24,20 +32,21 @@ namespace AniWay
             if (_active != null && _active.IsFollowing(_target)) _active.Stop();
             _active = null;
             _target = null;
+            _body = null;
         }
 
         internal static void Finish(EnemyHealth target, SpriteRenderer body) =>
             FrameFx.Spawn(_fadeArt ??= new FxSlot { Prefab = Resources.Load<FrameFx>("StatusEffects/PurifyFade") },
-                Position(target, body), scaleMultiplier: Scale(body));
+                Position(target.transform, body), scaleMultiplier: Scale(body));
 
         internal static SpriteRenderer BodyOf(EnemyHealth target) =>
             target.TryGetComponent(out EnemyBrain enemy) ? enemy.BodySprite : null;
 
-        private static Vector2 Position(EnemyHealth target, SpriteRenderer body)
+        private static Vector2 Position(Transform target, SpriteRenderer body)
         {
-            Vector2 at = target.transform.position;
-            if (body != null && body.sprite != null) at.x = body.bounds.center.x;
-            return at;
+            if (body == null || body.sprite == null) return target.position;
+            Bounds bounds = body.bounds;
+            return new Vector2(bounds.center.x, bounds.min.y + 0.02f);
         }
 
         private static float Scale(SpriteRenderer body)

@@ -31,7 +31,7 @@ namespace AniWay
         internal bool IsVisible => _current != null;
 
         internal void Refresh(StatusFxKind kind, bool active, Transform owner, Vector2 at, float size,
-            float opacity, float fadeOut = 0.16f)
+            float opacity, float fadeOut = 0.16f, SpriteRenderer inFrontOf = null)
         {
             if (_current == null || !_current.IsFollowing(owner))
             {
@@ -50,6 +50,7 @@ namespace AniWay
             }
             _current.MoveFollowOffset(at - (Vector2)owner.position);
             _current.SetOpacity(opacity * _visibility);
+            if (inFrontOf != null) _current.SortInFrontOf(inFrontOf);
         }
 
         internal void Stop(Transform owner)
