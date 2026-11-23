@@ -9,6 +9,7 @@ namespace AniWay
         private SpriteRenderer _sprite;
         private Sprite _fallbackArt;
         private float _availableAt;
+        internal bool IsPurifiedFood { get; private set; }
 
         private void Awake()
         {
@@ -18,6 +19,7 @@ namespace AniWay
 
         public void Place(Vector2 position, bool purified, PlayerFoodData data)
         {
+            IsPurifiedFood = purified;
             transform.position = position;
             Sprite art = purified && _purificationArt != null ? _purificationArt : _foodArt;
             if (art != null)

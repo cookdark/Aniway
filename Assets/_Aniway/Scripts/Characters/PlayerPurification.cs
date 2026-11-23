@@ -15,6 +15,7 @@ namespace AniWay
         private PlayerSkillController _skills;
         private PlayerTraits _traits;
         private EnemyHealth _target;
+        private PurificationFx _visual;
         private float _startedAt;
         private bool _needsRelease;
 
@@ -77,6 +78,7 @@ namespace AniWay
             }
 
             if (Progress >= 1f) Complete();
+            else _visual.AlignToFeet();
         }
 
         private bool CanChannel()
@@ -108,6 +110,7 @@ namespace AniWay
             _startedAt = Time.time;
             _needsRelease = true;
             IsChanneling = true;
+            _visual.Begin(nearest, PurificationFx.BodyOf(nearest));
         }
 
         private float DistanceSquared(EnemyHealth enemy)
@@ -122,6 +125,7 @@ namespace AniWay
             StopChannel();
             // 적 코드가 이미 처리된 대상을 거절합니다. 보상은 성공한 경우에만 지급합니다.
             if (!target.Purify()) return;
+            PurificationFx.Finish(target, PurificationFx.BodyOf(target));
             var buffs = GetComponent<PlayerBuffs>();
             var reward = buffs != null ? buffs.Find(BuffStat.PurificationReward) : null;
             _party.HealSurvivingAnimals(_data.PartyHealing + (reward != null ? reward.BonusDamage : 0));
@@ -130,6 +134,7 @@ namespace AniWay
 
         private void StopChannel()
         {
+            _visual.Stop();
             if (_target != null) _target.EndPurification(this);
             _target = null;
             IsChanneling = false;

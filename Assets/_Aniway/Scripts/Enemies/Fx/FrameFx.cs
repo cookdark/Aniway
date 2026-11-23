@@ -49,6 +49,19 @@ namespace AniWay
             transform.position = _follow.position + (Vector3)offset;
         }
 
+        internal void SetOpacity(float opacity)
+        {
+            Color color = _renderer.color;
+            color.a = opacity;
+            _renderer.color = color;
+        }
+
+        internal void SortInFrontOf(SpriteRenderer body)
+        {
+            _renderer.sortingLayerID = body.sortingLayerID;
+            _renderer.sortingOrder = body.sortingOrder + 1;
+        }
+
         internal Sprite FrameAt(float age)
         {
             if (_frames.Length == 0) return null;
@@ -87,9 +100,11 @@ namespace AniWay
             fx.transform.localScale = Vector3.one * (slot.Scale * scaleMultiplier);
             fx._renderer.flipX = flipX;
             // 플레이어와 잡몹이 같은 풀을 쓰므로, 다시 꺼낼 때 원래 재질도 복원한다.
-            fx._renderer.sharedMaterial = materialOverride != null
-                ? materialOverride : slot.Prefab.GetComponent<SpriteRenderer>().sharedMaterial;
-            fx._renderer.color = colorOverride ?? slot.Prefab.GetComponent<SpriteRenderer>().color;
+            var original = slot.Prefab.GetComponent<SpriteRenderer>();
+            fx._renderer.sharedMaterial = materialOverride != null ? materialOverride : original.sharedMaterial;
+            fx._renderer.color = colorOverride ?? original.color;
+            fx._renderer.sortingLayerID = original.sortingLayerID;
+            fx._renderer.sortingOrder = original.sortingOrder;
             fx._follow = follow;
             fx._following = follow != null;
             fx._followRotation = followRotation;

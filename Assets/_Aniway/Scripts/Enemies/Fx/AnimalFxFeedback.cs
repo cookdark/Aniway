@@ -39,6 +39,7 @@ namespace AniWay
                 go.AddComponent<FoxFx>(), go.AddComponent<RhinoFx>(), go.AddComponent<CobraFx>(),
                 go.AddComponent<RoadrunnerFx>(), go.AddComponent<TurtleFx>(), go.AddComponent<PlatypusFx>(),
                 go.AddComponent<RangedAnimalFx>(), go.AddComponent<SwapFx>(), go.AddComponent<MatchupFx>(),
+                go.AddComponent<PlayerStatusFx>(),
             };
             _instance.WatchPlayer();   // 첫 씬은 이미 불린 뒤라 여기서 한 번 찾는다
         }
