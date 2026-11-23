@@ -16,7 +16,7 @@ namespace AniWay
         {
             if (_outline == null || _skill.Data == null) return;
             _outline.useWorldSpace = true; _outline.loop = true; _outline.positionCount = 48;
-            _outline.startColor = _outline.endColor = new Color(0.35f, 0.75f, 1f);
+            _outline.startColor = _outline.endColor = _skill.AreaColor(Element.Wind, new Color(0.35f, 0.75f, 1f));
             for (int i = 0; i < 48; i++)
             {
                 float angle = i * Mathf.PI * 2f / 48f;

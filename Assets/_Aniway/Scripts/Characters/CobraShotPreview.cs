@@ -24,7 +24,7 @@ namespace AniWay
             Vector3 origin = _outline.transform.InverseTransformPoint(_movement.VisualAttackOrigin);
             _outline.SetPosition(0, origin);
             _outline.SetPosition(1, origin + _outline.transform.InverseTransformVector(_skill.PreparationDirection));
-            _outline.startColor = _outline.endColor = new Color(0.35f, 0.9f, 0.38f);
+            _outline.startColor = _outline.endColor = _skill.AreaColor(Element.Poison, new Color(0.35f, 0.9f, 0.38f));
         }
         private void OnDisable() { if (_outline != null) _outline.enabled = false; }
     }

@@ -6,6 +6,15 @@ namespace AniWay
     public abstract class PlayerSkillBehaviour : MonoBehaviour
     {
         protected PlayerSkillHitContext HitContext { get; private set; }
+        internal Element CastElement => HitContext?.CastElement ?? Element.None;
+        private AnimalFxData _previewPalette;
+
+        internal Color AreaColor(Element nativeElement, Color fallback)
+        {
+            if (_previewPalette == null) _previewPalette = AnimalFxData.Load();
+            Element element = CastElement != Element.None ? CastElement : nativeElement;
+            return _previewPalette != null ? _previewPalette.DashColor(element) : fallback;
+        }
         internal void SetHitContext(PlayerSkillHitContext context) => HitContext = context;
         public virtual bool IsBusy => false;
         public virtual bool AllowsDashCancel => false;

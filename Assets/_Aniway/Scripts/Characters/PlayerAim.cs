@@ -13,6 +13,13 @@ namespace AniWay
 
         private PlayerInputReader _input;
         private PlayerMovement _movement;
+        private Vector2? _galleryTarget;
+
+        internal void SetGalleryTarget(Vector2 target)
+        {
+            _galleryTarget = target;
+            AimAt(target);
+        }
 
         public Vector2 AimDirection { get; private set; } = Vector2.right;
         public Vector2 AttackDirection
@@ -58,6 +65,12 @@ namespace AniWay
                 _aimPivot.position = new Vector3(center.x, center.y, _aimPivot.position.z);
             }
 
+            if (_galleryTarget.HasValue)
+            {
+                AimAt(_galleryTarget.Value);
+                return;
+            }
+
             HasAimTarget = false;
             if (!_input.isActiveAndEnabled || !_input.HasAimInput)
             {
@@ -72,7 +85,12 @@ namespace AniWay
                 return;
             }
 
-            AimWorldPosition = ray.GetPoint(distance);
+            AimAt(ray.GetPoint(distance));
+        }
+
+        private void AimAt(Vector2 target)
+        {
+            AimWorldPosition = target;
             HasAimTarget = true;
             Vector2 direction = AimWorldPosition - (Vector2)transform.position;
             if (direction.sqrMagnitude >= 0.000001f) AimDirection = direction.normalized;

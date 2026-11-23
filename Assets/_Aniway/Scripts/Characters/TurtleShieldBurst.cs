@@ -16,6 +16,7 @@ namespace AniWay
         public Vector2 LastCenter { get; private set; }
         public float LastRadius { get; private set; }
         public float LastPreviewDuration { get; private set; }
+        internal Element LastCastElement { get; private set; }
         public event Action BurstPerformed;
 
         private void Awake()
@@ -24,7 +25,7 @@ namespace AniWay
             _movement = GetComponent<PlayerMovement>();
         }
 
-        public bool Schedule(TurtleShieldData data, LayerMask targets)
+        public bool Schedule(TurtleShieldData data, LayerMask targets, Element castElement = Element.None)
         {
             if (!isActiveAndEnabled || data == null || targets.value == 0 || !_health.IsAlive) return false;
             _pending.Add(new TurtleShieldBurstCast
@@ -33,6 +34,7 @@ namespace AniWay
                 Radius = Mathf.Max(0f, data.BurstRadius),
                 PreviewDuration = Mathf.Max(0f, data.PreviewDuration),
                 TargetLayers = targets,
+                CastElement = castElement,
             });
             return true;
         }
@@ -53,6 +55,7 @@ namespace AniWay
         {
             LastCenter = _movement != null ? _movement.AttackOrigin : (Vector2)transform.position;
             LastRadius = cast.Radius;
+            LastCastElement = cast.CastElement;
             LastPreviewDuration = cast.PreviewDuration;
             HitScan.Circle(LastCenter, cast.Radius, cast.TargetLayers, _targets);
             foreach (IDamageable target in _targets)

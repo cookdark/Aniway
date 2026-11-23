@@ -15,10 +15,12 @@ namespace AniWay
         private PlayerTraits _traits;
         private float _hideAt;
         private bool _hasTurtleShieldArt;
+        private AnimalFxData _palette;
         private void Awake()
         {
             _shield = GetComponent<PlayerShield>();
-            _hasTurtleShieldArt = AnimalFxData.Load()?.TurtleShieldCreate?.Prefab != null;
+            _palette = AnimalFxData.Load();
+            _hasTurtleShieldArt = _palette?.TurtleShieldCreate?.Prefab != null;
             _turtle = GetComponent<TurtleShieldSkill>();
             _movement = GetComponent<PlayerMovement>();
             if (_shieldRing != null) Circle(_shieldRing, Vector2.zero, .65f, false);
@@ -44,11 +46,16 @@ namespace AniWay
             if (_impact != null) _impact.ImpactTriggered -= ShowImpact;
             Hide();
         }
-        private void ShowBurst() => Show(_burst.LastCenter, _burst.LastRadius, new Color(0.4f, 0.7f, 1f), _burst.LastPreviewDuration);
+        private void ShowBurst()
+        {
+            Element element = _burst.LastCastElement != Element.None ? _burst.LastCastElement : Element.Water;
+            Color color = _palette != null ? _palette.DashColor(element) : new Color(0.4f, 0.7f, 1f);
+            Show(_burst.LastCenter, _burst.LastRadius, color, _burst.LastPreviewDuration);
+        }
         private void ShowImpact() => Show(_impact.LastImpactPosition, _traits.Data.ImpactRadius,
             new Color(0.95f, 0.7f, 0.4f), _traits.Data.ImpactPreviewDuration);
-        private void ShowSlam() => Show(_rhino.LastSlamPosition, _rhino.LastSlamRadius, new Color(0.85f, 0.65f, 0.35f), _rhino.Data.PreviewDuration);
-        private void ShowPulse() => Show(_pulse.LastCenter, _pulse.LastRadius, new Color(1f, 0.9f, 0.2f), _pulse.Data.PreviewDuration);
+        private void ShowSlam() => Show(_rhino.LastSlamPosition, _rhino.LastSlamRadius, _rhino.AreaColor(Element.Earth, new Color(0.85f, 0.65f, 0.35f)), _rhino.Data.PreviewDuration);
+        private void ShowPulse() => Show(_pulse.LastCenter, _pulse.LastRadius, _pulse.AreaColor(Element.Electric, new Color(1f, 0.9f, 0.2f)), _pulse.Data.PreviewDuration);
         private void Show(Vector2 center, float radius, Color color, float duration)
         {
             if (_area == null) return;
@@ -65,6 +72,7 @@ namespace AniWay
             bool visible = _shield != null && _turtle != null && _movement != null && _shield.HasShieldFrom(_turtle);
             _shieldRing.enabled = visible && !_hasTurtleShieldArt;
             if (!visible) return;
+            _shieldRing.startColor = _shieldRing.endColor = _turtle.AreaColor(Element.Water, _shieldRing.startColor);
 
             // 발밑 원점 대신 보간된 몸 중앙을 따라갑니다.
             Vector2 center = _movement.VisualAttackOrigin;

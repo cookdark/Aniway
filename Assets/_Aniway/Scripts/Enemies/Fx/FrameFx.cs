@@ -99,6 +99,11 @@ namespace AniWay
             fx.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, angle));
             fx.transform.localScale = Vector3.one * (slot.Scale * scaleMultiplier);
             fx._renderer.flipX = flipX;
+            if (fx._hasSkillPalette)
+            {
+                fx._renderer.SetPropertyBlock(null);
+                fx._hasSkillPalette = false;
+            }
             // 플레이어와 잡몹이 같은 풀을 쓰므로, 다시 꺼낼 때 원래 재질도 복원한다.
             var original = slot.Prefab.GetComponent<SpriteRenderer>();
             fx._renderer.sharedMaterial = materialOverride != null ? materialOverride : original.sharedMaterial;
@@ -121,6 +126,25 @@ namespace AniWay
         }
 
         // 꺼 둔 것이 있으면 다시 쓰고, 없으면 새로 만든다. 씬이 바뀌어 지워진 것은 건너뛴다
+        static readonly int PaletteShadow = Shader.PropertyToID("_PaletteShadow");
+        static readonly int PaletteBody = Shader.PropertyToID("_PaletteBody");
+        static readonly int PaletteHighlight = Shader.PropertyToID("_PaletteHighlight");
+        static readonly int PaletteToneRange = Shader.PropertyToID("_PaletteToneRange");
+        MaterialPropertyBlock _skillPalette;
+        bool _hasSkillPalette;
+
+        internal void ApplySkillPalette((Color32 Shadow, Color32 Body, Color32 Highlight) palette, Vector2 toneRange)
+        {
+            _skillPalette ??= new MaterialPropertyBlock();
+            // Vector properties preserve the authored sRGB ramps in either project color space.
+            _skillPalette.SetVector(PaletteShadow, (Color)palette.Shadow);
+            _skillPalette.SetVector(PaletteBody, (Color)palette.Body);
+            _skillPalette.SetVector(PaletteHighlight, (Color)palette.Highlight);
+            _skillPalette.SetVector(PaletteToneRange, new Vector4(toneRange.x, toneRange.y, 0f, 0f));
+            _renderer.SetPropertyBlock(_skillPalette);
+            _hasSkillPalette = true;
+        }
+
         static FrameFx Take(FrameFx prefab)
         {
             if (Pools.TryGetValue(prefab, out Stack<FrameFx> pool))

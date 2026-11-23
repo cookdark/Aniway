@@ -13,6 +13,7 @@ namespace AniWay
         [SerializeField] private Texture2D _props;
         [SerializeField] private Material _material;
         [SerializeField] private Vector2Int _size;
+        [SerializeField] private bool _useAuthoredTilemaps;
         private GameObject _generated;
         private bool _dirty;
         private Tile[] _floorTiles;
@@ -99,6 +100,12 @@ namespace AniWay
             _dirty = false;
             if (!gameObject.scene.IsValid()) return;
             Clear();
+            // Authored props keep their imported sprites so scene saves retain their references.
+            if (_useAuthoredTilemaps)
+            {
+                FloorTiles = transform.Find("01_Sand_Floor")?.GetComponent<Tilemap>();
+                return;
+            }
             if (_source == null || !_source.isReadable || _size.x <= 0 || _size.y <= 0) return;
             _generated = new GameObject("Desert tiles (48px)") { hideFlags = HideFlags.HideAndDontSave };
             _generated.transform.SetParent(transform, false);

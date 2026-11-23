@@ -18,12 +18,14 @@ namespace AniWay
 
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
+        private StageFarewellCutscene _farewellCutscene;
         private PlayerBuffs _buffs;
         private AchievementRun _achievements;
         private StageContamination _contamination;
         internal StageContamination Contamination => _contamination;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
+        private int _farewellHoldRoom = -1;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private int _developerDestination;
 #endif
@@ -62,20 +64,25 @@ namespace AniWay
             for (int stage = 1; stage <= StageCount; stage++)
                 BossRoomAt(stage).Exit.Approached += OnBossExitApproached;
             _farewell.Completed += OnFarewellCompleted;
+            _farewell.PlayPresentation = PlayFarewell;
         }
 
         private void OnDisable()
         {
             for (int stage = 1; stage <= StageCount; stage++)
                 BossRoomAt(stage).Exit.Approached -= OnBossExitApproached;
-            if (_farewell != null) _farewell.Completed -= OnFarewellCompleted;
+            if (_farewell == null) return;
+            _farewell.PlayPresentation = null;
+            EndFarewell();
+            _farewellHoldRoom = -1;
+            _farewell.Completed -= OnFarewellCompleted;
         }
 
         private void OnBossExitApproached(StageLabExit exit, Rigidbody2D body)
         {
             int stage = StageNumber;
             StageLabRoom room = BossRoomAt(stage);
-            if (body != _player || exit != room.Exit || !room.IsBossHandled || _farewell.IsSelecting || IsChoosingBuff ||
+            if (body != _player || exit != room.Exit || !room.IsBossHandled || _farewell.IsSelecting || _farewell.IsPresenting || IsChoosingBuff ||
                 _farewell.CompletedStage != stage - 1 || !_party.IsReady || _party.IsGameOver || IsRunComplete) return;
 
             if (stage == StageCount) TryFinishRun();
@@ -110,6 +117,35 @@ namespace AniWay
 
         private void OnFarewellCompleted(PlayerFarewellRecord record) => BossRoomAt(record.Stage).OpenExit();
 
+        private bool PlayFarewell(PlayerFarewellRecord record)
+        {
+            StageLabRoom room = BossRoomAt(record.Stage);
+            if (room.Exit == null || _camera == null || !_camera.orthographic) return false;
+
+            int bossIndex = record.Stage * RoomsPerStage - 1;
+            float right = CameraRightLimit(bossIndex);
+            float left = room.Center.x - room.SizeWithWalls.x * .5f;
+            float vertical = room.Center.y - room.transform.position.y + _verticalCameraMargin;
+            var roomView = Rect.MinMaxRect(left, room.Center.y - vertical, right, room.Center.y + vertical);
+            var hud = FindFirstObjectByType<StageHudCombat>();
+            Canvas canvas = hud != null ? hud.GetComponentInParent<Canvas>() : null;
+            _farewellCutscene = new StageFarewellCutscene(record, _party, room, roomView, _player, _camera, canvas);
+            return true;
+        }
+
+        private void EndFarewell()
+        {
+            if (_farewellCutscene == null) return;
+            if (_farewellCutscene.Finished)
+            {
+                int bossIndex = _farewell.CompletedStage * RoomsPerStage - 1;
+                if (_roomIndex == bossIndex) _farewellHoldRoom = bossIndex;
+            }
+            _farewellCutscene.Dispose();
+            _farewellCutscene = null;
+            _farewell.FinishPresentation();
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // 개발자 이동으로 건너뛴 보스를 정화로 기록할지(정화 엔딩 시험용). 끄면 처치로 기록합니다.
         internal bool DeveloperSkipAsPurified { get; set; }
@@ -117,7 +153,7 @@ namespace AniWay
         internal bool CanTravelForDeveloper(int targetStage) =>
             targetStage > StageNumber && targetStage <= StageCount &&
             _developerDestination == 0 && !IsRunComplete && _party.IsReady && !_party.IsGameOver &&
-            !_farewell.IsSelecting && !IsChoosingBuff;
+            !_farewell.IsSelecting && !_farewell.IsPresenting && !IsChoosingBuff;
 
         internal void BeginDeveloperTravel(int targetStage)
         {
@@ -134,7 +170,7 @@ namespace AniWay
 
         private void ContinueDeveloperTravel()
         {
-            if (_developerDestination == 0 || _farewell.IsSelecting || IsChoosingBuff) return;
+            if (_developerDestination == 0 || _farewell.IsSelecting || _farewell.IsPresenting || IsChoosingBuff) return;
 
             int stage = _farewell.CompletedStage + 1;
             if (stage >= _developerDestination)
@@ -186,6 +222,11 @@ namespace AniWay
 
         private void LateUpdate()
         {
+            if (_farewellCutscene != null)
+            {
+                if (_farewell.IsPresenting && _farewellCutscene.Tick()) return;
+                EndFarewell();
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             ContinueDeveloperTravel();
 #endif
@@ -196,6 +237,9 @@ namespace AniWay
                 _roomIndex = i;
 
             RefreshContamination();
+
+            if (_farewellHoldRoom == _roomIndex) return;
+            _farewellHoldRoom = -1;
 
             // Switch only the camera after an open exit is crossed. Gameplay/HUD
             // room selection retains its original floor-based transition point.

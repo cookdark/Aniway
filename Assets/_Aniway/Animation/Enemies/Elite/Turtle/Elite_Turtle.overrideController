@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Elite_Turtle
+  m_Controller: {fileID: 9100000, guid: ddca80bd25d141c4b93919d1ccd92e69, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 014c3d51ca674cc997564d8ac2176e3e, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b5d75e5b433f51e3838d8a380f4c9b39, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e431f5b57d714efdb21b608ed50daa90, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: f30ae2ee403409ec6859a05f1b32c97c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a271b2c3e19d4f26aac2305db9436516, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ed996f2641f9fff4f786408aba74293b, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 1f6fb3af7b63495fb10179bd01bd0295, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 7f4c4c767d5325589270a75bc3554b11, type: 2}

@@ -87,6 +87,28 @@ namespace AniWay
         public Color PlatypusDashColor = new Color(1f, 0.9f, 0.2f);
         public Color CobraDashColor = new Color(0.35f, 0.9f, 0.38f);
 
+        // Shadow, body, and highlight colors sampled from the native skill art.
+        internal static (Color32 Shadow, Color32 Body, Color32 Highlight) InheritedSkillPalette(Element element) => element switch
+        {
+            Element.Fire => (new Color32(101, 29, 23, 255), new Color32(215, 80, 43, 255), new Color32(255, 224, 146, 255)),
+            Element.Earth => (new Color32(82, 52, 34, 255), new Color32(173, 110, 62, 255), new Color32(253, 225, 161, 255)),
+            Element.Water => (new Color32(21, 70, 107, 255), new Color32(62, 192, 235, 255), new Color32(185, 250, 255, 255)),
+            Element.Wind => (new Color32(13, 77, 65, 255), new Color32(51, 206, 160, 255), new Color32(188, 250, 218, 255)),
+            Element.Electric => (new Color32(106, 62, 17, 255), new Color32(237, 166, 43, 255), new Color32(255, 241, 163, 255)),
+            Element.Poison => (new Color32(35, 76, 20, 255), new Color32(107, 176, 51, 255), new Color32(213, 250, 138, 255)),
+            _ => (new Color32(48, 48, 48, 255), new Color32(155, 155, 155, 255), new Color32(255, 255, 255, 255)),
+        };
+
+        // Pale source art needs a narrower input range so its details do not all become highlights.
+        internal Vector2 InheritedSkillToneRange(FxSlot slot)
+        {
+            if (slot == PlatypusDetectionWave) return new Vector2(0.89f, 1f);
+            if (slot == TurtleShieldCreate || slot == TurtleShieldHit || slot == TurtleShieldBreak)
+                return new Vector2(0.46f, 1f);
+            if (slot == RhinoChargeTrail) return new Vector2(0.12f, 0.86f);
+            return new Vector2(0f, 1f);
+        }
+
         internal Color DashColor(Element element) => element switch
         {
             Element.Fire => FoxDashColor,

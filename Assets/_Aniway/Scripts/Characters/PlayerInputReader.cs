@@ -10,6 +10,8 @@ namespace AniWay
     {
         [SerializeField] private InputActionAsset _inputActions;
 
+        internal bool GalleryControlled { get; set; }
+
         private readonly HashSet<MonoBehaviour> _gameplayBlockers = new HashSet<MonoBehaviour>();
         private PlayerPartyController _party;
         public bool GameplayBlocked => _gameplayBlockers.Count > 0 || (_party != null && _party.IsSwapPaused);
@@ -155,7 +157,7 @@ namespace AniWay
 
         private void Update()
         {
-            if (GameplayBlocked)
+            if (GalleryControlled || GameplayBlocked)
             {
                 ClearInput();
                 return;

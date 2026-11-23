@@ -206,6 +206,7 @@ namespace AniWay
             for (int i = 0; i < spots.Count; i++)
             {
                 EnemyBrain enemy = Instantiate(foes[i], spots[i], Quaternion.identity);
+                enemy.SetTarget(_player);
                 enemy.ApplySpawnDifficulty(_stageDifficulty);
                 if (elites.Contains(i)) EliteEnemy.Make(enemy);
                 var health = enemy.GetComponent<EnemyHealth>();

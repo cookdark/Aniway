@@ -74,6 +74,8 @@ namespace AniWay
                 float radians = 2f * Mathf.PI * i / CircleSegments;
                 _landingOutline.SetPosition(i, center + new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f) * _skill.LastLandingRadius);
             }
+            _landingOutline.startColor = _landingOutline.endColor =
+                _skill.AreaColor(Element.Fire, _landingOutline.startColor);
             _landingOutline.enabled = true;
             _hideTime = Time.time + Mathf.Max(0.01f, _skill.Data.LandingPreviewDuration);
         }

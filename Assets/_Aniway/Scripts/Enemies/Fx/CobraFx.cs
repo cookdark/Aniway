@@ -31,13 +31,13 @@ namespace AniWay
 
         void OnSkillUsed(PlayerSkillBehaviour skill)
         {
-            if (_shot != null && skill == _shot) FrameFx.Spawn(Fx.CobraFangCharge, Player.position);
+            if (_shot != null && skill == _shot) SpawnSkillFx(skill.CastElement, Fx.CobraFangCharge, Player.position);
         }
 
         void OnLaunched(CobraVenomProjectile projectile)
         {
             var slot = projectile.IsFangShot ? Fx.CobraFangFlight : Fx.CobraBasicFlight;
-            var flight = FrameFx.Spawn(slot, projectile.transform.position, AngleOf(projectile.Direction),
+            var flight = SpawnSkillFx(projectile.CastElement, slot, projectile.transform.position, AngleOf(projectile.Direction),
                 projectile.transform, holdLastFrame: true);
             if (flight == null) return;
             _flights[projectile] = flight;
@@ -52,7 +52,7 @@ namespace AniWay
                 _flights.Remove(projectile);
             }
             if (collided && projectile.IsFangShot)
-                FrameFx.Spawn(Fx.CobraFangImpact, projectile.transform.position);
+                SpawnSkillFx(projectile.CastElement, Fx.CobraFangImpact, projectile.transform.position);
         }
     }
 }

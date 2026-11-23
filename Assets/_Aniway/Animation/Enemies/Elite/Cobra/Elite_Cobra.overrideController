@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Elite_Cobra
+  m_Controller: {fileID: 9100000, guid: abd823bcc06a498c9bbc805bfaaedb88, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: b5a9bb7b06ec42ee8017eb1a7b1b0251, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4e5818f3ab18e4b20cc101cc0ff1772f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 583286d109e74e03924f6258f01285ef, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: e52a4db59faa4d47cb3f0b3d3edeba3e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d9717bdf3f054ca9bae8ac4006c91d26, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: cf23cd5ae9e80da66dbe5e1da1eda2b2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0409b08c8a57472abc116e5e2e99ea44, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2d85889c6e0593355659c723ac049d61, type: 2}

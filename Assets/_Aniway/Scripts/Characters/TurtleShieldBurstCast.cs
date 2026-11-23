@@ -9,5 +9,6 @@ namespace AniWay
         public float Radius;
         public float PreviewDuration;
         public LayerMask TargetLayers;
+        public Element CastElement;
     }
 }
