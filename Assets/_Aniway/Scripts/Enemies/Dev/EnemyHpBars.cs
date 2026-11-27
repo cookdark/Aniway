@@ -66,7 +66,8 @@ namespace AniWay
         Collider2D _playerBody;
         PlayerShield _playerShield;
         PlayerPartyController _party;
-        Texture2D _lowHpEdge;
+        PlayerSatiety _satiety;
+        Texture2D _warningEdge;
 
         // 잡몹은 머리 위 HP 바를, 보스를 포함한 적은 공통 피해 숫자를 표시합니다.
         void OnEnable()
@@ -77,7 +78,8 @@ namespace AniWay
             _playerBody = _player.GetComponent<Collider2D>();
             _playerShield = _player.GetComponent<PlayerShield>();
             _party = _player.GetComponent<PlayerPartyController>();
-            _lowHpEdge = CreateLowHpEdge();
+            _satiety = _player.GetComponent<PlayerSatiety>();
+            _warningEdge = CreateWarningEdge();
             _player.HpDamaged += OnPlayerDamaged;
             _player.TickDamaged += OnPlayerDamaged;   // 틱(중독·가스·장판)도 같은 빨간 숫자로
         }
@@ -105,7 +107,7 @@ namespace AniWay
                 _player.HpDamaged -= OnPlayerDamaged;
                 _player.TickDamaged -= OnPlayerDamaged;
             }
-            if (_lowHpEdge != null) Destroy(_lowHpEdge);
+            if (_warningEdge != null) Destroy(_warningEdge);
             _watched.Clear();
             _popups.Clear();
         }
@@ -149,7 +151,7 @@ namespace AniWay
             if (Event.current.type != EventType.Repaint || DebugGui.Hidden) return;
             var cam = Camera.main;
             if (cam == null) return;
-            DrawLowHpEdge();
+            DrawWarningEdge();
             float ppm = DebugGui.PixelsPerMeter(cam);
             if (_player != null && _player.IsAlive) DrawPlayerBar(cam, ppm);
             foreach (var w in _watched)
@@ -239,7 +241,7 @@ namespace AniWay
             GUI.color = old;
         }
 
-        static Texture2D CreateLowHpEdge()
+        static Texture2D CreateWarningEdge()
         {
             const int size = 64;
             var edge = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
@@ -248,24 +250,31 @@ namespace AniWay
             {
                 int nearest = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
                 float alpha = Mathf.Clamp01(1f - nearest / 7f);
-                edge.SetPixel(x, y, new Color(.78f, .015f, .035f, alpha * alpha));
+                edge.SetPixel(x, y, new Color(1f, 1f, 1f, alpha * alpha));
             }
             edge.Apply(false, true);
             return edge;
         }
 
-        void DrawLowHpEdge()
+        void DrawWarningEdge()
         {
-            if (_lowHpEdge == null || _player == null || !_player.IsAlive || _lowHpThreshold <= 0f) return;
-            float hpRatio = _player.Hp / (float)_player.MaxHp;
-            if (hpRatio > _lowHpThreshold) return;
+            if (_warningEdge == null || _player == null || !_player.IsAlive) return;
+
+            float hpRatio = (float)_player.Hp / _player.MaxHp;
+            bool lowHp = _lowHpThreshold > 0f && hpRatio <= _lowHpThreshold;
+            bool hungry = _satiety != null && _satiety.isActiveAndEnabled && _satiety.Current <= 0f;
+            if (!lowHp && !hungry) return;
+
+            float pulse = .5f + .5f * Mathf.Sin(Time.time * 4.2f);
+            float alpha = lowHp ? Mathf.Lerp(.4f, .85f, 1f - hpRatio / _lowHpThreshold) : .30f + .30f * pulse;
             Color old = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, Mathf.Lerp(.4f, .85f, 1f - hpRatio / _lowHpThreshold));
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _lowHpEdge);
+            Color hungerTint = new Color(.87f, .30f, .065f, alpha);
+            Color lowHpTint = new Color(.78f, .015f, .035f, alpha);
+            GUI.color = lowHp ? Color.Lerp(lowHpTint, hungerTint, hungry ? .35f * pulse : 0f) : hungerTint;
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _warningEdge);
             GUI.color = old;
         }
 
-        // 막대 틀 그림의 자리: 틀 안쪽 홈(막대)이 틀 너비의 82.5%이고 왼쪽에서 8.9% 들어가 있다
         Rect FrameRect(Rect bar, float centerY)
         {
             float width = bar.width / .825f;

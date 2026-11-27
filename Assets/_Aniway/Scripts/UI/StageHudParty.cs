@@ -246,7 +246,7 @@ namespace AniWay
             return null;
         }
 
-        private AnimalCardData CardById(string animalId)
+        internal AnimalCardData CardById(string animalId)
         {
             foreach (AnimalCardData card in _animals)
                 if (card != null && card.Animal != null && card.Animal.AnimalId == animalId) return card;

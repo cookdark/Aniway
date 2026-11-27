@@ -67,11 +67,11 @@ namespace AniWay
                 : status.Length > 0 ? _farewellShade
                 : waiting ? _waitShade : Color.clear;
             _bars.SetActive(status.Length == 0);
-            if (status.Length == 0) ShowBars(state);
+            if (status.Length == 0) ShowBars(state, current);
         }
 
         // HP는 흰 글자. 포만감은 막대가 반 넘게 차 있으면 어두운 글자(밝은 노란 막대 위), 아니면 밝은 글자, 0이면 빨간 '0 · 고갈'
-        private void ShowBars(PlayerAnimalState state)
+        private void ShowBars(PlayerAnimalState state, bool current)
         {
             _hpFill.fillAmount = state.MaxHp > 0 ? state.Hp / (float)state.MaxHp : 0f;
             _hpText.text = $"{state.Hp}/{state.MaxHp}";
@@ -79,7 +79,11 @@ namespace AniWay
             _hungerFill.fillAmount = hunger;
             bool starved = state.Satiety <= 0f;
             _hungerText.text = starved ? "0 · 고갈" : $"{state.Satiety:0}";
-            _hungerText.color = starved ? _starvedText : hunger >= 0.5f ? _hungerTextOnBar : _hungerTextOnEmpty;
+            float pulse = current ? .5f + .5f * Mathf.Sin(Time.unscaledTime * 4.5f) : .35f;
+            _hungerText.color = starved
+                ? Color.Lerp(_starvedText, new Color(1f, .85f, .51f), pulse)
+                : hunger >= 0.5f ? _hungerTextOnBar : _hungerTextOnEmpty;
+            _portrait.color = starved ? new Color(.79f, .70f, .66f) : Color.white;
         }
 
         private void ShowEmpty()
@@ -95,6 +99,7 @@ namespace AniWay
         // 그림 1px = 화면 scale칸(묶음 배율을 나눠 넣어서, 보통 칸에서도 화면에서는 정한 배율이 된다)
         private void ShowPortrait(Sprite sprite, float scale)
         {
+            _portrait.color = Color.white;
             _portrait.sprite = sprite;
             _portrait.enabled = sprite != null;
             if (sprite != null) _portrait.rectTransform.sizeDelta = sprite.rect.size * scale;

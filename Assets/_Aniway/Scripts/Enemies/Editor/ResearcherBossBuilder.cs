@@ -109,7 +109,7 @@ namespace AniWay
 
         static BossDevicePattern BuildDevicePattern(Sprite circle)
         {
-            var shot = EnemyTestPrefabBuilder.BuildShot("Projectile_Barrage", 0.32f, new Color(1f, 0.6f, 0.9f), circle);
+            var shot = EnemyTestPrefabBuilder.BuildShot("Projectile_Barrage", 0.36f, new Color(1f, 0.6f, 0.9f), circle);
             var device = BuildDevicePrefab(circle);
             var pattern = LoadOrCreate<BossDevicePattern>(BossDataFolder, "Pattern_Barrage", p =>
             {
