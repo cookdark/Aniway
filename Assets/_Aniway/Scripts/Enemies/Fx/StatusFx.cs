@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace AniWay
 {
-    internal enum StatusFxKind { Heal, SlowMud, SlowCorruption, Burn, Wet, Stun, Knockback, AttackDown }
+    internal enum StatusFxKind { Heal, SlowMud, SlowCorruption, Burn, Wet, Stun, Knockback, AttackDown, SatietyDepleted }
 
     internal static class StatusFx
     {
-        private static readonly FxSlot[] Slots = new FxSlot[8];
+        private static readonly FxSlot[] Slots = new FxSlot[(int)StatusFxKind.SatietyDepleted + 1];
 
         internal static FxSlot Get(StatusFxKind kind)
         {
@@ -31,7 +31,7 @@ namespace AniWay
         internal bool IsVisible => _current != null;
 
         internal void Refresh(StatusFxKind kind, bool active, Transform owner, Vector2 at, float size,
-            float opacity, float fadeOut = 0.16f, SpriteRenderer inFrontOf = null)
+            float opacity, float fadeOut = 0.16f, SpriteRenderer sortRelativeTo = null, bool behind = false)
         {
             if (_current == null || !_current.IsFollowing(owner))
             {
@@ -50,7 +50,8 @@ namespace AniWay
             }
             _current.MoveFollowOffset(at - (Vector2)owner.position);
             _current.SetOpacity(opacity * _visibility);
-            if (inFrontOf != null) _current.SortInFrontOf(inFrontOf);
+            if (sortRelativeTo != null)
+                _current.SortRelativeTo(sortRelativeTo, behind ? -1 : 1, behind ? owner : null);
         }
 
         internal void Stop(Transform owner)

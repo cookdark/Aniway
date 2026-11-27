@@ -56,10 +56,12 @@ namespace AniWay
             _renderer.color = color;
         }
 
-        internal void SortInFrontOf(SpriteRenderer body)
+        internal void SortRelativeTo(SpriteRenderer body, int offset, Transform groupRoot = null)
         {
+            if (groupRoot != null && transform.parent != groupRoot)
+                transform.SetParent(groupRoot, true);
             _renderer.sortingLayerID = body.sortingLayerID;
-            _renderer.sortingOrder = body.sortingOrder + 1;
+            _renderer.sortingOrder = body.sortingOrder + offset;
         }
 
         internal Sprite FrameAt(float age)
@@ -170,6 +172,8 @@ namespace AniWay
             _follow = null;
             _following = false;
             gameObject.SetActive(false);
+            if (_root != null && transform.parent != _root)
+                transform.SetParent(_root, false);
             if (!Pools.TryGetValue(_source, out Stack<FrameFx> pool)) Pools[_source] = pool = new Stack<FrameFx>();
             pool.Push(this);
         }
