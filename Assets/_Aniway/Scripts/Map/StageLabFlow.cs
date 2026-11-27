@@ -23,6 +23,8 @@ namespace AniWay
         private AchievementRun _achievements;
         private StageContamination _contamination;
         internal StageContamination Contamination => _contamination;
+        internal StageRunResult Result => _result;
+        internal RoomWaves StageWaves => _rooms[(StageNumber - 1) * RoomsPerStage + 1].Waves;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

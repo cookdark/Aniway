@@ -20,6 +20,7 @@ Shader "AniWay/EnemyAttackFx"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_vertex _ ANIWAY_UI
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
@@ -43,9 +44,14 @@ Shader "AniWay/EnemyAttackFx"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
+                #if defined(ANIWAY_UI)
+                output.positionCS = TransformObjectToHClip(input.positionOS);
+                output.color = input.color * _Color;
+                #else
                 output.positionCS = TransformObjectToHClip(UnityFlipSprite(input.positionOS, unity_SpriteProps.xy));
-                output.uv = input.uv;
                 output.color = input.color * _Color * unity_SpriteColor;
+                #endif
+                output.uv = input.uv;
                 return output;
             }
             half4 Frag(Varyings input) : SV_Target
