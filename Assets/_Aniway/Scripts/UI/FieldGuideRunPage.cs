@@ -24,14 +24,13 @@ namespace AniWay
             {
                 PlayerAnimalState state = party != null ? party.GetState(i) : null;
                 AnimalCardData member = state != null ? _art.Card(state.Data.AnimalId) : null;
-                RunCard(180 + 244 * i, state?.Data.DisplayName, Portrait(member), PartyStatus(state),
-                    state != null && !state.IsPlayable, false);
+                RunCard(180 + 244 * i, state?.Data.DisplayName, Portrait(member), state?.Status);
 
                 EnemyData configured = waves != null && i < waves.Foes.Count && waves.Foes[i] != null ? waves.Foes[i].Data : null;
                 PlayerAnimalData chosen = hasRun && i < RunSetup.Foes.Count ? RunSetup.Foes[i] : null;
                 AnimalCardData foe = configured != null ? _art.Card(configured) : chosen != null ? _art.Card(chosen.AnimalId) : null;
                 RunCard(1002 + 244 * i, foe?.Animal.DisplayName ?? configured?.DisplayName ?? chosen?.DisplayName,
-                    Portrait(foe, true), null, false, true);
+                    Portrait(foe, true), null, corrupted: true);
             }
 
             Panel(new Rect(147, 723, 1626, 91));
@@ -42,27 +41,33 @@ namespace AniWay
             DrawRunRewards(hasRun);
         }
 
-        private static string PartyStatus(PlayerAnimalState state) => state?.Status switch
-        {
-            PlayerAnimalStatus.Returned => "귀향",
-            PlayerAnimalStatus.Consumed => "포식",
-            PlayerAnimalStatus.Defeated => "전투 불능",
-            _ => null
-        };
-
-        private void RunCard(float x, string name, Sprite portrait, string status, bool leftParty, bool corrupted)
+        private void RunCard(float x, string name, Sprite portrait, PlayerAnimalStatus? status, bool corrupted = false)
         {
             Transform card = Art(_body, "Run Card", new Rect(x, 351, 239, 327), _art.Menu.CardNormal, sliced: true).transform;
             Art(card, "Backplate", new Rect(15, 16, 209, 225), _art.Image("PartyBackdrop"),
                 tint: corrupted ? new Color32(187, 163, 191, 255) : Color.white);
             if (portrait != null)
                 Art(card, "Portrait", new Rect(22, 21, 195, 205), portrait, true,
-                    tint: leftParty ? new Color32(154, 138, 135, 255) : Color.white);
+                    tint: status == PlayerAnimalStatus.Defeated ? new Color32(154, 138, 135, 255) : Color.white);
             else Label(card, "?", new Rect(11, 11, 217, 230), 102, Soft, TextAlignmentOptions.Center);
-            Label(card, name ?? "?", new Rect(5, status == null ? 248 : 242, 229, status == null ? 68 : 49),
-                31, Cream, TextAlignmentOptions.Center);
-            if (status != null)
-                Label(card, status, new Rect(5, 287, 229, 30), 23, Gold, TextAlignmentOptions.Center, false);
+            if (status == PlayerAnimalStatus.Defeated)
+            {
+                Label(card, name ?? "?", new Rect(5, 242, 229, 49), 31, Cream, TextAlignmentOptions.Center);
+                Label(card, "전투 불능", new Rect(5, 287, 229, 30), 23, Gold, TextAlignmentOptions.Center, false);
+                return;
+            }
+
+            bool departed = status is PlayerAnimalStatus.Returned or PlayerAnimalStatus.Consumed;
+            if (departed)
+                Art(card, "Departed", new Rect(6, 6, 227, 315), _art.Image("Plate"),
+                    sliced: true, tint: new Color32(12, 10, 15, 165));
+            Label(card, name ?? "?", new Rect(5, 248, 229, 68), 31, departed ? Soft : Cream, TextAlignmentOptions.Center);
+            if (!departed) return;
+            bool returned = status == PlayerAnimalStatus.Returned;
+            var color = returned ? new Color32(136, 213, 255, 255) : new Color32(255, 124, 121, 255);
+            var badge = Plate(card, "Departure badge", new Rect(42, 135, 155, 57));
+            Label(badge.transform, returned ? "귀향" : "포식", new Rect(0, 0, 155, 57),
+                36, color, TextAlignmentOptions.Center);
         }
 
         private void RunStat(float x, float width, string caption, string value, Color color)

@@ -70,11 +70,11 @@ namespace AniWay
 
         internal static readonly Terrain[] Terrains =
         {
-            new("오염 구역", "2스테이지 · 늪지대", "늪지대의 방 안 지면", ContaminationCondition, ContaminationEffect, ContaminationTip),
-            new("오염 구역", "3스테이지 · 사막", "사막의 방 안 지면", ContaminationCondition, ContaminationEffect, ContaminationTip),
+            new("오염 구역", "2·3스테이지", "2스테이지 늪지대와 3스테이지 사막의 방 안 지면",
+                ContaminationCondition, ContaminationEffect, ContaminationTip),
             new("늪지대 웅덩이", "2스테이지 · 늪지대", "늪지대의 길과 방 둘레 물가",
-                "늪의 땅 타일 가장자리와 통로 사이에 배치됩니다.", "걸어서 이동할 때 길을 막는 지형입니다.",
-                "좁은 물길은 대시나 여우불 도약으로 건너 마른 땅에 착지하세요."),
+                "늪의 땅 타일 가장자리와 통로 사이에 배치됩니다.", "걸어서 건널 수 없는 장애물입니다.",
+                "대시나 여우불 도약으로 웅덩이를 넘어 마른 땅에 착지하세요."),
             new("진흙장판", "2스테이지 · 늪지대", "늪지대의 오염된 악어 보스 방",
                 "악어가 던진 진흙 덩어리가 바닥에 떨어지면 생깁니다.", "위에 서 있으면 이동 속도가 25% 감소합니다.",
                 "매복 예고로 장판이 깜빡이면 폭발 범위에서 벗어나세요."),

@@ -9,6 +9,9 @@ namespace AniWay
         static AnimalFxData _fx;
         static Material _material;
 
+        internal static Material CorruptionMaterial => _material != null
+            ? _material : _material = Resources.Load<Material>("EnemyAttackFx");
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() { _fx = null; _material = null; }
 
@@ -18,8 +21,23 @@ namespace AniWay
         static bool Ready()
         {
             if (_fx == null) _fx = AnimalFxData.Load();
-            if (_material == null) _material = Resources.Load<Material>("EnemyAttackFx");
-            return _fx != null && _material != null;
+            return _fx != null && CorruptionMaterial != null;
+        }
+
+        internal static FxSlot PreviewSlot(EnemyData enemy, EnemyAttackData attack)
+        {
+            if (attack == null || !Ready()) return null;
+            return attack switch
+            {
+                MeleeArcAttackData => MeleeSlot(enemy.Element),
+                ChargeAttackData => ChargeSlot(enemy.Element),
+                LineAttackData => LineSlot,
+                ProjectileAttackData projectile => projectile.FlightArt?.Prefab != null
+                    ? projectile.FlightArt : FlightSlot(projectile.Element),
+                LobAttackData => FlightSlot(enemy.Element),
+                LeapAttackData or ShellAttackData or BurstAttackData => AreaSlot(enemy.Element),
+                _ => null,
+            };
         }
 
         static FrameFx Spawn(FxSlot slot, Vector2 at, Vector2 direction, Transform follow = null,
@@ -32,12 +50,7 @@ namespace AniWay
         internal static void Melee(EnemyBrain owner, Vector2 direction, float range)
         {
             if (!CanShow(owner) || !Ready()) return;
-            FxSlot slot = owner.Data.Element switch
-            {
-                Element.Fire => _fx.FoxSlash,
-                Element.Earth => _fx.RhinoSlash,
-                _ => _fx.WindThrust,
-            };
+            FxSlot slot = MeleeSlot(owner.Data.Element);
             Vector2 at = owner.Position + direction * (range * _fx.SlashReach);
             Spawn(slot, at, direction, scale: owner.Data.Element == Element.Wind ? range : 1f);
         }
@@ -45,7 +58,7 @@ namespace AniWay
         internal static void Line(EnemyBrain owner, Vector2 direction, float length)
         {
             if (!CanShow(owner) || !Ready()) return;
-            FxSlot slot = _fx.WindThrust;
+            FxSlot slot = LineSlot;
             if (slot.Prefab == null) return;
             Spawn(slot, owner.Position + direction * (length * 0.5f), direction,
                 scale: length / Mathf.Max(0.1f, slot.Scale * slot.Prefab.Width));
@@ -59,15 +72,7 @@ namespace AniWay
 
         static void Area(Element element, Vector2 at, float radius)
         {
-            FxSlot slot = element switch
-            {
-                Element.Fire => _fx.FoxLanding,
-                Element.Earth => _fx.RhinoSlam,
-                Element.Water => _fx.TurtleEnemyHit,
-                Element.Electric => _fx.PlatypusImpact,
-                Element.Poison => _fx.CobraFangImpact,
-                _ => _fx.WindImpact,
-            };
+            FxSlot slot = AreaSlot(element);
             if (slot.Prefab == null) return;
             Spawn(slot, at, Vector2.right,
                 scale: radius * 2f / Mathf.Max(0.1f, slot.Scale * slot.Prefab.Width));
@@ -82,7 +87,7 @@ namespace AniWay
 
         static IEnumerator ChargeTrail(EnemyBrain owner, Vector2 direction, float duration)
         {
-            FxSlot slot = owner.Data.Element == Element.Wind ? _fx.WindTrail : _fx.RhinoChargeTrail;
+            FxSlot slot = ChargeSlot(owner.Data.Element);
             float until = Time.time + duration;
             Vector2 last = owner.Position;
             Spawn(slot, last, direction);
@@ -105,6 +110,27 @@ namespace AniWay
             FxSlot slot = FlightSlot(element);
             return Spawn(slot, projectile.transform.position, direction, projectile.transform, hold: true);
         }
+
+        static FxSlot MeleeSlot(Element element) => element switch
+        {
+            Element.Fire => _fx.FoxSlash,
+            Element.Earth => _fx.RhinoSlash,
+            _ => _fx.WindThrust,
+        };
+
+        static FxSlot LineSlot => _fx.WindThrust;
+
+        static FxSlot ChargeSlot(Element element) => element == Element.Wind ? _fx.WindTrail : _fx.RhinoChargeTrail;
+
+        static FxSlot AreaSlot(Element element) => element switch
+        {
+            Element.Fire => _fx.FoxLanding,
+            Element.Earth => _fx.RhinoSlam,
+            Element.Water => _fx.TurtleEnemyHit,
+            Element.Electric => _fx.PlatypusImpact,
+            Element.Poison => _fx.CobraFangImpact,
+            _ => _fx.WindImpact,
+        };
 
         static FxSlot FlightSlot(Element element) => element switch
         {

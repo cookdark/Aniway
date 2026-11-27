@@ -36,9 +36,8 @@ namespace AniWay
             _party = player.GetComponent<PlayerPartyController>();
             _buffs = player.GetComponent<PlayerBuffs>();
             _farewell = player.GetComponent<PlayerFarewellController>();
-            RectTransform resume = (RectTransform)_resume.transform;
-            Vector2 help = resume.anchoredPosition + new Vector2(resume.sizeDelta.x * .5f - 21f, resume.sizeDelta.y * .5f + 25f);
-            _guide = FieldGuideWindow.Install((RectTransform)resume.parent, new Vector2(.5f, .5f), help, 42f, player);
+            var panel = (RectTransform)_resume.transform.parent;
+            _guide = FieldGuideWindow.Install(panel, Vector2.one, new Vector2(-107f, -118f), 48f, player);
         }
 
         private void Awake()

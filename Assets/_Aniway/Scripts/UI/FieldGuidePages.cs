@@ -1,10 +1,19 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AniWay
 {
     internal sealed partial class FieldGuideWindow
     {
+        private Material _enemyPreviewMaterial;
+
+        private void OnDestroy()
+        {
+            if (_enemyPreviewMaterial != null) Destroy(_enemyPreviewMaterial);
+        }
+
         private void DrawAnimals()
         {
             Split();
@@ -51,14 +60,74 @@ namespace AniWay
             }
 
             Heading(_art.Animals[_enemy].Animal.DisplayName, _elite ? "엘리트" : "일반", _elite ? Purple : Gold, _elite ? 114 : 94);
-            Banner(new Rect(608, 350, 1125, 211), _art.Illustration(_elite ? "Elites" : "Enemies", _enemy, count));
+            EnemyData enemy = _art.Enemies[_enemy];
+            FieldGuideEntries.Foe entry = FieldGuideEntries.Foes[_enemy];
+            EnemyAttackData first = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.First.Name);
+            EnemyAttackData second = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.Second.Name);
+            Sprite firstFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, first));
+            Sprite secondFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, second));
+            EnemyPreview(_art.Illustration(_elite ? "Elites" : "Enemies", _enemy, count), firstFx, secondFx, second);
             Label(_body, "공격 패턴", new Rect(612, 568, 700, 47), 33, Gold);
             Rule(_body, 612, 617, 1118);
-            FieldGuideEntries.Foe entry = FieldGuideEntries.Foes[_enemy];
-            int attack = (_enemy + (_elite ? count : 0)) * 2;
-            Attack(632, entry.First, attack, Cream);
-            Attack(732, _elite ? entry.Elite : entry.Second, attack + 1, _elite ? Purple : Cream);
+            Attack(632, entry.First, firstFx, Cream);
+            Attack(732, _elite ? entry.Elite : entry.Second, secondFx, _elite ? Purple : Cream);
             LineItem(new Rect(608, 832, 1125, 99), "대응 팁", entry.Tip, Gold);
+        }
+
+        private static Sprite AttackFrame(FxSlot slot)
+        {
+            FrameFx prefab = slot?.Prefab;
+            return prefab != null ? prefab.FrameAt(prefab.Duration * .5f) : null;
+        }
+
+        private void EnemyPreview(Sprite portrait, Sprite first, Sprite second, EnemyAttackData secondAttack)
+        {
+            Transform panel = Plate(_body, "Enemy effects", new Rect(608, 350, 1125, 211)).transform;
+            CroppedArt(panel, "Enemy portrait", new Rect(2, 2, 433, 207), portrait, new Rect(0, 0, .388f, 1));
+            Art(panel, "Preview divider", new Rect(435, 20, 1, 171), null, tint: Bronze);
+            AttackArt(panel, new Rect(466, 20, 255, 171), first);
+            Art(panel, "Attack divider", new Rect(744, 37, 1, 137), null, tint: Bronze);
+
+            if (secondAttack is ProjectileAttackData projectile && projectile.Count > 1)
+            {
+                EliteRules rules = _elite ? EliteRules.Load() : null;
+                int shots = rules != null ? rules.SpreadCount : projectile.Count;
+                float spread = rules != null ? rules.SpreadDegrees : projectile.SpreadDegrees;
+                for (int i = 0; i < shots; i++)
+                {
+                    float offset = shots > 1 ? i / (shots - 1f) * 2f - 1f : 0f;
+                    var shot = AttackArt(panel, new Rect(892 - 40 * Mathf.Abs(offset), 78 + 59 * offset, 91, 55), second);
+                    shot.rectTransform.pivot = new Vector2(.5f, .5f);
+                    shot.rectTransform.anchoredPosition += new Vector2(45.5f, -27.5f);
+                    shot.rectTransform.localRotation = Quaternion.Euler(0, 0, -offset * spread * .5f);
+                }
+            }
+            else if (_elite && secondAttack is ChargeAttackData)
+            {
+                AttackArt(panel, new Rect(774, 31, 161, 147), second);
+                AttackArt(panel, new Rect(936, 31, 161, 147), second);
+            }
+            else if (_elite && secondAttack is LineAttackData)
+            {
+                EliteRules rules = EliteRules.Load();
+                FxSlot ground = rules.CobraPoisonGround?.Prefab != null ? rules.CobraPoisonGround : rules.PoisonPuddle;
+                AttackArt(panel, new Rect(771, 24, 326, 102), second);
+                AttackArt(panel, new Rect(771, 110, 326, 72), AttackFrame(ground));
+            }
+            else AttackArt(panel, new Rect(770, 19, 328, 173), second);
+        }
+
+        private Image AttackArt(Transform parent, Rect bounds, Sprite frame)
+        {
+            var image = Art(parent, "Attack effect", bounds, frame, true);
+            if (frame == null) return image;
+            if (_enemyPreviewMaterial == null && EnemyAttackFx.CorruptionMaterial != null)
+            {
+                _enemyPreviewMaterial = new Material(EnemyAttackFx.CorruptionMaterial) { name = "Enemy Attack Fx (Field Guide)" };
+                _enemyPreviewMaterial.EnableKeyword("ANIWAY_UI");
+            }
+            image.material = _enemyPreviewMaterial;
+            return image;
         }
 
         private void EnemyFilter(bool elite, float x)
@@ -70,10 +139,10 @@ namespace AniWay
             Label(button.transform, text, new Rect(0, 0, 172, 52), 29, _elite == elite ? (elite ? Purple : Gold) : Soft, TextAlignmentOptions.Center);
         }
 
-        private void Attack(float y, FieldGuideEntries.Pattern entry, int icon, Color color)
+        private void Attack(float y, FieldGuideEntries.Pattern entry, Sprite effect, Color color)
         {
             Transform row = Plate(_body, entry.Name, new Rect(608, y, 1125, 88)).transform;
-            Art(row, "Attack Icon", new Rect(14, 10, 69, 68), _art.Illustration("Attacks", icon, _art.Animals.Length * 4), true);
+            AttackArt(row, new Rect(9, 4, 86, 80), effect);
             Label(row, entry.Name, new Rect(99, 7, 970, 38), 31, color);
             Label(row, entry.Description, new Rect(100, 43, 994, 38), 26, Soft, bold: false);
         }
@@ -82,21 +151,36 @@ namespace AniWay
         {
             Split();
             FieldGuideEntries.Terrain[] entries = FieldGuideEntries.Terrains;
+            // The first two strips are the swamp and desert views of one entry.
+            int illustrationCount = entries.Length + 1;
             for (int i = 0; i < entries.Length; i++)
             {
                 int row = i;
-                ChooseRow(entries[i].Name, entries[i].Region, _art.Illustration("TerrainThumbs", i, entries.Length),
+                ChooseRow(entries[i].Name, entries[i].Region, _art.Illustration("TerrainThumbs", i == 0 ? 0 : i + 1, illustrationCount),
                     new Rect(171, 281 + i * 132, 351, 113), _terrain == i, () => { _terrain = row; DrawPage(); });
             }
 
             FieldGuideEntries.Terrain entry = entries[_terrain];
-            Color color = _terrain < 2 ? Purple : _terrain == 2 ? Mint : Gold;
-            Heading(entry.Name, entry.Region, color, 240);
-            Banner(new Rect(608, 350, 1125, 311), _art.Illustration("Terrain", _terrain, entries.Length));
+            Color color = _terrain == 0 ? Purple : _terrain == 1 ? Mint : Gold;
+            Heading(entry.Name, entry.Region, color, _terrain == 0 ? 177 : 240);
+            if (_terrain == 0)
+            {
+                ContaminationView(608, 0, "2스테이지 · 늪지대", Mint, .24f, illustrationCount);
+                ContaminationView(1178, 1, "3스테이지 · 사막", Gold, .15f, illustrationCount);
+            }
+            else Banner(new Rect(608, 350, 1125, 311), _art.Illustration("Terrain", _terrain + 1, illustrationCount));
             LineItem(new Rect(608, 676, 1125, 58), "등장 지형", entry.Location, color);
             LineItem(new Rect(608, 740, 1125, 58), "발생 조건", entry.Condition, Gold);
             LineItem(new Rect(608, 804, 1125, 58), "효과", entry.Effect, Gold);
             LineItem(new Rect(608, 868, 1125, 58), "대응 팁", entry.Tip, Gold);
+        }
+
+        private void ContaminationView(float x, int index, string name, Color color, float cropX, int count)
+        {
+            Transform card = Plate(_body, name, new Rect(x, 350, 555, 311)).transform;
+            CroppedArt(card, "Contaminated terrain", new Rect(3, 3, 549, 256), _art.Illustration("Terrain", index, count),
+                new Rect(cropX, 0, .62f, 1));
+            Label(card, name, new Rect(0, 263, 555, 45), 27, color, TextAlignmentOptions.Center);
         }
 
         private void LineItem(Rect area, string title, string value, Color color)
@@ -149,7 +233,7 @@ namespace AniWay
             Panel(new Rect(953, 249, 820, 718));
             IllustrationCard(new Rect(177, 408, 276, 348), "전투", "Fight", "공격 예고", Gold);
             IllustrationCard(new Rect(536, 296, 362, 247), "처치", "Defeat", null, Gold);
-            IllustrationCard(new Rect(536, 601, 362, 272), "정화", "Purify", "약해진 적", Mint);
+            DrawPurificationCard();
             Rule(_body, 453, 583, 35);
             Art(_body, "Branch", new Rect(487, 419, 2, 321), null, tint: Gold);
             Rule(_body, 488, 420, 40);
@@ -167,7 +251,42 @@ namespace AniWay
             RewardCell(new Rect(1434, 450, 304, 208), "HP 회복 및 음식", null, _art.Healing, Mint, _art.Food);
             RewardCell(new Rect(1118, 673, 304, 208), $"오염 효과 −{StageContamination.PenaltyRemovedPerKill}%p",
                 $"최저 {StageContamination.MinimumPenaltyPercent}%", _art.Defense, Gold);
-            RewardCell(new Rect(1434, 673, 304, 208), $"오염 구역 −{StageContamination.ZonesRemovedPerPurification}칸", null, _art.Pillar, Mint);
+            DrawContaminationReward();
+        }
+
+        private void DrawPurificationCard()
+        {
+            const float shownHealth = .35f;
+            Transform card = Plate(_body, "정화", new Rect(536, 601, 362, 272)).transform;
+            Label(card, "정화", new Rect(0, 6, 362, 52), 33, Mint, TextAlignmentOptions.Center);
+            Transform scene = Plate(card, "Purification illustration", new Rect(14, 63, 334, 167)).transform;
+            CroppedArt(scene, "Weak enemy", new Rect(3, 3, 328, 139), _art.Image("Purify"), new Rect(0, .175f, 1, .825f));
+            Art(scene, "HP frame", new Rect(14, 135, 306, 25), null, tint: Soft);
+            Art(scene, "HP track", new Rect(16, 137, 302, 21), null, tint: Shade);
+            var fill = Art(scene, "HP fill", new Rect(16, 137, 302, 21), _art.Hud.SlotHpBar, tint: Mint);
+            fill.type = UnityEngine.UI.Image.Type.Filled;
+            fill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            fill.fillAmount = shownHealth;
+            Label(scene, "HP 35%", new Rect(16, 136, 302, 23), 17, Cream, TextAlignmentOptions.Center);
+            Label(card, "약해진 적", new Rect(0, 232, 362, 38), 26, Soft, TextAlignmentOptions.Center);
+        }
+
+        private void DrawContaminationReward()
+        {
+            const int removed = StageContamination.ZonesRemovedPerPurification;
+            string title = $"오염 구역 −{removed}칸";
+            Transform cell = Plate(_body, title, new Rect(1434, 673, 304, 208)).transform;
+            Sprite tile = Resources.Load<Sprite>("ContaminationSwamp");
+            const float size = 45;
+            const float gap = 8;
+            float start = (304 - (removed * (size + gap) - gap)) * .5f;
+            for (int i = 0; i < removed; i++)
+            {
+                float x = start + i * (size + gap);
+                Art(cell, "Tile border", new Rect(x, 48, size, size), null, tint: Purple);
+                Art(cell, "Contamination tile", new Rect(x + 2, 50, size - 4, size - 4), tile);
+            }
+            Label(cell, title, new Rect(9, 106, 286, 54), 31, Mint, TextAlignmentOptions.Center);
         }
 
         private void IllustrationCard(Rect area, string title, string art, string caption, Color color)

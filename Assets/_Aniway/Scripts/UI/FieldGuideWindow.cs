@@ -198,6 +198,18 @@ namespace AniWay
             return image;
         }
 
+        private static void CroppedArt(Transform parent, string name, Rect area, Sprite sprite, Rect crop)
+        {
+            Rect source = sprite.rect;
+            Texture2D texture = sprite.texture;
+            var image = Box(parent, name, area).gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            image.texture = texture;
+            image.uvRect = new Rect((source.x + crop.x * source.width) / texture.width,
+                (source.y + crop.y * source.height) / texture.height,
+                crop.width * source.width / texture.width, crop.height * source.height / texture.height);
+        }
+
         private TMP_Text Label(Transform parent, string text, Rect area, float size, Color color,
             TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft, bool bold = true)
         {
