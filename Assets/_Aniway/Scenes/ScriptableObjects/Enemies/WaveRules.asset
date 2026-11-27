@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.WaveRules
   FirstWaveDelay: 1
   WarnSeconds: 1
-  NextWaveAfterHandled: 3
+  NextWaveAfterHandled: 2
   NextWaveTimeout: 30
   ClearDelay: 0.5
   MinPlayerDistance: 4.5

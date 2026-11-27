@@ -13,11 +13,10 @@ namespace AniWay
         private readonly HashSet<IDamageable> _openingTargets;
         private readonly HashSet<IDamageable> _targets = new HashSet<IDamageable>();
         private PlayerStageBuffEffects _buffs;
-        private int _comboVersion, _counterVersion;
         private Vector2 _origin;
         private readonly Dictionary<IDamageable, float> _focusBonuses = new Dictionary<IDamageable, float>();
         private float _baseDamage, _baseMultiplier;
-        private bool _directHit, _venomTriggered, _ricochetTriggered;
+        private bool _directHit, _venomTriggered;
 
         public PlayerBasicAttackContext(PlayerTraits owner, bool foxEnabled, int poisonStacks,
             int? impactCharge, bool openingEnabled)
@@ -36,8 +35,6 @@ namespace AniWay
             if (buffs == null || !buffs.UsesHitEffects) return context;
             context ??= new PlayerBasicAttackContext(null, false, 0, null, false);
             context._buffs = buffs;
-            context._comboVersion = buffs.ComboVersion;
-            context._counterVersion = buffs.CounterVersion;
             context._origin = buffs.AttackOrigin;
             context._baseDamage = baseDamage * buffs.ContaminationMultiplier;
             context._baseMultiplier = baseMultiplier + buffs.BasicDamageBonus;
@@ -50,11 +47,15 @@ namespace AniWay
             return context == null ? target.TakeDamage(info) : context.ApplyDamage(target, info, direct, projectileDistance);
         }
 
-        internal void TryRicochet(IDamageable previous, Vector2 impact, DamageInfo damage,
-            float speed, float radius, Color color, LayerMask walls)
+        internal bool TryPrepareRicochet(IDamageable previous, Vector2 impact, LayerMask targets, LayerMask walls,
+            ref DamageInfo damage, out Vector2 direction, out float range)
         {
-            if (_buffs == null || _ricochetTriggered) return;
-            _ricochetTriggered = _buffs.TryRicochet(previous, impact, damage, speed, radius, color, walls);
+            if (_buffs != null)
+                return _buffs.TryPrepareRicochet(previous, impact, targets, walls, ref damage, out direction, out range);
+
+            direction = Vector2.zero;
+            range = 0f;
+            return false;
         }
 
         internal void FinishMelee(Vector2 origin, Vector2 direction, int damage)
@@ -69,17 +70,15 @@ namespace AniWay
                 component.GetComponentInParent<ICombatState>()?.IsTelegraphing == true;
             Vector2 impactPosition = _impactCharge.HasValue && _targets.Count == 0 ? target.Position : default;
             bool buffHit = direct && _buffs != null;
-            float combo = buffHit ? _buffs.ComboBonus(_comboVersion) : 0f;
-            float counter = buffHit ? _buffs.CounterBonus(_counterVersion) : 0f;
             float focus = 0f;
             float situation = 0f;
             if (buffHit)
             {
                 if (!_focusBonuses.TryGetValue(target, out focus)) focus = _buffs.FocusBonus(target);
                 float distance = projectileDistance ?? Vector2.Distance(_origin, target.Position);
-                situation = _buffs.SituationBonus(target, distance, projectileDistance.HasValue);
+                situation = _buffs.SituationBonus(distance, projectileDistance.HasValue);
             }
-            float bonus = combo + counter + focus + situation;
+            float bonus = focus + situation;
             if (bonus > 0f) info.Amount = Mathf.Max(0, Mathf.RoundToInt(_baseDamage * (_baseMultiplier + bonus)));
             bool venom = buffHit && !_venomTriggered && _buffs.CanBurstVenom(target);
             Vector2 venomPosition = venom ? target.Position : default;
@@ -89,9 +88,6 @@ namespace AniWay
                 if (!_directHit) _buffs.RegisterFocus(target);
                 _directHit = true;
                 _focusBonuses.TryAdd(target, focus);
-                if (combo > 0f) _buffs.ConsumeCombo(_comboVersion);
-                if (counter > 0f) _buffs.ConsumeCounter(_counterVersion);
-                if (!target.IsAlive) _buffs.RewardDirectKill();
                 if (venom)
                 {
                     _venomTriggered = true;

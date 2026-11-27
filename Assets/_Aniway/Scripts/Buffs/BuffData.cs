@@ -28,7 +28,7 @@ namespace AniWay
 
         /// <summary>줄이는 버프(재사용 대기·포만감 비용)인지. 카드에 −로 보인다.</summary>
         public bool Lowers => Stat is BuffStat.SkillCooldown or BuffStat.SkillCost or BuffStat.SlowHunger
-            or BuffStat.QuickDodge or BuffStat.AlternatingSkills or BuffStat.HuntingFlow;
+            or BuffStat.QuickDodge or BuffStat.AlternatingSkills;
 
         /// <summary>카드에 보일 수치. 예: +20%, −15%</summary>
         private string PercentText => $"{(Lowers ? "−" : "+")}{Mathf.RoundToInt(Amount * 100f)}%";
@@ -38,6 +38,7 @@ namespace AniWay
         {
             BuffStat.SplitShot or BuffStat.FollowThrough or BuffStat.Ricochet or BuffStat.OverflowShield => $"{Amount:0%}",
             BuffStat.ReserveDash => "2회",
+            BuffStat.HuntingFlow => "초기화",
             BuffStat.ShieldPulse or BuffStat.VenomBurst or BuffStat.PurificationReward => $"{BonusDamage}",
             _ => PercentText,
         };
@@ -46,14 +47,15 @@ namespace AniWay
         {
             BuffStat.SplitShot => $"{Effect} · 탄 피해 {AmountText}",
             BuffStat.FollowThrough => $"{Effect} · 피해 {AmountText} · 범위 {Radius:0.#}m",
-            BuffStat.SkillCombo => $"{Effect} · 피해 {AmountText}",
+            BuffStat.HuntingFlow => Effect,
             BuffStat.ReserveDash => $"{Effect} · 최대 {AmountText}",
             BuffStat.ShieldPulse => $"{Effect} · 피해 {AmountText} · 반경 {Radius:0.#}m",
             BuffStat.VenomBurst => $"{Effect} · 피해 {AmountText} · 재사용 {Cooldown:0.#}초",
             BuffStat.PurificationReward => $"{Effect} · HP +{AmountText}",
             BuffStat.Ricochet => $"{Effect} · 피해 {AmountText} · {Radius:0.#}m",
             BuffStat.FocusedHunt => $"{Effect} · 적중당 {AmountText} · 최대 +{Amount * BonusDamage:0%}",
-            BuffStat.LongThreat or BuffStat.ClosePressure => $"{Effect} · {Radius:0.#}m · 피해 {AmountText}",
+            BuffStat.LongThreat => $"{Effect} · {Radius:0.#}m 이상 · 피해 {AmountText}",
+            BuffStat.ClosePressure => $"{Effect} · {Radius:0.#}m · 피해 {AmountText}",
             BuffStat.OverflowShield => $"{Effect} · {AmountText} · 최대 {BonusDamage} · {Cooldown:0.#}초",
             _ => $"{Effect} {AmountText}",
         };

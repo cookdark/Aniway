@@ -51,13 +51,12 @@ namespace AniWay
             return best < float.MaxValue;
         }
 
-        /// <summary>몸을 바로 옮기고(지나가는 길 없이) 그 자리에 등장 고리를 짧게 보인다.</summary>
-        public static void MoveBody(Rigidbody2D rb, Vector2 spot, EnemyMoveRules rules)
+        /// <summary>이미 등장한 잡몹을 빈칸으로 옮기고, 기존 이동 속도를 지운다.</summary>
+        public static void MoveBody(Rigidbody2D rb, Vector2 spot)
         {
             rb.position = spot;
             rb.transform.position = spot;
             RigidbodyUtil.SetVelocity(rb, Vector2.zero);
-            if (rules.RescueRing != null) Object.Instantiate(rules.RescueRing, spot, Quaternion.identity).Play(rules.RescueRingSeconds);
         }
     }
 }

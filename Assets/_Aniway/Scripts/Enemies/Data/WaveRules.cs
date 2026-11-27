@@ -13,7 +13,7 @@ namespace AniWay
         [Tooltip("적이 나오기 이만큼 전부터 나올 자리에 고리를 띄운다. 웨이브는 고리를 띄울 때 시작한다")]
         public float WarnSeconds = 1f;
         [Tooltip("지금까지 나온 적을 모두 처리한 뒤 다음 웨이브의 고리를 띄우기까지")]
-        public float NextWaveAfterHandled = 3f;
+        public float NextWaveAfterHandled = 2f;
         [Tooltip("현재 웨이브의 고리를 띄운 뒤 다음 웨이브의 고리를 띄우기까지의 최대 시간. 위 조건과 먼저 오는 쪽을 따른다")]
         public float NextWaveTimeout = 30f;
         [Tooltip("마지막 웨이브까지 처리한 뒤 방 클리어까지 — 쓰러지는 모습을 보여 주려고")]

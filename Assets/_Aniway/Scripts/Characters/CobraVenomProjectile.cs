@@ -58,7 +58,7 @@ namespace AniWay
                 Collider2D collider = _hits[i].collider;
                 bool wall = (_walls.value & (1 << collider.gameObject.layer)) != 0;
                 var target = wall ? null : collider.GetComponentInParent<IDamageable>();
-                if (!wall && (target == null || !target.IsAlive)) continue;
+                if (!wall && (target == null || !target.IsAlive || ReferenceEquals(target, _shot.IgnoreTarget))) continue;
                 // 같은 거리면 벽을 우선하여 벽 뒤 적을 맞히지 않습니다.
                 if (_hits[i].distance > distance || (_hits[i].distance == distance && !wall)) continue;
                 nearest = collider; victim = target; distance = _hits[i].distance;
@@ -66,13 +66,12 @@ namespace AniWay
             if (nearest != null)
             {
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(victim);
+                bool isOriginal = _shot.Damage.IsBasicAttack;
                 bool accepted = victim != null && (_shot.SkillHit != null
                     ? PlayerSkillHitContext.Deal(_shot.SkillHit, victim, _shot.Damage)
                     : PlayerBasicAttackContext.ApplyDamage(_shot.BasicAttack, victim, _shot.Damage,
-                        projectileDistance: _traveled + distance));
-                if (accepted)
-                    _shot.BasicAttack?.TryRicochet(victim, _body.position + _direction * distance,
-                        _shot.Damage, _shot.Speed, _shot.Radius, _visual != null ? _visual.color : Color.green, _walls);
+                        direct: isOriginal, projectileDistance: _traveled + distance));
+                if (accepted && isOriginal) TryRicochet(victim, _body.position + _direction * distance);
                 // 기본 공격 습성과 독니 사격의 중독을 구분해 한 번씩만 처리합니다.
                 if (accepted && victim.IsAlive && _shot.PoisonStacks > 0)
                 {
@@ -85,6 +84,18 @@ namespace AniWay
             }
             _body.MovePosition(_body.position + _direction * step); _traveled += step;
             if (_traveled >= _shot.Range) Finish(false);
+        }
+
+        private void TryRicochet(IDamageable victim, Vector2 impact)
+        {
+            if (_pool == null || _shot.BasicAttack == null) return;
+
+            // 독침 풀에서 다시 발사해 기본 독침과 같은 비행 연출을 씁니다.
+            var bounce = _shot;
+            if (!bounce.BasicAttack.TryPrepareRicochet(victim, impact, _targets, _walls,
+                ref bounce.Damage, out Vector2 direction, out bounce.Range)) return;
+            bounce.IgnoreTarget = victim;
+            _pool.Fire(bounce, impact, direction);
         }
 
         private void Finish(bool collided)

@@ -59,14 +59,8 @@ namespace AniWay
             };
             if (!_pool.Fire(shot, LastAttackPosition, LastAttackDirection)) return false;
             // 반복 간격과 입력은 공통 컨트롤러가 담당합니다. 한 발 발사에 한 번만 알립니다.
-            if (_buffEffects != null && _buffEffects.TryGetSplitShot(shot.Damage.Amount, out int extraDamage, out Quaternion turn))
-            {
-                shot.Damage.Amount = extraDamage;
-                shot.Damage.AttackName = "갈라지는 탄환";
-                shot.Damage.IsBasicAttack = false;
-                shot.BasicAttack = null;
+            if (_buffEffects != null && _buffEffects.TryPrepareSplitShot(ref shot.Damage, out Quaternion turn))
                 _pool.Fire(shot, LastAttackPosition, turn * LastAttackDirection);
-            }
             AttackPerformed?.Invoke();
             return true;
         }

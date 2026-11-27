@@ -73,7 +73,7 @@ namespace AniWay
                     p => IsOpenSpot(p, target), out spot);
             }
             EnemyMoveLog.Rescued(_data.DisplayName, position, spot, found);
-            if (found) EnemyRescue.MoveBody(rb, spot, rules);
+            if (found) EnemyRescue.MoveBody(rb, spot);
             return found;
         }
 

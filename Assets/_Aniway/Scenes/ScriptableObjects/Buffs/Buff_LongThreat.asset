@@ -24,6 +24,6 @@ MonoBehaviour:
   Stat: 21
   Amount: 0.25
   BonusDamage: 0
-  Radius: 4
+  Radius: 3
   Angle: 0
   Cooldown: 0
