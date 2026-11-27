@@ -12,8 +12,8 @@ namespace AniWay
         SkillCost,      // 스킬 포만감 비용 감소
         SplitShot,
         FollowThrough,
-        SkillCombo,
-        ReserveDash,
+        // 삭제한 버프의 번호는 비워서 기존 Unity 에셋의 값을 유지합니다.
+        ReserveDash = 9,
         ShieldPulse,
         VenomBurst,
         LightStep,
@@ -23,12 +23,10 @@ namespace AniWay
         QuickDodge,
         Ricochet,
         FocusedHunt,
-        ControlOpening,
-        HuntingFlow,
+        HuntingFlow = 20,
         LongThreat,
         ClosePressure,
         AlternatingSkills,
-        PurificationCounter,
-        OverflowShield,
+        OverflowShield = 25,
     }
 }

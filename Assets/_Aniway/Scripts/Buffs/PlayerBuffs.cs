@@ -41,7 +41,6 @@ namespace AniWay
                 case BuffStat.SkillCost:
                 case BuffStat.SplitShot:
                 case BuffStat.FollowThrough:
-                case BuffStat.SkillCombo:
                 case BuffStat.ReserveDash:
                 case BuffStat.ShieldPulse:
                 case BuffStat.VenomBurst:
@@ -52,12 +51,10 @@ namespace AniWay
                 case BuffStat.QuickDodge:
                 case BuffStat.Ricochet:
                 case BuffStat.FocusedHunt:
-                case BuffStat.ControlOpening:
                 case BuffStat.HuntingFlow:
                 case BuffStat.LongThreat:
                 case BuffStat.ClosePressure:
                 case BuffStat.AlternatingSkills:
-                case BuffStat.PurificationCounter:
                 case BuffStat.OverflowShield:
                     return true;
                 default:

@@ -17,16 +17,13 @@ MonoBehaviour:
   Candidates:
   - {fileID: 11400000, guid: 4316f2f5e14b42640bd30507bca07458, type: 2}
   - {fileID: 11400000, guid: 2a0425bfb7c67d445a7b1257e144f488, type: 2}
-  - {fileID: 11400000, guid: f371db2d476396d45805b66d25a74939, type: 2}
   - {fileID: 11400000, guid: 21df77f3b2fd8254d8d63db9988d0f91, type: 2}
   - {fileID: 11400000, guid: b5cf7d538e1974d4b906395490cec9f0, type: 2}
   - {fileID: 11400000, guid: ddd7813b409578d408bd8fa99dfca9c7, type: 2}
   - {fileID: 11400000, guid: 61042071bd2a3e74ebb769a1ad648834, type: 2}
   - {fileID: 11400000, guid: 760bc7693f0f5244c9d84c51b137928a, type: 2}
-  - {fileID: 11400000, guid: 232ad68d2243c8f4fa70435f04a508b4, type: 2}
   - {fileID: 11400000, guid: 2f51bf5fe6d40704e916461271bb6672, type: 2}
   - {fileID: 11400000, guid: fd19021f6e24c1d4a9a36a80465d19bf, type: 2}
   - {fileID: 11400000, guid: ea8abb9cc2518554793ebd77695ec5b4, type: 2}
   - {fileID: 11400000, guid: 596cb8a64da8bab41a91550e6b6ee373, type: 2}
-  - {fileID: 11400000, guid: b7b464a0f7238f044a139f211456d2f5, type: 2}
   - {fileID: 11400000, guid: da0b22052ac7fc64e8015711967160f0, type: 2}

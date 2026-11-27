@@ -34,10 +34,6 @@ namespace AniWay
         [Min(1)] public int RescueSearchCells = 3;
         [Tooltip("플레이어에게서 이만큼(m)은 떨어진 칸으로만 옮긴다")]
         public float RescuePlayerGap = 1.5f;
-        [Tooltip("옮긴 자리에 보일 등장 고리(Prefabs/Enemies/SpawnRing). 비우면 고리 없이 옮긴다")]
-        public SpawnRing RescueRing;
-        [Tooltip("등장 고리가 보이는 시간(초)")]
-        public float RescueRingSeconds = 0.4f;
 
         [Header("몸 재질")]
         [Tooltip("마찰 0 재질. 벽에 닿아도 걸리지 않고 미끄러져 지나가게 한다")]

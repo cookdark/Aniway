@@ -56,6 +56,10 @@ namespace AniWay
                 VisualElement = _attackData.Element,
                 BasicAttack = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage),
             };
+            // 추가 탄도 원래 탄과 같은 습성 기록과 폭발 반경을 사용합니다.
+            var splitShot = shot;
+            Quaternion turn = Quaternion.identity;
+            bool split = _buffEffects != null && _buffEffects.TryPrepareSplitShot(ref splitShot.Damage, out turn);
             int count = Mathf.Clamp(_attackData.ProjectileCount, 1, 32);
             float spread = Mathf.Clamp(_attackData.SpreadAngle, 0f, 360f);
             for (int i = 0; i < count; i++)
@@ -63,17 +67,9 @@ namespace AniWay
                 float angle = count == 1 ? 0f : -spread * 0.5f + spread * i / (count - 1);
                 Vector2 pelletDirection = Quaternion.Euler(0f, 0f, angle) * LastAttackDirection;
                 _pool.Fire(shot, LastAttackPosition, pelletDirection);
+                if (split) _pool.Fire(splitShot, LastAttackPosition, turn * pelletDirection);
             }
             // 산탄이 여러 발이어도 입력의 반복 간격과 공격 알림은 한 번만 처리합니다.
-            if (_buffEffects != null && _buffEffects.TryGetSplitShot(shot.Damage.Amount, out int extraDamage, out Quaternion turn))
-            {
-                shot.Damage.Amount = extraDamage;
-                shot.Damage.AttackName = "갈라지는 탄환";
-                shot.Damage.IsBasicAttack = false;
-                shot.BasicAttack = null;
-                shot.SplashRadius = 0f;
-                _pool.Fire(shot, LastAttackPosition, turn * LastAttackDirection);
-            }
             AttackPerformed?.Invoke();
             return true;
         }

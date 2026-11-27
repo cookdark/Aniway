@@ -11,5 +11,6 @@ namespace AniWay
         public PlayerBasicAttackContext BasicAttack;
         public PlayerSkillHitContext SkillHit;
         internal bool IsFangShot;
+        internal IDamageable IgnoreTarget;
     }
 }

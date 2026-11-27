@@ -69,15 +69,16 @@ namespace AniWay
                 Impacted?.Invoke(VisualElement, impact, _direction, victim != null);
                 if (victim != null)
                 {
-                    if (DealDamage(victim, projectileDistance: _traveled + distance))
-                        _shot.BasicAttack?.TryRicochet(victim, impact, _shot.Damage, _shot.Speed, _shot.Radius, Color.green, _walls);
+                    bool isOriginal = _shot.Damage.IsBasicAttack;
+                    if (DealDamage(victim, direct: isOriginal, projectileDistance: _traveled + distance) && isOriginal)
+                        TryRicochet(victim, impact);
                     if (_shot.SplashRadius > 0f)
                     {
                         // 폭발은 직격을 제외합니다. 다중 콜라이더도 같은 대상은 한 번만 처리합니다.
                         HitScan.Circle(impact, _shot.SplashRadius, _targets, _splashTargets);
                         foreach (IDamageable target in _splashTargets)
                         {
-                            if (ReferenceEquals(target, victim)) continue;
+                            if (ReferenceEquals(target, victim) || ReferenceEquals(target, _shot.IgnoreTarget)) continue;
                             if (DealDamage(target, direct: false))
                                 Impacted?.Invoke(VisualElement, target.Position, Vector2.right, true);
                         }
@@ -91,7 +92,19 @@ namespace AniWay
             if (_traveled >= _shot.Range) Finish();
         }
 
-        private bool DealDamage(IDamageable target, bool direct = true, float? projectileDistance = null)
+        private void TryRicochet(IDamageable victim, Vector2 impact)
+        {
+            if (_pool == null || _shot.BasicAttack == null) return;
+
+            // 원본의 외형과 폭발, 공격 당시의 습성을 그대로 이어 받습니다.
+            var bounce = _shot;
+            if (!bounce.BasicAttack.TryPrepareRicochet(victim, impact, _targets, _walls,
+                ref bounce.Damage, out Vector2 direction, out bounce.Range)) return;
+            bounce.IgnoreTarget = victim;
+            _pool.Fire(bounce, impact, direction);
+        }
+
+        private bool DealDamage(IDamageable target, bool direct, float? projectileDistance = null)
         {
             if (target is Object obj && obj == null) return false;
             return target.IsAlive &&

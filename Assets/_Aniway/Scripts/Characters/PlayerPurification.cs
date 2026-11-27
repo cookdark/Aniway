@@ -129,7 +129,6 @@ namespace AniWay
             var buffs = GetComponent<PlayerBuffs>();
             var reward = buffs != null ? buffs.Find(BuffStat.PurificationReward) : null;
             _party.HealSurvivingAnimals(_data.PartyHealing + (reward != null ? reward.BonusDamage : 0));
-            GetComponent<PlayerStageBuffEffects>()?.ChargePurificationCounter();
         }
 
         private void StopChannel()

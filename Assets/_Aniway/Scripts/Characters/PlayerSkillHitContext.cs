@@ -21,12 +21,17 @@ namespace AniWay
         }
 
         internal Element CastElement => _element;
+        internal bool HasDirectKill { get; private set; }
         internal System.Action OnDirectKill { get; set; }
 
         internal static bool Deal(PlayerSkillHitContext context, IDamageable target, DamageInfo info)
         {
             if (!target.TakeDamage(info)) return false;
-            if (!target.IsAlive) context?.OnDirectKill?.Invoke();
+            if (!target.IsAlive && context != null)
+            {
+                context.HasDirectKill = true;
+                context.OnDirectKill?.Invoke();
+            }
             return true;
         }
 

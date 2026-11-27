@@ -19,6 +19,7 @@ namespace AniWay
         private PlayerDash _dash;
         private PlayerSkillController _skills;
         private Canvas _canvas;
+        private StageDeveloperBuffPicker _buffPicker;
         private StageHudProgress _progress;
         private TMP_FontAsset _font;
         private TMP_Text _status;
@@ -77,6 +78,7 @@ namespace AniWay
             if (!_open) return;
             _open = false;
             if (_canvas != null) _canvas.gameObject.SetActive(false);
+            _buffPicker?.Close();
             if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
             if (_input != null) _input.SetGameplayBlocked(this, false);
         }
@@ -178,7 +180,7 @@ namespace AniWay
             SceneFader.Load(gameObject.scene.name);
         }
 
-        private void Refresh()
+        internal void Refresh()
         {
             StageLabRoom room = _flow.CurrentRoom;
             _boss = room.Boss != null ? room.Boss.Boss : null;
@@ -266,6 +268,8 @@ namespace AniWay
             _finishBoss = AddButton(panel, "약화된 보스 처치", 250f, -226f, () => DamageBoss(true));
             _resetAchievements = AddButton(panel, "업적 기록 지우기", -260f, -332f, ResetAchievements);
             AddButton(panel, "닫기 · F11", 0f, -332f, Close);
+            _buffPicker = new StageDeveloperBuffPicker(this, panel, _body.GetComponent<PlayerBuffs>());
+            AddButton(panel, "버프 직접 선택", 260f, -332f, _buffPicker.Open).interactable = _buffPicker.HasCandidates;
         }
 
         private void ResetAchievements()
@@ -275,7 +279,7 @@ namespace AniWay
             Refresh();
         }
 
-        private Button AddButton(Transform parent, string label, float x, float y, UnityEngine.Events.UnityAction action)
+        internal Button AddButton(Transform parent, string label, float x, float y, UnityEngine.Events.UnityAction action)
         {
             var image = Box(parent, label, new Vector2(x, y), new Vector2(232f, 60f), new Color(.19f, .29f, .37f));
             var button = image.gameObject.AddComponent<Button>();
@@ -289,7 +293,7 @@ namespace AniWay
             return button;
         }
 
-        private TMP_Text Text(Transform parent, string label, float y, float height, float size, float width = 1000f)
+        internal TMP_Text Text(Transform parent, string label, float y, float height, float size, float width = 1000f)
         {
             var text = Rect(parent, "Label", new Vector2(0f, y), new Vector2(width, height))
                 .gameObject.AddComponent<TextMeshProUGUI>();
@@ -301,14 +305,14 @@ namespace AniWay
             return text;
         }
 
-        private static Image Box(Transform parent, string name, Vector2 position, Vector2 size, Color color)
+        internal static Image Box(Transform parent, string name, Vector2 position, Vector2 size, Color color)
         {
             Image image = Rect(parent, name, position, size).gameObject.AddComponent<Image>();
             image.color = color;
             return image;
         }
 
-        private static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
+        internal static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
         {
             var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
             rect.SetParent(parent, false);

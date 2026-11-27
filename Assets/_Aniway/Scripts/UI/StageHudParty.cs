@@ -54,7 +54,6 @@ namespace AniWay
         private PlayerFoodPouch _pouch;
         private PlayerBlessings _blessingPool;
         private PlayerBuffs _buffs;
-        private PlayerStageBuffEffects _stageBuffEffects;
         private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
         private PlayerTraits _traits;
@@ -72,7 +71,6 @@ namespace AniWay
             _pouch = _player.GetComponent<PlayerFoodPouch>();
             _blessingPool = _player.GetComponent<PlayerBlessings>();
             _buffs = _player.GetComponent<PlayerBuffs>();
-            _stageBuffEffects = _player.GetComponent<PlayerStageBuffEffects>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
             _traits = _player.GetComponent<PlayerTraits>();
@@ -159,7 +157,6 @@ namespace AniWay
         {
             var text = new StringBuilder();
             if (_bossEffects != null) _bossEffects.AppendStatus(text);
-            if (_stageBuffEffects != null && _stageBuffEffects.ComboReady) text.Append("스킬 연계 준비   ");
             if (_protection.IsInvulnerable)
             {
                 float remaining = _protection.ProtectionRemaining;

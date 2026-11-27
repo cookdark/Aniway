@@ -19,8 +19,6 @@ namespace AniWay
         private PlayerMovement _movement;
         private PlayerSatiety _satiety;
         private PlayerBuffs _buffs;
-        private PlayerSkillBehaviour _castingSkill;
-        private int _castKills;
         private PlayerStatCalculator _stats;
         private PlayerSkillBehaviour _lastUsedSkill;
         private PlayerPartyController _party;
@@ -136,20 +134,6 @@ namespace AniWay
                 ? cost * (1f - Mathf.Clamp01(buff.Amount)) : cost;
         }
 
-        internal void RewardDirectKill()
-        {
-            var buff = _buffs != null ? _buffs.Find(BuffStat.HuntingFlow) : null;
-            if (buff == null) return;
-            if (_castingSkill != null)
-            {
-                _castKills++;
-                return;
-            }
-            if (_lastUsedSkill == null) return;
-            string id = _lastUsedSkill.SkillId;
-            _nextUseTimes[id] = Time.time + GetCooldownRemaining(id) * (1f - buff.Amount);
-        }
-
         public bool TryUseSelectedSkill()
         {
             if (_input.GameplayBlocked || (_movement.BossEffects != null && _movement.BossEffects.BlocksSkill)) return false;
@@ -180,17 +164,16 @@ namespace AniWay
             // 시작 전에 비용을 확보하고, 동작 시작에 실패하면 즉시 돌려줍니다.
             if (!_satiety.TrySpend(cost)) return false;
             bool hasElement = consumed && _party.CurrentState != null;
-            var hunt = _buffs != null ? _buffs.Find(BuffStat.HuntingFlow) : null;
+            string skillId = skill.SkillId;
+            bool resetsOnKill = _buffs != null && _buffs.Find(BuffStat.HuntingFlow) != null;
             PlayerSkillHitContext context = hasElement
                 ? new PlayerSkillHitContext(_party.CurrentState.Data.Element, gameObject, _farewellData.ConsumedPoisonStacks, _farewellData.ConsumedPullDuration)
-                : hunt != null ? new PlayerSkillHitContext(Element.None, gameObject, 0) : null;
-            if (context != null && hunt != null) context.OnDirectKill = RewardDirectKill;
+                : resetsOnKill ? new PlayerSkillHitContext(Element.None, gameObject, 0) : null;
+            // 늦게 적중한 스킬도 발사 당시 기록한 스킬의 재사용 대기만 초기화합니다.
+            if (resetsOnKill) context.OnDirectKill = () => _nextUseTimes.Remove(skillId);
             skill.SetHitContext(context);
 
-            _castingSkill = skill;
-            _castKills = 0;
             bool started = skill.TryUse(target);
-            _castingSkill = null;
             if (!started)
             {
                 _satiety.Restore(cost);
@@ -199,9 +182,8 @@ namespace AniWay
 
             _lastUsedSkill = skill;
             // 슬롯이 바뀌어도 사용 당시의 전체 대기 시간을 기준으로 그립니다.
-            _cooldownDurations[skill.SkillId] = cooldown;
-            if (hunt != null && _castKills > 0) cooldown *= Mathf.Pow(1f - hunt.Amount, _castKills);
-            _nextUseTimes[skill.SkillId] = Time.time + cooldown;
+            _cooldownDurations[skillId] = cooldown;
+            if (!resetsOnKill || !context.HasDirectKill) _nextUseTimes[skillId] = Time.time + cooldown;
             SkillUsed?.Invoke(skill);
             return true;
         }

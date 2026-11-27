@@ -22,7 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6b7c021ff4b8dc4429f36e3c5f670a1f, type: 2}
   Stat: 10
   Amount: 0.2
-  BonusDamage: 8
-  Radius: 1.5
+  BonusDamage: 10
+  Radius: 3
   Angle: 0
   Cooldown: 0
