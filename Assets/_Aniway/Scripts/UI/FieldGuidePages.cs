@@ -153,10 +153,14 @@ namespace AniWay
             FieldGuideEntries.Terrain[] entries = FieldGuideEntries.Terrains;
             // The first two strips are the swamp and desert views of one entry.
             int illustrationCount = entries.Length + 1;
+            const int swampPoolEntry = 1;
+            Sprite swampPool = _art.Image("SwampPool");
             for (int i = 0; i < entries.Length; i++)
             {
                 int row = i;
-                ChooseRow(entries[i].Name, entries[i].Region, _art.Illustration("TerrainThumbs", i == 0 ? 0 : i + 1, illustrationCount),
+                Sprite thumbnail = i == swampPoolEntry ? swampPool
+                    : _art.Illustration("TerrainThumbs", i == 0 ? 0 : i + 1, illustrationCount);
+                ChooseRow(entries[i].Name, entries[i].Region, thumbnail,
                     new Rect(171, 281 + i * 132, 351, 113), _terrain == i, () => { _terrain = row; DrawPage(); });
             }
 
@@ -167,6 +171,11 @@ namespace AniWay
             {
                 ContaminationView(608, 0, "2스테이지 · 늪지대", Mint, .24f, illustrationCount);
                 ContaminationView(1178, 1, "3스테이지 · 사막", Gold, .15f, illustrationCount);
+            }
+            else if (_terrain == swampPoolEntry)
+            {
+                Plate(_body, "Illustration Border", new Rect(608, 350, 1125, 311));
+                CroppedArt(_body, "Swamp pool", new Rect(832, 352, 677, 307), swampPool, new Rect(0, .10f, 1, .64f));
             }
             else Banner(new Rect(608, 350, 1125, 311), _art.Illustration("Terrain", _terrain + 1, illustrationCount));
             LineItem(new Rect(608, 676, 1125, 58), "등장 지형", entry.Location, color);
