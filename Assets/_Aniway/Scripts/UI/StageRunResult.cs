@@ -19,6 +19,8 @@ namespace AniWay
         private float _previousTimeScale;
 
         internal float? ElapsedSeconds => _progress != null ? _progress.ElapsedSeconds : null;
+        internal int Killed => _killed;
+        internal int Purified => _purified;
 
         private void Awake()
         {

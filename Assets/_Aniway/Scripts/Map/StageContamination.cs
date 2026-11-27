@@ -9,10 +9,10 @@ namespace AniWay
     internal sealed class StageContamination : MonoBehaviour
     {
         private const float SecondsPerZone = 60f;
-        private const int ZonesRemovedPerPurification = 3;
+        internal const int ZonesRemovedPerPurification = 3;
         private const int InitialPenaltyPercent = 25;
-        private const int MinimumPenaltyPercent = 15;
-        private const int PenaltyRemovedPerKill = 5;
+        internal const int MinimumPenaltyPercent = 15;
+        internal const int PenaltyRemovedPerKill = 5;
         private const float LingerSeconds = 1f;
         private const int ZoneSize = 2;
 
