@@ -19,4 +19,3 @@ MonoBehaviour:
   PickupDelay: 0.2
   TotalSatietyRecovery: 36
   MeatColor: {r: 1, g: 0.35, b: 0.25, a: 1}
-  BerryColor: {r: 0.55, g: 0.95, b: 0.2, a: 1}
