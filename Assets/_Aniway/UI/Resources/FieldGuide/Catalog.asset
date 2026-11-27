@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b09333f212200279ebc2403da361816, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.FieldGuideAssets
+  Font: {fileID: 11400000, guid: e02e0e53860534296a9a7eafe7cf5548, type: 2}
+  Menu: {fileID: 11400000, guid: d9d2e3cdd5d2048bfadaeeaf52492154, type: 2}
+  Hud: {fileID: 11400000, guid: c75e6c4b944294efbb5b706a34993bf6, type: 2}
+  Palette: {fileID: 11400000, guid: 7ca0172cd6f164f4388ac0ae5ff8f01f, type: 2}
+  Animals:
+  - {fileID: 11400000, guid: 15ab3d2b36613480287b868c9bcb78f8, type: 2}
+  - {fileID: 11400000, guid: f0f8c94fd08884df3b597c1f70f4e642, type: 2}
+  - {fileID: 11400000, guid: c5a8751b11d9342f3838a98a60d6928f, type: 2}
+  - {fileID: 11400000, guid: abe1d4587893a42f2a45a87af6d7b9cd, type: 2}
+  - {fileID: 11400000, guid: 41544c97045bd47a881d1346037c19c5, type: 2}
+  - {fileID: 11400000, guid: 858be9ecbaf27469dabcf3fb9b0808e8, type: 2}
+  Enemies:
+  - {fileID: 11400000, guid: 496f43618a3f542c1b35b8e5d85f85c3, type: 2}
+  - {fileID: 11400000, guid: 071fbee047dc64ed98d54a7e63e04d0b, type: 2}
+  - {fileID: 11400000, guid: b9ac8b3f7b6fa406da6154e96e854004, type: 2}
+  - {fileID: 11400000, guid: 586c3238ed07341e58e809d41bd07969, type: 2}
+  - {fileID: 11400000, guid: b4db6daa9585442708d2b6819a4bda53, type: 2}
+  - {fileID: 11400000, guid: 4e0b301defde2433682ad7521efe3bfa, type: 2}
+  Food: {fileID: 21300000, guid: 5194da5cda5e6401aa7b849a5672de26, type: 3}
+  Healing: {fileID: 21300000, guid: 46947fc5f67a6454a94d5e0a52cf714d, type: 3}
+  Pillar: {fileID: 21300000, guid: b7fe438acc9149d08149b2e03b04d1e7, type: 3}
+  Defense: {fileID: 21300000, guid: 989239eaddd84a31b92b9ff4f014c340, type: 3}

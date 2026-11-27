@@ -36,6 +36,7 @@ namespace AniWay
         public static readonly HudSkin.RoomKind[] RoomKinds =
             { HudSkin.RoomKind.Start, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Battle, HudSkin.RoomKind.Boss };
         static readonly string[] RoomNames = { "시작", "전투 1", "전투 2", "보스" };
+        internal static string DescribeLocation(StageLabFlow flow) => $"{flow.StageNumber}·{flow.StageName}·{RoomNames[flow.RoomInStage]}";
 
         private readonly bool[,] _visited = new bool[StageLabFlow.StageCount, RoomKinds.Length];
         private PlayerInputReader _input;
@@ -69,7 +70,7 @@ namespace AniWay
             int stage = _flow.StageNumber;
             int mapIndex = room;
             _visited[stage - 1, mapIndex] = true;
-            _location.text = $"{stage}·{_flow.StageName}·{RoomNames[mapIndex]}";
+            _location.text = DescribeLocation(_flow);
             ShowRooms(mapIndex);
             ShowJourney();
 

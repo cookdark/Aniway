@@ -24,6 +24,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerBuffs _buffs;
         private PlayerFarewellController _farewell;
+        private FieldGuideWindow _guide;
         private float _previousTimeScale = 1f;
 
         public bool IsOpen { get; private set; }
@@ -35,6 +36,9 @@ namespace AniWay
             _party = player.GetComponent<PlayerPartyController>();
             _buffs = player.GetComponent<PlayerBuffs>();
             _farewell = player.GetComponent<PlayerFarewellController>();
+            RectTransform resume = (RectTransform)_resume.transform;
+            Vector2 help = resume.anchoredPosition + new Vector2(resume.sizeDelta.x * .5f - 21f, resume.sizeDelta.y * .5f + 25f);
+            _guide = FieldGuideWindow.Install((RectTransform)resume.parent, new Vector2(.5f, .5f), help, 42f, player);
         }
 
         private void Awake()
@@ -66,6 +70,7 @@ namespace AniWay
             {
                 if (CanOpen()) Open();
             }
+            else if (_guide != null && _guide.IsOpen) _guide.Close();
             else if (!_settingsWindow.gameObject.activeSelf && !AchievementUi.IsOpen && !SceneFader.IsBusy) Close();
         }
 
@@ -88,6 +93,7 @@ namespace AniWay
         private void Close()
         {
             if (!IsOpen) return;
+            _guide?.Close();
             IsOpen = false;
             _window.SetActive(false);
             if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;

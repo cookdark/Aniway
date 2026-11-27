@@ -13,6 +13,7 @@ namespace AniWay
         [SerializeField] Button _achievementsButton;
         [SerializeField] GameObject _selectScreen;
         [SerializeField] SettingsWindow _settingsWindow;
+        private FieldGuideWindow _guide;
 
         void Awake()
         {
@@ -20,9 +21,11 @@ namespace AniWay
             _settingsButton.onClick.AddListener(OpenSettings);
             _quitButton.onClick.AddListener(Quit);
             if (_achievementsButton != null) _achievementsButton.onClick.AddListener(AchievementUi.Open);
+            _guide = FieldGuideWindow.Install((RectTransform)transform, Vector2.one, new Vector2(-51f, -48f), 54f);
         }
 
         void OnEnable() => RunSetup.Clear();
+        void OnDisable() => _guide?.Close();
 
         void StartGame()
         {
