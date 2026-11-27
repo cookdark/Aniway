@@ -18,11 +18,47 @@ namespace AniWay
                 ? animator.runtimeAnimatorController.animationClips : Array.Empty<AnimationClip>();
         }
 
+        internal void PlayWindup(EnemyAttackData attack, float duration, bool isFollowupCharge)
+        {
+            if (_animator == null || !_animator.isActiveAndEnabled || attack == null || duration <= 0f) return;
+            const string followupAction = "MoveAttackFollowupWindup";
+            AnimationClip clip = isFollowupCharge ? ClipFor(followupAction) : null;
+            string action = attack.MovesBody ? "MoveAttackWindup" : "AttackWindup";
+            if (clip != null) action = followupAction;
+            else if (attack is BurstAttackData && ClipFor("BurstAttackWindup") is AnimationClip burstWindup)
+            {
+                action = "BurstAttackWindup";
+                clip = burstWindup;
+            }
+            else if (attack is ShellAttackData && ClipFor("ShellAttackWindup") is AnimationClip shellWindup)
+            {
+                action = "ShellAttackWindup";
+                clip = shellWindup;
+            }
+            else clip = ClipFor(action);
+            if (clip == null) return;
+
+            // The attack coroutine owns the switch to the attack state. Hold the last
+            // sprite if the coroutine resumes a frame after the windup clip ends.
+            PlayClip(action, clip, duration, float.PositiveInfinity);
+        }
+
         internal void Play(EnemyAttackData attack)
         {
             if (_animator == null || !_animator.isActiveAndEnabled || attack == null) return;
             string action = attack.MovesBody ? "MoveAttack" : "Attack";
-            AnimationClip clip = ClipFor(action);
+            AnimationClip clip;
+            if (attack is BurstAttackData && ClipFor("BurstAttack") is AnimationClip burst)
+            {
+                action = "BurstAttack";
+                clip = burst;
+            }
+            else if (attack is ShellAttackData && ClipFor("ShellAttack") is AnimationClip shell)
+            {
+                action = "ShellAttack";
+                clip = shell;
+            }
+            else clip = ClipFor(action);
             if (clip == null)
             {
                 action = "Attack";
@@ -36,10 +72,14 @@ namespace AniWay
                 LeapAttackData leap => leap.Duration,
                 _ => clip.length,
             };
-            duration = Mathf.Max(0.01f, duration);
+            PlayClip(action, clip, duration, Time.time + Mathf.Max(0.01f, duration));
+        }
+
+        void PlayClip(string action, AnimationClip clip, float duration, float endsAt)
+        {
             _playing = true;
-            _endsAt = Time.time + duration;
-            _animator.speed = clip.length / duration;
+            _endsAt = endsAt;
+            _animator.speed = clip.length / Mathf.Max(0.01f, duration);
             _animator.Play(Animator.StringToHash("Base Layer." + action), 0, 0f);
         }
 

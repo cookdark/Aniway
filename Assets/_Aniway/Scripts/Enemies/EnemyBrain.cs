@@ -194,7 +194,7 @@ namespace AniWay
             float startedAt = Time.time;
             yield return TelegraphAndPerform(atk, atk.Telegraph);
             // 엘리트 돌진 2연속: 벽에 안 박혔고 그 순간 다시 쓸 수 있으면 짧은 예고로 한 번 더(EliteEnemy가 정한다)
-            if (EliteEnemy.ChargesAgain(this, atk, startedAt, out float again)) yield return TelegraphAndPerform(atk, again);
+            if (EliteEnemy.ChargesAgain(this, atk, startedAt, out float again)) yield return TelegraphAndPerform(atk, again, isFollowupCharge: true);
             _currentAttack = null;
             _attacks.StartCooldown(index, atk.Cooldown * AttackTimeScale);   // 재사용 대기는 공격이 끝난 순간부터 센다
 
@@ -215,7 +215,7 @@ namespace AniWay
         }
 
         // 예고(조준을 이때 고정) → 실행. 엘리트 돌진은 이 둘을 한 번 더 한다
-        IEnumerator TelegraphAndPerform(EnemyAttackData atk, float telegraphSeconds)
+        IEnumerator TelegraphAndPerform(EnemyAttackData atk, float telegraphSeconds, bool isFollowupCharge = false)
         {
             AttackOrigin = Position;
             Vector2 aimPoint = Target.position;
@@ -225,7 +225,9 @@ namespace AniWay
 
             Current = State.Telegraph;
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
-            yield return new WaitForSeconds(telegraphSeconds * AttackTimeScale);
+            float windupDuration = telegraphSeconds * AttackTimeScale;
+            _attackMotion?.PlayWindup(atk, windupDuration, isFollowupCharge);
+            yield return new WaitForSeconds(windupDuration);
             _telegraph.Hide();
 
             Current = State.Attack;
