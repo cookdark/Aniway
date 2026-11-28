@@ -9581,6 +9581,8 @@ MonoBehaviour:
   - {fileID: 665634760}
   - {fileID: 648772139}
   - {fileID: 1429899144}
+  _headingFont: {fileID: 11400000, guid: c6b701b887555317bcaac128123cdacd, type: 2}
+  _bodyFont: {fileID: 11400000, guid: 63c527c9eb945a15ba1cdf2ca3823954, type: 2}
   _progress: {fileID: 1565601734}
 --- !u!114 &608954721
 MonoBehaviour:
@@ -28387,7 +28389,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1775471136971384409, guid: 90f24149f7891416193285491c49eb1d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -167
+      value: -185
       objectReference: {fileID: 0}
     - target: {fileID: 2336218701499713313, guid: 90f24149f7891416193285491c49eb1d, type: 3}
       propertyPath: m_Pivot.x
@@ -28469,13 +28471,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5443008830831654315, guid: 90f24149f7891416193285491c49eb1d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.58399963
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443008830831654315, guid: 90f24149f7891416193285491c49eb1d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.70080185
+      objectReference: {fileID: 0}
     - target: {fileID: 5466852002989407643, guid: 90f24149f7891416193285491c49eb1d, type: 3}
       propertyPath: m_Name
       value: FarewellPanel
       objectReference: {fileID: 0}
     - target: {fileID: 7871371920921644909, guid: 90f24149f7891416193285491c49eb1d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -167
+      value: -185
       objectReference: {fileID: 0}
     - target: {fileID: 9168901293613018259, guid: 90f24149f7891416193285491c49eb1d, type: 3}
       propertyPath: _party

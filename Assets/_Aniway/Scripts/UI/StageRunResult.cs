@@ -12,6 +12,7 @@ namespace AniWay
         [SerializeField] private Image _endingCard, _endingBackground;
         [SerializeField] private Sprite[] _endingCards, _endingBackgrounds;
         [SerializeField] private TMP_Text[] _records;
+        [SerializeField] private TMP_FontAsset _headingFont, _bodyFont;
         [SerializeField] private StageHudProgress _progress;
         private PlayerFarewellController _farewell;
         private StageHudParty _partyHud;
@@ -19,6 +20,15 @@ namespace AniWay
         private int _killed, _purified;
         private bool _open;
         private float _previousTimeScale;
+        private TMP_Text _endingTitle, _endingDescription, _endingLegacy;
+
+        private static readonly (string title, string description, string legacy, Color32 color)[] EndingCopy =
+        {
+            ("새로 지은 집", "실험이 남긴 힘으로, 변한 땅에 새 질서를 세웠습니다.", "떠나온 것 · 옛 숲", new Color32(248, 225, 163, 255)),
+            ("함께 사는 집", "되살아난 땅과 변한 땅에서, 함께 살아갑니다.", "떠나온 것 · 온전한 한쪽", new Color32(223, 241, 226, 255)),
+            ("되찾은 집", "땅은 실험 전의 모습으로 돌아왔습니다.", "떠나온 것 · 동료에게 받은 스킬·습성", new Color32(211, 249, 241, 255))
+        };
+
 
         internal float? ElapsedSeconds => _progress != null ? _progress.ElapsedSeconds : null;
         internal int Killed => _killed;
@@ -57,6 +67,7 @@ namespace AniWay
             if (_endingCard != null)
             {
                 _endingCard.sprite = _endingCards[ending];
+                UpdateEndingCopy(ending);
                 _endingBackground.sprite = _endingBackgrounds[ending];
                 _endingBackground.enabled = _endingBackground.sprite != null;
                 if (_endingBackground.enabled && _endingBackground.TryGetComponent(out AspectRatioFitter fitter))
@@ -77,6 +88,55 @@ namespace AniWay
             }
             ShowFarewellPanel();
             _panel.SetActive(true);
+        }
+
+        private void UpdateEndingCopy(int ending)
+        {
+            if (_endingTitle == null)
+            {
+                _endingTitle = AddCardText("Ending title", 179.5f, 87f, 290f, 36f, _headingFont);
+                _endingDescription = AddCardText("Ending description", 179.5f, 120f, 320f, 17f, _bodyFont);
+                _endingLegacy = AddCardText("Ending legacy", 179.5f, 134f, 320f, 16f, _bodyFont);
+                _endingLegacy.color = new Color32(205, 186, 165, 255);
+
+                AddCardText("작별 기록", 80f, 159f, 90f, 22f, _headingFont);
+                AddCardText("플레이 기록", 80f, 249f, 90f, 22f, _headingFont);
+                AddCardText("포식 횟수", 58f, 181.5f, 148f, 21f, _bodyFont, true);
+                AddCardText("귀향 횟수", 58f, 208f, 148f, 21f, _bodyFont, true);
+                AddCardText("총 플레이 시간", 58f, 270.5f, 148f, 21f, _bodyFont, true);
+                AddCardText("처치한 적", 58f, 298f, 148f, 21f, _bodyFont, true);
+                AddCardText("정화한 적", 58f, 325f, 148f, 21f, _bodyFont, true);
+
+                foreach (TMP_Text record in _records)
+                    if (_bodyFont != null) record.font = _bodyFont;
+
+                TMP_Text titleButton = AddText((RectTransform)_title.transform, "타이틀 화면으로", 26f,
+                    Color.white, new Vector2(344f, 48f), Vector2.zero);
+                if (_headingFont != null) titleButton.font = _headingFont;
+            }
+
+            var copy = EndingCopy[ending];
+            _endingTitle.text = copy.title;
+            _endingTitle.color = copy.color;
+            _endingDescription.text = copy.description;
+            _endingLegacy.text = copy.legacy;
+        }
+
+        // Positions are measured in the original card artwork (359 × 422).
+        // The Canvas Scaler sizes both the card and these live TMP labels.
+        private TMP_Text AddCardText(string content, float x, float y, float width, float fontSize,
+            TMP_FontAsset font, bool leftAligned = false)
+        {
+            const float artworkScale = 700f / 359f;
+            if (leftAligned) x += width * .5f;
+            var text = AddText(_endingCard.rectTransform, content, fontSize,
+                new Color32(249, 238, 216, 255), new Vector2(width * artworkScale, fontSize * 1.5f),
+                new Vector2(x - 179.5f, 211f - y) * artworkScale);
+            if (font != null) text.font = font;
+            text.alignment = leftAligned ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+            text.fontSizeMin = fontSize;
+            text.enableAutoSizing = false;
+            return text;
         }
 
         private void ShowFarewellPanel()
@@ -182,7 +242,7 @@ namespace AniWay
             return image;
         }
 
-        private void AddText(RectTransform parent, string content, float fontSize, Color color, Vector2 size, Vector2 at)
+        private TMP_Text AddText(RectTransform parent, string content, float fontSize, Color color, Vector2 size, Vector2 at)
         {
             var text = new GameObject(content, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI))
                 .GetComponent<TextMeshProUGUI>();
@@ -196,6 +256,7 @@ namespace AniWay
             text.alignment = TextAlignmentOptions.Center;
             text.color = color;
             text.raycastTarget = false;
+            return text;
         }
 
         private static void Place(RectTransform rect, RectTransform parent, Vector2 size, Vector2 at)

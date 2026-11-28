@@ -53,6 +53,14 @@ namespace AniWay
             _method = null;
             _panel.SetActive(_farewell.IsSelecting);
             if (!_farewell.IsSelecting) return;
+
+            for (int i = 0; i < _animalButtons.Length; i++)
+            {
+                if (!_party.IsPlayable(i)) continue;
+                _slot = i;
+                break;
+            }
+
             ShowNextRegion();
             Refresh();
         }
