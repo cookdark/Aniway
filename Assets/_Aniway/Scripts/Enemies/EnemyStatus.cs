@@ -102,7 +102,8 @@ namespace AniWay
                 case StatusEffect.Paralyze:
                     if (_brain.Data.IsBoss) return AddGauge(request, Mathf.Max(0f, request.BossGaugeOverride ?? (_rules.ParalyzeGauge * weak)));
                     if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
-                    float para = Seconds(request, _rules.ParalyzeSeconds);
+                    // 교대 공격도 일반 마비와 같은 시간을 쓰고, 보스 경직 점수에는 약한 효과를 적용합니다.
+                    float para = request.DurationOverride > 0f ? request.DurationOverride : _rules.ParalyzeSeconds;
                     if (_brain is ICombatState combat && combat.IsTelegraphing) AnyAttackCancelled?.Invoke(BodyCenter);   // 끊기 전에 본다
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
@@ -278,7 +279,7 @@ namespace AniWay
             return true;
         }
 
-        // 지속 시간: 요청이 따로 정했으면 그 값(감지 파동의 마비 0.5초), 아니면 규칙의 값. 약한 효과면 절반
+        // 이 계산을 사용하는 효과는 지정 시간이나 기본 시간에 약한 효과 배율을 적용합니다.
         float Seconds(StatusRequest request, float normal) =>
             (request.DurationOverride > 0f ? request.DurationOverride : normal) * (request.Weak ? _rules.WeakMultiplier : 1f);
 

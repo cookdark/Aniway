@@ -203,7 +203,7 @@ namespace AniWay
         }
 
         // 이번 프레임에 '새로 누른' 것만: 시작 전부터 누르고 있던 키·버튼은 누른 순간이 지나서 잡히지 않는다
-        static bool SkipPressed()
+        internal static bool SkipPressed()
         {
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;

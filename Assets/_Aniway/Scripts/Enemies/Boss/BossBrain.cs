@@ -35,6 +35,7 @@ namespace AniWay
         BossMover _mover;
         BossPatternChooser _chooser;
         float _nextTargetSearch;
+        float _spawnedAt;
         float _pendingStagger;
         bool _enraged;
         BossBurrowEffect _burrowEffect;
@@ -96,6 +97,7 @@ namespace AniWay
         private BossPurifyChannel _purifyChannel;
         private Vector2 _stillCenter;
         private float _stillSince;
+        internal float SecondsSinceSpawn => Time.time - _spawnedAt;
         internal bool IsChannelingPillar => _purifyChannel != null && _purifyChannel.IsChannelingPillar;
         public float StationarySeconds => IsChannelingPillar ? 0f : Time.time - _stillSince;
         public bool IsEnraged => _enraged;
@@ -133,7 +135,8 @@ namespace AniWay
             _health = GetComponent<EnemyHealth>();
             _status = GetComponent<EnemyStatus>();
             _purifyChannel = GetComponent<BossPurifyChannel>();
-            _stillSince = Time.time;
+            _spawnedAt = Time.time;
+            _stillSince = _spawnedAt;
             if (_data == null || _settings == null || _data.BodyRadius <= 0f || _data.MoveRules == null)
             {
                 Debug.LogError($"{name}: BossBrain의 데이터가 비어 있다. 메뉴 AniWay → 연구원 보스 시험 씬 만들기를 누른다", this);

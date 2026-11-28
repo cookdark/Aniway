@@ -37,7 +37,7 @@ namespace AniWay
         public float KnockbackWallDamageRatio = 0.8f;
 
         [Header("마비 (전기) — 이동·공격 불가, 하던 공격을 끊는다")]
-        public float ParalyzeSeconds = 0.8f;
+        public float ParalyzeSeconds = 1f;
         [Tooltip("풀린 뒤 이 시간(초) 동안 마비 면역")]
         public float ParalyzeImmunitySeconds = 2f;
 

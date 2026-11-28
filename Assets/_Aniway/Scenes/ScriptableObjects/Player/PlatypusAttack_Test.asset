@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0c2af15e6b64bd087448ea6d0b0904c, type: 3}
   m_Name: PlatypusAttack_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerRangedAttackData
-  Damage: 5
+  Damage: 6
   Element: 5
   AttackName: "\uC624\uB9AC\uB108\uAD6C\uB9AC \uAE30\uBCF8 \uC0B0\uD0C4"
   AttackInterval: 0.6
@@ -20,7 +20,7 @@ MonoBehaviour:
   Speed: 9
   Radius: 0.1
   ProjectileCount: 3
-  SpreadAngle: 50
+  SpreadAngle: 45
   SplashRadius: 0
   SplashPreviewDuration: 0.12
   ProjectileColor: {r: 1, g: 0.9, b: 0.25, a: 1}

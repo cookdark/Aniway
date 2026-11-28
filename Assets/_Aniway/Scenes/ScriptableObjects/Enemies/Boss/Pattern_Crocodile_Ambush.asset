@@ -28,6 +28,7 @@ MonoBehaviour:
   MinimumDistance: 0
   MaximumDistance: 20
   StillSeconds: 0
+  MinimumSecondsAfterSpawn: 5
   Burrow: 1
   BurrowLockSeconds: 0.42
   BurrowTravelSeconds: 0.37

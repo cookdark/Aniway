@@ -24,7 +24,7 @@ MonoBehaviour:
   RootRepeatMultiplier: 0.5
   KnockbackDistance: 2
   KnockbackWallDamageRatio: 0.8
-  ParalyzeSeconds: 0.8
+  ParalyzeSeconds: 1
   ParalyzeImmunitySeconds: 2
   PoisonSeconds: 4
   PoisonDamageRatio: 0.1

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -35,7 +36,10 @@ namespace AniWay
 
         private readonly GameObject _root;
         private readonly Transform _actors;
+        private readonly GameObject _overlay;
         private readonly CanvasGroup _curtain;
+        private readonly TextMeshProUGUI _skipHint;
+        private readonly float _skipDelay;
         private readonly Rect _roomView;
         private readonly Vector2 _groupCenter;
         private readonly float _walkDistance;
@@ -118,7 +122,9 @@ namespace AniWay
             _root = new GameObject("Stage Farewell Cutscene");
             _actors = new GameObject("Actors and particles").transform;
             _actors.SetParent(_root.transform, false);
-            _curtain = CreateCurtain();
+            CutsceneData cutsceneData = CutsceneData.Load();
+            _skipDelay = cutsceneData != null ? cutsceneData.SkipDelay : 1f;
+            _overlay = CreateOverlay(cutsceneData != null ? cutsceneData.Font : null, out _curtain, out _skipHint);
             _roomView = roomView;
             _player = player;
             _playerStart = player.position;
@@ -241,8 +247,18 @@ namespace AniWay
         internal bool Tick()
         {
             if (_camera == null || _exit == null) return false;
-            if (_elapsed >= (_returning ? ReturnEnd : AbsorbEnd)) return TickBlackout();
+            float duration = _returning ? ReturnEnd : AbsorbEnd;
+            if (_elapsed >= duration) return TickBlackout();
             _elapsed += Time.unscaledDeltaTime;
+
+            bool canSkip = _elapsed >= _skipDelay;
+            _skipHint.enabled = canSkip;
+            if (canSkip && CutscenePlayer.SkipPressed())
+            {
+                // 스킵도 정상 종료와 같은 화면 전환을 거칩니다.
+                _elapsed = duration;
+                return TickBlackout();
+            }
 
             for (int i = 0; i < _survivors.Count; i++)
                 _recipientBounds[i] = _survivors[i].bounds;
@@ -365,12 +381,19 @@ namespace AniWay
                 Mathf.Clamp(focus.y, lower.y, upper.y), _cameraStart.z);
         }
 
-        private static CanvasGroup CreateCurtain()
+        private static GameObject CreateOverlay(TMP_FontAsset font, out CanvasGroup curtain, out TextMeshProUGUI skipHint)
         {
-            var overlay = new GameObject("Farewell blackout", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            var overlay = new GameObject("Farewell overlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             var canvas = overlay.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32767;
+            var scaler = overlay.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = .5f;
+
+            skipHint = CutsceneScreen.CreateSkipHint(overlay.transform, font);
+            skipHint.enabled = false;
 
             var image = new GameObject("Black", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             image.transform.SetParent(overlay.transform, false);
@@ -379,14 +402,15 @@ namespace AniWay
             image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
             image.color = Color.black;
             image.raycastTarget = false;
-            var curtain = overlay.GetComponent<CanvasGroup>();
+            curtain = image.gameObject.AddComponent<CanvasGroup>();
             curtain.alpha = 0f;
             curtain.blocksRaycasts = false;
-            return curtain;
+            return overlay;
         }
 
         private bool TickBlackout()
         {
+            _skipHint.enabled = false;
             _blackoutTime += Time.unscaledDeltaTime;
             if (!_gameplayShown)
             {
@@ -871,10 +895,10 @@ namespace AniWay
                 _root.SetActive(false);
                 Object.Destroy(_root);
             }
-            if (_curtain != null)
+            if (_overlay != null)
             {
-                _curtain.gameObject.SetActive(false);
-                Object.Destroy(_curtain.gameObject);
+                _overlay.SetActive(false);
+                Object.Destroy(_overlay);
             }
             if (_blessingHaloSprite != null)
             {
