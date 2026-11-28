@@ -51,6 +51,7 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _buffs = _player.GetComponent<PlayerBuffs>();
+            if (_player.TryGetComponent(out PlayerSatiety satiety)) satiety.ConnectStage(this);
             _contamination = gameObject.AddComponent<StageContamination>();
             _contamination.Connect(_player);
             _achievements = _player.gameObject.AddComponent<AchievementRun>();

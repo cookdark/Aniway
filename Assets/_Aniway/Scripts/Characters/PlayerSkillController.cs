@@ -128,6 +128,8 @@ namespace AniWay
 
         public float GetSatietyCost(PlayerSkillBehaviour skill)
         {
+            if (_satiety.IsInRestRoom) return 0f;
+
             float cost = _stats.CalculateSkillSatietyCost(skill.SatietyCost);
             var buff = _buffs != null ? _buffs.Find(BuffStat.AlternatingSkills) : null;
             return buff != null && _lastUsedSkill != null && _lastUsedSkill != skill

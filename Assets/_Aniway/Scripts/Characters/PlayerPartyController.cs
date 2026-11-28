@@ -66,6 +66,7 @@ namespace AniWay
         public SpriteRenderer BodyRenderer => _bodyRenderer;   // 연출(번쩍임·찌그러뜨림)이 몸 그림을 찾을 때 씁니다.
         public event Action<int, int, bool> Swapped;
         public event Action StateChanged;
+        internal event Action<int, int> HpRestored;  // 회복한 슬롯과 회복 직전 HP
         public event Action GameOver;
 
         private void Awake()
@@ -110,6 +111,8 @@ namespace AniWay
                     return;
                 }
                 _states[i] = new PlayerAnimalState(data);
+                int slot = i;
+                _states[i].HpRestored += previousHp => HpRestored?.Invoke(slot, previousHp);
             }
             CurrentSlotIndex = IsPlayable(_initialSlot) ? _initialSlot : FindNextPlayable(-1);
             IsReady = true;

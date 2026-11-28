@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace AniWay
@@ -13,6 +14,7 @@ namespace AniWay
         public int MaxHp => Mathf.Max(1, Mathf.RoundToInt(Data.HealthData.MaxHp * _maxHpMultiplier));
         public float MaximumSatiety => Mathf.Max(0f, Data.SatietyData.Maximum);
         public bool IsPlayable => Status == PlayerAnimalStatus.Available && Hp > 0;
+        internal event Action<int> HpRestored;
 
         public PlayerAnimalState(PlayerAnimalData data)
         {
@@ -30,7 +32,8 @@ namespace AniWay
 
         public void RestoreHp(int amount)
         {
-            if (IsPlayable && amount > 0) Hp += Mathf.Min(amount, MaxHp - Hp);
+            if (!IsPlayable || amount <= 0) return;
+            SetRecoveredHp(Hp + Mathf.Min(amount, MaxHp - Hp));
         }
 
         public bool TrySpendSatiety(float amount)
@@ -56,7 +59,14 @@ namespace AniWay
         {
             if (Status == PlayerAnimalStatus.Consumed || Status == PlayerAnimalStatus.Returned) return;
             Status = PlayerAnimalStatus.Available;
-            Hp = MaxHp;
+            SetRecoveredHp(MaxHp);
+        }
+
+        private void SetRecoveredHp(int hp)
+        {
+            int previous = Hp;
+            Hp = hp;
+            if (Hp > previous) HpRestored?.Invoke(previous);
         }
 
         // 최대 HP 버프입니다. 최대치가 늘면 늘어난 만큼 현재 HP도 더하고, 줄면 넘치는 만큼만 깎습니다.

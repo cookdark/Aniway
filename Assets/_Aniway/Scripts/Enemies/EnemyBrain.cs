@@ -79,6 +79,7 @@ namespace AniWay
             GetComponent<EnemyHealth>().RefreshSpawnHp();
         }
 
+        internal bool CanGuard => _health != null && _health.CanGuard;
         bool IsRooted => _status != null && _status.IsRooted;
         bool IsWeakened => _health != null && _health.IsWeakened;
         // D17: 약해진 잡몹은 예고·회복·재사용 시간이 ×1/공격 속도로 길어진다(0.7 → 약 1.43배). 보스는 그대로
@@ -340,6 +341,13 @@ namespace AniWay
         public void SetTarget(Transform target) => Target = target;
 
         internal void PlayAttackMotion(EnemyAttackData attack) => _attackMotion?.Play(attack);
+
+        internal void CancelShellAttack()
+        {
+            if (_currentAttack is not ShellAttackData) return;
+            CancelAttack();
+            Current = State.Chase;
+        }
 
         void CancelAttack()
         {
