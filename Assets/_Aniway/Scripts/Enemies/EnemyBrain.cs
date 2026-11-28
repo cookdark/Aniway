@@ -67,6 +67,9 @@ namespace AniWay
         public float WallHitTime { get; private set; } = -1f;
         /// <summary>지금 공격의 예고를 시작한 자리. 바닥 지점 공격(포물선 착탄·도약 착지)은 넉백으로 밀려도 이 자리 기준으로 떨어진다.</summary>
         public Vector2 AttackOrigin { get; private set; }
+        /// <summary>지금 공격의 예고를 시작한 뒤 지난 시간(초). 던진 탄·껍질의 원이 예고에서 찬 만큼 이어서 차게 넘긴다.</summary>
+        internal float TelegraphElapsed => Time.time - _telegraphStartedAt;
+        float _telegraphStartedAt;
         /// <summary>돌진·도약처럼 몸이 움직이는 공격을 하는 중 — 넉백을 받지 않는다(D14, 밸런스표 초기값).</summary>
         public bool IsSuperArmor => Current == State.Attack && _currentAttack != null && _currentAttack.MovesBody;
         /// <summary>공격 피해에 곱하는 난이도 배율. 보스 공격에는 곱하지 않는다.</summary>
@@ -229,9 +232,10 @@ namespace AniWay
             Facing = aimDir;
 
             Current = State.Telegraph;
+            _telegraphStartedAt = Time.time;
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
             float windupDuration = telegraphSeconds * AttackTimeScale;
-            _telegraph.FillOver(windupDuration);   // 예고 안쪽이 공격이 나가는 순간 꽉 차게
+            _telegraph.FillOver(windupDuration + atk.HitDelay);   // 예고 안쪽이 실제로 맞는 순간에 한 번 꽉 차게(포물선·껍질은 그 뒤 원이 이어서 찬다)
             _attackMotion?.PlayWindup(atk, windupDuration, isFollowupCharge);
             yield return new WaitForSeconds(windupDuration);
             _telegraph.Hide();

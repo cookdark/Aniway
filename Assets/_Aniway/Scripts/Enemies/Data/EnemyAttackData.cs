@@ -49,6 +49,10 @@ namespace AniWay
         /// 이미 하는 중에 속박이 걸리면 끝까지 하고, 남은 속박 시간만큼 그 뒤에 못 움직인다.</summary>
         public virtual bool MovesBody => false;
 
+        /// <summary>공격이 나간 뒤 실제로 맞기까지의 시간(초). 예고 안쪽이 예고 시간 + 이 시간 동안 차올라 맞는 순간에 한 번 꽉 찬다.
+        /// 대부분 0(나가는 순간 맞음). 포물선 탄은 날아가는 시간, 거북이 껍질은 껍질에 숨어 있는 시간</summary>
+        internal virtual float HitDelay => 0f;
+
         /// <summary>예고를 그린다. aimDir·aimPoint는 예고가 시작될 때 고정한 조준(플레이어가 피할 수 있게 그 뒤로는 바뀌지 않는다).</summary>
         public abstract void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint);
 

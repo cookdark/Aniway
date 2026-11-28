@@ -155,12 +155,13 @@ namespace AniWay
             if (_sectorFill != null) _sectorFill.enabled = false;
         }
 
-        /// <summary>지금 보이는 예고의 안쪽을 seconds 동안 바깥까지 차오르게 한다. 공격이 나가는 순간 꽉 찬다.
-        /// 예고 시간은 예고를 띄운 쪽(적·보스 두뇌, 전갈 연속 공격, 포물선 탄)만 알아서 그쪽이 부른다.</summary>
-        internal void FillOver(float seconds)
+        /// <summary>지금 보이는 예고의 안쪽을 seconds 동안 바깥까지 차오르게 한다. 실제로 맞는 순간에 한 번 꽉 찬다.
+        /// elapsed는 그중 이미 지난 시간 — 던지기 예고에서 찬 만큼 떨어질 자리 원이 이어서 차게 할 때 쓴다.
+        /// 시간은 예고를 띄운 쪽(적·보스 두뇌, 전갈 연속 공격, 포물선 탄)만 알아서 그쪽이 부른다.</summary>
+        internal void FillOver(float seconds, float elapsed = 0f)
         {
             if (!_visible || seconds <= 0f || _fill == null) return;
-            _fillFrom = Time.time;
+            _fillFrom = Time.time - Mathf.Clamp(elapsed, 0f, seconds);
             _fillSeconds = seconds;
             if (_shape.enabled)
             {

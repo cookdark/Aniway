@@ -43,6 +43,8 @@ namespace AniWay
         public float EffectSeconds, SecondaryEffect;
         [Min(0)] public int DeathRollBleedDamage;
         public LobAttackData Lob;
+        // 던진 탄의 떨어질 자리 원을 보이면, 원이 던지기 예고부터 착탄까지 한 번에 찬다(원을 숨기면 예고 끝에 꽉 찬다)
+        internal override float HitDelay => Lob != null && !HideLobTelegraph ? Lob.FlightTime : 0f;
         public BossGroundZone Zone;
         public float ZoneRadius = 1.5f, ZoneSeconds = 4f;
         public int ZoneDamagePerTick;
@@ -174,7 +176,8 @@ namespace AniWay
                 {
                     var projectile = Instantiate(Lob.Prefab.GetComponent<LobProjectile>(), spot, Quaternion.identity);
                     projectile.Landed += at => SpawnZone(boss, at);
-                    projectile.Launch(Lob, 1f, boss.TargetLayers, boss.Position, spot, showLandingMarker: !HideLobTelegraph);
+                    projectile.Launch(Lob, 1f, boss.TargetLayers, boss.Position, spot, showLandingMarker: !HideLobTelegraph,
+                        fillElapsed: boss.TelegraphElapsed);
                     boss.Hazards.Add(projectile.gameObject);
                     continue;
                 }

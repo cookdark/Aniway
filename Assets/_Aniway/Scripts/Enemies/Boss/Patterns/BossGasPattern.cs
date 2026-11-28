@@ -10,6 +10,8 @@ namespace AniWay
         [Header("가스통")]
         public LobAttackData Can;
         [Min(1)] public int Count = 2;
+
+        internal override float HitDelay => Can != null ? Can.FlightTime : 0f;   // 떨어질 자리 원이 던지기 예고부터 착탄까지 한 번에 찬다
         [Tooltip("둘째 개부터 첫 자리에서 이만큼(m) 안에 떨어진다")]
         public float Scatter = 3f;
         [Tooltip("벽에서 이만큼(m) 떨어진 자리만 고른다")]
@@ -62,7 +64,7 @@ namespace AniWay
             {
                 var lob = Instantiate(prefab, land, Quaternion.identity);
                 lob.Landed += at => SpawnZone(boss, at);
-                lob.Launch(Can, 1f, boss.TargetLayers, boss.Position, land);
+                lob.Launch(Can, 1f, boss.TargetLayers, boss.Position, land, fillElapsed: boss.TelegraphElapsed);   // 예고에서 찬 만큼 이어서
                 boss.Hazards.Add(lob.gameObject);
             }
         }
