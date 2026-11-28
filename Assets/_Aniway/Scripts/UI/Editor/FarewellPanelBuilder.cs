@@ -15,32 +15,24 @@ namespace AniWay
         const string Folder = "Assets/_Aniway/Prefabs/UI";
         public const string PanelPath = Folder + "/FarewellPanel.prefab";
         const int CanvasOrder = 20;   // 예전 작별 창과 같다: HUD(0) 위, 버프 창(500)·일시정지(600) 아래
-        static readonly Vector2 FrameAt = new Vector2(0f, 33f);
-        static readonly Vector2 TitleAt = new Vector2(0f, 422f);
-        const float AnimalHeaderY = 357f, MethodHeaderY = 23f, HeaderPlusX = -720.5f;
-        static readonly float[] SlotX = { -496f, 0f, 496f };
-        const float SlotY = 189f;
-        static readonly Vector2 ConsumeAt = new Vector2(-382f, -191f);
-        static readonly Vector2 ReturnAt = new Vector2(381f, -191f);
-        // 경고 줄은 창 아래 테두리의 가운데 홈 안에 둔다. 홈은 아래로 갈수록 좁다(y −360에서 ±230, −390에서 ±190, 창 그림에서 잰 값).
-        // 두 줄일 때 아랫줄이 최종 확인 버튼(위 끝 −394)에 닿지 않고, 윗줄이 방식 카드(아래 끝 −341)에 닿지 않는 높이
+        // Figma 134:1188, in the original 1093 × 662.83 coordinate space.
+        static readonly Vector2 DesignCenter = new Vector2(546.5f, 331.413f);
+        static readonly float[] SlotLeft = { 51.04f, 383.78f, 717.18f };
+        static Vector2 At(float x, float y) =>
+            new Vector2(x - DesignCenter.x, DesignCenter.y - y) * FarewellCardLayout.ArtScale;
         static readonly Vector2 WarningAt = new Vector2(0f, -367f);
         const string WarningLine = "작별을 완료할 수 없습니다. 동물과 방식을 다시 확인하세요.";
         const float WarningSize = 20f, WarningSizeMin = 16f;   // 시험값: 줄이 셋 이상 되면 16까지 줄인다
         const float WarningIcon = 23f, WarningGap = 12f;       // ! 아이콘 크기, 아이콘과 글자 사이
         const float WarningHeight = 52f;                       // 두 줄이 들어가는 높이
-        static readonly Vector2 ConfirmAt = new Vector2(0f, -431.5f);
-        const float SectionRight = 700f;    // 머리 줄·안내 줄의 오른쪽 끝(창 금테 안쪽)
         static readonly Color Dim = new Color(0f, 0f, 0f, 0.9f);   // 창 뒤 게임 화면(시험값, 버프·일시정지 창과 같다)
-        static readonly Color HeaderText = new Color(0.95f, 0.9f, 0.8f);
-        static readonly Color Gold = new Color(0.86f, 0.6f, 0.26f, 0.8f);
-        static readonly Color MutedText = new Color(0.8f, 0.72f, 0.62f);
         static readonly Color WarningText = new Color(1f, 0.85f, 0.8f);
-        static readonly Color ConfirmText = new Color(0.3f, 0.15f, 0.05f);
+        static readonly Color ConfirmText = new Color32(28, 13, 16, 255);
 
         public static GameObject Rebuild(MenuSkin skin, AnimalCardData[] animals)
         {
             TMP_FontAsset font = UiAssetBuilder.LoadOrCreateFont();
+            var fonts = new FarewellFonts();
             var root = new GameObject("FarewellPanel", typeof(RectTransform));
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -50,22 +42,25 @@ namespace AniWay
 
             Transform window = UiFactory.Stretch(root.transform, "Window");
             window.gameObject.AddComponent<Image>().color = Dim;   // 뒤 화면을 어둡게 하고 클릭을 막는다
-            Image frame = SettingsPageLayout.ArtImage(window, "Frame", FrameAt, FarewellCardLayout.Size(skin.FarewellFrame, new Vector2(1596f, 950f)), skin.FarewellFrame);
+            Image frame = SettingsPageLayout.ArtImage(window, "Frame", At(546.5f, 325.45f),
+                new Vector2(1093f, 650.9f) * FarewellCardLayout.ArtScale, skin.FarewellFrame);
             if (skin.FarewellFrame == null) frame.color = UiFactory.Panel;
-            TMP_Text title = UiFactory.Label(window, "Title", "작별 - 한 마리와 작별해야 한다", font, 44f, TitleAt, new Vector2(1000f, 60f), TextAlignmentOptions.Center, UiFactory.Text, true);
-            title.fontSharedMaterial = UiAssetBuilder.LoadOrCreateOutlineMaterial(font);
-            Header(window, "AnimalHeader", "작별할 동물", AnimalHeaderY, SectionRight, font, skin);
-            Header(window, "MethodHeader", "작별 방식", MethodHeaderY, SectionRight, font, skin);
+            DesignArt(window, "Title", "farewell_title", 369.19f, 47.72f, 355f, 34f);
+            DesignArt(window, "AnimalHeader", "farewell_animals_divider", 50.37f, 97.44f, 967.73f, 26.51f);
+            DesignArt(window, "MethodHeader", "farewell_method_divider", 50.37f, 320.81f, 967.73f, 26.51f);
 
-            var slotButtons = new Button[SlotX.Length];
-            var slotViews = new FarewellSlotView[SlotX.Length];
-            for (int i = 0; i < SlotX.Length; i++)
-                (slotButtons[i], slotViews[i]) = FarewellCardLayout.Slot(window, "Slot" + (i + 1), new Vector2(SlotX[i], SlotY), font, skin);
-            var (consume, consumeView) = FarewellCardLayout.Method(window, "Consume", ConsumeAt, true, font, skin);
-            var (homecoming, homecomingView) = FarewellCardLayout.Method(window, "Homecoming", ReturnAt, false, font, skin);
+            var slotButtons = new Button[SlotLeft.Length];
+            var slotViews = new FarewellSlotView[SlotLeft.Length];
+            for (int i = 0; i < SlotLeft.Length; i++)
+                (slotButtons[i], slotViews[i]) = FarewellCardLayout.Slot(window, "Slot" + (i + 1),
+                    At(SlotLeft[i] + 162.96f, 220.39f), fonts, skin);
+            var (consume, consumeView) = FarewellCardLayout.Method(window, "Consume",
+                At(287f, 462.7f), true, fonts, skin);
+            var (homecoming, homecomingView) = FarewellCardLayout.Method(window, "Homecoming",
+                At(805.5f, 462.7f), false, fonts, skin);
             TMP_Text message = WarningRow(window, font, skin);
             message.transform.parent.gameObject.SetActive(false);
-            Button confirm = Confirm(window, font, skin);
+            Button confirm = Confirm(window, fonts.Bold, skin);
             var swamp = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_swamp.png");
             var desert = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + "farewell_next_region_desert.png");
             var (regionCard, regionBoss, regionTerrain) = NextRegion(window, font, swamp != null ? swamp : desert);
@@ -105,20 +100,13 @@ namespace AniWay
             return (card, boss, terrain);
         }
 
-        // 섹션 머리: + 아이콘 · 글자 · ◇ · 금색 선(lineRight까지)
-        static void Header(Transform window, string name, string text, float y, float lineRight, TMP_FontAsset font, MenuSkin skin)
+        static void DesignArt(Transform window, string name, string file, float x, float y, float width, float height)
         {
-            SettingsPageLayout.ArtImage(window, name + "Plus", new Vector2(HeaderPlusX, y), FarewellCardLayout.Size(skin.FarewellPlus, new Vector2(23f, 23f)), skin.FarewellPlus);
-            UiFactory.Label(window, name, text, font, 26f, new Vector2(HeaderPlusX + 28f + 100f, y), new Vector2(200f, 36f), TextAlignmentOptions.Left, HeaderText, true);
-            UiFactory.Label(window, name + "Diamond", "◇", font, 18f, new Vector2(-522f, y), new Vector2(24f, 24f), TextAlignmentOptions.Center, Gold);
-            const float lineLeft = -510f;
-            Image line = UiFactory.Box(window, name + "Line", new Vector2((lineLeft + lineRight) / 2f, y - 1f), new Vector2(lineRight - lineLeft, 2f), Gold);
-            line.raycastTarget = false;
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSkinLoader.FarewellFolder + file + ".png");
+            SettingsPageLayout.ArtImage(window, name, At(x + width / 2f, y + height / 2f),
+                new Vector2(width, height) * FarewellCardLayout.ArtScale, sprite);
         }
 
-        // 경고 줄: ! 아이콘 + 글자 칸. 글자는 StageFarewellPanel이 바꾼다(고르기 전 한 줄, 고르면 '여우 · 귀향' 줄이 위에 붙어 두 줄).
-        // 글자 칸 너비 = 기본 문장 한 줄의 실제 너비(메뉴가 잰다) → 더 긴 글은 그 너비에서 줄을 바꿔 홈 밖으로 나가지 않는다.
-        // 글자는 왼쪽 맞춤이라 아이콘과의 간격(12칸)이 글 길이와 상관없이 같고, 기본 문장일 때 아이콘 + 글자가 화면 가운데에 온다
         static TMP_Text WarningRow(Transform window, TMP_FontAsset font, MenuSkin skin)
         {
             RectTransform row = UiFactory.Rect(window, "Warning", WarningAt, Vector2.zero);
@@ -138,9 +126,14 @@ namespace AniWay
         // 최종 확인: 평소 88%·마우스 올림 100%·누를 수 없으면 어둡게(색 곱하기), 누른 동안은 눌림 그림(PressedArt)
         static Button Confirm(Transform window, TMP_FontAsset font, MenuSkin skin)
         {
-            Vector2 size = FarewellCardLayout.Size(skin.FarewellConfirm, new Vector2(350f, 74f));
-            Button button = SettingsPageLayout.ArtButton(window, "Confirm", ConfirmAt, size, skin.FarewellConfirm, "최종 확인", font, 32f);
-            button.GetComponentInChildren<TMP_Text>().color = ConfirmText;
+            Vector2 size = new Vector2(238.617f, 50.375f) * FarewellCardLayout.ArtScale;
+            Button button = SettingsPageLayout.ArtButton(window, "Confirm", At(546.31f, 628.19f),
+                size, skin.FarewellConfirm, "최종 확인", font, 19.885f * FarewellCardLayout.ArtScale);
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>();
+            label.color = ConfirmText;
+            label.fontStyle = FontStyles.Normal;
+            label.fontSharedMaterial = font.material;
+            label.rectTransform.anchoredPosition = new Vector2(0.4f, 0.48f) * FarewellCardLayout.ArtScale;
             var pressed = new SerializedObject(button.gameObject.AddComponent<PressedArt>());
             UiPrefabBuilder.Set(pressed, "_pressed", skin.FarewellConfirmPressed);
             pressed.ApplyModifiedPropertiesWithoutUndo();
@@ -150,7 +143,7 @@ namespace AniWay
         // 프리팹에서 보이는 처음 모습(시안처럼): 큰길달리기새·여우·코브라, 1번과 포식을 고른 상태. 게임에서는 창을 열 때 실제 파티로 바뀐다
         static void ShowSample(FarewellSlotView[] slots, FarewellMethodView consume, FarewellMethodView homecoming, AnimalCardData[] animals)
         {
-            string[] ids = { "Roadrunner", "Fox", "Cobra" };
+            string[] ids = { "Roadrunner", "Fox", "Turtle" };
             AnimalCardData first = null;
             for (int i = 0; i < slots.Length; i++)
             {

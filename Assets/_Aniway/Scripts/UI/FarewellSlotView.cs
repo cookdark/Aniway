@@ -13,12 +13,10 @@ namespace AniWay
         [SerializeField] private TMP_Text _number, _name, _hpText, _hungerText, _status;
         [SerializeField] private Image _portrait, _hpFill, _hungerFill;
         [SerializeField] private GameObject _bars;
-        [Tooltip("동물 그림 1px을 몇 칸으로 그릴지(1080p에서 정수배라야 픽셀이 고르다)")]
-        [SerializeField] private float _portraitScale = 3f;
         [Tooltip("동물 그림이 없을 때 그림 칸의 색")]
         [SerializeField] private Color _emptyPortrait = new Color(1f, 1f, 1f, 0.15f);
         [Tooltip("포만감 막대가 반 넘게 차 있을 때 숫자 색(밝은 노란 막대 위)")]
-        [SerializeField] private Color _hungerTextOnBar = new Color(0.16f, 0.08f, 0.02f);
+        [SerializeField] private Color _hungerTextOnBar = Color.white;
         [Tooltip("포만감 막대가 반보다 적을 때 숫자 색(어두운 빈 바탕 위)")]
         [SerializeField] private Color _hungerTextOnEmpty = new Color(0.95f, 0.95f, 0.97f);
 
@@ -63,8 +61,6 @@ namespace AniWay
         void ShowPortrait(Sprite sprite)
         {
             _portrait.sprite = sprite;
-            _portrait.color = sprite != null ? Color.white : _emptyPortrait;
-            if (sprite != null) _portrait.rectTransform.sizeDelta = sprite.rect.size * _portraitScale;
         }
     }
 }
