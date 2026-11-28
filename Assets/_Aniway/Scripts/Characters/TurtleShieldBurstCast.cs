@@ -10,5 +10,6 @@ namespace AniWay
         public float PreviewDuration;
         public LayerMask TargetLayers;
         public Element CastElement;
+        public PlayerSkillHitContext HitContext;   // 포식으로 다른 동물이 썼을 때 그 동물의 속성(시전 순간에 고정). 아니면 null
     }
 }
