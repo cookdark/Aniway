@@ -45,12 +45,18 @@ namespace AniWay
             _fit = _video.gameObject.AddComponent<AspectRatioFitter>();
             _fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;   // 화면 비율이 달라도 영상이 잘리지 않게(남는 곳은 검정)
             _band = Band();
-            _title = Label("Title", font, 64f, new Vector2(0.5f, 0.24f), FontStyles.Bold);
-            _line = Label("Line", font, 32f, new Vector2(0.5f, 0.16f), FontStyles.Normal);
-            _hint = Label("Hint", font, 22f, new Vector2(0.97f, 0.04f), FontStyles.Normal);
-            _hint.alignment = TextAlignmentOptions.BottomRight;
-            _hint.rectTransform.pivot = new Vector2(1f, 0f);
-            _hint.text = "Space · Enter · 클릭  건너뛰기";
+            _title = Label(transform, "Title", font, 64f, new Vector2(0.5f, 0.24f), FontStyles.Bold);
+            _line = Label(transform, "Line", font, 32f, new Vector2(0.5f, 0.16f), FontStyles.Normal);
+            _hint = CreateSkipHint(transform, font);
+        }
+
+        internal static TextMeshProUGUI CreateSkipHint(Transform parent, TMP_FontAsset font)
+        {
+            var hint = Label(parent, "Hint", font, 22f, new Vector2(0.97f, 0.04f), FontStyles.Normal);
+            hint.alignment = TextAlignmentOptions.BottomRight;
+            hint.rectTransform.pivot = new Vector2(1f, 0f);
+            hint.text = "Space · Enter · 클릭  건너뛰기";
+            return hint;
         }
 
         T Stretch<T>(T graphic) where T : Graphic
@@ -76,10 +82,11 @@ namespace AniWay
             return band;
         }
 
-        TextMeshProUGUI Label(string name, TMP_FontAsset font, float size, Vector2 anchor, FontStyles style)
+        static TextMeshProUGUI Label(Transform parent, string name, TMP_FontAsset font,
+            float size, Vector2 anchor, FontStyles style)
         {
             var label = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(transform, false);
+            label.rectTransform.SetParent(parent, false);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = anchor;
             label.rectTransform.sizeDelta = new Vector2(1700f, size * 1.6f);
             if (font != null) label.font = font;

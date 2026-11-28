@@ -14,6 +14,8 @@ namespace AniWay
         [Min(1)] public int ScatterMaxCount = 5;
         [Min(0f)] public float ScatterMinDistance = 2f;
         public float MinimumDistance, MaximumDistance = 20f, StillSeconds;
+        [Min(0f), Tooltip("보스가 등장한 뒤 이 시간이 지나야 패턴을 고를 수 있습니다.")]
+        public float MinimumSecondsAfterSpawn;
         [Header("부채꼴 공격 전진")]
         [Range(0f, 1f)] public float StepChance;
         [Min(0f)] public float StepDistance;
@@ -51,7 +53,8 @@ namespace AniWay
         public override bool CanUse(BossBrain boss)
         {
             float distance = Vector2.Distance(boss.Position, boss.TargetPosition);
-            return distance >= MinimumDistance && distance <= MaximumDistance &&
+            return boss.SecondsSinceSpawn >= MinimumSecondsAfterSpawn &&
+                distance >= MinimumDistance && distance <= MaximumDistance &&
                 (StillSeconds <= 0f || boss.StationarySeconds >= StillSeconds) &&
                 (!SkipWhilePurifyingPillar || !boss.IsChannelingPillar);
         }

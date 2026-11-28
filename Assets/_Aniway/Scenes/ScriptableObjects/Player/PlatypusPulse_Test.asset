@@ -17,6 +17,5 @@ MonoBehaviour:
   Radius: 4.5
   BaseDamage: 10
   DamageMultiplier: 1.2
-  ParalyzeDuration: 0.5
   BossStaggerGauge: 20
   PreviewDuration: 0.2
