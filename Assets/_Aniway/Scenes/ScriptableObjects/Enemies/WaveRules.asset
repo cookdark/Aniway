@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18795ff4253a84e1ab81da82e2ed8590, type: 3}
   m_Name: WaveRules
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.WaveRules
-  FirstWaveDelay: 1
+  FirstWaveDelay: 3
   WarnSeconds: 1
   NextWaveAfterHandled: 2
   NextWaveTimeout: 30
