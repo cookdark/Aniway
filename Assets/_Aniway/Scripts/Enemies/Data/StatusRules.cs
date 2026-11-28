@@ -22,7 +22,7 @@ namespace AniWay
 
         [Header("젖음 (물) — 시간 갱신")]
         public float WetSeconds = 3f;
-        [Tooltip("걷는 속도에 곱하는 값. 0.75 = 25% 감소")]
+        [ReductionPercent("걷는 속도")]   // 인스펙터가 지금 값으로 '몇 % 감소'를 계산해 보여 준다
         public float WetMoveMultiplier = 0.3f;
 
         [Header("속박 (땅) — 이동만 막고 공격은 된다")]

@@ -27,7 +27,7 @@ namespace AniWay
             _targetLayers.value != 0 && _data.ShieldAmount > 0 && _data.Duration > 0f;
         public override bool TryUse(Vector2 targetPosition)
         {
-            if (!CanUse(targetPosition) || !_burst.Schedule(_data, _targetLayers, CastElement)) return false;
+            if (!CanUse(targetPosition) || !_burst.Schedule(_data, _targetLayers, HitContext)) return false;
             _shield.Grant(_stats.CalculateSkillPower(_data.ShieldAmount), _data.Duration, this, decays: true);
             return true;
         }
