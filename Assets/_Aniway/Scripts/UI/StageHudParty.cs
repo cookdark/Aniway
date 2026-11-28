@@ -75,6 +75,7 @@ namespace AniWay
             _traits = _player.GetComponent<PlayerTraits>();
             _rhino = _player.GetComponent<RhinoImpactTrait>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
+            if (_player.GetComponent<DeathRollSwapHint>() == null) _player.AddComponent<DeathRollSwapHint>();   // 데스롤 때 머리 위 '교대로 탈출' 안내
         }
 
         private void OnEnable()
