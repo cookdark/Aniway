@@ -21,11 +21,16 @@ MonoBehaviour:
   PreferFar: 0
   DevicePrefab: {fileID: 7820361639579872765, guid: e3a45c2ad2ae941e5a5a68ce6697ced4, type: 3}
   Duration: 4
-  Arms: 4
+  Arms: 3
   AngularSpeed: 50
-  Interval: 0.22
+  Interval: 0.3
   TelegraphRadius: 0.8
+  MinPlayerDistance: 4
+  JitterRadius: 1
+  WallClearance: 1
+  PillarClearance: 2.5
+  JitterAttempts: 5
   ShotPrefab: {fileID: 3993123353681676485, guid: 6f3b55b746b3f4abc8ddf66fba3f7da6, type: 3}
-  ShotSpeed: 5
+  ShotSpeed: 4.5
   ShotRange: 14
   Damage: 7
