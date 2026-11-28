@@ -19,6 +19,7 @@ MonoBehaviour:
   Recover: 0.8
   Weight: 2.3
   PreferFar: 1
+  HiddenRange: 0
   TravelArt:
     Prefab: {fileID: 609674189242570780, guid: 915fe3271ce2583aa057dca54d3b4b8f, type: 3}
     Scale: 1

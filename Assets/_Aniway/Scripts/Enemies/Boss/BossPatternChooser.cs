@@ -10,6 +10,8 @@ namespace AniWay
         readonly System.Random _rng;
         BossPatternData _last;
         readonly Dictionary<BossPatternData, float> _lastUsedAt = new Dictionary<BossPatternData, float>();
+        float _distance;   // 이번에 고를 때 플레이어까지 거리
+        bool _hidden;      // 이번에 고를 때 보스 몸 폭의 직선이 막혀 있었나
 
         public void MarkUsed(BossPatternData pattern)
         {
@@ -26,6 +28,9 @@ namespace AniWay
         {
             BossData data = boss.Settings;
             if (Forced != null) return Forced.CanUse(boss) ? Forced : null;
+            _distance = distance;
+            _hidden = !WallCheck.IsClear(boss.Position, boss.TargetPosition, boss.Data.BodyRadius,
+                boss.Data.MoveRules.BodyClearance, boss.GroundObstacleLayers);
             BossPatternData picked = IsUsable(data.PriorityPattern, boss, _last)
                 ? data.PriorityPattern : Draw(boss, distance, data, _last);
             if (picked == null && data.AllowRepeatWhenAlone) picked = Draw(boss, distance, data, null);
@@ -55,7 +60,12 @@ namespace AniWay
         bool IsUsable(BossPatternData pattern, BossBrain boss, BossPatternData banned) =>
             pattern != null && pattern != banned &&
             (!_lastUsedAt.TryGetValue(pattern, out float usedAt) || Time.time >= usedAt + boss.ReuseDuration(pattern)) &&
-            pattern.CanUse(boss);
+            FitsDistance(pattern) && pattern.CanUse(boss);
+
+        // 패턴마다 정한 거리 안에서만 고른다(MaxRange). 가려져 있으면(몸 폭의 직선이 막혀 있으면) HiddenRange도 본다. 음수면 제한 없음
+        bool FitsDistance(BossPatternData pattern) =>
+            (pattern.MaxRange < 0f || _distance <= pattern.MaxRange) &&
+            (pattern.HiddenRange < 0f || !_hidden || _distance <= pattern.HiddenRange);
 
         static float WeightOf(BossPatternData pattern, float distance, BossData data)
         {

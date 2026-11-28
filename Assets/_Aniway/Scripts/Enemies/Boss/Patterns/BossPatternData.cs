@@ -22,6 +22,10 @@ namespace AniWay
         public bool PreferNear;
         [Tooltip("플레이어가 멀 때 비중이 늘어난다")]
         public bool PreferFar;
+        [Tooltip("보스 몸 폭의 직선이 장애물에 막혀 있으면(가려져 있으면) 이 거리(m) 안에서만 고른다. 음수면 제한 없음, 0이면 가려졌을 때는 고르지 않는다")]
+        public float HiddenRange = -1f;
+        [Tooltip("플레이어가 이 거리(m) 안에 있을 때만 고른다. 음수면 제한 없음")]
+        public float MaxRange = -1f;
 
         internal virtual float MinimumTelegraph => EnemyAttackData.MinTelegraph;
         internal float TelegraphSeconds => Mathf.Max(MinimumTelegraph, Telegraph);
