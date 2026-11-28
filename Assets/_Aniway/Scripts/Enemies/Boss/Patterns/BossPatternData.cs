@@ -37,10 +37,10 @@ namespace AniWay
         /// <summary>실제 공격. 예고가 끝난 순간 한 번 부른다.</summary>
         public abstract void Perform(BossBrain boss, BossCast cast);
 
-        // 탄 값 묶음. 보스 공격에는 난이도 배율을 곱하지 않는다
+        // 탄 값 묶음. 보스 공격에는 난이도 배율을 곱하지 않는다. 탄속만 보스마다 정한 배율을 곱한다
         protected ProjectileShot MakeShot(BossBrain boss, int damage, float speed, float range) => new ProjectileShot
         {
-            Speed = speed,
+            Speed = speed * boss.Settings.ProjectileSpeedMultiplier,
             MaxDistance = range,
             Damage = damage,
             Element = boss.Data.Element,

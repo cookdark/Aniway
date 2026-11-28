@@ -60,6 +60,10 @@ namespace AniWay
         [Tooltip("경직하면 돌고 있는 탄막 장치와 드론·장판도 없앤다")]
         public bool StaggerClearsHazards = false;
 
+        [Header("탄")]
+        [Tooltip("곧게 날아가는 탄(주사기·탄막·독침)의 속도에 곱한다. 던지는 것(가스통·진흙)은 날아가는 시간으로 움직여서 바뀌지 않는다")]
+        [Min(0.1f)] public float ProjectileSpeedMultiplier = 1f;
+
         [Header("기둥")]
         public BossPillar PillarPrefab;
         [Tooltip("기둥 하나를 정화하는 시간(초). 5초면 초당 20%")]

@@ -35,7 +35,7 @@ MonoBehaviour:
   ParalyzeGauge: 40
   KnockbackGauge: 20
   GaugeToStagger: 100
-  StaggerSeconds: 1.5
+  StaggerSeconds: 2
   GaugeGrowth: 1.5
   TintStrength: 0.6
   BurnColor: {r: 1, g: 0.45, b: 0.15, a: 1}

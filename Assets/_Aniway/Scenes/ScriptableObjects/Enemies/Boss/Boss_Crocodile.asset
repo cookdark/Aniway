@@ -37,6 +37,7 @@ MonoBehaviour:
   EnragedDamageReduction: 0.5
   StaggerCancelsPattern: 1
   StaggerClearsHazards: 0
+  ProjectileSpeedMultiplier: 0.88
   PillarPrefab: {fileID: 4742948066912967216, guid: 4e489c32fe724a6eb4725bfa9c5f6f01, type: 3}
   PillarPurifySeconds: 5
   PillarDecayPerSecond: 0.07

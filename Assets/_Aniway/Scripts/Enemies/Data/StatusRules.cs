@@ -57,7 +57,7 @@ namespace AniWay
         public float KnockbackGauge = 20f;
         [Tooltip("이만큼 차면 경직한다")]
         public float GaugeToStagger = 100f;
-        public float StaggerSeconds = 1.5f;
+        public float StaggerSeconds = 2f;
         [Tooltip("경직할 때마다 다음에 필요한 양에 곱한다(+50% → 1.5. 해석: 매번 1.5배)")]
         public float GaugeGrowth = 1.5f;
         [Tooltip("경직 게이지가 초당 줄어드는 양. 0이면 줄지 않는다(명세서 미정 — 초기값)")]
