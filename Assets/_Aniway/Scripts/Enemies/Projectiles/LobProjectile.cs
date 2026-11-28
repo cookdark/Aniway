@@ -80,10 +80,12 @@ namespace AniWay
         void Land()
         {
             _flying = false;
+            bool showImpact = _landMark != null && _landMark.Complete();
             if (_damage > 0) DealLandingDamage();
             Landed?.Invoke(_land);
             AnyLanded?.Invoke(this);
-            Destroy(gameObject);
+            _drop.gameObject.SetActive(false);
+            Destroy(gameObject, showImpact ? AttackTelegraph.ImpactDisplaySeconds : 0f);
         }
 
         void DealLandingDamage()

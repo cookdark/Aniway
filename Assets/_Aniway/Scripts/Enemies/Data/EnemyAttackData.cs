@@ -53,8 +53,8 @@ namespace AniWay
         /// 대부분 0(나가는 순간 맞음). 포물선 탄은 날아가는 시간, 거북이 껍질은 껍질에 숨어 있는 시간, 도약은 뛰는 시간</summary>
         internal virtual float HitDelay => 0f;
 
-        /// <summary>예고를 지우지 않고 실제로 맞는 순간까지 남기나(도약: 예고한 착지 원에서 맞는다 — 그 원이 착지할 때까지 차오른다).
-        /// 아니면 예고 시간이 끝날 때 지운다. 남기는 공격은 Perform에서 맞을 때 지운다</summary>
+        /// <summary>같은 예고를 실제로 맞는 순간까지 남기나(도약의 착지 원, 거북이의 파동 원).
+        /// 남기는 공격은 Perform에서 맞을 때 예고를 완성한다.</summary>
         internal virtual bool KeepsTelegraphUntilHit => false;
 
         /// <summary>예고를 그린다. aimDir·aimPoint는 예고가 시작될 때 고정한 조준(플레이어가 피할 수 있게 그 뒤로는 바뀌지 않는다).</summary>

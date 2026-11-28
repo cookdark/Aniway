@@ -8,6 +8,8 @@ namespace AniWay
     /// 예고를 띄운 쪽이 예고 시간을 알려 주면(FillOver) 같은 그림을 안쪽에 하나 더 그려 그 시간 동안 바깥까지 키운다 → 공격이 나가는 순간 꽉 찬다.</summary>
     public class AttackTelegraph : MonoBehaviour
     {
+        internal const float ImpactDisplaySeconds = 0.08f;
+
         [SerializeField] SpriteRenderer _shape;     // 원·직사각형용
         [SerializeField] Sprite _circleSprite;      // Unity 기본 Circle 스프라이트
         [SerializeField] Sprite _squareSprite;      // Unity 기본 Square 스프라이트
@@ -15,9 +17,10 @@ namespace AniWay
         [SerializeField] Color _sectorColor = new Color(1f, .14f, .10f, .45f);
         [SerializeField] int _sectorSegments = 24;  // 부채꼴을 몇 조각의 삼각형으로 그리나
         [Tooltip("차오르는 예고: 아직 안 찬 바깥 모양의 진하기(0~1)")]
-        [SerializeField, Range(0f, 1f)] float _emptyAlpha = 0.22f;
+        [SerializeField, Range(0f, 1f)] float _emptyAlpha = 0.16f;
         [Tooltip("차오르는 예고: 차오르는 안쪽의 진하기(0~1). 공격 순간 바깥 모양을 다 덮는다")]
-        [SerializeField, Range(0f, 1f)] float _fillAlpha = 0.6f;
+        [SerializeField, Range(0f, 1f)] float _fillAlpha = 0.58f;
+        [SerializeField] Color _gaugeColor = new Color(1f, 0.15f, 0.18f);
 
         SpriteRenderer _lockOutline;
         MeshFilter _sectorFilter;
@@ -35,6 +38,8 @@ namespace AniWay
         bool _isLine;               // 직선은 시작점에서 끝으로, 원·부채꼴은 가운데(꼭짓점)에서 바깥으로 찬다
         float _fillFrom;            // 차오르기 시작한 시각
         float _fillSeconds;         // 이 시간 동안 바깥까지 찬다. 0이면 예고 시간을 몰라서 예전처럼 깜빡이기만 한다
+        float _impactUntil;
+        bool _keepRangeAfterImpact;
 
         void Awake()
         {
@@ -148,6 +153,8 @@ namespace AniWay
         {
             _visible = false;
             _fillSeconds = 0f;
+            _impactUntil = 0f;
+            _keepRangeAfterImpact = false;
             if (_shape != null) _shape.enabled = false;
             if (_lockOutline != null) _lockOutline.enabled = false;
             if (_sectorRenderer != null) _sectorRenderer.enabled = false;
@@ -160,7 +167,7 @@ namespace AniWay
         /// 시간은 예고를 띄운 쪽(적·보스 두뇌, 전갈 연속 공격, 포물선 탄)만 알아서 그쪽이 부른다.</summary>
         internal void FillOver(float seconds, float elapsed = 0f)
         {
-            if (!_visible || seconds <= 0f || _fill == null) return;
+            if (!_visible || _impactUntil > 0f || seconds <= 0f || _fill == null) return;
             _fillFrom = Time.time - Mathf.Clamp(elapsed, 0f, seconds);
             _fillSeconds = seconds;
             if (_shape.enabled)
@@ -169,7 +176,27 @@ namespace AniWay
                 _fill.enabled = true;
             }
             _sectorFill.enabled = _sectorRenderer.enabled;
-            ShowFill();
+            UpdateFill();
+        }
+
+        // 공격이 실행된 프레임에 100%를 그린 뒤 잠깐 유지한다. 취소는 Hide로 즉시 지운다.
+        internal bool Complete(bool keepRange = false)
+        {
+            if (_fillSeconds <= 0f)
+            {
+                if (_impactUntil <= 0f) Hide();
+                return false;
+            }
+
+            ApplyFill(1f);
+            _fillSeconds = 0f;
+            _impactUntil = Time.time + ImpactDisplaySeconds;
+            _keepRangeAfterImpact = keepRange;
+            Transform area = AreaTransform;
+            if (!_pinned) _pinnedPoint = area.position;
+            _pinned = true;
+            RefreshPinnedPoint();
+            return true;
         }
 
         /// <summary>적·보스가 예고를 보이기 시작할 때(원·직선·부채꼴 모두). 소리처럼 보기만 하는 쪽이 듣는다.</summary>
@@ -193,15 +220,31 @@ namespace AniWay
 
         internal void RefreshPinnedPoint()
         {
-            if (_visible && _pinned) _shape.transform.position = _pinnedPoint;
+            if (_visible && _pinned) AreaTransform.position = _pinnedPoint;
         }
+
+        Transform AreaTransform => _shape.enabled ? _shape.transform : _sectorRenderer.transform;
 
         void Update()
         {
             if (!_visible) return;
+            if (_impactUntil > 0f)
+            {
+                if (Time.time < _impactUntil) return;
+                if (!_keepRangeAfterImpact)
+                {
+                    Hide();
+                    return;
+                }
+
+                _impactUntil = 0f;
+                _fill.enabled = false;
+                _sectorFill.enabled = false;
+                _shownAt = Time.time;
+            }
             if (_fillSeconds > 0f)
             {
-                ShowFill();
+                UpdateFill();
                 return;
             }
             // 예고 시간을 모르는 예고는 투명도가 숨 쉬듯 오르내린다 (눈에 띄게)
@@ -218,16 +261,18 @@ namespace AniWay
 
         // 바깥 모양은 옅게 두고, 안쪽 그림을 지난 시간의 비율(0→1)만큼 키운다.
         // 원: 가운데에서 바깥으로(가로·세로 같이). 직선: 시작점에서 끝으로(길이만, 시작 쪽 끝을 그대로 둔다). 부채꼴: 꼭짓점에서 바깥으로
-        void ShowFill()
+        // 코루틴이 재개되는 프레임까지 100%는 실제 공격 신호에 맡긴다.
+        void UpdateFill() => ApplyFill(Mathf.Clamp((Time.time - _fillFrom) / _fillSeconds, 0f, 0.99f));
+
+        void ApplyFill(float progress)
         {
-            float progress = Mathf.Clamp01((Time.time - _fillFrom) / _fillSeconds);
+            Color empty = _gaugeColor;
+            empty.a = _emptyAlpha;
+            Color full = _gaugeColor;
+            full.a = _fillAlpha;
             if (_shape.enabled)
             {
-                Color empty = _color;
-                empty.a = _emptyAlpha;
                 _shape.color = empty;
-                Color full = _color;
-                full.a = _fillAlpha;
                 _fill.color = full;
                 // 자식 그림을 progress배로 줄이면 그림의 기준점 쪽으로 줄어든다 → 줄어든 만큼 옮겨서 시작 쪽 끝(직선)·가운데(원)를 맞춘다
                 Bounds art = _shape.sprite.bounds;
@@ -238,11 +283,8 @@ namespace AniWay
             }
             if (_sectorRenderer.enabled)
             {
-                Color sector = _sectorColor;
-                sector.a = _emptyAlpha;
-                _sectorMaterial.SetColor(ColorProperty, sector);
-                sector.a = _fillAlpha;
-                _sectorFillMaterial.SetColor(ColorProperty, sector);
+                _sectorMaterial.SetColor(ColorProperty, empty);
+                _sectorFillMaterial.SetColor(ColorProperty, full);
                 _sectorFill.transform.localScale = new Vector3(progress, progress, 1f);   // 메시의 꼭짓점이 원점이라 그대로 키운다
             }
         }

@@ -320,7 +320,8 @@ namespace AniWay
             else if (pattern is BossAreaPattern step && cast.StepDestination.HasValue)
                 yield return ForwardStep(cast.StepDestination.Value, telegraphSeconds, step.StepSeconds);
             else if (telegraphSeconds > 0f) yield return new WaitForSeconds(telegraphSeconds);
-            HideTelegraphs();
+            if (pattern.HitDelay <= 0f) CompleteTelegraphs(pattern is ScorpionSandRidgePattern);
+            else HideTelegraphs();
 
             Current = State.Attack;
             _tailPhaseStartedAt = Time.time;
@@ -343,7 +344,7 @@ namespace AniWay
 
         internal void EndSequenceWarning()
         {
-            HideTelegraphs();
+            CompleteTelegraphs();
             Current = State.Attack;
         }
 
@@ -637,6 +638,12 @@ namespace AniWay
         {
             foreach (AttackTelegraph telegraph in _telegraphs)
                 if (telegraph != null) telegraph.Hide();
+        }
+
+        void CompleteTelegraphs(bool keepRange = false)
+        {
+            foreach (AttackTelegraph telegraph in _telegraphs)
+                if (telegraph != null) telegraph.Complete(keepRange);
         }
 
         /// <summary>지금 패턴의 예고를 시작한 뒤 지난 시간(초). 던진 가스통의 떨어질 자리 원이 예고에서 찬 만큼 이어서 차게 넘긴다.</summary>

@@ -37,7 +37,6 @@ namespace AniWay
         {
             boss.SequencePose.Follow(TravelArt, boss.transform, cast.Origin, cast.Dir, Active, fitAnimation: true);
             boss.SequencePose.FitTravel(cast.Origin, cast.Origin, LaneWidth);
-            DrawLane(boss, cast);
         }
 
         internal override IEnumerator FinishSequence(BossBrain boss, BossCast cast)

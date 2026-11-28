@@ -22,6 +22,7 @@ namespace AniWay
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
         internal override float HitDelay => Duration;   // 파동은 껍질 시간이 끝날 때 나간다 → 예고 원이 그때 한 번 꽉 찬다
+        internal override bool KeepsTelegraphUntilHit => true;
 
         public override bool CanReach(EnemyBrain owner, Vector2 aimPoint) =>
             owner.CanGuard && base.CanReach(owner, aimPoint);
@@ -34,12 +35,14 @@ namespace AniWay
         // 껍질 파동은 몸에 붙은 공격: 원은 몸을 따라가고(넉백으로 밀려도), 파동도 끝날 때의 몸 자리에서 나간다 → 보여 준 원 = 맞는 원
         public override IEnumerator Perform(EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
-            if (!owner.TryGetComponent(out EnemyHealth health) || !health.TryGuard(DamageMultiplier, Duration)) yield break;
+            if (!owner.TryGetComponent(out EnemyHealth health) || !health.TryGuard(DamageMultiplier, Duration))
+            {
+                owner.Telegraph.Hide();
+                yield break;
+            }
             float radius = EliteEnemy.ShellWaveRadius(owner, WaveRadius);
-            owner.Telegraph.ShowCircle(owner.Position, radius);   // 껍질 동안 끝 파동이 닿을 자리를 계속 보여 준다(파동의 예고)
-            owner.Telegraph.FillOver(owner.TelegraphElapsed + Duration, owner.TelegraphElapsed);   // 손짓 예고에서 찬 만큼 이어서, 파동이 나가는 순간 꽉 차게
             yield return new WaitForSeconds(Duration);
-            owner.Telegraph.Hide();
+            owner.Telegraph.Complete();
 
             owner.PlayAttackMotion(this);
             EnemyAttackFx.Area(owner, owner.Position, radius);
