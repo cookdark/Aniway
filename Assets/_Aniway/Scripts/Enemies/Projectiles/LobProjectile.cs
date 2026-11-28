@@ -36,9 +36,10 @@ namespace AniWay
         float _landRadius, _flightTime, _height, _thrownAt;
         bool _flying;
 
-        /// <summary>던진다. 이 순간의 값을 복사해 두고, 그 뒤로는 쏜 적도 공격 데이터도 다시 보지 않는다.</summary>
+        /// <summary>던진다. 이 순간의 값을 복사해 두고, 그 뒤로는 쏜 적도 공격 데이터도 다시 보지 않는다.
+        /// fillElapsed: 던지기 예고가 이미 찬 시간. 떨어질 자리 원이 거기서 이어서 차올라 떨어지는 순간 한 번 꽉 찬다.</summary>
         public void Launch(LobAttackData data, float damageMultiplier, LayerMask targetLayers, Vector2 start, Vector2 land,
-            bool showLandingMarker = true)
+            bool showLandingMarker = true, float fillElapsed = 0f)
         {
             _damage = Mathf.RoundToInt(data.Damage * damageMultiplier);   // 난이도 피해 배율까지 던질 때 계산해 둔다
             _element = data.Element;
@@ -52,7 +53,11 @@ namespace AniWay
             _thrownAt = Time.time;
             _flying = true;
             Data = data;
-            if (showLandingMarker) _landMark.ShowCircle(land, _landRadius, followBody: false);
+            if (showLandingMarker)
+            {
+                _landMark.ShowCircle(land, _landRadius, followBody: false);
+                _landMark.FillOver(fillElapsed + _flightTime, fillElapsed);   // 예고에서 찬 만큼 이어서, 떨어지는 순간 꽉 차게
+            }
             _drop.position = start;
             AnyThrown?.Invoke(this);
         }

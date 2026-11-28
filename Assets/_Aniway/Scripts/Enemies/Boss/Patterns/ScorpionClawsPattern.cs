@@ -45,6 +45,7 @@ namespace AniWay
         void Warn(BossBrain boss, BossCast cast, Vector2 direction, float seconds)
         {
             boss.Telegraphs[0].ShowSector(cast.Origin, direction, Radius, HalfAngle);
+            boss.FillTelegraphs(seconds);   // 예고 안쪽이 이번 집게가 나가는 순간 꽉 차게
             float side = Mathf.Sign(Vector2.SignedAngle(cast.Dir, direction));
             boss.SequencePose.Turn(boss.BodySprite, 0f, side * 13f, seconds);
         }

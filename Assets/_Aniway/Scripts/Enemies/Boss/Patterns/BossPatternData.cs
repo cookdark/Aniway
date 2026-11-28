@@ -29,6 +29,8 @@ namespace AniWay
 
         internal virtual float MinimumTelegraph => EnemyAttackData.MinTelegraph;
         internal float TelegraphSeconds => Mathf.Max(MinimumTelegraph, Telegraph);
+        /// <summary>공격이 나간 뒤 실제로 맞기까지의 시간(초). 예고 안쪽이 예고 시간 + 이 시간 동안 차올라 맞는 순간에 한 번 꽉 찬다(가스통은 날아가는 시간)</summary>
+        internal virtual float HitDelay => 0f;
 
         void OnValidate() => Telegraph = TelegraphSeconds;
 

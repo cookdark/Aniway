@@ -21,6 +21,10 @@ namespace AniWay
         /// <summary>몸이 움직이는 공격 — 속박 중엔 고르지 않고, 뛰는 동안은 넉백을 받지 않는다(D14).</summary>
         public override bool MovesBody => true;
 
+        // 맞는 건 착지할 때라, 착지 원을 뛰는 동안에도 남기고 착지하는 순간 꽉 차게 한다(엘리트 불 장판도 그 순간 같은 원에 생긴다)
+        internal override float HitDelay => Duration;
+        internal override bool KeepsTelegraphUntilHit => true;
+
         // 착지점: 조준점이 너무 멀면 MaxDistance까지만. 예고와 실행이 같은 점을 써야 하므로 한 함수로, 같은 기준점(AttackOrigin)으로 계산한다
         Vector2 LandingPoint(Vector2 from, Vector2 aimPoint)
         {
@@ -59,6 +63,7 @@ namespace AniWay
             owner.MoveTo(land);
             owner.SetVisualHeight(0f);
             owner.SetBodySolid(true);
+            owner.Telegraph.Hide();                        // 착지 = 맞는 순간: 꽉 찬 착지 원을 지운다
 
             EnemyAttackFx.Area(owner, land, LandRadius);
             HitScan.Circle(land, LandRadius, owner.TargetLayers, _hits);

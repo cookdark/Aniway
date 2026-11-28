@@ -7,16 +7,12 @@ namespace AniWay
     internal sealed class EnemyAttackMotion
     {
         readonly Animator _animator;
-        readonly AnimationClip[] _clips;
+        RuntimeAnimatorController _clipsFrom;                    // _clips를 읽어 온 원래 컨트롤러
+        AnimationClip[] _clips = Array.Empty<AnimationClip>();
         bool _playing;
         float _endsAt;
 
-        internal EnemyAttackMotion(Animator animator)
-        {
-            _animator = animator;
-            _clips = animator != null && animator.runtimeAnimatorController != null
-                ? animator.runtimeAnimatorController.animationClips : Array.Empty<AnimationClip>();
-        }
+        internal EnemyAttackMotion(Animator animator) => _animator = animator;
 
         internal void PlayWindup(EnemyAttackData attack, float duration, bool isFollowupCharge)
         {
@@ -83,12 +79,26 @@ namespace AniWay
             _animator.Play(Animator.StringToHash("Base Layer." + action), 0, 0f);
         }
 
+        // 상태 이름으로 원래 컨트롤러의 클립을 찾고, 엘리트처럼 덮어쓰기 컨트롤러면 실제로 재생되는 덮은 클립을 돌려준다.
+        // 엘리트는 나온 뒤에 컨트롤러가 바뀌므로 그때그때 지금 컨트롤러를 본다. 재생 속도를 클립 길이로 정해서,
+        // 덮은 클립(엘리트 여우 도약 0.667초)의 길이를 써야 그림이 끝까지 재생된다
         AnimationClip ClipFor(string action)
         {
             if (!_animator.HasState(0, Animator.StringToHash("Base Layer." + action))) return null;
+            RuntimeAnimatorController controller = _animator.runtimeAnimatorController;
+            var overrides = controller as AnimatorOverrideController;
+            RuntimeAnimatorController source = overrides != null ? overrides.runtimeAnimatorController : controller;
+            if (source != _clipsFrom)
+            {
+                _clipsFrom = source;
+                _clips = source != null ? source.animationClips : Array.Empty<AnimationClip>();
+            }
             foreach (AnimationClip clip in _clips)
-                if (clip != null && clip.length > 0f && clip.name.EndsWith("_" + action, StringComparison.Ordinal))
-                    return clip;
+            {
+                if (clip == null || clip.length <= 0f || !clip.name.EndsWith("_" + action, StringComparison.Ordinal)) continue;
+                AnimationClip played = overrides != null ? overrides[clip] : null;
+                return played != null && played.length > 0f ? played : clip;
+            }
             return null;
         }
 

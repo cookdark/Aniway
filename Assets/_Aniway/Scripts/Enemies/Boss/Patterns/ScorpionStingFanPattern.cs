@@ -63,6 +63,7 @@ namespace AniWay
                 float length = wall.collider == null ? ShotRange : wall.distance;
                 boss.Telegraphs[i].ShowLine(start, dir, length, ShotPrefab.Radius * 2f);
             }
+            boss.FillTelegraphs(seconds);   // 예고 안쪽이 이번 독침이 나가는 순간 꽉 차게
         }
 
         void Fire(BossBrain boss, BossCast cast, float rotation)

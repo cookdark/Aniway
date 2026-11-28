@@ -63,6 +63,14 @@ namespace AniWay
 
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
+
+        /// <summary>이번 화면에 그린 플레이어 머리 위 HP 바 틀의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
+        /// 머리 위 안내 글자(데스롤 교대)가 이 위에 놓인다</summary>
+        internal static Rect PlayerBarArea { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetPlayerBarArea() => PlayerBarArea = Rect.zero;
+
         PlayerHealth _player;
         Collider2D _playerBody;
         PlayerShield _playerShield;
@@ -164,6 +172,7 @@ namespace AniWay
             if (cam == null) return;
             DrawWarningEdge();
             float ppm = DebugGui.PixelsPerMeter(cam);
+            PlayerBarArea = Rect.zero;
             if (_player != null && _player.IsAlive) DrawPlayerBar(cam, ppm);
             foreach (var w in _watched)
                 if (w.Brain != null) DrawBar(cam, ppm, w);
@@ -209,7 +218,10 @@ namespace AniWay
         void DrawPlayerBar(Camera cam, float ppm)
         {
             Vector2 center = DebugGui.ToGui(cam, PlayerBarPosition());
-            if (!DrawBarFrame(center, _barSize * ppm, out Rect full)) return;
+            Vector2 size = _barSize * ppm;
+            if (!DrawBarFrame(center, size, out Rect full)) return;
+            var bar = new Rect(center - size * .5f, size);
+            PlayerBarArea = _frame != null && _fill != null ? FrameRect(bar, center.y) : bar;   // 틀 그림까지 포함한 자리
 
             int hp = _player.Hp, maxHp = _player.MaxHp;
             int shield = _playerShield != null ? _playerShield.Total : 0;
