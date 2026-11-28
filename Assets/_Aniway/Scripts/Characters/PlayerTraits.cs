@@ -14,7 +14,7 @@ namespace AniWay
         private PoisonFangsTrait _poison;
         private RhinoImpactTrait _impact;
         private PlayerTraitKind _inherited;
-        internal event System.Action<Vector2> OpeningHitConfirmed;
+        internal event System.Action<IDamageable, Vector2> OpeningHitConfirmed;
         public PlayerTraitData Data => _data;
         public PlayerTraitKind InheritedTraits => _inherited;
         public float PurificationSpeedMultiplier => HasTrait(PlayerTraitKind.TurtlePurification)
@@ -63,13 +63,14 @@ namespace AniWay
         {
             if (target is Object obj && obj == null) return;
             if (!target.IsAlive) return;
+            Vector2 impact = target.Position;
             if (target.TakeDamage(new DamageInfo
             {
                 Amount = _stats != null ? _stats.CalculateDirectDamage(_data.OpeningDamage) : _data.OpeningDamage,
                 Element = Element.Electric,
                 AttackName = "빈틈 감지",
                 Source = gameObject
-            })) OpeningHitConfirmed?.Invoke(target.Position);
+            })) OpeningHitConfirmed?.Invoke(target, impact);
         }
     }
 }

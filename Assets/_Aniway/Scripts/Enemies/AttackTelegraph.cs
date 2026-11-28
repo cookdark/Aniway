@@ -17,7 +17,7 @@ namespace AniWay
         [SerializeField] Color _sectorColor = new Color(1f, .14f, .10f, .45f);
         [SerializeField] int _sectorSegments = 24;  // 부채꼴을 몇 조각의 삼각형으로 그리나
         [Tooltip("차오르는 예고: 아직 안 찬 바깥 모양의 진하기(0~1)")]
-        [SerializeField, Range(0f, 1f)] float _emptyAlpha = 0.16f;
+        [SerializeField, Range(0f, 1f)] float _rangeStrength = 0.30f;
         [Tooltip("차오르는 예고: 차오르는 안쪽의 진하기(0~1). 공격 순간 바깥 모양을 다 덮는다")]
         [SerializeField, Range(0f, 1f)] float _fillAlpha = 0.58f;
         [SerializeField] Color _gaugeColor = new Color(1f, 0.15f, 0.18f);
@@ -49,12 +49,13 @@ namespace AniWay
                 enabled = false;
                 return;
             }
+            _shape.sharedMaterial = Resources.Load<Material>("EnemyTelegraphSprite");
             // 부채꼴용 자식 오브젝트를 코드로 만든다 (프리팹 설정을 줄이려고)
             var go = new GameObject("Sector");
             go.transform.SetParent(transform, false);
             _sectorFilter = go.AddComponent<MeshFilter>();
             _sectorRenderer = go.AddComponent<MeshRenderer>();
-            // 부채꼴은 텍스처 없이 단색을 그리는 재질을 씁니다.
+            // 부채꼴도 같은 방식으로 바닥색과 섞고, 메시 자체를 범위 마스크로 쓴다.
             _sectorMaterial = new Material(Resources.Load<Shader>("EnemySector"));
             _sectorRenderer.sharedMaterial = _sectorMaterial;
             _sectorRenderer.sortingLayerID = _shape.sortingLayerID;
@@ -267,7 +268,7 @@ namespace AniWay
         void ApplyFill(float progress)
         {
             Color empty = _gaugeColor;
-            empty.a = _emptyAlpha;
+            empty.a = _rangeStrength;
             Color full = _gaugeColor;
             full.a = _fillAlpha;
             if (_shape.enabled)
