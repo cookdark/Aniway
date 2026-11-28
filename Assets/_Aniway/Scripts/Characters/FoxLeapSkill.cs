@@ -103,10 +103,15 @@ namespace AniWay
                 bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
                 if (!PlayerSkillHitContext.Deal(_landingContext, target, _lastDamageInfo)) continue;
                 hits++;
+                if (target.IsAlive && _landingContext?.CastElement != Element.Fire && target is Component hit)
+                    hit.GetComponentInParent<IStatusReceiver>()?.ApplyStatus(new StatusRequest
+                    {
+                        Effect = StatusEffect.Burn,
+                        Source = gameObject,
+                    });
                 _landingContext?.Apply(target, LastLandingPosition, preparing);
             }
             if (hits >= 3) AchievementRun.Record(gameObject, AchievementId.FoxLeap);
-            // 고유 도약은 기존 효과를 유지하고, 포식 도약만 시작 당시의 추가 속성을 적용합니다.
         }
 
         private void OnMotionEnded(MonoBehaviour owner)

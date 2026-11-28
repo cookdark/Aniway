@@ -5,7 +5,7 @@ namespace AniWay
     [CreateAssetMenu(menuName = "AniWay/Player/Trait Data")]
     public sealed class PlayerTraitData : ScriptableObject
     {
-        [Min(0.01f)] public float FoxChargeInterval = 8f;
+        [Min(0.01f)] public float FoxTargetRadius = 6f;
         [Min(0)] public int FoxDamage = 10;
         [Min(0.01f)] public float FoxSpeed = 10f;
         [Min(0.01f)] public float FoxLifetime = 3f;

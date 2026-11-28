@@ -7,7 +7,6 @@ namespace AniWay
     public sealed class PlayerBasicAttackContext
     {
         private readonly PlayerTraits _owner;
-        private readonly bool _foxEnabled;
         private readonly int _poisonStacks;
         private readonly int? _impactCharge;
         private readonly HashSet<IDamageable> _openingTargets;
@@ -18,11 +17,10 @@ namespace AniWay
         private float _baseDamage, _baseMultiplier;
         private bool _directHit, _venomTriggered;
 
-        public PlayerBasicAttackContext(PlayerTraits owner, bool foxEnabled, int poisonStacks,
+        public PlayerBasicAttackContext(PlayerTraits owner, int poisonStacks,
             int? impactCharge, bool openingEnabled)
         {
             _owner = owner;
-            _foxEnabled = foxEnabled;
             _poisonStacks = poisonStacks;
             _impactCharge = impactCharge;
             if (openingEnabled) _openingTargets = new HashSet<IDamageable>();
@@ -33,7 +31,7 @@ namespace AniWay
         {
             var context = traits != null ? traits.BeginBasicAttack() : null;
             if (buffs == null || !buffs.UsesHitEffects) return context;
-            context ??= new PlayerBasicAttackContext(null, false, 0, null, false);
+            context ??= new PlayerBasicAttackContext(null, 0, null, false);
             context._buffs = buffs;
             context._origin = buffs.AttackOrigin;
             context._baseDamage = baseDamage * buffs.ContaminationMultiplier;
@@ -101,7 +99,7 @@ namespace AniWay
 
             bool first = _targets.Count == 0;
             if (_targets.Add(target))
-                _owner.ApplyHit(first, _foxEnabled, _poisonStacks, _impactCharge, target, impactPosition);
+                _owner.ApplyHit(first, _poisonStacks, _impactCharge, target, impactPosition);
             return true;
         }
     }
