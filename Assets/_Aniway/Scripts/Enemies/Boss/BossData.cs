@@ -24,6 +24,10 @@ namespace AniWay
         [Tooltip("패턴 사이에 움직이는 시간(초)의 범위")]
         public float MoveMin = 0.7f;
         public float MoveMax = 1.2f;
+        [Tooltip("거리를 지키던 중에는 KeepMax보다 이만큼(m) 더 멀어져야 다시 다가간다. 경계에서 다가가기와 옆걸음을 오가며 떨지 않게")]
+        [Min(0f)] public float KeepSlack = 0.4f;
+        [Tooltip("켜면 플레이어가 장애물에 가려 있을 때 거리를 지키지 않고 길을 따라 계속 다가가고, 옆걸음도 플레이어가 보이는 쪽으로만 한다(근접 보스용)")]
+        public bool ChaseUntilVisible;
 
         [Header("패턴 고르기")]
         public BossPatternData[] Patterns = new BossPatternData[0];

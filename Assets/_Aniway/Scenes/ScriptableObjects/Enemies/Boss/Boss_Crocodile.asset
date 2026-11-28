@@ -20,6 +20,8 @@ MonoBehaviour:
   StrafeLookAhead: 0.6
   MoveMin: 0.55
   MoveMax: 0.95
+  KeepSlack: 0.4
+  ChaseUntilVisible: 1
   Patterns:
   - {fileID: 11400000, guid: d5ea8301bc723934985904fd26737c72, type: 2}
   - {fileID: 11400000, guid: d6f4ad04159c5aa4ebee37c841739b4e, type: 2}
