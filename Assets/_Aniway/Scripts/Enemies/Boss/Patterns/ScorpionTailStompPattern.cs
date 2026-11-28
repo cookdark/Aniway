@@ -54,6 +54,7 @@ namespace AniWay
         {
             boss.Telegraphs[0].ShowCircle(cast.Aim, heavy ? HeavyRadius : LightRadius, followBody: false);
             if (heavy) boss.Telegraphs[0].ShowLockOutline(boss.Settings.Fx != null ? boss.Settings.Fx.RingSprite : null);
+            boss.FillTelegraphs(seconds);   // 예고 안쪽이 이번 찍기가 떨어지는 순간 꽉 차게
             SpawnPose(boss, cast, 0f, heavy ? -30f : -12f, seconds);
         }
 

@@ -231,6 +231,7 @@ namespace AniWay
             Current = State.Telegraph;
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
             float windupDuration = telegraphSeconds * AttackTimeScale;
+            _telegraph.FillOver(windupDuration);   // 예고 안쪽이 공격이 나가는 순간 꽉 차게
             _attackMotion?.PlayWindup(atk, windupDuration, isFollowupCharge);
             yield return new WaitForSeconds(windupDuration);
             _telegraph.Hide();

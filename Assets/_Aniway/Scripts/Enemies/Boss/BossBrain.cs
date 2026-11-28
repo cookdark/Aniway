@@ -311,6 +311,7 @@ namespace AniWay
             _tailPhaseStartedAt = Time.time;
             BossCast cast = pattern.ShowTelegraph(this);
             float telegraphSeconds = comboTelegraph ?? pattern.TelegraphSeconds;
+            FillTelegraphs(telegraphSeconds);   // 예고 안쪽이 공격이 나가는 순간 꽉 차게
             AnyTelegraphed?.Invoke(this, pattern, cast, telegraphSeconds);
             if (pattern is BossAreaPattern area && area.Burrow)
                 yield return BurrowTelegraph(area, cast, telegraphSeconds);
@@ -634,6 +635,13 @@ namespace AniWay
         {
             foreach (AttackTelegraph telegraph in _telegraphs)
                 if (telegraph != null) telegraph.Hide();
+        }
+
+        /// <summary>보이는 예고들의 안쪽이 seconds 동안 바깥까지 차오르게 한다. 패턴 안에서 따로 띄우는 예고(전갈 연속 공격)도 부른다.</summary>
+        internal void FillTelegraphs(float seconds)
+        {
+            foreach (AttackTelegraph telegraph in _telegraphs)
+                if (telegraph != null) telegraph.FillOver(seconds);
         }
     }
 }

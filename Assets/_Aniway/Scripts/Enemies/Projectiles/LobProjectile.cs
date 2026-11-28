@@ -52,7 +52,11 @@ namespace AniWay
             _thrownAt = Time.time;
             _flying = true;
             Data = data;
-            if (showLandingMarker) _landMark.ShowCircle(land, _landRadius, followBody: false);
+            if (showLandingMarker)
+            {
+                _landMark.ShowCircle(land, _landRadius, followBody: false);
+                _landMark.FillOver(_flightTime);   // 떨어지는 순간 꽉 차게
+            }
             _drop.position = start;
             AnyThrown?.Invoke(this);
         }
