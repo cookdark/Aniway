@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AniWay
@@ -7,28 +7,56 @@ namespace AniWay
     [RequireComponent(typeof(PlayerTraits), typeof(FoxFirePool))]
     public sealed class FoxFireTrait : MonoBehaviour
     {
+        private const int ShotCount = 3;
+        private const float RepeatDamageMultiplier = .5f;
+        private const float RepeatDelay = .1f;
+
+        private readonly List<Vector2> _origins = new List<Vector2>();
+        private readonly List<IDamageable> _targets = new List<IDamageable>();
         private PlayerTraits _traits;
         private FoxFirePool _pool;
-        private float _elapsed;
-        public bool IsReady => _traits != null && _traits.Data != null && _elapsed >= _traits.Data.FoxChargeInterval;
-        public float Remaining => _traits != null && _traits.Data != null ? Mathf.Max(0f, _traits.Data.FoxChargeInterval - _elapsed) : 0f;
-        public event Action Fired;
-        private void Awake() { _traits = GetComponent<PlayerTraits>(); _pool = GetComponent<FoxFirePool>(); }
-        private void Update()
+
+        private void Awake()
         {
-            // 교대 등으로 습성이 비활성이면 멈추고, 진행 시간과 준비 상태는 그대로 둡니다.
-            if (_traits.HasTrait(PlayerTraitKind.FoxFire)) AdvanceCharge(Time.deltaTime);
+            _traits = GetComponent<PlayerTraits>();
+            _pool = GetComponent<FoxFirePool>();
         }
-        public void AdvanceCharge(float seconds)
+
+        private void OnEnable() => EnemyHealth.AnyResolved += OnEnemyResolved;
+
+        private void OnDisable()
         {
-            if (_traits.Data != null) _elapsed = Mathf.Min(_traits.Data.FoxChargeInterval, _elapsed + Mathf.Max(0f, seconds));
+            EnemyHealth.AnyResolved -= OnEnemyResolved;
+            _origins.Clear();
         }
-        public void ResetCharge() => _elapsed = 0f;
-        public bool TryProc(IDamageable target)
+
+        private void OnEnemyResolved(EnemyHealth enemy, bool purified)
         {
-            if (!IsReady || !_pool.IsReady) return false;
-            if (!_pool.Fire(target, _traits.Data)) return false;
-            _elapsed = 0f; Fired?.Invoke(); return true;
+            if (enemy.gameObject.scene == gameObject.scene && _pool.IsReady && _traits.HasTrait(PlayerTraitKind.FoxFire))
+                _origins.Add(enemy.Position);
+        }
+
+        private void LateUpdate()
+        {
+            // 같은 범위 공격으로 쓰러질 적에게 미리 탄을 배정하지 않도록 이번 프레임의 처리를 마친 뒤 발사합니다.
+            foreach (Vector2 origin in _origins)
+                LaunchBurst(origin);
+            _origins.Clear();
+        }
+
+        private void LaunchBurst(Vector2 origin)
+        {
+            PlayerTraitData data = _traits.Data;
+            HitScan.Circle(origin, data.FoxTargetRadius, LayerMask.GetMask("Enemy"), _targets);
+            if (_targets.Count == 0) return;
+
+            _targets.Sort((a, b) => (a.Position - origin).sqrMagnitude.CompareTo((b.Position - origin).sqrMagnitude));
+            for (int i = 0; i < ShotCount; i++)
+            {
+                int repeat = i / _targets.Count;
+                float multiplier = repeat == 0 ? 1f : RepeatDamageMultiplier;
+                _pool.Fire(_targets[i % _targets.Count], origin, data, multiplier, repeat * RepeatDelay);
+            }
         }
     }
 }

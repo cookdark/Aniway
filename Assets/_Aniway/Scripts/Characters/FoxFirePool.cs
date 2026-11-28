@@ -11,7 +11,7 @@ namespace AniWay
         private Transform _root;
         public bool IsReady => _prefab != null;
         public int ActiveCount => _pool != null ? _pool.CountActive : 0;
-        public bool Fire(IDamageable target, PlayerTraitData data)
+        public bool Fire(IDamageable target, Vector2 origin, PlayerTraitData data, float damageMultiplier, float launchDelay)
         {
             if (!IsReady) return false;
             if (_pool == null)
@@ -21,7 +21,7 @@ namespace AniWay
                     p => p.gameObject.SetActive(true), p => p.gameObject.SetActive(false),
                     p => { if (p != null) Destroy(p.gameObject); }, true, 2, 16);
             }
-            _pool.Get().Launch(this, target, transform.position, gameObject, data);
+            _pool.Get().Launch(this, target, origin, gameObject, data, damageMultiplier, launchDelay);
             return true;
         }
         public void Release(FoxFireProjectile projectile)

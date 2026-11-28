@@ -10,7 +10,7 @@ namespace AniWay
         private FoxFirePool _pool;
         private IDamageable _target;
         private DamageInfo _damage;
-        private float _speed, _expires;
+        private float _speed, _startsAt, _expires;
         private bool _flying;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[32];
         public bool IsFlying => _flying;
@@ -20,13 +20,21 @@ namespace AniWay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetEvents() { Launched = null; Ended = null; }
         private void Awake() { _body = GetComponent<Rigidbody2D>(); _collider = GetComponent<CircleCollider2D>(); }
-        public void Launch(FoxFirePool pool, IDamageable target, Vector2 position, GameObject source, PlayerTraitData data)
+        public void Launch(FoxFirePool pool, IDamageable target, Vector2 position, GameObject source,
+            PlayerTraitData data, float damageMultiplier, float launchDelay)
         {
-            _pool = pool; _target = target; _speed = data.FoxSpeed; _expires = Time.time + data.FoxLifetime; _flying = true;
+            _pool = pool;
+            _target = target;
+            _speed = data.FoxSpeed;
+            _startsAt = Time.time + launchDelay;
+            _expires = _startsAt + data.FoxLifetime;
+            _flying = true;
             var stats = source != null ? source.GetComponent<PlayerStatCalculator>() : null;
-            int amount = stats != null ? stats.CalculateDirectDamage(data.FoxDamage) : Mathf.Max(0, data.FoxDamage);
-            _damage = new DamageInfo { Amount = amount, Element = Element.Fire, AttackName = "여우불 준비", Source = source };
-            _body.position = position; transform.position = position;
+            float damage = data.FoxDamage * damageMultiplier;
+            int amount = stats != null ? stats.CalculateDirectDamage(damage) : Mathf.Max(0, Mathf.RoundToInt(damage));
+            _damage = new DamageInfo { Amount = amount, Element = Element.Fire, AttackName = "여우불", Source = source };
+            _body.position = position;
+            transform.position = position;
             Launched?.Invoke(this);
         }
         private void FixedUpdate()
@@ -34,6 +42,8 @@ namespace AniWay
             if (!_flying) return;
             if ((_target is UnityEngine.Object obj && obj == null) || _target == null || !_target.IsAlive || Time.time >= _expires)
             { Finish(false); return; }
+            // 같은 곳으로 가는 탄이 겹쳐 보이지 않게 추가탄은 잠깐 뒤에 움직입니다.
+            if (Time.time < _startsAt) return;
             Vector2 offset = _target.Position - _body.position;
             Vector2 direction = offset.sqrMagnitude > 0.000001f ? offset.normalized : Vector2.right;
             float distance = Mathf.Min(_speed * Time.fixedDeltaTime, offset.magnitude);
@@ -43,16 +53,23 @@ namespace AniWay
             Collider2D nearest = null; IDamageable victim = null; float nearestDistance = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
-                Collider2D hit = _hits[i].collider; bool wall = hit.gameObject.layer == LayerMask.NameToLayer("Wall");
+                Collider2D hit = _hits[i].collider;
+                bool wall = hit.gameObject.layer == LayerMask.NameToLayer("Wall");
                 var target = wall ? null : hit.GetComponentInParent<IDamageable>();
-                if (!wall && (target == null || !target.IsAlive)) continue;
+                // 발사할 때 맡은 대상에만 피해를 줍니다. 벽에 맞으면 여우불은 사라집니다.
+                if (!wall && !ReferenceEquals(target, _target)) continue;
                 if (_hits[i].distance > nearestDistance || (_hits[i].distance == nearestDistance && !wall)) continue;
                 nearest = hit; victim = target; nearestDistance = _hits[i].distance;
             }
             if (nearest != null)
             {
                 // 습성 추가 공격이므로 기본 공격 적중 알림을 보내지 않습니다.
-                if (victim != null) victim.TakeDamage(_damage);
+                if (victim != null && victim.TakeDamage(_damage) && victim.IsAlive && victim is Component hit)
+                    hit.GetComponentInParent<IStatusReceiver>()?.ApplyStatus(new StatusRequest
+                    {
+                        Effect = StatusEffect.Burn,
+                        Source = _damage.Source,
+                    });
                 Finish(true); return;
             }
             _body.MovePosition(_body.position + direction * distance);

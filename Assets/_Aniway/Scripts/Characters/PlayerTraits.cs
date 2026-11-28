@@ -44,19 +44,17 @@ namespace AniWay
         public PlayerBasicAttackContext BeginBasicAttack()
         {
             if (!isActiveAndEnabled || _data == null) return null;
-            bool fox = HasTrait(PlayerTraitKind.FoxFire);
             int poison = HasTrait(PlayerTraitKind.PoisonFangs) ? _data.PoisonStacks : 0;
             int? impact = HasTrait(PlayerTraitKind.RhinoImpact) ? _impact.CaptureReadyCharge() : null;
             bool opening = HasTrait(PlayerTraitKind.PlatypusOpening);
-            return fox || poison > 0 || impact.HasValue || opening
-                ? new PlayerBasicAttackContext(this, fox, poison, impact, opening) : null;
+            return poison > 0 || impact.HasValue || opening
+                ? new PlayerBasicAttackContext(this, poison, impact, opening) : null;
         }
 
-        internal void ApplyHit(bool first, bool foxEnabled, int poisonStacks, int? impactCharge,
+        internal void ApplyHit(bool first, int poisonStacks, int? impactCharge,
             IDamageable target, Vector2 impactPosition)
         {
             if (_poison != null && poisonStacks > 0) _poison.Apply(target, poisonStacks);
-            if (first && foxEnabled && _fox != null) _fox.TryProc(target);
             if (first && impactCharge.HasValue && _impact != null)
                 _impact.TryProc(impactCharge.Value, impactPosition);
         }

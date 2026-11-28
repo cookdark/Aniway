@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.FoxLeapData
   MaxDistance: 5
   Duration: 0.4
-  Cooldown: 6
+  Cooldown: 8
   SatietyCost: 15
   LandingRadius: 2
   BaseDamage: 10

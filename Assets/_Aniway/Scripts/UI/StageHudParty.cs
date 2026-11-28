@@ -57,7 +57,6 @@ namespace AniWay
         private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
         private PlayerTraits _traits;
-        private FoxFireTrait _fox;
         private RhinoImpactTrait _rhino;
         private RoadrunnerBasicAttack _roadrunner;
 
@@ -74,7 +73,6 @@ namespace AniWay
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
             _traits = _player.GetComponent<PlayerTraits>();
-            _fox = _player.GetComponent<FoxFireTrait>();
             _rhino = _player.GetComponent<RhinoImpactTrait>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
         }
@@ -168,8 +166,7 @@ namespace AniWay
         private string TraitText()
         {
             var text = new StringBuilder();
-            if (_traits.HasTrait(PlayerTraitKind.FoxFire) && _fox != null)
-                text.Append(_fox.IsReady ? "여우불 준비   " : $"여우불 {_fox.Remaining:0.0}초   ");
+            if (_traits.HasTrait(PlayerTraitKind.FoxFire)) text.Append("여우불   ");
             if (_traits.HasTrait(PlayerTraitKind.TurtlePurification))
                 text.Append($"정화 효율 +{_traits.PurificationSpeedMultiplier - 1f:0%}   ");
             if (_traits.HasTrait(PlayerTraitKind.RhinoImpact) && _rhino != null)
