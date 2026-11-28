@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace AniWay
 {
-    // 보호막이 먼저 깨져도 시전 시점에 정한 시각에 퍼지는 젖음입니다.
+    // 보호막이 먼저 깨져도 시전 시점에 정한 시각에 퍼지는 폭발입니다. 거북이가 쓰면 젖음, 포식으로 다른 동물이 쓰면 그 동물의 속성입니다.
     public sealed class TurtleShieldBurstCast
     {
         public float BurstAt;
