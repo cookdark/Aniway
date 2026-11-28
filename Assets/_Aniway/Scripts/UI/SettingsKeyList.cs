@@ -137,14 +137,22 @@ namespace AniWay
             }
 
             InputBinding selected = _bindings[_waitingRow];
+            string previous = EditPath(selected);
+            // 다른 동작이 이미 쓰는 키면, 그 동작은 이 동작이 쓰던 키를 받습니다(두 동작의 키를 맞바꿈).
             foreach (InputBinding binding in _bindings.Values)
                 if (binding.id != selected.id && string.Equals(EditPath(binding), path, StringComparison.OrdinalIgnoreCase))
-                    _draft[binding.id] = "";
-            if (string.Equals(selected.path, path, StringComparison.OrdinalIgnoreCase)) _draft.Remove(selected.id);
-            else _draft[selected.id] = path;
+                    SetDraft(binding, previous);
+            SetDraft(selected, path);
 
             CancelCapture();
             Refresh();
+        }
+
+        // 기본 키와 같으면 바꾼 기록을 지우고, 다르면 새 키를 기록합니다.
+        void SetDraft(InputBinding binding, string path)
+        {
+            if (string.Equals(binding.path, path, StringComparison.OrdinalIgnoreCase)) _draft.Remove(binding.id);
+            else _draft[binding.id] = path;
         }
 
         static string ReadPressedPath()
