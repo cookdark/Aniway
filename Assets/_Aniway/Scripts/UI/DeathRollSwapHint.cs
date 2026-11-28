@@ -28,6 +28,7 @@ namespace AniWay
 
         void OnGUI()
         {
+            GUI.depth = -1;   // 낮을수록 나중에(위에) 그린다 → 머리 위 HP 바(EnemyHpBars, 기본 0)와 겹쳐도 글자가 위에 보인다
             if (Event.current.type != EventType.Repaint || DebugGui.Hidden) return;
             if (_effects == null || _party == null || _input == null || !_effects.HasDeathRoll) return;
             string keys = SwapKeys();
@@ -39,8 +40,15 @@ namespace AniWay
             string text = (DebugGui.English ? "Swap to escape " : "교대로 탈출 ") + keys;
             float wait = _party.ManualCooldownRemaining;
             if (wait > 0f) text += DebugGui.English ? $" · {wait:0.0}s" : $" · {wait:0.0}초 뒤";
-            Vector2 head = new Vector2(body.bounds.center.x, body.bounds.max.y + AboveHead);
-            DebugGui.TextAt(DebugGui.ToGui(cam, head), text, TextColor, FontSize);
+            DebugGui.TextAt(Place(cam, body), text, TextColor, FontSize);
+        }
+
+        // 머리 위 HP 바가 그려져 있으면 그 틀 바로 위에, 없으면 몸 그림 위끝 위에 놓는다(IMGUI 좌표는 아래로 갈수록 y가 크다)
+        Vector2 Place(Camera cam, SpriteRenderer body)
+        {
+            Rect bar = EnemyHpBars.PlayerBarArea;
+            if (bar.width > 0f) return new Vector2(bar.center.x, bar.yMin - (FontSize * 0.6f + 4f) * DebugGui.Scale);
+            return DebugGui.ToGui(cam, new Vector2(body.bounds.center.x, body.bounds.max.y + AboveHead));
         }
 
         // 지금 바꿀 수 있는 칸의 키만 [2][3]처럼 붙인다
