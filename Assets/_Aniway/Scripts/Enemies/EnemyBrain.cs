@@ -39,6 +39,8 @@ namespace AniWay
         float _pendingStun;           // 공격이 끝난 뒤 걸릴 빈틈(돌진이 벽에 부딪힌 경우) — 행동 불가 시간
         Coroutine _attackRoutine;
         EnemyAttackData _currentAttack;   // 지금 하는 공격(돌진·도약 중엔 넉백을 받지 않는다 — D14)
+        int _currentIndex = -1;       // 지금 하는 공격의 번호(끊겼을 때 재사용 대기를 걸 공격)
+        float _attackRestUntil;       // 끊긴 뒤 이 시각까지는 새 공격을 고르지 않는다(걷기는 한다)
         Collider2D _passingBody;      // 돌진 중 잠깐 통과하는 몸 (끝나면 되돌린다)
         public EnemyData Data => _data;
         /// <summary>몸 그림(머리 위 표시의 높이를 잴 때 쓴다). 없을 수 있다.</summary>
@@ -182,7 +184,7 @@ namespace AniWay
 
         void TryStartAttack()
         {
-            if (Target == null) return;
+            if (Target == null || Time.time < _attackRestUntil) return;
             int pick = _attacks.Pick(Target.position, IsRooted);
             if (pick >= 0) _attackRoutine = StartCoroutine(AttackRoutine(pick));
         }
@@ -192,11 +194,13 @@ namespace AniWay
         {
             var atk = _data.Attacks[index];
             _currentAttack = atk;
+            _currentIndex = index;
             float startedAt = Time.time;
             yield return TelegraphAndPerform(atk, atk.Telegraph);
             // 엘리트 돌진 2연속: 벽에 안 박혔고 그 순간 다시 쓸 수 있으면 짧은 예고로 한 번 더(EliteEnemy가 정한다)
             if (EliteEnemy.ChargesAgain(this, atk, startedAt, out float again)) yield return TelegraphAndPerform(atk, again, isFollowupCharge: true);
             _currentAttack = null;
+            _currentIndex = -1;
             _attacks.StartCooldown(index, atk.Cooldown * AttackTimeScale);   // 재사용 대기는 공격이 끝난 순간부터 센다
 
             if (_pendingStun > 0f)                              // 돌진이 벽에 부딪힘 → 회복 대신 빈틈(행동 불가)
@@ -314,7 +318,7 @@ namespace AniWay
         public void Stun(float seconds, StunReason reason)
         {
             if (Current == State.Dead) return;
-            CancelAttack();
+            InterruptAttack(Time.time + seconds);
             AttackVelocity = Vector2.zero;
             SetBodySolid(true);
             SetVisualHeight(0f);
@@ -345,8 +349,20 @@ namespace AniWay
         internal void CancelShellAttack()
         {
             if (_currentAttack is not ShellAttackData) return;
-            CancelAttack();
+            InterruptAttack(Time.time);
             Current = State.Chase;
+        }
+
+        // 끊긴 공격도 재사용 대기를 시작하고, 멈춤이 끝난 뒤 그 공격의 회복 시간만큼은 새 공격을 고르지 않는다
+        // (마비가 풀리자마자 같은 예고를 다시 시작하지 않게). resumeAt = 멈춤이 끝나는 시각
+        void InterruptAttack(float resumeAt)
+        {
+            if (_currentAttack != null && _currentIndex >= 0)
+            {
+                _attacks.StartCooldown(_currentIndex, _currentAttack.Cooldown * AttackTimeScale);
+                _attackRestUntil = Mathf.Max(_attackRestUntil, resumeAt + _currentAttack.Recovery * AttackTimeScale);
+            }
+            CancelAttack();
         }
 
         void CancelAttack()
@@ -357,6 +373,7 @@ namespace AniWay
                 _attackRoutine = null;
             }
             _currentAttack = null;
+            _currentIndex = -1;
             _attackMotion?.Stop(false);
             if (_telegraph != null) _telegraph.Hide();
             RestoreBody();
