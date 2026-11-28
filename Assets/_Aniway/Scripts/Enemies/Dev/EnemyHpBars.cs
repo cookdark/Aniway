@@ -344,6 +344,7 @@ namespace AniWay
             GUI.color = old;
         }
 
+        // 막대 틀 그림의 자리: 틀 안쪽 홈(막대)이 틀 너비의 82.5%이고 왼쪽에서 8.9% 들어가 있다
         Rect FrameRect(Rect bar, float centerY)
         {
             float width = bar.width / .825f;

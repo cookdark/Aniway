@@ -22,6 +22,10 @@ namespace AniWay
         public bool PreferNear;
         [Tooltip("플레이어가 멀 때 비중이 늘어난다")]
         public bool PreferFar;
+        [Tooltip("보스 몸 폭의 직선이 장애물에 막혀 있으면(가려져 있으면) 이 거리(m) 안에서만 고른다. 음수면 제한 없음, 0이면 가려졌을 때는 고르지 않는다")]
+        public float HiddenRange = -1f;
+        [Tooltip("플레이어가 이 거리(m) 안에 있을 때만 고른다. 음수면 제한 없음")]
+        public float MaxRange = -1f;
 
         internal virtual float MinimumTelegraph => EnemyAttackData.MinTelegraph;
         internal float TelegraphSeconds => Mathf.Max(MinimumTelegraph, Telegraph);
@@ -37,10 +41,10 @@ namespace AniWay
         /// <summary>실제 공격. 예고가 끝난 순간 한 번 부른다.</summary>
         public abstract void Perform(BossBrain boss, BossCast cast);
 
-        // 탄 값 묶음. 보스 공격에는 난이도 배율을 곱하지 않는다
+        // 탄 값 묶음. 보스 공격에는 난이도 배율을 곱하지 않는다. 탄속만 보스마다 정한 배율을 곱한다
         protected ProjectileShot MakeShot(BossBrain boss, int damage, float speed, float range) => new ProjectileShot
         {
-            Speed = speed,
+            Speed = speed * boss.Settings.ProjectileSpeedMultiplier,
             MaxDistance = range,
             Damage = damage,
             Element = boss.Data.Element,

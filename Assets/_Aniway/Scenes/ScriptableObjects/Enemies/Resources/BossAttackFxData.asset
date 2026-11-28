@@ -25,7 +25,7 @@ MonoBehaviour:
     Scale: 1
   BarrageBullet:
     Prefab: {fileID: 1955652492230884822, guid: 7759e1ff4445f4bc085aecf909b010de, type: 3}
-    Scale: 2
+    Scale: 3
   GasCan: {fileID: 11400000, guid: 1f219cdffceb047119e400990f033890, type: 2}
   GasCanFlight:
     Prefab: {fileID: 332568289139070989, guid: c45c8d67c7e9b4773b2237ce38ef4ad9, type: 3}

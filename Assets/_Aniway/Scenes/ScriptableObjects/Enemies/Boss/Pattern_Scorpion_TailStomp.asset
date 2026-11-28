@@ -18,6 +18,8 @@ MonoBehaviour:
   ReuseSeconds: 8
   Recover: 2.5
   Weight: 3
+  HiddenRange: 2.5
+  MaxRange: 5
   ImpactArt:
     Prefab: {fileID: 609674189242570780, guid: 2381c2081df957cfb14a7efd4e2698a3, type: 3}
     Scale: 1
