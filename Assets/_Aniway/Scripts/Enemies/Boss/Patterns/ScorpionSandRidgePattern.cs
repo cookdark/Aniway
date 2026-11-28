@@ -68,6 +68,7 @@ namespace AniWay
             boss.SequencePose.StopEffect();
             boss.BeginSequenceWarning(cast.Dir);
             DrawLane(boss, cast);
+            boss.FillTelegraphs(EruptionWarning);   // 분출 예고 안쪽이 분출하는 순간 꽉 차게
             yield return new WaitForSeconds(EruptionWarning);
             boss.EndSequenceWarning();
             float length = Vector2.Distance(cast.Origin, cast.Aim);
