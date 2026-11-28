@@ -112,10 +112,10 @@ MonoBehaviour:
     Prefab: {fileID: 5869445694253265815, guid: a00da52702e07bc47948ff267550edfc, type: 3}
     Scale: 1
   PlatypusParalysis:
-    Prefab: {fileID: 3734195873807765699, guid: cace6f5266726444e9398fbfbab1736d, type: 3}
+    Prefab: {fileID: 7323975571053405239, guid: 347d9cb221fb42b0abcfee57eb1c6499, type: 3}
     Scale: 1
   PlatypusWeaknessSense:
-    Prefab: {fileID: 7323975571053405239, guid: 51ad150bb020fac4d8fcfd91f0cceb4c, type: 3}
+    Prefab: {fileID: 7323975571053405239, guid: 07162353aa4344d1aaee389c9a5b3c3f, type: 3}
     Scale: 1
   RhinoBindRocks:
     Prefab: {fileID: 3396268094556993238, guid: 5825df8194eca344588547f8375d8207, type: 3}
