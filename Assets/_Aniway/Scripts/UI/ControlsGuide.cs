@@ -6,12 +6,11 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>처음 하는 사람을 위한 조작 안내 한 장. 스테이지가 처음 열릴 때 한 번만 띄우고, 그동안 게임을 멈춘다.
-    /// Space나 클릭으로 닫고, 닫으면 이 PC에 '봤음'을 저장해서(PlayerPrefs) 다음 판부터는 뜨지 않는다.
-    /// 씬·프리팹을 고치지 않으려고, 씬이 열릴 때마다 스스로 확인해서 실행 중에 만든다(HudScreenBands와 같은 방식).</summary>
+    /// <summary>처음 하는 사람을 위한 조작 안내 한 장. 새 판을 시작할 때마다(스테이지 씬이 열릴 때마다) 띄우고, 그동안 게임을 멈춘다.
+    /// 같은 PC로 테스터가 바뀌어도 보이게 '봤음'은 저장하지 않는다. 스테이지 2·3은 같은 씬 안에서 넘어가서 다시 뜨지 않는다.
+    /// Space나 클릭으로 닫는다. 씬·프리팹을 고치지 않으려고, 씬이 열릴 때마다 스스로 확인해서 실행 중에 만든다(HudScreenBands와 같은 방식).</summary>
     public sealed class ControlsGuide : MonoBehaviour
     {
-        const string SeenKey = "AniWay.ControlsGuideSeen";
         const int SortingOrder = 700;   // 일시정지 창(600) 위, 장면 전환 막(1000) 아래 — 밝아지면서 보인다
         static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f);
         static readonly Color PanelColor = new Color(0.08f, 0.055f, 0.04f, 0.95f);   // 조작키 입력 대기 판과 같은 색
@@ -28,10 +27,10 @@ namespace AniWay
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
-        // 스테이지 씬(플레이어 입력과 진행 HUD가 있는 씬)이고 아직 안 봤으면 띄운다
+        // 스테이지 씬(플레이어 입력과 진행 HUD가 있는 씬)이 열리면 띄운다. 이미 떠 있으면 하나 더 만들지 않는다
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (PlayerPrefs.GetInt(SeenKey, 0) == 1 || FindAnyObjectByType<ControlsGuide>() != null) return;
+            if (FindAnyObjectByType<ControlsGuide>() != null) return;
             var input = FindAnyObjectByType<PlayerInputReader>();
             if (input == null || FindAnyObjectByType<StageHudProgress>() == null) return;
             new GameObject("Controls Guide").AddComponent<ControlsGuide>().Open(input);
@@ -58,12 +57,7 @@ namespace AniWay
                 Close();
         }
 
-        void Close()
-        {
-            PlayerPrefs.SetInt(SeenKey, 1);
-            PlayerPrefs.Save();
-            Destroy(gameObject);   // 시간과 입력은 OnDestroy에서 되돌린다
-        }
+        void Close() => Destroy(gameObject);   // 시간과 입력은 OnDestroy에서 되돌린다
 
         void OnDestroy()
         {
