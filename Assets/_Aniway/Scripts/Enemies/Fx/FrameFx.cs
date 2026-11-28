@@ -29,7 +29,7 @@ namespace AniWay
         bool _following;       // 따라가는 중인가(대상이 지워지면 Unity에서 null처럼 보이므로 따로 기억한다)
         float _age, _duration, _speed = 1f;   // _age = 그림 시간(빠르기 배수만큼 빨리 흐른다)
         Vector2 _followOffset;
-        bool _holdLastFrame, _playing;
+        bool _holdLastFrame, _playing, _unscaledTime;
         int _fixedFrame;
 
         internal float Duration => _frames.Length / _fps;
@@ -94,7 +94,7 @@ namespace AniWay
         /// <summary>slot의 효과를 at 자리에 angle(도)만큼 돌려 한 번 보인다(반복 효과면 Stop까지). 크기는 slot.Scale배.
         /// follow를 주면 그 대상을 따라간다. speed는 넘기는 빠르기 배수(1 = 원래 빠르기, 1보다 작으면 느리게). 효과가 비어 있으면 null.</summary>
         public static FrameFx Spawn(FxSlot slot, Vector2 at, float angle = 0f, Transform follow = null, bool flipX = false,
-            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f, Material materialOverride = null, Color? colorOverride = null, bool followRotation = false)
+            float scaleMultiplier = 1f, float duration = 0f, Vector2 followOffset = default, bool holdLastFrame = false, float speed = 1f, Material materialOverride = null, Color? colorOverride = null, bool followRotation = false, bool unscaledTime = false)
         {
             if (slot == null || slot.Prefab == null) return null;
             FrameFx fx = Take(slot.Prefab);
@@ -117,6 +117,7 @@ namespace AniWay
             fx._followRotation = followRotation;
             fx._followOffset = followOffset;
             fx._holdLastFrame = holdLastFrame;
+            fx._unscaledTime = unscaledTime;
             fx._duration = duration;
             fx._age = 0f;
             fx._speed = Mathf.Max(0.01f, speed);
@@ -198,7 +199,7 @@ namespace AniWay
                 transform.position = _follow.position + (Vector3)_followOffset;
                 if (_followRotation) transform.rotation = _follow.rotation;
             }
-            _age += Time.deltaTime * _speed;   // 시간이 멈추면(일시정지·창) 같이 멈춘다. duration도 이 그림 시간으로 잰다
+            _age += (_unscaledTime ? Time.unscaledDeltaTime : Time.deltaTime) * _speed;
             if ((_duration > 0f && _age >= _duration) ||
                 (_fixedFrame < 0 && !_loop && !_holdLastFrame && _age >= Duration))
             {

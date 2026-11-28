@@ -32,7 +32,26 @@ namespace AniWay
         [SerializeField] private Color _hungerTextOnEmpty = new Color(0.95f, 0.95f, 0.97f);
         [SerializeField] private Color _starvedText = new Color(1f, 0.35f, 0.3f);
 
+        private const float RecoverySeconds = .65f;
+        private const float FillSeconds = .25f;
+        private static readonly Color RecoveryTint = new Color(.51f, 1f, .82f);
+        private float _recoveryStarted = float.NegativeInfinity;
+        private float _previousHpRatio;
+        private int _recoveredHp;
+        private HudHealSparkles _healSparkles;
+
         public RectTransform Rect => (RectTransform)transform;
+
+        internal void PlayRecovery(PlayerAnimalState state, int previousHp)
+        {
+            float previousRatio = previousHp / (float)state.MaxHp;
+            if (Time.unscaledTime - _recoveryStarted < FillSeconds)
+                previousRatio = Mathf.Min(previousRatio, _hpFill.fillAmount);
+            _previousHpRatio = previousRatio;
+            _recoveredHp = state.Hp;
+            _recoveryStarted = Time.unscaledTime;
+            if (_healSparkles == null) _healSparkles = HudHealSparkles.Create(_portrait.rectTransform);
+        }
 
         /// <summary>index: 칸 번호(0부터). state가 null이면 빈 칸. current: 지금 조작 중. swapWait: 교대 대기 남은 초(0이면 대기 없음).</summary>
         public void Show(int index, PlayerAnimalState state, AnimalCardData card, bool current, float swapWait)
@@ -68,12 +87,18 @@ namespace AniWay
                 : waiting ? _waitShade : Color.clear;
             _bars.SetActive(status.Length == 0);
             if (status.Length == 0) ShowBars(state, current);
+            else if (_healSparkles != null) _healSparkles.enabled = false;
         }
 
         // HP는 흰 글자. 포만감은 막대가 반 넘게 차 있으면 어두운 글자(밝은 노란 막대 위), 아니면 밝은 글자, 0이면 빨간 '0 · 고갈'
         private void ShowBars(PlayerAnimalState state, bool current)
         {
-            _hpFill.fillAmount = state.MaxHp > 0 ? state.Hp / (float)state.MaxHp : 0f;
+            float recoveryAge = Time.unscaledTime - _recoveryStarted;
+            float hpRatio = state.Hp / (float)state.MaxHp;
+            // 회복분만 부드럽게 채웁니다. 연출 중 피해를 받으면 즉시 실제 HP 위치로 이동합니다.
+            _hpFill.fillAmount = state.Hp == _recoveredHp && recoveryAge < FillSeconds
+                ? Mathf.SmoothStep(_previousHpRatio, hpRatio, recoveryAge / FillSeconds)
+                : hpRatio;
             _hpText.text = $"{state.Hp}/{state.MaxHp}";
             float hunger = state.MaximumSatiety > 0f ? state.Satiety / state.MaximumSatiety : 0f;
             _hungerFill.fillAmount = hunger;
@@ -83,7 +108,10 @@ namespace AniWay
             _hungerText.color = starved
                 ? Color.Lerp(_starvedText, new Color(1f, .85f, .51f), pulse)
                 : hunger >= 0.5f ? _hungerTextOnBar : _hungerTextOnEmpty;
-            _portrait.color = starved ? new Color(.79f, .70f, .66f) : Color.white;
+            Color portrait = starved ? new Color(.79f, .70f, .66f) : Color.white;
+            float flash = 1f - Mathf.SmoothStep(0f, 1f, recoveryAge / RecoverySeconds);
+            _portrait.color = Color.Lerp(portrait, RecoveryTint, flash);
+            if (_healSparkles != null) _healSparkles.Show(recoveryAge / RecoverySeconds);
         }
 
         private void ShowEmpty()
@@ -94,6 +122,7 @@ namespace AniWay
             _status.text = _wait.text = "";
             _shade.color = _farewellShade;
             _bars.SetActive(false);
+            if (_healSparkles != null) _healSparkles.enabled = false;
         }
 
         // 그림 1px = 화면 scale칸(묶음 배율을 나눠 넣어서, 보통 칸에서도 화면에서는 정한 배율이 된다)

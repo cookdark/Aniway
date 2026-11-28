@@ -12,6 +12,8 @@ namespace AniWay
         private float _currentSatiety;
         private PlayerPartyController _party;
         private PlayerBuffs _buffs;
+        private StageLabFlow _stageFlow;
+        internal bool IsInRestRoom => _stageFlow != null && _stageFlow.RoomInStage == 0;
         private PlayerAnimalState Animal => _party != null && _party.IsReady ? _party.CurrentState : null;
 
         public float Maximum => Animal != null ? Animal.MaximumSatiety : (_satietyData != null ? Mathf.Max(0f, _satietyData.Maximum) : 0f);
@@ -36,9 +38,14 @@ namespace AniWay
             _currentSatiety = Mathf.Clamp(_satietyData.InitialSatiety, 0f, Maximum);
         }
 
+        internal void ConnectStage(StageLabFlow stageFlow) => _stageFlow = stageFlow;
+
         private void Update()
         {
             if (_party == null || !_party.IsReady || _party.IsGameOver || Time.deltaTime <= 0f) return;
+
+            // 각 스테이지의 시작 방에서는 파티 전체의 시간 소모를 멈춥니다.
+            if (IsInRestRoom) return;
 
             // 교대에 맞춰 이번 프레임의 조작 슬롯에만 빠른 소모율을 적용합니다.
             int activeSlot = _party.CurrentSlotIndex;
@@ -54,12 +61,14 @@ namespace AniWay
 
         public bool CanSpend(float amount)
         {
-            return isActiveAndEnabled && (Animal == null || Animal.IsPlayable) && Current > 0f && amount >= 0f && Current >= amount;
+            if (!isActiveAndEnabled || (Animal != null && !Animal.IsPlayable) || amount < 0f) return false;
+            return Current >= amount && (Current > 0f || (IsInRestRoom && amount == 0f));
         }
 
         public bool TrySpend(float amount)
         {
             if (!CanSpend(amount)) return false;
+            if (IsInRestRoom && amount == 0f) return true;
             if (Animal != null)
             {
                 if (!Animal.TrySpendSatiety(amount)) return false;

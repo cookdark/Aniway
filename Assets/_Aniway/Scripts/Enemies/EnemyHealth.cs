@@ -86,7 +86,18 @@ namespace AniWay
         {
             if (_purificationOwner == owner) _purificationOwner = null;
         }
-        /// <summary>껍질 같은 막기 중인가. 정한 시간이 지나면 저절로 풀린다(마비로 공격이 끊겨도 그 시간까지는 유지).</summary>
+        internal bool CanGuard
+        {
+            get
+            {
+                if (!IsAlive) return false;
+                float threshold = MaxHp * _brain.Data.WeakenRatio;
+                // 소수점 오차 때문에 정확히 35%인 정수 HP에서 막기가 남지 않게 합니다.
+                return Hp > threshold && !Mathf.Approximately(Hp, threshold);
+            }
+        }
+
+        /// <summary>껍질 같은 막기 중인가. 지속시간이 끝나거나 HP가 약화 기준에 닿으면 풀린다.</summary>
         public bool IsGuarding => Time.time < _guardUntil;
 
         float HpMultiplier => (_brain is EnemyBrain enemy && !enemy.IsBoss && enemy.Difficulty != null
@@ -104,10 +115,12 @@ namespace AniWay
 
         /// <summary>seconds 동안 직접 받는 피해(TakeDamage)에 multiplier를 곱한다. 0.2면 80% 감소(거북이 껍질).
         /// 상태 효과 피해(화상·중독·넉백 벽 충돌)처럼 받는 쪽이 HP에서 직접 빼는 피해(LoseHp)는 줄지 않는다(팀 기준 5.4).</summary>
-        public void Guard(float multiplier, float seconds)
+        internal bool TryGuard(float multiplier, float seconds)
         {
+            if (!CanGuard) return false;
             _guardMultiplier = multiplier;
             _guardUntil = Time.time + seconds;
+            return true;
         }
 
         public bool TakeDamage(DamageInfo info)
@@ -195,6 +208,11 @@ namespace AniWay
             report.Hp = Hp;
             report.MaxHp = MaxHp;
             report.Weakened = IsWeakened;
+            if (_brain is EnemyBrain enemy && !CanGuard)
+            {
+                _guardUntil = 0f;
+                enemy.CancelShellAttack();
+            }
             DamageReported?.Invoke(report);
             AnyDamageReported?.Invoke(report);
             OnDamaged.Invoke();

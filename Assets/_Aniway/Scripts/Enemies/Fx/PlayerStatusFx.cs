@@ -12,6 +12,8 @@ namespace AniWay
         private PlayerBossEffects _bossEffects;
         private PlayerStatCalculator _stats;
         private StatusFxLoop _mud, _corruption, _attackDown, _hunger;
+        private FrameFx _healFx;
+        private bool _healPending;
 
         protected override void OnWatch(GameObject player)
         {
@@ -22,24 +24,45 @@ namespace AniWay
             _bossEffects = player.GetComponent<PlayerBossEffects>();
             _stats = player.GetComponent<PlayerStatCalculator>();
             if (_food != null) _food.PurifiedFoodCollected += OnPurifiedFoodCollected;
+            if (_party != null) _party.HpRestored += OnHpRestored;
         }
 
         protected override void OnUnwatch()
         {
             if (_food != null) _food.PurifiedFoodCollected -= OnPurifiedFoodCollected;
+            if (_party != null) _party.HpRestored -= OnHpRestored;
+            StopIfFollowing(_healFx, Player);
+            _healFx = null;
+            _healPending = false;
             StopLoops();
         }
 
-        private void OnPurifiedFoodCollected() =>
-            StatusFx.Play(StatusFxKind.Heal, (Vector2)Player.position + Vector2.up * 0.05f, 1.12f, 0.72f, Player);
+        private void OnPurifiedFoodCollected() => PlayHeal(1.12f, 0.72f, false);
+        private void OnHpRestored(int slot, int previousHp) => _healPending = true;
+
+        private void PlayHeal(float scale, float opacity, bool unscaledTime)
+        {
+            StopIfFollowing(_healFx, Player);
+            _healFx = StatusFx.Play(StatusFxKind.Heal, (Vector2)Player.position + Vector2.up * 0.05f,
+                scale, opacity, Player, unscaledTime);
+            SpriteRenderer body = _party != null ? _party.BodyRenderer : null;
+            if (_healFx != null && body != null) _healFx.SortRelativeTo(body, 1);
+        }
 
         private void LateUpdate()
         {
             if (Player == null) return;
             if (_health == null || !_health.IsAlive)
             {
+                _healPending = false;
                 StopLoops();
                 return;
+            }
+            // 한 번에 여러 동물이 회복돼도 몸체의 이펙트는 한 번만 재생합니다.
+            if (_healPending)
+            {
+                _healPending = false;
+                PlayHeal(1.28f, 0.92f, true);
             }
             bool mud = _bossEffects != null && _bossEffects.isActiveAndEnabled &&
                 !_bossEffects.BlocksMovement && _bossEffects.MoveMultiplier < 1f;
