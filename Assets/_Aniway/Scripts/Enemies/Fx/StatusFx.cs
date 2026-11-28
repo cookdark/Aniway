@@ -14,12 +14,12 @@ namespace AniWay
             return Slots[index] ??= new FxSlot { Prefab = Resources.Load<FrameFx>("StatusEffects/" + kind) };
         }
 
-        internal static void Play(StatusFxKind kind, Vector2 at, float size, float opacity = 1f,
-            Transform follow = null, float angle = 0f)
+        internal static FrameFx Play(StatusFxKind kind, Vector2 at, float size, float opacity = 1f,
+            Transform follow = null, bool unscaledTime = false)
         {
             Vector2 offset = follow != null ? at - (Vector2)follow.position : Vector2.zero;
-            FrameFx.Spawn(Get(kind), at, angle, follow, scaleMultiplier: size, followOffset: offset,
-                colorOverride: new Color(1f, 1f, 1f, opacity));
+            return FrameFx.Spawn(Get(kind), at, follow: follow, scaleMultiplier: size, followOffset: offset,
+                colorOverride: new Color(1f, 1f, 1f, opacity), unscaledTime: unscaledTime);
         }
     }
 

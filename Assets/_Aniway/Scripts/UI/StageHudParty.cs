@@ -77,6 +77,22 @@ namespace AniWay
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
         }
 
+        private void OnEnable()
+        {
+            if (_party != null) _party.HpRestored += OnHpRestored;
+        }
+
+        private void OnDisable()
+        {
+            if (_party != null) _party.HpRestored -= OnHpRestored;
+        }
+
+        private void OnHpRestored(int slot, int previousHp)
+        {
+            if (slot < _slots.Length && _slots[slot] != null)
+                _slots[slot].PlayRecovery(_party.GetState(slot), previousHp);
+        }
+
         private void LateUpdate()
         {
             if (!_party.IsReady) return;

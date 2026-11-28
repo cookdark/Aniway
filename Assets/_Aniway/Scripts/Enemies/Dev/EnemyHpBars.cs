@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AniWay
 {
@@ -67,7 +68,9 @@ namespace AniWay
         PlayerShield _playerShield;
         PlayerPartyController _party;
         PlayerSatiety _satiety;
-        Texture2D _warningEdge;
+        Texture2D _warningEdge, _recoveryEdge;
+        RawImage _recoveryWash;
+        float _recoveryStarted = float.NegativeInfinity;
 
         // 잡몹은 머리 위 HP 바를, 보스를 포함한 적은 공통 피해 숫자를 표시합니다.
         void OnEnable()
@@ -80,6 +83,7 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _satiety = _player.GetComponent<PlayerSatiety>();
             _warningEdge = CreateWarningEdge();
+            if (_party != null) _party.HpRestored += OnHpRestored;
             _player.HpDamaged += OnPlayerDamaged;
             _player.TickDamaged += OnPlayerDamaged;   // 틱(중독·가스·장판)도 같은 빨간 숫자로
         }
@@ -97,6 +101,7 @@ namespace AniWay
                     Ratio = (float)health.Hp / health.MaxHp, Weakened = health.IsWeakened });
             }
             _popups.RemoveAll(p => Time.time - p.Born > _numberSeconds);
+            UpdateRecoveryWash();
         }
 
         void OnDisable()
@@ -107,7 +112,13 @@ namespace AniWay
                 _player.HpDamaged -= OnPlayerDamaged;
                 _player.TickDamaged -= OnPlayerDamaged;
             }
+            if (_party != null) _party.HpRestored -= OnHpRestored;
             if (_warningEdge != null) Destroy(_warningEdge);
+            if (_recoveryEdge != null) Destroy(_recoveryEdge);
+            if (_recoveryWash != null) Destroy(_recoveryWash.transform.parent.gameObject);
+            _recoveryEdge = null;
+            _recoveryWash = null;
+            _recoveryStarted = float.NegativeInfinity;
             _watched.Clear();
             _popups.Clear();
         }
@@ -256,6 +267,62 @@ namespace AniWay
             return edge;
         }
 
+        void OnHpRestored(int slot, int previousHp)
+        {
+            _recoveryStarted = Time.unscaledTime;
+            if (_recoveryWash != null) return;
+
+            var overlay = new GameObject("HP Recovery Screen Wash", typeof(RectTransform), typeof(Canvas));
+            var canvas = overlay.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = -1;   // 전투 화면 위, 파티 카드와 메뉴 아래에 그립니다.
+            _recoveryEdge = CreateRecoveryEdge();
+            _recoveryWash = new GameObject("Mint Glow", typeof(RectTransform)).AddComponent<RawImage>();
+            RectTransform rect = _recoveryWash.rectTransform;
+            rect.SetParent(overlay.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            _recoveryWash.texture = _recoveryEdge;
+            _recoveryWash.raycastTarget = false;
+            _recoveryWash.enabled = false;
+        }
+
+        float RecoveryStrength()
+        {
+            float age = Time.unscaledTime - _recoveryStarted;
+            return Mathf.Clamp01(age / .07f) * (1f - Mathf.SmoothStep(0f, 1f, (age - .07f) / .53f));
+        }
+
+        void UpdateRecoveryWash()
+        {
+            if (_recoveryWash == null) return;
+            float heal = RecoveryStrength();
+            _recoveryWash.enabled = heal > 0f && !DebugGui.Hidden && _player != null && _player.IsAlive;
+            if (_recoveryWash.enabled) _recoveryWash.color = new Color(.46f, 1f, .81f, .43f * heal);
+        }
+
+        static Texture2D CreateRecoveryEdge()
+        {
+            const int size = 64;
+            var edge = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            {
+                float height = y / (size - 1f);
+                float bottom = 1f - Mathf.SmoothStep(0f, 1f, height / .20f);
+                for (int x = 0; x < size; x++)
+                {
+                    float width = x / (size - 1f);
+                    float distance = Mathf.Min(width, 1f - width);
+                    float side = 1f - Mathf.SmoothStep(0f, 1f, distance / .115f);
+                    float alpha = Mathf.Max(.78f * bottom, side * Mathf.Lerp(.45f, .07f, height));
+                    edge.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                }
+            }
+            edge.Apply(false, true);
+            return edge;
+        }
+
         void DrawWarningEdge()
         {
             if (_warningEdge == null || _player == null || !_player.IsAlive) return;
@@ -267,6 +334,8 @@ namespace AniWay
 
             float pulse = .5f + .5f * Mathf.Sin(Time.time * 4.2f);
             float alpha = lowHp ? Mathf.Lerp(.4f, .85f, 1f - hpRatio / _lowHpThreshold) : .30f + .30f * pulse;
+            // 경고와 회복 색이 겹치면 경고를 잠시 줄여 회복을 알아보기 쉽게 합니다.
+            alpha *= 1f - .75f * RecoveryStrength();
             Color old = GUI.color;
             Color hungerTint = new Color(.87f, .30f, .065f, alpha);
             Color lowHpTint = new Color(.78f, .015f, .035f, alpha);
