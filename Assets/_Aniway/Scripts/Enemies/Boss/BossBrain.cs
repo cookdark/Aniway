@@ -150,6 +150,8 @@ namespace AniWay
             Rng = new System.Random(_settings.Seed);
             _mover = new BossMover(_settings, _data, GroundObstacleLayers, Rng);
             _chooser = new BossPatternChooser(Rng);
+            foreach (AttackTelegraph telegraph in _telegraphs)
+                if (telegraph != null) telegraph.SetAnimalWarning(_data.Element, bossPreview: true);
         }
 
         /// <summary>방이 보스를 만든 직후 부른다. 자리(장치·기둥·드론)는 방에 있다.</summary>

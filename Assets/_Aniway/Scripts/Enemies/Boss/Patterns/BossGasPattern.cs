@@ -64,7 +64,8 @@ namespace AniWay
             {
                 var lob = Instantiate(prefab, land, Quaternion.identity);
                 lob.Landed += at => SpawnZone(boss, at);
-                lob.Launch(Can, 1f, boss.TargetLayers, boss.Position, land, fillElapsed: boss.TelegraphElapsed);   // 예고에서 찬 만큼 이어서
+                lob.Launch(Can, 1f, boss.TargetLayers, boss.Position, land,
+                    fillElapsed: boss.TelegraphElapsed, warningElement: boss.Data.Element, bossPreview: true);
                 boss.Hazards.Add(lob.gameObject);
             }
         }

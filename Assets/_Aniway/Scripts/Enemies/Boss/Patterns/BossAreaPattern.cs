@@ -177,7 +177,7 @@ namespace AniWay
                     var projectile = Instantiate(Lob.Prefab.GetComponent<LobProjectile>(), spot, Quaternion.identity);
                     projectile.Landed += at => SpawnZone(boss, at);
                     projectile.Launch(Lob, 1f, boss.TargetLayers, boss.Position, spot, showLandingMarker: !HideLobTelegraph,
-                        fillElapsed: boss.TelegraphElapsed);
+                        fillElapsed: boss.TelegraphElapsed, warningElement: boss.Data.Element, bossPreview: true);
                     boss.Hazards.Add(projectile.gameObject);
                     continue;
                 }

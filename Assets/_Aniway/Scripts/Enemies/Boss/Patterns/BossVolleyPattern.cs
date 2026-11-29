@@ -35,7 +35,8 @@ namespace AniWay
             var cast = new BossCast { Aim = boss.TargetPosition };
             cast.Dir = (cast.Aim - boss.Position).normalized;
             for (int i = 0; i < Count && i < boss.Telegraphs.Length; i++)
-                boss.Telegraphs[i].ShowLine(boss.Position, MathUtil.Rotate(cast.Dir, AngleOf(i)), LineLength, LineWidth);
+                boss.Telegraphs[i].ShowLine(boss.Position, MathUtil.Rotate(cast.Dir, AngleOf(i)),
+                    LineLength, LineWidth, smoothFill: true);
             return cast;
         }
 

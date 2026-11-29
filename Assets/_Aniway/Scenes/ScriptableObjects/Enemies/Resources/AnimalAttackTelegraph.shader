@@ -5,6 +5,9 @@ Shader "AniWay/AnimalAttackTelegraph"
         _Body ("Warning color", Color) = (.968627, .152941, .168627, 1)
         _Area ("Half width, half height, half angle, shape", Vector) = (1, 1, 0, 0)
         _FillDuration ("Fill duration", Float) = 0
+        _BossPreview ("Boss preview", Float) = 0
+        _SmoothFill ("Smooth fill", Float) = 0
+        _DroneWarning ("Drone warning", Float) = 0
         _State ("Progress, release, padding, element", Vector) = (0, -1, .4, 0)
     }
     SubShader
@@ -27,7 +30,12 @@ Shader "AniWay/AnimalAttackTelegraph"
                 float4 _Area;
                 float4 _State;
                 float _FillDuration;
+                float _BossPreview;
+                float _SmoothFill;
+                float _DroneWarning;
             CBUFFER_END
+
+            static const half3 WarningGlowTint = half3(1.0, 0.40, 0.44);
 
             struct Varyings
             {
@@ -94,6 +102,7 @@ Shader "AniWay/AnimalAttackTelegraph"
                 float ribbon = 1.0 - smoothstep(-aa, aa, abs(y - curve) - (0.024 + 0.028 * taper));
                 float tip = 1.0 - smoothstep(span - 0.047, span + 0.049, abs(x));
                 half3 lightTint = lerp(half3(1.0, 0.315, 0.375), tint, 0.32);
+                if (_BossPreview > 0.5) lightTint = WarningGlowTint;
                 float detail = ribbon * tip * (0.19 + 0.26 * seed);
                 return half4(lightTint, detail * band * mask);
             }
@@ -159,6 +168,48 @@ Shader "AniWay/AnimalAttackTelegraph"
                 }
             }
 
+            half3 BossPreviewGlow(float2 positionInArea, float boundary, float gap, float mask,
+                                  float reveal, float lightEnvelope, float narrowLine)
+            {
+                float width = clamp(min(_Area.x, _Area.y), 0.12, 0.65);
+                float inset = min(0.13, width * 0.30);
+                float warningPeak = smoothstep(0.30, 0.86, _State.x)
+                                  * (1.0 - smoothstep(0.91, 0.995, _State.x));
+
+                // Use the leading edge as the highlight and keep the secondary glow inside the hit area.
+                float leadingEdge = SoftBand(gap - lerp(0.06, 0.13, narrowLine), lerp(0.10, 0.20, narrowLine))
+                                  * smoothstep(-0.075, 0.025, gap) * lightEnvelope;
+                float innerLight = SoftBand(boundary - inset, max(0.048, width * 0.17))
+                                 * reveal * (0.025 + 0.085 * warningPeak);
+
+                float segments = ceil(clamp(_Area.x * 14.0, 12.0, 72.0));
+                float angle = atan2(positionInArea.y, positionInArea.x + 0.00001);
+                float lane = angle * (segments / 6.2831853);
+                if (_Area.w == 1.0)
+                {
+                    float2 distanceToEdge = _Area.xy - abs(positionInArea);
+                    lane = (distanceToEdge.x < distanceToEdge.y ? positionInArea.y : positionInArea.x) * 5.2;
+                }
+                float dashAA = clamp(fwidth(lane), 0.04, 0.19);
+                float dash = 1.0 - smoothstep(0.12, 0.12 + dashAA, abs(frac(lane + 0.5) - 0.5));
+                float innerBand = SoftBand(boundary - inset * 1.8, max(0.025, width * 0.075));
+                float accents = dash * innerBand * warningPeak * 0.085 * (1.0 - _SmoothFill);
+
+                return WarningGlowTint * (mask * (innerLight + lerp(0.16, 0.24, narrowLine) * leadingEdge + accents));
+            }
+
+            half3 DroneChargeGlow(float2 positionInArea)
+            {
+                float2 muzzle = float2(-_Area.x + min(0.43, _Area.x), 0.0);
+                float radius = length(positionInArea - muzzle);
+                float charge = smoothstep(0.03, 0.93, _State.x);
+                float core = SoftBand(radius, lerp(0.026, 0.051, charge));
+                float halo = SoftBand(radius, lerp(0.072, 0.112, charge));
+
+                return charge * (half3(0.43, 0.96, 1.0) * (0.60 * core)
+                               + half3(0.07, 0.68, 0.75) * (0.25 * halo));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 positionInArea = input.positionInArea;
@@ -187,9 +238,16 @@ Shader "AniWay/AnimalAttackTelegraph"
                 half edgeOpacity = saturate(0.26 * rim + 0.18 * inner);
                 half flow = 0.014 * sin(dot(positionInArea, float2(5.94, 3.51)))
                           + 0.012 * sin(dot(positionInArea, float2(2.97, -8.1)));
-                half fullOpacity = (0.28 + 0.17 * charge + flow) * FillRetention(_State.x, distance / extent);
+                half fullOpacity = (0.28 + 0.17 * charge + flow * (1.0 - _SmoothFill))
+                                 * FillRetention(_State.x, distance / extent);
                 // Use one color and merge coverage as the fill reaches the outline.
                 half reveal = lerp(0.08, 1.0, smoothstep(0.0, 0.16, _State.x));
+                // Narrow boss lanes need more coverage since the same red spans fewer screen pixels.
+                float narrowLine = 0.0;
+                if (_BossPreview > 0.5 && _Area.w == 1.0)
+                    narrowLine = 1.0 - smoothstep(0.10, 0.24, _Area.y);
+                edgeOpacity = max(edgeOpacity, 0.14 * mask * narrowLine);
+                fullOpacity += 0.12 * narrowLine;
                 half opacity = lerp(edgeOpacity, max(edgeOpacity, fullOpacity), fill) * reveal;
                 float lightEnvelope = reveal * smoothstep(0.02, 0.14, charge)
                                     * (1.0 - smoothstep(0.81, 0.99, _State.x));
@@ -203,9 +261,9 @@ Shader "AniWay/AnimalAttackTelegraph"
                 float cellShape = max(0.95 * cell.x, 0.56 * cell.x + 0.83 * cell.y);
                 float cellAA = clamp(length(fwidth(cellUV)) * 0.17, 0.025, 0.17);
                 float cutout = 1.0 - smoothstep(0.20 - cellAA, 0.37 + cellAA, cellShape);
-                light *= 1.0 - 0.29 * cutout * glowCore;
-                half3 glow = half3(1.0, 0.40, 0.44) * (light * mask * lightEnvelope);
-                if (_Area.w == 1.0)
+                light *= 1.0 - 0.29 * cutout * glowCore * (1.0 - _SmoothFill);
+                half3 glow = WarningGlowTint * (light * mask * lightEnvelope);
+                if (_Area.w == 1.0 && _SmoothFill < 0.5)
                 {
                     float fractures = LineFractures(positionInArea, gap, extent);
                     float fractureEnvelope = reveal * (1.0 - smoothstep(0.90, 1.0, _State.x));
@@ -220,6 +278,12 @@ Shader "AniWay/AnimalAttackTelegraph"
                     streaks.a *= reveal;
                     warning = warning * (1.0 - streaks.a) + half4(streaks.rgb * streaks.a, streaks.a);
                 }
+
+                if (_BossPreview > 0.5)
+                    glow += BossPreviewGlow(positionInArea, boundary, gap, mask, reveal, lightEnvelope, narrowLine);
+
+                if (_DroneWarning > 0.5)
+                    glow += DroneChargeGlow(positionInArea);
 
                 return half4(warning.rgb + glow, warning.a);
             }

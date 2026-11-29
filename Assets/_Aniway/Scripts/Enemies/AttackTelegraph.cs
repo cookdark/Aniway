@@ -25,7 +25,13 @@ namespace AniWay
         static readonly int StateProperty = Shader.PropertyToID("_State");
         static readonly int FillDurationProperty = Shader.PropertyToID("_FillDuration");
 
+        static readonly int BossPreviewProperty = Shader.PropertyToID("_BossPreview");
+        static readonly int SmoothFillProperty = Shader.PropertyToID("_SmoothFill");
+        static readonly int DroneWarningProperty = Shader.PropertyToID("_DroneWarning");
+
         Element _animalWarningElement;
+        bool _bossPreview;
+        bool _droneWarning;
         MeshRenderer _animalRenderer;
         Mesh _animalMesh;
         MaterialPropertyBlock _animalProperties;
@@ -34,7 +40,13 @@ namespace AniWay
 
         enum AnimalShape { Circle, Line, Sector }
 
-        internal void SetAnimalWarning(Element element) => _animalWarningElement = element;
+        internal void SetAnimalWarning(Element element, bool bossPreview = false)
+        {
+            _animalWarningElement = element;
+            _bossPreview = bossPreview;
+        }
+
+        internal void EnableDroneWarning() => _droneWarning = true;
 
         SpriteRenderer _lockOutline;
         MeshFilter _sectorFilter;
@@ -139,7 +151,8 @@ namespace AniWay
         }
 
         /// <summary>start에서 dir 방향으로 length, 폭 width인 직사각형.</summary>
-        public void ShowLine(Vector2 start, Vector2 dir, float length, float width, bool followBody = true)
+        public void ShowLine(Vector2 start, Vector2 dir, float length, float width,
+            bool followBody = true, bool smoothFill = false)
         {
             Begin();
             _isLine = true;
@@ -151,7 +164,7 @@ namespace AniWay
             _shape.transform.SetPositionAndRotation(_pinnedPoint, Quaternion.Euler(0f, 0f, MathUtil.AngleOf(dir)));
             var size = _squareSprite.bounds.size;
             _shape.transform.localScale = new Vector3(length / size.x, width / size.y, 1f);
-            ShowAnimalShape(AnimalShape.Line, length * 0.5f, width * 0.5f);
+            ShowAnimalShape(AnimalShape.Line, length * 0.5f, width * 0.5f, smoothFill: smoothFill);
         }
 
         /// <summary>origin에서 dir 방향 ±halfAngle, 반지름 radius인 부채꼴.</summary>
@@ -164,9 +177,12 @@ namespace AniWay
             ShowAnimalShape(AnimalShape.Sector, radius, radius, halfAngle);
         }
 
-        void ShowAnimalShape(AnimalShape kind, float halfWidth, float halfHeight, float halfAngle = 0f)
+        void ShowAnimalShape(AnimalShape kind, float halfWidth, float halfHeight,
+            float halfAngle = 0f, bool smoothFill = false)
         {
-            if (_animalWarningElement == Element.None || halfWidth <= 0f || halfHeight <= 0f) return;
+            bool droneCharge = _droneWarning && kind == AnimalShape.Line;
+            if ((!_bossPreview && !droneCharge && _animalWarningElement == Element.None) ||
+                halfWidth <= 0f || halfHeight <= 0f) return;
             if (_animalRenderer == null && !CreateAnimalRenderer()) return;
 
             Transform area = AreaTransform;
@@ -184,6 +200,9 @@ namespace AniWay
             _shape.forceRenderingOff = _sectorRenderer.forceRenderingOff = true;
             _animalShapeVisible = true;
             _animalProperties.SetFloat(FillDurationProperty, 0f);
+            _animalProperties.SetFloat(BossPreviewProperty, _bossPreview ? 1f : 0f);
+            _animalProperties.SetFloat(SmoothFillProperty, smoothFill ? 1f : 0f);
+            _animalProperties.SetFloat(DroneWarningProperty, droneCharge ? 1f : 0f);
             ApplyAnimalFill(0f);
             _animalRenderer.enabled = true;
         }
