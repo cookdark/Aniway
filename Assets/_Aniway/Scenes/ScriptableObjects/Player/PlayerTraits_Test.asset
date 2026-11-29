@@ -16,7 +16,9 @@ MonoBehaviour:
   FoxDamage: 10
   FoxSpeed: 10
   FoxLifetime: 3
-  DashDistanceIncrease: 0.4
+  ChainDashDistanceMultiplier: 0.6666667
+  AfterDashSpeedBonus: 0.5
+  AfterDashSpeedSeconds: 1
   DashBaseDamage: 10
   DashDamageMultiplier: 0.8
   PoisonStacks: 1

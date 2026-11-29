@@ -21,8 +21,7 @@ MonoBehaviour:
   SkillIcon: {fileID: 21300000, guid: 3ee3865566b36477c804e8c414972199, type: 3}
   SkillRound: {fileID: 21300000, guid: bc1c48bf40e2843a8a010ba81346f971, type: 3}
   SkillLine: "\uC55E\uCABD \uC801\uC744 \uD55C\uACF3\uC5D0 \uBAA8\uC73C\uACE0 \uD53C\uD574"
-  TraitName: "\uCE7C\uBC14\uB78C \uAC78\uC74C"
+  TraitName: "\uB300\uC2DC 2\uC5F0\uC18D"
   TraitIcon: {fileID: 21300000, guid: f268c9026383a45178303698efb38727, type: 3}
-  TraitLine: "\uB300\uC2DC\uAC00 \uAE38\uC5B4\uC9C0\uACE0, \uC9C0\uB098\uAC04 \uC801\uC5D0\uAC8C
-    \uD53C\uD574"
+  TraitLine: "3\uCD08 \uC548\uC5D0 \uB300\uC2DC \uD55C \uBC88 \uB354, \uB300\uC2DC \uB4A4 \uBE68\uB77C\uC9D0\u00B7\uC9C0\uB098\uAC04 \uC801 \uD53C\uD574"
   EnemyStyle: "\uC9C8\uC8FC \uB3CC\uD30C(\uCE58\uACE0 \uBE60\uC9C0\uAE30)"

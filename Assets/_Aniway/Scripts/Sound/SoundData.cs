@@ -49,7 +49,7 @@ namespace AniWay
 
         [Header("이동·교대·예고")]
         public SoundSlot Dash = new SoundSlot();
-        [Tooltip("칼바람 걸음 습성이 있을 때의 대시")]
+        [Tooltip("큰길달리기새 습성(대시 2연속)이 있을 때의 대시")]
         public SoundSlot WindStepDash = new SoundSlot();
         public SoundSlot Swap = new SoundSlot();
         [Tooltip("적·보스가 공격 예고를 보이기 시작할 때")]

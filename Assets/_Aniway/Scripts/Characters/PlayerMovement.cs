@@ -27,6 +27,7 @@ namespace AniWay
         private const float ShoreSearchPrecision = 0.001f;
         private PlayerInputReader _input;
         private PlayerStatCalculator _stats;
+        private WindStepTrait _windStep;   // 대시 2연속 습성의 대시 뒤 잠깐 빨라짐
         private PlayerPartyController _party;
         private PlayerAttackController _attacks;
         private MonoBehaviour _motionOwner;
@@ -77,6 +78,7 @@ namespace AniWay
             _wallFilter.useTriggers = false;
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
+            _windStep = GetComponent<WindStepTrait>();
             _party = GetComponent<PlayerPartyController>();
             _attacks = GetComponent<PlayerAttackController>();
             BossEffects = GetComponent<PlayerBossEffects>();
@@ -93,8 +95,9 @@ namespace AniWay
         }
 
         // 대시와 이후의 이동 스킬이 같은 몸체를 동시에 움직이지 않게 합니다.
+        // swampReach: 물을 건널지 정할 때 쓰는 거리(0이면 distance). 습성으로 짧아진 대시도 기본 대시로 건너지는 물은 건너편까지 갑니다.
         public bool TryStartMotion(MonoBehaviour owner, Vector2 direction, float distance,
-            float duration, bool invulnerable, bool passThroughEnemies = false, bool passThroughSwamp = false)
+            float duration, bool invulnerable, bool passThroughEnemies = false, bool passThroughSwamp = false, float swampReach = 0f)
         {
             if (!isActiveAndEnabled || !_input.isActiveAndEnabled || _input.GameplayBlocked || IsPerformingAction ||
                 (BossEffects != null && BossEffects.BlocksMovement) ||
@@ -112,7 +115,7 @@ namespace AniWay
             int excluded = passThroughEnemies ? _enemyLayers.value : 0;
             if (passThroughSwamp && _bodyCollider != null && SwampTerrain.Mask != 0)
             {
-                _remainingTime = ResolveSwampDistance(distance, out _lastDryPosition) / _motionSpeed;
+                _remainingTime = ResolveSwampDistance(distance, Mathf.Max(distance, swampReach), out _lastDryPosition) / _motionSpeed;
                 excluded |= SwampTerrain.Mask;
                 _crossingSwamp = true;
             }
@@ -130,7 +133,8 @@ namespace AniWay
         private bool OverlapsSwamp(Vector2 position) =>
             _bodyCollider.Overlap(position, _body.rotation, _swampFilter, _swampOverlaps) > 0;
 
-        private float ResolveSwampDistance(float requested, out Vector2 lastDryPosition)
+        // reach: 건널지 정하는 거리. requested(실제 대시 거리)보다 길면, 목표점이 물 위일 때 reach 대시로 건너지는 물인지 보고 건너편 물가에 내려 줍니다.
+        private float ResolveSwampDistance(float requested, float reach, out Vector2 lastDryPosition)
         {
             Vector2 start = Position;
             lastDryPosition = start;
@@ -148,7 +152,8 @@ namespace AniWay
 
             // 가까운 물가부터 목표점까지 들어간 거리만큼 더 찾습니다.
             // 그 안에서 반대 물가가 나오면 목표점은 웅덩이 중간 이상입니다.
-            float farLimit = requested + (requested - nearShore) + ShoreSearchPrecision;
+            // 목표점은 reach 기준: reach 대시가 건너편 땅에 닿거나(reach ≥ 건너편) 웅덩이 절반을 넘으면 건넙니다.
+            float farLimit = reach + (reach - nearShore) + ShoreSearchPrecision;
             if (TryFindDryDistance(start, requested, farLimit, out float farShore))
             {
                 float landing = farShore + ShoreClearance;
@@ -252,7 +257,8 @@ namespace AniWay
             // 기본 공격 감속은 걷기에만 곱합니다. 강제 이동은 위에서 처리합니다.
             float attackSpeed = _attacks != null && _attacks.IsHoldingBasicAttack
                 ? Mathf.Clamp01(_movementData.BasicAttackMoveMultiplier) : 1f;
-            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed * attackSpeed));
+            float dashBoost = _windStep != null ? _windStep.MoveSpeedMultiplier : 1f;
+            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed * attackSpeed * dashBoost));
         }
 
         private void ApplyControlledVelocity(Vector2 velocity)
