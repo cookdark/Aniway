@@ -17,7 +17,6 @@ namespace AniWay
         [SerializeField] private StageRunResult _result;
         [SerializeField] private Sprite _exitGuideArrow;
         [SerializeField] private Sprite _exitGuideFirefly;
-        [SerializeField] private Sprite _exitGuideDestination;
 
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
@@ -60,8 +59,8 @@ namespace AniWay
             _contamination.Connect(_player);
             _achievements = _player.gameObject.AddComponent<AchievementRun>();
             _achievements.Connect(_rooms);
-            if (_exitGuideArrow != null && _exitGuideFirefly != null && _exitGuideDestination != null)
-                _exitGuide = new StageExitGuide(transform, _exitGuideArrow, _exitGuideFirefly, _exitGuideDestination);
+            if (_exitGuideArrow != null && _exitGuideFirefly != null)
+                _exitGuide = new StageExitGuide(transform, _exitGuideArrow, _exitGuideFirefly);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<StageDeveloperPanel>().Connect(this, _rooms, _player);
 #endif
