@@ -81,10 +81,10 @@ namespace AniWay
             basic.fontSizeMin = 12f;
             basic.fontSizeMax = 16f;
             // 아래 칸(카드 너비 전체): 스킬 · 습성
-            Row(playerOnly, "SkillLabel", "스킬", font, 17f, -192f, -38f, 44f, CardSkill, true);
+            var skillLabel = Row(playerOnly, "SkillLabel", "스킬", font, 17f, -192f, -38f, 44f, CardSkill, true);
             var skillName = Row(playerOnly, "SkillName", "고유 스킬", font, 17f, -144f, -38f, ContentRight + 144f, UiFactory.Text, true);
             var skillLine = Row(playerOnly, "SkillLine", "한 줄 효과", font, 15f, -192f, -60f, ContentRight + 192f, UiFactory.SubText, false);
-            Row(playerOnly, "TraitLabel", "습성", font, 17f, -192f, -84f, 44f, CardTrait, true);
+            var traitLabel = Row(playerOnly, "TraitLabel", "습성", font, 17f, -192f, -84f, 44f, CardTrait, true);
             var traitName = Row(playerOnly, "TraitName", "습성", font, 17f, -144f, -84f, ContentRight + 144f, UiFactory.Text, true);
             var traitLine = Row(playerOnly, "TraitLine", "한 줄 효과", font, 15f, -192f, -106f, ContentRight + 192f, UiFactory.SubText, false);
 
@@ -107,8 +107,10 @@ namespace AniWay
             Set(card, "_elementIcon", icon);
             Set(card, "_playerOnly", playerOnly.gameObject);
             Set(card, "_basicLine", basic);
+            Set(card, "_skillLabel", skillLabel);
             Set(card, "_skillName", skillName);
             Set(card, "_skillLine", skillLine);
+            Set(card, "_traitLabel", traitLabel);
             Set(card, "_traitName", traitName);
             Set(card, "_traitLine", traitLine);
             Set(card, "_selectedBorder", selected);

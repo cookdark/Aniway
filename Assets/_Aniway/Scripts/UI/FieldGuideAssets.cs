@@ -45,6 +45,23 @@ namespace AniWay
             return sprites[index];
         }
 
+        internal bool TryGetEnemy(string animalId, out EnemyData enemy, out FieldGuideEntries.Foe entry)
+        {
+            int index = System.Array.FindIndex(Animals, card => card != null && card.Animal != null &&
+                card.Animal.AnimalId == animalId);
+            if (index >= 0 && index < Enemies.Length && index < FieldGuideEntries.Foes.Length &&
+                Enemies[index] != null)
+            {
+                enemy = Enemies[index];
+                entry = FieldGuideEntries.Foes[index];
+                return true;
+            }
+
+            enemy = null;
+            entry = default;
+            return false;
+        }
+
         internal AnimalCardData Card(string id) => System.Array.Find(Animals, animal => animal.Animal.AnimalId == id);
         internal AnimalCardData Card(EnemyData enemy)
         {
