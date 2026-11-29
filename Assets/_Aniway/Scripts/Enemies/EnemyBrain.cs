@@ -233,12 +233,17 @@ namespace AniWay
 
             Current = State.Telegraph;
             _telegraphStartedAt = Time.time;
+            _telegraph.SetAnimalWarning(_data.IsBoss ? Element.None : _data.Element);
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
             float windupDuration = telegraphSeconds * AttackTimeScale;
             _telegraph.FillOver(windupDuration + atk.HitDelay);   // 예고 안쪽이 실제로 맞는 순간에 한 번 꽉 차게(포물선·껍질은 그 뒤 원이 이어서 찬다)
             _attackMotion?.PlayWindup(atk, windupDuration, isFollowupCharge);
             yield return new WaitForSeconds(windupDuration);
-            if (!atk.KeepsTelegraphUntilHit) _telegraph.Hide();   // 도약은 착지할 때까지 원을 남긴다(Perform이 지운다)
+            if (!atk.KeepsTelegraphUntilHit)
+            {
+                if (atk.HitDelay <= 0f) _telegraph.CompleteAnimalWarning();
+                else _telegraph.Hide();
+            }
 
             Current = State.Attack;
             AttackVelocity = Vector2.zero;

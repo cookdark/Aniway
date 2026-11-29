@@ -63,7 +63,7 @@ namespace AniWay
             owner.MoveTo(land);
             owner.SetVisualHeight(0f);
             owner.SetBodySolid(true);
-            owner.Telegraph.Hide();                        // 착지 = 맞는 순간: 꽉 찬 착지 원을 지운다
+            owner.Telegraph.CompleteAnimalWarning();
 
             EnemyAttackFx.Area(owner, land, LandRadius);
             HitScan.Circle(land, LandRadius, owner.TargetLayers, _hits);
