@@ -19,6 +19,23 @@ namespace AniWay
         [Tooltip("차오르는 예고: 차오르는 안쪽의 진하기(0~1). 공격 순간 바깥 모양을 다 덮는다")]
         [SerializeField, Range(0f, 1f)] float _fillAlpha = 0.6f;
 
+        const float AnimalImpactSeconds = 0.20f;
+        const float AnimalEdgePadding = 0.4f;
+        static readonly int AreaProperty = Shader.PropertyToID("_Area");
+        static readonly int StateProperty = Shader.PropertyToID("_State");
+        static readonly int FillDurationProperty = Shader.PropertyToID("_FillDuration");
+
+        Element _animalWarningElement;
+        MeshRenderer _animalRenderer;
+        Mesh _animalMesh;
+        MaterialPropertyBlock _animalProperties;
+        bool _animalShapeVisible;
+        float _animalFadeUntil;
+
+        enum AnimalShape { Circle, Line, Sector }
+
+        internal void SetAnimalWarning(Element element) => _animalWarningElement = element;
+
         SpriteRenderer _lockOutline;
         MeshFilter _sectorFilter;
         MeshRenderer _sectorRenderer;
@@ -93,6 +110,7 @@ namespace AniWay
             _shape.transform.localScale = Vector3.one * (radius * 2f / unit);
             _pinned = !followBody;
             _pinnedPoint = center;
+            ShowAnimalShape(AnimalShape.Circle, radius, radius);
         }
 
         // 원을 움직여도 예고 시작 알림과 색 애니메이션은 다시 시작하지 않습니다.
@@ -133,6 +151,7 @@ namespace AniWay
             _shape.transform.SetPositionAndRotation(_pinnedPoint, Quaternion.Euler(0f, 0f, MathUtil.AngleOf(dir)));
             var size = _squareSprite.bounds.size;
             _shape.transform.localScale = new Vector3(length / size.x, width / size.y, 1f);
+            ShowAnimalShape(AnimalShape.Line, length * 0.5f, width * 0.5f);
         }
 
         /// <summary>origin에서 dir 방향 ±halfAngle, 반지름 radius인 부채꼴.</summary>
@@ -142,15 +161,95 @@ namespace AniWay
             BuildSector(radius, halfAngle);
             _sectorRenderer.transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, 0f, MathUtil.AngleOf(dir)));
             _sectorRenderer.enabled = true;
+            ShowAnimalShape(AnimalShape.Sector, radius, radius, halfAngle);
+        }
+
+        void ShowAnimalShape(AnimalShape kind, float halfWidth, float halfHeight, float halfAngle = 0f)
+        {
+            if (_animalWarningElement == Element.None || halfWidth <= 0f || halfHeight <= 0f) return;
+            if (_animalRenderer == null && !CreateAnimalRenderer()) return;
+
+            Transform area = AreaTransform;
+            Transform ink = _animalRenderer.transform;
+            ink.SetParent(area, false);
+            ink.localPosition = Vector3.zero;
+            ink.localRotation = Quaternion.identity;
+            // ShowLine and ShowCircle have already scaled their sprite anchor to the attack area.
+            Vector3 anchorScale = area.localScale;
+            ink.localScale = new Vector3(
+                (halfWidth + AnimalEdgePadding) * 2f / anchorScale.x,
+                (halfHeight + AnimalEdgePadding) * 2f / anchorScale.y, 1f);
+
+            _animalProperties.SetVector(AreaProperty, new Vector4(halfWidth, halfHeight, halfAngle * Mathf.Deg2Rad, (float)kind));
+            _shape.forceRenderingOff = _sectorRenderer.forceRenderingOff = true;
+            _animalShapeVisible = true;
+            _animalProperties.SetFloat(FillDurationProperty, 0f);
+            ApplyAnimalFill(0f);
+            _animalRenderer.enabled = true;
+        }
+
+        bool CreateAnimalRenderer()
+        {
+            Material material = Resources.Load<Material>("AnimalAttackTelegraph");
+            if (material == null || !material.shader.isSupported) return false;
+            var ink = new GameObject("Animal attack warning");
+            ink.transform.SetParent(transform, false);
+            _animalMesh = new Mesh { name = "Animal attack warning" };
+            _animalMesh.vertices = new Vector3[]
+            {
+                new(-0.5f, -0.5f, 0f), new(-0.5f, 0.5f, 0f),
+                new(0.5f, 0.5f, 0f), new(0.5f, -0.5f, 0f)
+            };
+            _animalMesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            ink.AddComponent<MeshFilter>().sharedMesh = _animalMesh;
+            _animalRenderer = ink.AddComponent<MeshRenderer>();
+            _animalRenderer.sharedMaterial = material;
+            _animalRenderer.sortingLayerID = _shape.sortingLayerID;
+            _animalRenderer.sortingOrder = _shape.sortingOrder;
+            _animalProperties = new MaterialPropertyBlock();
+            return true;
+        }
+
+        void ApplyAnimalFill(float progress, float release = -1f)
+        {
+            _animalProperties.SetVector(StateProperty, new Vector4(progress, release, AnimalEdgePadding, (float)_animalWarningElement));
+            _animalRenderer.SetPropertyBlock(_animalProperties);
+        }
+
+        internal float CompleteAnimalWarning()
+        {
+            if (!_animalShapeVisible || _fillSeconds <= 0f)
+            {
+                Hide();
+                return 0f;
+            }
+
+            _fillSeconds = 0f;
+            _animalFadeUntil = Time.time + AnimalImpactSeconds;
+            if (!_pinned) _pinnedPoint = AreaTransform.position;
+            _pinned = true;
+            ApplyAnimalFill(1f, 0f);
+            return AnimalImpactSeconds;
         }
 
         public void Hide()
         {
             _visible = false;
             _fillSeconds = 0f;
-            if (_shape != null) _shape.enabled = false;
+            _animalFadeUntil = 0f;
+            _animalShapeVisible = false;
+            if (_animalRenderer != null) _animalRenderer.enabled = false;
+            if (_shape != null)
+            {
+                _shape.enabled = false;
+                _shape.forceRenderingOff = false;
+            }
             if (_lockOutline != null) _lockOutline.enabled = false;
-            if (_sectorRenderer != null) _sectorRenderer.enabled = false;
+            if (_sectorRenderer != null)
+            {
+                _sectorRenderer.enabled = false;
+                _sectorRenderer.forceRenderingOff = false;
+            }
             if (_fill != null) _fill.enabled = false;
             if (_sectorFill != null) _sectorFill.enabled = false;
         }
@@ -163,6 +262,13 @@ namespace AniWay
             if (!_visible || seconds <= 0f || _fill == null) return;
             _fillFrom = Time.time - Mathf.Clamp(elapsed, 0f, seconds);
             _fillSeconds = seconds;
+            if (_animalShapeVisible)
+            {
+                _animalProperties.SetFloat(FillDurationProperty, seconds);
+                ShowFill();
+                return;
+            }
+
             if (_shape.enabled)
             {
                 _fill.sprite = _shape.sprite;
@@ -193,18 +299,27 @@ namespace AniWay
 
         internal void RefreshPinnedPoint()
         {
-            if (_visible && _pinned) _shape.transform.position = _pinnedPoint;
+            if (_visible && _pinned) AreaTransform.position = _pinnedPoint;
         }
+
+        Transform AreaTransform => _shape.enabled ? _shape.transform : _sectorRenderer.transform;
 
         void Update()
         {
             if (!_visible) return;
+            if (_animalFadeUntil > 0f)
+            {
+                if (Time.time >= _animalFadeUntil) Hide();
+                else ApplyAnimalFill(1f, 1f - (_animalFadeUntil - Time.time) / AnimalImpactSeconds);
+                return;
+            }
             if (_fillSeconds > 0f)
             {
                 ShowFill();
                 return;
             }
             // 예고 시간을 모르는 예고는 투명도가 숨 쉬듯 오르내린다 (눈에 띄게)
+            if (_animalShapeVisible) return;
             float a = Mathf.Lerp(0.3f, 0.7f, Mathf.PingPong((Time.time - _shownAt) * 2.5f, 1f));
             var c = _color; c.a = a;
             _shape.color = c;
@@ -221,6 +336,12 @@ namespace AniWay
         void ShowFill()
         {
             float progress = Mathf.Clamp01((Time.time - _fillFrom) / _fillSeconds);
+            if (_animalShapeVisible)
+            {
+                ApplyAnimalFill(Mathf.Min(progress, 0.99f));
+                return;
+            }
+
             if (_shape.enabled)
             {
                 Color empty = _color;
@@ -275,6 +396,7 @@ namespace AniWay
 
         void OnDestroy()
         {
+            if (_animalMesh != null) Destroy(_animalMesh);
             if (_sectorMesh != null) Destroy(_sectorMesh);
             if (_sectorMaterial != null) Destroy(_sectorMaterial);
             if (_sectorFillMaterial != null) Destroy(_sectorFillMaterial);

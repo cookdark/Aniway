@@ -39,7 +39,7 @@ namespace AniWay
             owner.Telegraph.ShowCircle(owner.Position, radius);   // 껍질 동안 끝 파동이 닿을 자리를 계속 보여 준다(파동의 예고)
             owner.Telegraph.FillOver(owner.TelegraphElapsed + Duration, owner.TelegraphElapsed);   // 손짓 예고에서 찬 만큼 이어서, 파동이 나가는 순간 꽉 차게
             yield return new WaitForSeconds(Duration);
-            owner.Telegraph.Hide();
+            owner.Telegraph.CompleteAnimalWarning();
 
             owner.PlayAttackMotion(this);
             EnemyAttackFx.Area(owner, owner.Position, radius);
