@@ -78,6 +78,9 @@ MonoBehaviour:
   WindTrail:
     Prefab: {fileID: 8485273179669425906, guid: 8b05a2fabd46f6647968302ae7b9e9f4, type: 3}
     Scale: 1
+  WindStepBoost:
+    Prefab: {fileID: 8485273179669425906, guid: e264894b27bc4cd7a28181524ed4da05, type: 3}
+    Scale: 1
   WindHit:
     Prefab: {fileID: 7663984541838424581, guid: 09a13c9bfd9310d4fa44260adbe5bfb7, type: 3}
     Scale: 1

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace AniWay
 {
+    [DefaultExecutionOrder(60)]
     public sealed class RoadrunnerFx : AnimalFxPart
     {
         RoadrunnerBasicAttack _attack;
@@ -12,8 +13,9 @@ namespace AniWay
         PlayerTraits _traits;
         PlayerPartyController _party;
         Material _trailMaterial;
+        FrameFx _speedStreak;
+        Vector2 _speedDirection;
         Vector2 _lastTrail;
-        float _nextSpeedStreak;
         bool _tracking;
 
         protected override void OnWatch(GameObject player)
@@ -53,7 +55,7 @@ namespace AniWay
             }
             if (_wind != null) _wind.HitConfirmed -= ShowDashHit;
             _tracking = false;
-            _nextSpeedStreak = 0f;
+            StopSpeedStreak();
         }
 
         void ShowThrust()
@@ -82,7 +84,11 @@ namespace AniWay
 
         void LateUpdate()
         {
-            if (Player == null || _movement == null || _dash == null || _traits == null) return;
+            if (Player == null || !Player.gameObject.activeInHierarchy || _movement == null || _dash == null || _traits == null)
+            {
+                StopSpeedStreak();
+                return;
+            }
             if (!_dash.IsDashing || !_traits.HasTrait(PlayerTraitKind.WindStep))
             {
                 _tracking = false;
@@ -90,6 +96,7 @@ namespace AniWay
                 return;
             }
 
+            StopSpeedStreak();
             Vector2 here = _movement.VisualAttackOrigin;
             if (_tracking && (here - _lastTrail).sqrMagnitude < Fx.TrailSpacing * Fx.TrailSpacing) return;
             _tracking = true;
@@ -102,25 +109,44 @@ namespace AniWay
 
         void ShowSpeedStreak()
         {
-            if (_wind == null || _movement.IsPerformingAction || Time.time < _nextSpeedStreak ||
-                _movement.PendingControlledDistance <= 0.002f) return;
+            float bonus = _traits.Data != null ? _traits.Data.AfterDashSpeedBonus : 0f;
+            float strength = _wind != null && bonus > 0f && !_movement.IsPerformingAction
+                ? Mathf.Clamp01((_wind.MoveSpeedMultiplier - 1f) / bonus) : 0f;
+            if (strength <= 0f)
+            {
+                StopSpeedStreak();
+                return;
+            }
 
-            float speedBonus = _wind.MoveSpeedMultiplier - 1f;
-            if (speedBonus <= 0f) return;
+            SpriteRenderer body = _party != null ? _party.BodyRenderer : null;
+            if (_speedStreak == null)
+            {
+                _speedDirection = _dash.LastDashDirection;
+                _speedStreak = FrameFx.Spawn(Fx.WindStepBoost, Player.position, follow: Player, holdLastFrame: true);
+                if (_speedStreak == null) return;
+                if (body != null) _speedStreak.SortRelativeTo(body, -1);
+            }
 
-            float strength = Mathf.Clamp01(speedBonus / _traits.Data.AfterDashSpeedBonus);
-            Vector2 direction = _movement.Velocity.normalized;
-            Vector2 position = _movement.VisualAttackOrigin - direction * 0.50f + Vector2.down * 0.08f;
-            Color tint = Color.Lerp(Fx.RoadrunnerDashColor, Color.white, 0.24f);
-            tint.a = 0.78f * strength;
+            // 실제 이동 방향으로 바람을 돌리고, 제자리에서는 같은 방향에 작은 바람만 남깁니다.
+            bool moving = _movement.PendingControlledDistance > .002f && _movement.Velocity.sqrMagnitude > .0001f;
+            if (moving) _speedDirection = _movement.Velocity.normalized;
+            Vector2 foot = _movement.VisualAttackOrigin + Vector2.down * .10f;
+            if (body != null && body.sprite != null)
+            {
+                Bounds bounds = body.bounds;
+                foot = new Vector2(bounds.center.x, Mathf.Lerp(bounds.min.y, bounds.center.y, .30f));
+            }
+            Vector2 position = foot - _speedDirection * (moving ? .23f : .15f);
+            _speedStreak.MoveFollowOffset(position - (Vector2)Player.position);
+            _speedStreak.transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(_speedDirection));
+            _speedStreak.SetNormalizedFrame(1f - strength);
+            _speedStreak.SetOpacity((moving ? .78f : .38f) * strength);
+        }
 
-            const float playbackSpeed = 1.25f;
-            float remaining = strength * _traits.Data.AfterDashSpeedSeconds;
-            FrameFx.Spawn(Fx.WindTrail, position, AngleOf(direction),
-                scaleMultiplier: Mathf.Lerp(0.47f, 0.84f, strength), duration: remaining * playbackSpeed,
-                speed: playbackSpeed, materialOverride: _trailMaterial, colorOverride: tint);
-
-            _nextSpeedStreak = Time.time + Mathf.Lerp(0.14f, 0.072f, strength);
+        void StopSpeedStreak()
+        {
+            StopIfFollowing(_speedStreak, Player);
+            _speedStreak = null;
         }
     }
 }

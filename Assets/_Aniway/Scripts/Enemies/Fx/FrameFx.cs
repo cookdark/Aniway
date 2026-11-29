@@ -187,6 +187,9 @@ namespace AniWay
             _renderer.sprite = _frames[_fixedFrame];
         }
 
+        // 지속 상태의 진행도에 맞춰 프레임을 고릅니다.
+        internal void SetNormalizedFrame(float progress) => SetFixedFrame(Mathf.FloorToInt(Mathf.Clamp01(progress) * _frames.Length));
+
         void Update()
         {
             if (_following)

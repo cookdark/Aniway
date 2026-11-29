@@ -46,6 +46,7 @@ namespace AniWay
             ("Roadrunner", "WindGather", 8, 15f, true, 9, "WindGather"),
             ("Roadrunner", "WindImpact", 8, 26f, false, 16, "WindImpact"),
             ("Roadrunner", "WindTrail", 8, 28f, false, 9, "WindTrail"),
+            ("Roadrunner", "WindStepBoost", 12, 12f, false, Ground, "WindStepBoost"),
             ("Roadrunner", "WindHit", 8, 35f, false, 16, "WindHit"),
             ("Turtle", "TurtleBasicAttack", 6, 10f, true, 21, "TurtleBasicAttack"),
             ("Turtle", "TurtleShieldCreate", 6, 10f, false, 16, "TurtleShieldCreate"),

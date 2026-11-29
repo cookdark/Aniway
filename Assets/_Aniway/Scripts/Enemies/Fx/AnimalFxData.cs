@@ -53,6 +53,8 @@ namespace AniWay
         public FxSlot WindGather = new FxSlot();
         public FxSlot WindImpact = new FxSlot();
         public FxSlot WindTrail = new FxSlot();
+        [Tooltip("연속 대시가 끝난 뒤 가속이 줄어드는 동안 발밑의 바람")]
+        public FxSlot WindStepBoost = new FxSlot();
         public FxSlot WindHit = new FxSlot();
 
         [Header("거북이")]
