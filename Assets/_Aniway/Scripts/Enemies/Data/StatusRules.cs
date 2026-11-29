@@ -26,7 +26,7 @@ namespace AniWay
         public float WetMoveMultiplier = 0.3f;
 
         [Header("속박 (땅) — 이동만 막고 공격은 된다")]
-        public float RootSeconds = 1.5f;   // 약한 속박(교대 공격)은 WeakMultiplier를 곱한다(절반)
+        public float RootSeconds = 2f;     // 약한 속박(교대 공격)은 WeakMultiplier를 곱한다(절반)
         [Tooltip("풀린 뒤 이 시간(초) 안에 다시 걸리면 지속에 RootRepeatMultiplier를 곱한다")]
         public float RootRepeatWindow = 3f;
         public float RootRepeatMultiplier = 0.5f;
