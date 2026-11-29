@@ -188,7 +188,7 @@ namespace AniWay
                 text.Append($"정화 효율 +{_traits.PurificationSpeedMultiplier - 1f:0%}   ");
             if (_traits.HasTrait(PlayerTraitKind.RhinoImpact) && _rhino != null)
                 text.Append(_rhino.IsReady ? "탄력 공격 준비   " : $"탄력 공격 {_rhino.Distance:0.0}m   ");
-            if (_traits.HasTrait(PlayerTraitKind.WindStep)) text.Append("칼바람 걸음   ");
+            if (_traits.HasTrait(PlayerTraitKind.WindStep)) text.Append("대시 2연속   ");
             if (_traits.HasTrait(PlayerTraitKind.PoisonFangs)) text.Append("맹독 송곳니   ");
             if (_traits.HasTrait(PlayerTraitKind.PlatypusOpening)) text.Append("빈틈 감지   ");
             if (_roadrunner != null && _roadrunner.isActiveAndEnabled)

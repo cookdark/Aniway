@@ -99,7 +99,7 @@ namespace AniWay
             }
         }
 
-        // 칼바람 걸음 습성(대시 길이·대시 피해)이 있으면 다른 대시 소리
+        // 큰길달리기새 습성(대시 2연속·대시 피해)이 있으면 다른 대시 소리
         void OnDash()
         {
             bool windStep = _traits != null && _traits.HasTrait(PlayerTraitKind.WindStep);

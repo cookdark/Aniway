@@ -34,7 +34,23 @@ namespace AniWay
             Scan();
         }
         private void FixedUpdate() { if (_tracking) Scan(); }
-        private void End() { if (_tracking) Scan(); _tracking = false; }
+        private void End()
+        {
+            if (_tracking) { Scan(); _boostFrom = Time.time; }   // 대시가 끝난 순간부터 잠깐 빨라진다
+            _tracking = false;
+        }
+
+        // 대시 2연속 습성: 대시가 끝난 순간 이동 속도 +50%에서 1초 동안 0%까지 줄어든다(PlayerMovement가 곱한다)
+        private float _boostFrom = float.NegativeInfinity;
+        internal float MoveSpeedMultiplier
+        {
+            get
+            {
+                if (float.IsNegativeInfinity(_boostFrom) || !_traits.HasTrait(PlayerTraitKind.WindStep)) return 1f;
+                float t = (Time.time - _boostFrom) / _traits.Data.AfterDashSpeedSeconds;
+                return t >= 1f ? 1f : 1f + _traits.Data.AfterDashSpeedBonus * (1f - t);
+            }
+        }
         private void Scan()
         {
             Vector2 current = BodyCenter;
@@ -54,7 +70,7 @@ namespace AniWay
         {
             var target = collider.GetComponentInParent<IDamageable>();
             if (target == null || !target.IsAlive || !_hit.Add(target)) return;
-            if (!target.TakeDamage(new DamageInfo { Amount = _damage, Element = Element.Wind, AttackName = "칼바람 걸음", Source = gameObject })) return;
+            if (!target.TakeDamage(new DamageInfo { Amount = _damage, Element = Element.Wind, AttackName = "대시 2연속", Source = gameObject })) return;
             HitConfirmed?.Invoke(target.Position);
             if (!target.IsAlive) return;
             var receiver = collider.GetComponentInParent<IStatusReceiver>();

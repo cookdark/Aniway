@@ -27,6 +27,7 @@ namespace AniWay
         private const float ShoreSearchPrecision = 0.001f;
         private PlayerInputReader _input;
         private PlayerStatCalculator _stats;
+        private WindStepTrait _windStep;   // 대시 2연속 습성의 대시 뒤 잠깐 빨라짐
         private PlayerPartyController _party;
         private PlayerAttackController _attacks;
         private MonoBehaviour _motionOwner;
@@ -77,6 +78,7 @@ namespace AniWay
             _wallFilter.useTriggers = false;
             _input = GetComponent<PlayerInputReader>();
             _stats = GetComponent<PlayerStatCalculator>();
+            _windStep = GetComponent<WindStepTrait>();
             _party = GetComponent<PlayerPartyController>();
             _attacks = GetComponent<PlayerAttackController>();
             BossEffects = GetComponent<PlayerBossEffects>();
@@ -252,7 +254,8 @@ namespace AniWay
             // 기본 공격 감속은 걷기에만 곱합니다. 강제 이동은 위에서 처리합니다.
             float attackSpeed = _attacks != null && _attacks.IsHoldingBasicAttack
                 ? Mathf.Clamp01(_movementData.BasicAttackMoveMultiplier) : 1f;
-            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed * attackSpeed));
+            float dashBoost = _windStep != null ? _windStep.MoveSpeedMultiplier : 1f;
+            ApplyControlledVelocity(direction * (_stats.CalculateMoveSpeed(baseSpeed) * statusSpeed * attackSpeed * dashBoost));
         }
 
         private void ApplyControlledVelocity(Vector2 velocity)

@@ -21,16 +21,26 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerTraits _traits;
         private PlayerSkillController _skills;
+        private readonly DashChain _chain = new DashChain();
 
         public PlayerDashData Data => _dashData;
         public bool IsDashing => _movement != null && _movement.IsMotionOwnedBy(this);
-        public int MaxCharges => _buffs != null && _buffs.Find(BuffStat.ReserveDash) != null ? 2 : 1;
+        // 큰길달리기새 습성 '대시 2연속'(출전 중·귀향 뒤)이 켜져 있으면 연속 대시 규칙을 쓴다
+        private bool Chains => _traits != null && _traits.Data != null && _traits.HasTrait(PlayerTraitKind.WindStep);
+        private bool HasReserve => _buffs != null && _buffs.Find(BuffStat.ReserveDash) != null;
+        // 연속으로 쓸 수 있는 횟수: 2번, 예비 대시 버프가 같이 있으면 +1번
+        private int ChainMax => HasReserve ? 3 : 2;
+        public int MaxCharges => Chains ? ChainMax : HasReserve ? 2 : 1;
         public int AvailableCharges
         {
             get
             {
                 RefreshCharges();
-                return _reserveActive ? 2 - _spentCharges : Time.time < _nextDashTime ? 0 : 1;
+                int charges = _reserveActive ? 2 - _spentCharges : Time.time < _nextDashTime ? 0 : 1;
+                // 대시 상태는 파티가 같이 쓴다: 연속 대시의 재사용 대기는 교대해도 이어지고,
+                // 습성이 있어도 다른 동물이 쓴 대시의 재사용 대기가 끝나야 새 연속을 시작한다
+                if (!Chains) return _chain.InProgress ? 0 : charges;
+                return _chain.InProgress || charges > 0 ? _chain.Available(ChainMax) : 0;
             }
         }
         public float RechargeRemaining
@@ -38,7 +48,7 @@ namespace AniWay
             get
             {
                 RefreshCharges();
-                return Mathf.Max(0f, _nextDashTime - Time.time);
+                return _chain.InProgress ? _chain.Remaining : Mathf.Max(0f, _nextDashTime - Time.time);
             }
         }
         public float RechargeDuration
@@ -46,7 +56,7 @@ namespace AniWay
             get
             {
                 RefreshCharges();
-                return _rechargeDuration;
+                return _chain.InProgress ? _chain.Duration : _rechargeDuration;
             }
         }
 
@@ -61,6 +71,7 @@ namespace AniWay
             _nextDashTime = Time.time;
             _rechargeDuration = 0f;
             _spentCharges = 0;
+            _chain.Reset();
         }
 #endif
 
@@ -111,8 +122,10 @@ namespace AniWay
             // 시작 방향과 수치를 유지합니다. 도중에 입력이나 배율이 바뀌어도 방향은 고정입니다.
             Vector2 direction = _input.MoveInput.sqrMagnitude > 0.000001f
                 ? _input.MoveInput : _aim.AimDirection;
-            float traitBonus = _traits != null && _traits.HasTrait(PlayerTraitKind.WindStep) ? _traits.Data.DashDistanceIncrease : 0f;
-            float distance = _stats.CalculateDashDistance(_dashData.Distance * (1f + traitBonus));
+            bool chains = Chains;
+            // 대시 2연속 습성이면 연속으로 쓰는 대신 거리가 짧다(기본의 0.85배 — 3m면 약 2.5m)
+            float traitScale = chains ? _traits.Data.ChainDashDistanceMultiplier : 1f;
+            float distance = _stats.CalculateDashDistance(_dashData.Distance * traitScale);
             float cooldown = _stats.CalculateDashCooldown(_dashData.Cooldown);
             if (distance <= 0f || _dashData.Duration <= 0f || direction.sqrMagnitude < 0.000001f) return false;
             // 대지 돌진처럼 허용한 스킬만 취소합니다. 대시 대기 중에는 위에서 거절합니다.
@@ -120,20 +133,24 @@ namespace AniWay
             if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true, passThroughSwamp: true)) return false;
 
             LastDashDirection = direction.normalized;
-            if (!_reserveActive || _spentCharges == 0)
+            if (chains) _chain.Use(cooldown);   // 재사용 대기 시간 안에 한 번 더, 연속 횟수 × 재사용 대기 뒤 처음 상태로
+            else
             {
-                _nextDashTime = Time.time + cooldown;
-                _rechargeDuration = cooldown;
+                if (!_reserveActive || _spentCharges == 0)
+                {
+                    _nextDashTime = Time.time + cooldown;
+                    _rechargeDuration = cooldown;
+                }
+                else _queuedCooldown = cooldown;
+                if (_reserveActive) _spentCharges++;
             }
-            else _queuedCooldown = cooldown;
-            if (_reserveActive) _spentCharges++;
             DashStarted?.Invoke();
             return true;
         }
 
         private void RefreshCharges()
         {
-            bool reserve = MaxCharges == 2;
+            bool reserve = HasReserve;
             if (reserve != _reserveActive)
             {
                 _reserveActive = reserve;
