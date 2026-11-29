@@ -233,7 +233,7 @@ namespace AniWay
 
             Current = State.Telegraph;
             _telegraphStartedAt = Time.time;
-            _telegraph.SetAnimalWarning(_data.IsBoss ? Element.None : _data.Element);
+            _telegraph.SetAnimalWarning(_data.Element, bossPreview: _data.IsBoss);
             atk.ShowTelegraph(_telegraph, this, aimDir, aimPoint);
             float windupDuration = telegraphSeconds * AttackTimeScale;
             _telegraph.FillOver(windupDuration + atk.HitDelay);   // 예고 안쪽이 실제로 맞는 순간에 한 번 꽉 차게(포물선·껍질은 그 뒤 원이 이어서 찬다)

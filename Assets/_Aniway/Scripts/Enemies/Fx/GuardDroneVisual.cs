@@ -15,7 +15,9 @@ namespace AniWay
 
         void Awake()
         {
-            _body = GetComponent<EnemyBrain>().BodySprite;
+            var brain = GetComponent<EnemyBrain>();
+            _body = brain.BodySprite;
+            brain.Telegraph?.EnableDroneWarning();
             _health = GetComponent<EnemyHealth>();
             AnimalFxData fx = AnimalFxData.Load();
             if (fx == null) return;

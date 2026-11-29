@@ -51,7 +51,7 @@ namespace AniWay
             var lob = Object.Instantiate(prefab, land, Quaternion.identity);
             // 이제부터 탄이 혼자 날아가 떨어진다(쏜 적은 가리키지 않는다). 떨어질 자리 원은 예고에서 찬 만큼 이어서 찬다
             lob.Launch(this, owner.DamageMultiplier, owner.TargetLayers, start, land,
-                fillElapsed: owner.TelegraphElapsed, warningElement: owner.IsBoss ? Element.None : owner.Data.Element);
+                fillElapsed: owner.TelegraphElapsed, warningElement: owner.Data.Element, bossPreview: owner.IsBoss);
             EnemyAttackFx.Lob(lob, owner, LandRadius);
             yield return new WaitForSeconds(FlightTime + 0.1f);    // 적은 떨어질 때까지 공격 자세 그대로(바꾸기 전과 같은 시간)
         }
