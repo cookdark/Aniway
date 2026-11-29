@@ -97,7 +97,7 @@ namespace AniWay
             SerializedProperty paralysis = so.FindProperty("PlatypusParalysis.Prefab");
             if (paralysis.objectReferenceValue == null)
             {
-                var effect = Resources.Load<FrameFx>("StatusEffects/ElectricParalysis");
+                var effect = Resources.Load<FrameFx>("StatusEffects/Stun");
                 if (effect != null)
                 {
                     paralysis.objectReferenceValue = effect;

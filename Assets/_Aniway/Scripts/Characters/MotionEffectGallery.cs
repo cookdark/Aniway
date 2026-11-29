@@ -507,7 +507,7 @@ namespace AniWay
                     break;
                 case "Platypus":
                     EffectButton("공격 취소", _fx.PlatypusAttackCancel);
-                    EffectButton("감전", _fx.PlatypusParalysis);
+                    EffectButton("기절", _fx.PlatypusParalysis);
                     EffectButton("약점 감지", _fx.PlatypusWeaknessSense);
                     break;
                 case "Roadrunner":

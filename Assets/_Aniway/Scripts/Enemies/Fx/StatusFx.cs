@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace AniWay
 {
-    internal enum StatusFxKind { Heal, SlowMud, SlowCorruption, Burn, Wet, Stun, Knockback, AttackDown, SatietyDepleted, ElectricParalysis }
+    internal enum StatusFxKind { Heal, SlowMud, SlowCorruption, Burn, Wet, Stun, Knockback, AttackDown, SatietyDepleted }
 
     internal static class StatusFx
     {
-        private static readonly FxSlot[] Slots = new FxSlot[(int)StatusFxKind.ElectricParalysis + 1];
+        private static readonly FxSlot[] Slots = new FxSlot[(int)StatusFxKind.SatietyDepleted + 1];
 
         internal static FxSlot Get(StatusFxKind kind)
         {

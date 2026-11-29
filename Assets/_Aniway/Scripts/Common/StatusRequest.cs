@@ -11,7 +11,7 @@ namespace AniWay
         public int PoisonStacks;            // 중독일 때 쌓을 중첩 수 (0이면 1)
         public float DurationOverride;      // 별도로 지정한 지속 시간. 0이면 상태 효과의 기본 시간
         public float? BossGaugeOverride;    // 비어 있으면 기본 점수. 감지 파동처럼 보스 점수가 다른 경우 사용합니다.
-        public bool ElectricParalysisVisual; // 마비 중 머리 위에 전기 연출을 반복한다
+        internal bool SuppressAttackCancelFx; // 감지 파동으로 마비되면 머리 위 기절 표시만 띄운다
         public Vector2 Direction;           // 넉백 방향 (길이 1). 넉백이 아니면 비워 둔다
         public GameObject Source;           // 누가 걸었나
     }
