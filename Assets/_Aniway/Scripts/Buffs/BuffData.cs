@@ -48,7 +48,8 @@ namespace AniWay
             BuffStat.SplitShot => $"{Effect} · 탄 피해 {AmountText}",
             BuffStat.FollowThrough => $"{Effect} · 피해 {AmountText} · 범위 {Radius:0.#}m",
             BuffStat.HuntingFlow => Effect,
-            BuffStat.ReserveDash => $"{Effect} · 최대 {AmountText}",
+            // 큰길달리기새 습성(대시 2연속)과 같이 있으면 연속 3번(PlayerDash.ChainMax)
+            BuffStat.ReserveDash => $"{Effect} · 최대 {AmountText} · 큰길달리기새 습성과 함께면 3회",
             BuffStat.ShieldPulse => $"{Effect} · 피해 {AmountText} · 반경 {Radius:0.#}m",
             BuffStat.VenomBurst => $"{Effect} · 피해 {AmountText} · 재사용 {Cooldown:0.#}초",
             BuffStat.PurificationReward => $"{Effect} · HP +{AmountText}",
