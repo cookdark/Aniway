@@ -173,7 +173,7 @@ namespace AniWay
             if (_livePlayer != null)
             {
                 _livePlayer.SetActive(false);
-                AnimalFxFeedback.WatchGalleryPlayer(null);
+                AnimalFxFeedback.WatchActivePlayer(null);
                 Destroy(_livePlayer);
                 _livePlayer = null;
                 _body.enabled = true;
@@ -258,7 +258,7 @@ namespace AniWay
             var body = _livePlayer.GetComponent<Rigidbody2D>();
             var venom = _livePlayer.GetComponent<CobraProjectilePool>();
             var shieldBurst = _livePlayer.GetComponent<TurtleShieldBurst>();
-            AnimalFxFeedback.WatchGalleryPlayer(party);
+            AnimalFxFeedback.WatchActivePlayer(party);
             if (!skills.SelectSkill(skill))
             {
                 _nowPlaying += " · 스킬 선택 실패";

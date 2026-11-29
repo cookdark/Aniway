@@ -81,17 +81,26 @@ namespace AniWay
         private void OnEnable()
         {
             if (_party != null) _party.HpRestored += OnHpRestored;
+            if (_blessingPool != null) _blessingPool.Triggered += OnBlessingTriggered;
         }
 
         private void OnDisable()
         {
             if (_party != null) _party.HpRestored -= OnHpRestored;
+            if (_blessingPool != null) _blessingPool.Triggered -= OnBlessingTriggered;
         }
 
         private void OnHpRestored(int slot, int previousHp)
         {
             if (slot < _slots.Length && _slots[slot] != null)
                 _slots[slot].PlayRecovery(_party.GetState(slot), previousHp);
+        }
+
+        private void OnBlessingTriggered()
+        {
+            int slot = _party.CurrentSlotIndex;
+            if (slot >= 0 && slot < _slots.Length && _slots[slot] != null)
+                _slots[slot].PlayBlessing(_party.GetState(slot));
         }
 
         private void LateUpdate()
