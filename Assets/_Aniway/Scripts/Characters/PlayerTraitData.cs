@@ -10,8 +10,8 @@ namespace AniWay
         [Min(0.01f)] public float FoxSpeed = 10f;
         [Min(0.01f)] public float FoxLifetime = 3f;
         [Header("큰길달리기새 습성 — 대시 2연속(시험값)")]
-        [Tooltip("이 습성이 있을 때 대시 거리에 곱하는 값. 연속으로 쓰는 대신 짧다(3m × 0.85 ≈ 2.5m)")]
-        [Min(0.01f)] public float ChainDashDistanceMultiplier = 0.85f;
+        [Tooltip("이 습성이 있을 때 대시 거리에 곱하는 값. 연속으로 쓰는 대신 짧다(3m × 2/3 = 2m)")]
+        [Min(0.01f)] public float ChainDashDistanceMultiplier = 2f / 3f;
         [Tooltip("대시가 끝난 순간 이동 속도에 더하는 비율(0.5 = +50%). 아래 시간 동안 0까지 줄어든다")]
         [Min(0f)] public float AfterDashSpeedBonus = 0.5f;
         [Min(0.01f)] public float AfterDashSpeedSeconds = 1f;

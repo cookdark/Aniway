@@ -19,7 +19,7 @@ namespace AniWay
             if (Event.current.type != EventType.Repaint) return;
             string text = "";
             if (_traits.HasTrait(PlayerTraitKind.FoxFire)) text += "여우불: 처치·정화 시 3발";
-            if (_traits.HasTrait(PlayerTraitKind.WindStep)) text += "  대시 2연속: 3초 안에 한 번 더 · 거리 0.85배 · 대시 뒤 빨라짐";
+            if (_traits.HasTrait(PlayerTraitKind.WindStep)) text += "  대시 2연속: 3초 안에 한 번 더 · 거리 2/3배 · 대시 뒤 빨라짐";
             if (_traits.HasTrait(PlayerTraitKind.PoisonFangs)) text += "  맹독 송곳니: 기본 공격 중독 +1";
             if (DebugGui.English && text.Length > 0)
                 text = $"Traits: Foxfire={_traits.HasTrait(PlayerTraitKind.FoxFire)}, Wind={_traits.HasTrait(PlayerTraitKind.WindStep)}, Poison={_traits.HasTrait(PlayerTraitKind.PoisonFangs)}";

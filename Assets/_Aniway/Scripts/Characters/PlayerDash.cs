@@ -123,7 +123,7 @@ namespace AniWay
             Vector2 direction = _input.MoveInput.sqrMagnitude > 0.000001f
                 ? _input.MoveInput : _aim.AimDirection;
             bool chains = Chains;
-            // 대시 2연속 습성이면 연속으로 쓰는 대신 거리가 짧다(기본의 0.85배 — 3m면 약 2.5m)
+            // 대시 2연속 습성이면 연속으로 쓰는 대신 거리가 짧다(기본의 2/3배 — 3m면 2m. 기본보다 짧은 대신 두 번)
             float traitScale = chains ? _traits.Data.ChainDashDistanceMultiplier : 1f;
             float distance = _stats.CalculateDashDistance(_dashData.Distance * traitScale);
             float cooldown = _stats.CalculateDashCooldown(_dashData.Cooldown);
