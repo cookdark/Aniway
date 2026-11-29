@@ -15,6 +15,9 @@ namespace AniWay
         [SerializeField, Min(1f)] private float _viewHalfHeight = 5.625f;
         [SerializeField, Min(0f)] private float _verticalCameraMargin = 3f;
         [SerializeField] private StageRunResult _result;
+        [SerializeField] private Sprite _exitGuideArrow;
+        [SerializeField] private Sprite _exitGuideFirefly;
+        [SerializeField] private Sprite _exitGuideDestination;
 
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
@@ -22,6 +25,7 @@ namespace AniWay
         private PlayerBuffs _buffs;
         private AchievementRun _achievements;
         private StageContamination _contamination;
+        private StageExitGuide _exitGuide;
         internal StageContamination Contamination => _contamination;
         internal StageRunResult Result => _result;
         internal RoomWaves StageWaves => _rooms[(StageNumber - 1) * RoomsPerStage + 1].Waves;
@@ -56,6 +60,8 @@ namespace AniWay
             _contamination.Connect(_player);
             _achievements = _player.gameObject.AddComponent<AchievementRun>();
             _achievements.Connect(_rooms);
+            if (_exitGuideArrow != null && _exitGuideFirefly != null && _exitGuideDestination != null)
+                _exitGuide = new StageExitGuide(transform, _exitGuideArrow, _exitGuideFirefly, _exitGuideDestination);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<StageDeveloperPanel>().Connect(this, _rooms, _player);
 #endif
@@ -71,6 +77,7 @@ namespace AniWay
 
         private void OnDisable()
         {
+            _exitGuide?.Hide();
             for (int stage = 1; stage <= StageCount; stage++)
                 BossRoomAt(stage).Exit.Approached -= OnBossExitApproached;
             if (_farewell == null) return;
@@ -233,6 +240,9 @@ namespace AniWay
                 _roomIndex = i;
 
             RefreshContamination();
+            bool showGuide = _party.IsReady && !_party.IsGameOver && !IsRunComplete && !IsChoosingBuff &&
+                !_farewell.IsSelecting && !_farewell.IsPresenting;
+            _exitGuide?.Refresh(CurrentRoom, _roomIndex, StageNumber, position, showGuide);
 
             // Switch only the camera after an open exit is crossed. Gameplay/HUD
             // room selection retains its original floor-based transition point.
