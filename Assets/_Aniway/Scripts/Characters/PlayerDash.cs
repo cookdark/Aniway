@@ -126,11 +126,14 @@ namespace AniWay
             // 대시 2연속 습성이면 연속으로 쓰는 대신 거리가 짧다(기본의 2/3배 — 3m면 2m. 기본보다 짧은 대신 두 번)
             float traitScale = chains ? _traits.Data.ChainDashDistanceMultiplier : 1f;
             float distance = _stats.CalculateDashDistance(_dashData.Distance * traitScale);
+            // 물 건너기 판정은 기본 대시 거리로: 짧아진 대시도 기본 대시로 건너지는 물은 건너편 물가까지 간다(땅 위 거리는 그대로)
+            float swampReach = _stats.CalculateDashDistance(_dashData.Distance);
             float cooldown = _stats.CalculateDashCooldown(_dashData.Cooldown);
             if (distance <= 0f || _dashData.Duration <= 0f || direction.sqrMagnitude < 0.000001f) return false;
             // 대지 돌진처럼 허용한 스킬만 취소합니다. 대시 대기 중에는 위에서 거절합니다.
             if (_movement.IsPerformingAction && (_skills == null || !_skills.TryCancelForDash())) return false;
-            if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true, passThroughSwamp: true)) return false;
+            if (!_movement.TryStartMotion(this, direction, distance, _dashData.Duration, true, passThroughEnemies: true,
+                passThroughSwamp: true, swampReach: swampReach)) return false;
 
             LastDashDirection = direction.normalized;
             if (chains) _chain.Use(cooldown);   // 재사용 대기 시간 안에 한 번 더, 연속 횟수 × 재사용 대기 뒤 처음 상태로
