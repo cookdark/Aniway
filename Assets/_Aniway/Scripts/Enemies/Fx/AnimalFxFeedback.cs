@@ -55,7 +55,7 @@ namespace AniWay
         void OnSceneLoaded(Scene scene, LoadSceneMode mode) => WatchPlayer();
 
         // 새 씬의 플레이어를 담당들에게 넘긴다. 플레이어가 없는 씬(타이틀·적 시험 씬)이면 듣기를 멈춘다
-        internal static void WatchGalleryPlayer(PlayerPartyController party) => _instance?.WatchPlayer(party);
+        internal static void WatchActivePlayer(PlayerPartyController party) => _instance?.WatchPlayer(party);
 
         void WatchPlayer() => WatchPlayer(FindAnyObjectByType<PlayerPartyController>());
 

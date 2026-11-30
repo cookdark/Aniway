@@ -35,20 +35,25 @@ namespace AniWay
         private const float RecoverySeconds = .65f;
         private const float FillSeconds = .25f;
         private static readonly Color RecoveryTint = new Color(.51f, 1f, .82f);
+        private static readonly Color BlessingTint = new Color(1f, .92f, .60f);
         private float _recoveryStarted = float.NegativeInfinity;
         private float _previousHpRatio;
         private int _recoveredHp;
+        private bool _blessing;
         private HudHealSparkles _healSparkles;
 
         public RectTransform Rect => (RectTransform)transform;
 
-        internal void PlayRecovery(PlayerAnimalState state, int previousHp)
+        internal void PlayBlessing(PlayerAnimalState state) => PlayRecovery(state, state.Hp, blessing: true);
+
+        internal void PlayRecovery(PlayerAnimalState state, int previousHp, bool blessing = false)
         {
             float previousRatio = previousHp / (float)state.MaxHp;
-            if (Time.unscaledTime - _recoveryStarted < FillSeconds)
+            if (!blessing && Time.unscaledTime - _recoveryStarted < FillSeconds)
                 previousRatio = Mathf.Min(previousRatio, _hpFill.fillAmount);
             _previousHpRatio = previousRatio;
             _recoveredHp = state.Hp;
+            _blessing = blessing;
             _recoveryStarted = Time.unscaledTime;
             if (_healSparkles == null) _healSparkles = HudHealSparkles.Create(_portrait.rectTransform);
         }
@@ -110,8 +115,8 @@ namespace AniWay
                 : hunger >= 0.5f ? _hungerTextOnBar : _hungerTextOnEmpty;
             Color portrait = starved ? new Color(.79f, .70f, .66f) : Color.white;
             float flash = 1f - Mathf.SmoothStep(0f, 1f, recoveryAge / RecoverySeconds);
-            _portrait.color = Color.Lerp(portrait, RecoveryTint, flash);
-            if (_healSparkles != null) _healSparkles.Show(recoveryAge / RecoverySeconds);
+            _portrait.color = Color.Lerp(portrait, _blessing ? BlessingTint : RecoveryTint, flash);
+            if (_healSparkles != null) _healSparkles.Show(recoveryAge / RecoverySeconds, _blessing);
         }
 
         private void ShowEmpty()

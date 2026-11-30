@@ -11,6 +11,7 @@ namespace AniWay
             new Vector2(-.34f, -.37f), new Vector2(.05f, .49f), new Vector2(.29f, -.39f),
         };
         private float _progress;
+        private bool _blessing;
 
         internal static HudHealSparkles Create(RectTransform portrait)
         {
@@ -25,11 +26,12 @@ namespace AniWay
             return sparkles;
         }
 
-        internal void Show(float progress)
+        internal void Show(float progress, bool blessing)
         {
             enabled = progress < 1f;
             if (!enabled) return;
             _progress = progress;
+            _blessing = blessing;
             SetVerticesDirty();
         }
 
@@ -44,10 +46,10 @@ namespace AniWay
                 float brightness = Mathf.Sin(age * Mathf.PI);
                 Vector2 center = Vector2.Scale(Positions[i], size) + new Vector2(Mathf.Sign(Positions[i].x) * 5f, 13f) * age;
                 float pixel = (i % 2 == 0 ? 2.8f : 2f) * Mathf.Lerp(.7f, 1.25f, brightness);
-                var mint = new Color(.55f, 1f, .79f, brightness * .9f);
-                var glow = new Color(.93f, 1f, .87f, brightness);
-                AddBox(vertices, center, new Vector2(pixel, 5f * pixel), mint);
-                AddBox(vertices, center, new Vector2(5f * pixel, pixel), mint);
+                var rays = new Color(.55f, 1f, .79f, brightness * .9f);
+                var glow = _blessing ? new Color(1f, .95f, .60f, brightness) : new Color(.93f, 1f, .87f, brightness);
+                AddBox(vertices, center, new Vector2(pixel, 5f * pixel), rays);
+                AddBox(vertices, center, new Vector2(5f * pixel, pixel), rays);
                 AddBox(vertices, center, new Vector2(3f * pixel, 3f * pixel), glow);
             }
         }

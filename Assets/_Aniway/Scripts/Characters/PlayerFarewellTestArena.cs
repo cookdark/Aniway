@@ -53,6 +53,7 @@ namespace AniWay
             }
 
             _player = Instantiate(_partyPrefabs[groupIndex], _playerStart, Quaternion.identity);
+            AnimalFxFeedback.WatchActivePlayer(_player.GetComponent<PlayerPartyController>());
             _groupIndex = groupIndex;
             _nextSpawn = 0;
             SpawnFixedTarget();
