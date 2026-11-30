@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>HUD 위쪽의 진행 정보: 왼쪽 위 여정(스테이지 결과 원 3개), 오른쪽 위 방 진행(제목 + 방 아이콘 5개) · 플레이 시간, Tab 요약 창.
+    /// <summary>HUD 위쪽의 진행 정보: 왼쪽 위 여정과 플레이 시간, 오른쪽 위 방 진행과 오염도, Tab 요약 창.
     /// 그림은 HudSkin에서 상태에 맞게 고른다: 지금 스테이지·지금 방은 노란 테 그림, 아직 가지 않은 방은 어둡게.</summary>
     [DefaultExecutionOrder(220)]
     public sealed class StageHudProgress : MonoBehaviour
@@ -90,14 +90,26 @@ namespace AniWay
         private void CreateContaminationLabel()
         {
             var timePanel = (RectTransform)_time.transform.parent;
-            var panel = Instantiate(timePanel, timePanel.parent);
+            var roomPanel = (RectTransform)_location.transform.parent;
+            var panel = Instantiate(timePanel, roomPanel, false);
             panel.name = "Contamination";
-            panel.anchoredPosition += Vector2.down * (timePanel.rect.height * 0.5f + 27f);
-            panel.sizeDelta = new Vector2(268f, 42f);
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.pivot = new Vector2(0.5f, 1f);
+            panel.anchoredPosition = new Vector2(0f, -6f);
+            panel.sizeDelta = new Vector2(264f, 44f);
+
             _contamination = panel.GetComponentInChildren<TMP_Text>(true);
-            _contamination.rectTransform.sizeDelta = new Vector2(258f, 42f);
+            RectTransform label = _contamination.rectTransform;
+            label.anchorMin = Vector2.zero;
+            label.anchorMax = Vector2.one;
+            var padding = new Vector2(26f, 6f);
+            label.offsetMin = padding;
+            label.offsetMax = -padding;
             _contamination.fontSize = 24f;
-            _contamination.raycastTarget = false;
+            _contamination.fontSizeMax = 24f;
+            _contamination.fontSizeMin = 18f;
+            _contamination.enableAutoSizing = true;
+            _contamination.textWrappingMode = TextWrappingModes.NoWrap;
             panel.gameObject.SetActive(false);
         }
 
