@@ -57,8 +57,7 @@ namespace AniWay
             ("Platypus", "PlatypusImpact", 5, 24f, false, 16, "PlatypusImpact"),
             ("Platypus", "PlatypusDetectionWave", 8, 12f, false, 9, "PlatypusDetectionWave"),
             ("Platypus", "PlatypusAttackCancel", 8, 17f, false, 16, "PlatypusAttackCancel"),
-            ("Platypus", "PlatypusParalysis", 8, 10f, true, 16, "PlatypusParalysis"),
-            ("Platypus", "PlatypusWeaknessSense", 8, 17f, false, 16, "PlatypusWeaknessSense"),
+            ("Platypus", "PlatypusOpeningSpark", 8, 16f, false, 16, "PlatypusWeaknessSense"),
             ("Rhino", "RhinoBindRocks", 8, 20f, false, 16, "RhinoBindRocks"),
             ("Drone", "DroneSpawn", 8, 12f, false, 0, "DroneSpawn"),
             ("Drone", "DroneMove", 8, 8f, true, 0, "DroneMove"),
@@ -94,6 +93,16 @@ namespace AniWay
                 if (slot.objectReferenceValue != null) continue;
                 slot.objectReferenceValue = prefab;
                 linked++;
+            }
+            SerializedProperty paralysis = so.FindProperty("PlatypusParalysis.Prefab");
+            if (paralysis.objectReferenceValue == null)
+            {
+                var effect = Resources.Load<FrameFx>("StatusEffects/Stun");
+                if (effect != null)
+                {
+                    paralysis.objectReferenceValue = effect;
+                    linked++;
+                }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(data);

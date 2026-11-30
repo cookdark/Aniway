@@ -104,7 +104,8 @@ namespace AniWay
                     if (now < _paralyzeImmuneUntil) return Report(request, $"면역(풀린 뒤 {_rules.ParalyzeImmunitySeconds:0.#}초)", false);
                     // 교대 공격도 일반 마비와 같은 시간을 쓰고, 보스 경직 점수에는 약한 효과를 적용합니다.
                     float para = request.DurationOverride > 0f ? request.DurationOverride : _rules.ParalyzeSeconds;
-                    if (_brain is ICombatState combat && combat.IsTelegraphing) AnyAttackCancelled?.Invoke(BodyCenter);   // 끊기 전에 본다
+                    if (!request.SuppressAttackCancelFx && _brain is ICombatState combat && combat.IsTelegraphing)
+                        AnyAttackCancelled?.Invoke(BodyCenter);
                     _brain.Stun(para, EnemyBrain.StunReason.Paralyze);                    // 마비는 하던 예고·공격을 끊는다
                     _paralyzeUntil = now + para;
                     _paralyzeImmuneUntil = _paralyzeUntil + _rules.ParalyzeImmunitySeconds;
@@ -187,8 +188,8 @@ namespace AniWay
             bool burning = now < _burnUntil, wet = now < _wetUntil;
             BossBrain boss = _brain as BossBrain;
             // 패턴 종료까지 밀린 경직도 실제 경직 상태에 들어간 뒤부터 표시합니다.
-            bool stunned = now < _paralyzeUntil || (boss != null && boss.Current == BossBrain.State.Stagger);
-            if (!burning && !wet && !stunned && !_burnVisual.IsVisible && !_wetVisual.IsVisible && !_stunVisual.IsVisible)
+            bool controlled = now < _paralyzeUntil || (boss != null && boss.Current == BossBrain.State.Stagger);
+            if (!burning && !wet && !controlled && !_burnVisual.IsVisible && !_wetVisual.IsVisible && !_stunVisual.IsVisible)
                 return;
             Vector2 foot = transform.position;
             Bounds body = _body != null ? _body.bounds : new Bounds(foot + Vector2.up * 0.35f, new Vector3(0.7f, 0.7f, 0f));
@@ -196,8 +197,9 @@ namespace AniWay
             Vector2 lowBody = new Vector2(body.center.x, Mathf.Lerp(body.min.y, body.max.y, 0.38f));
             _burnVisual.Refresh(StatusFxKind.Burn, burning, transform, lowBody, size, 0.82f);
             _wetVisual.Refresh(StatusFxKind.Wet, wet, transform, foot + Vector2.up * 0.04f, size, 0.78f);
-            float stunSize = Mathf.Clamp(body.size.x, 0.95f, 1.15f);
-            Vector2 head = new Vector2(body.center.x, body.max.y + 0.54f);
+            // 잡몹의 체력바보다 위에 기절 고리를 띄웁니다.
+            float stunSize = Mathf.Clamp(body.size.x * 1.25f, 1.35f, 1.80f);
+            Vector2 head = new Vector2(body.center.x, body.max.y + 0.74f);
             if (boss != null)
             {
                 // 악어와 전갈이 옆을 볼 때 꼬리 쪽이 아니라 머리 쪽에 표시합니다.
@@ -205,7 +207,7 @@ namespace AniWay
                 head.y = body.max.y + 0.44f;
                 stunSize = Mathf.Clamp(body.size.x * 0.65f, 1.25f, 1.60f);
             }
-            _stunVisual.Refresh(StatusFxKind.Stun, stunned, transform, head, stunSize, 1f, 0.08f);
+            _stunVisual.Refresh(StatusFxKind.Stun, controlled, transform, head, stunSize, 1f, 0.08f);
         }
 
         void StopStatusVisuals()
