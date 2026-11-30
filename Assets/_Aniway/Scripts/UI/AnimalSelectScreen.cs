@@ -27,6 +27,7 @@ namespace AniWay
         [SerializeField] GameObject _titleScreen;
 
         PartySelection _selection;
+        FieldGuideAssets _fieldGuide;
 
         void Awake()
         {
@@ -36,6 +37,7 @@ namespace AniWay
                 enabled = false;
                 return;
             }
+            _fieldGuide = FieldGuideAssets.Load();
             _selection = new PartySelection(_animals.Length, RunSetup.PartySize, new System.Random());
             for (int i = 0; i < _animals.Length; i++)
             {
@@ -84,7 +86,7 @@ namespace AniWay
             {
                 int order = _selection.OrderOf(i);
                 _cards[i].SetOrder(order);
-                _cards[i].SetCorrupted(_animals[i], _palette, i + 1, _selection.IsFull && order == 0);
+                _cards[i].SetCorrupted(_animals[i], _palette, i + 1, _selection.IsFull && order == 0, _fieldGuide);
             }
             if (_selectionCount != null)
                 _selectionCount.text = $"{_selection.Picked.Count} / {RunSetup.PartySize} · " +

@@ -1048,8 +1048,10 @@ MonoBehaviour:
   _playerOnly: {fileID: 169733955804486447}
   _basicLine: {fileID: 6329518786691356939}
   _basicLabelColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
+  _skillLabel: {fileID: 5324280953590327188}
   _skillName: {fileID: 6193758845363670898}
   _skillLine: {fileID: 7542192783166722713}
+  _traitLabel: {fileID: 379440452033330843}
   _traitName: {fileID: 3051676915008280582}
   _traitLine: {fileID: 4238820942216976578}
   _selectedBorder: {fileID: 6186874839257182294}
