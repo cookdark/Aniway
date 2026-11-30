@@ -6,18 +6,17 @@ using UnityEngine.UI;
 namespace AniWay
 {
     /// <summary>HUD 위쪽·가운데 부품을 만들고 StageHudProgress·StageHudCombat 칸에 잇는다(에디터 전용).
-    /// 위 왼쪽 여정, 위 오른쪽 방 진행·시간, 가운데 위 웨이브 판·보스 막대·기둥, 화면 가운데 방 이름 띠·정화 게이지·Tab 요약, 네 가장자리 화면 밖 적 화살표.
+    /// 위 왼쪽 여정·시간, 위 오른쪽 방 진행, 가운데 위 웨이브 판·보스 막대·기둥, 화면 가운데 방 이름 띠·정화 게이지·Tab 요약, 네 가장자리 화면 밖 적 화살표.
     /// 자리는 시안(보스방·웨이브 화면)에서 잰 거리 × 0.8(HUD 단위)이고, 붙인 곳(모서리)에서 부품 가운데까지다. 값을 바꾸면 메뉴를 다시 누른다.</summary>
     static class HudTopLayout
     {
-        // 위 왼쪽 — 여정 판, 원 3개(판 가운데 기준)
+        // 위 왼쪽 — 여정 판, 원 3개(판 가운데 기준), 시간 판(여정 판 왼쪽 아래 기준)
         static readonly Vector2 JourneyAt = new Vector2(155.6f, -115.6f);
         static readonly float[] JourneyX = { -14.8f, 39.6f, 94f };
         const float JourneyY = -2f;
-        // 위 오른쪽 — 방 진행 판(제목 + 방 아이콘, 판 가운데 기준), 시간 판
+        // 위 오른쪽 — 방 진행 판(제목 + 방 아이콘, 판 가운데 기준)
         static readonly Vector2 ProgressAt = new Vector2(-194.8f, -118.4f);
         const float LocationY = 17.6f, RoomY = -14.4f, RoomSpacing = 64f;
-        static readonly Vector2 TimeAt = new Vector2(-184f, -192.4f);
         // 가운데 위 — 웨이브 판, 보스 막대(빨간 막대·이름은 틀 가운데 기준), 기둥 판(보스 틀 가운데 기준)
         static readonly Vector2 WaveAt = new Vector2(0f, -118f);
         const float WaveTitleY = 28.4f, WaveDetailY = -24f;
@@ -45,15 +44,18 @@ namespace AniWay
             for (int i = 0; i < circles.Length; i++)
                 circles[i] = HudArt.Child(journey.transform, "Stage" + (i + 1), skin.Journey(sample[i], i == 2), new Vector2(JourneyX[i], JourneyY), new Vector2(54f, 53f));
 
+            Image timePlate = HudArt.Art(journey.transform, "RunTime", skin.TimePlate, HudArt.BottomLeft,
+                new Vector2(4f, -7f), new Vector2(140f, 55f));
+            timePlate.rectTransform.pivot = new Vector2(0f, 1f);
+            timePlate.rectTransform.sizeDelta = new Vector2(140f, timePlate.rectTransform.sizeDelta.y);
+            TMP_Text time = HudArt.Text(timePlate.transform, "Label", "00:00", font, 26f, Vector2.zero, timePlate.rectTransform.sizeDelta, false);
+
             Image plate = HudArt.Art(root, "RoomProgress", skin.ProgressPlate, HudArt.TopRight, ProgressAt, new Vector2(276f, 93f));
             HudArt.Child(plate.transform, "Line", skin.ProgressBar, new Vector2(0f, RoomY), new Vector2(191f, 6f));
             var rooms = new Image[StageHudProgress.RoomKinds.Length];   // 칸 수는 방 종류 목록에서(4칸 → x −96·−32·32·96, 선 길이 그대로)
             for (int i = 0; i < rooms.Length; i++)
                 rooms[i] = HudArt.Child(plate.transform, "Room" + (i + 1), skin.Room(StageHudProgress.RoomKinds[i], i == rooms.Length - 1), new Vector2((i - (rooms.Length - 1) * 0.5f) * RoomSpacing, RoomY), new Vector2(33f, 32f));
             TMP_Text location = HudArt.Text(plate.transform, "Location", "1·실험실·시작", font, 20f, new Vector2(0f, LocationY), new Vector2(250f, 30f), false);
-
-            Image timePlate = HudArt.Art(root, "RunTime", skin.TimePlate, HudArt.TopRight, TimeAt, new Vector2(115f, 55f));
-            TMP_Text time = HudArt.Text(timePlate.transform, "Label", "00:00", font, 22f, Vector2.zero, timePlate.rectTransform.sizeDelta, false);
 
             var (summary, summaryText) = Summary(root, font);
             BuffCardLayout.SetArray(progress.FindProperty("_journey"), circles);
