@@ -24,6 +24,8 @@ namespace AniWay
         [SerializeField, Range(.01f, 1f)] float _lowHpThreshold = .30f;
         [SerializeField] Color _playerBarColor = new Color(.37f, .92f, .40f);
         [SerializeField] Color _shieldBarColor = new Color(.88f, .94f, 1f);
+        [SerializeField] Color _satietyBarColor = new Color(1f, .77f, .19f);
+        [SerializeField] Color _rhinoChargeColor = new Color(1f, .48f, .18f);
         [Header("피해 숫자 (초기값)")]
         [SerializeField] int _fontSize = 26;                                     // 1080p 기준 픽셀
         [SerializeField] float _numberSeconds = 0.9f;                            // 보이는 시간
@@ -64,7 +66,7 @@ namespace AniWay
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
 
-        /// <summary>이번 화면에 그린 플레이어 머리 위 HP 바 틀의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
+        /// <summary>플레이어 HP 바 틀과 위쪽 습성 게이지의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
         /// 머리 위 안내 글자(데스롤 교대)가 이 위에 놓인다</summary>
         internal static Rect PlayerBarArea { get; private set; }
 
@@ -76,6 +78,8 @@ namespace AniWay
         PlayerShield _playerShield;
         PlayerPartyController _party;
         PlayerSatiety _satiety;
+        PlayerTraits _traits;
+        RhinoImpactTrait _rhinoImpact;
         Texture2D _warningEdge, _recoveryEdge;
         RawImage _recoveryWash;
         float _recoveryStarted = float.NegativeInfinity;
@@ -90,6 +94,8 @@ namespace AniWay
             _playerShield = _player.GetComponent<PlayerShield>();
             _party = _player.GetComponent<PlayerPartyController>();
             _satiety = _player.GetComponent<PlayerSatiety>();
+            _traits = _player.GetComponent<PlayerTraits>();
+            _rhinoImpact = _player.GetComponent<RhinoImpactTrait>();
             _warningEdge = CreateWarningEdge();
             if (_party != null) _party.HpRestored += OnHpRestored;
             _player.HpDamaged += OnPlayerDamaged;
@@ -221,7 +227,9 @@ namespace AniWay
             Vector2 size = _barSize * ppm;
             if (!DrawBarFrame(center, size, out Rect full)) return;
             var bar = new Rect(center - size * .5f, size);
-            PlayerBarArea = _frame != null && _fill != null ? FrameRect(bar, center.y) : bar;   // 틀 그림까지 포함한 자리
+            bool hasFrameArt = _frame != null && _fill != null;
+            Rect hpFrame = hasFrameArt ? FrameRect(bar, center.y) : bar;
+            PlayerBarArea = hpFrame;
 
             int hp = _player.Hp, maxHp = _player.MaxHp;
             int shield = _playerShield != null ? _playerShield.Total : 0;
@@ -229,6 +237,42 @@ namespace AniWay
             float capacity = Mathf.Max(maxHp, (float)hp + shield);
             DrawFill(full, 0f, hp / capacity, _playerBarColor);
             DrawFill(full, hp / capacity, shield / capacity, _shieldBarColor);
+
+            float border = Mathf.Max(1f, DebugGui.Scale);
+            float gap = 2f * border;
+            float height = Mathf.Max(4f * border, size.y * .5f);
+            if (_rhinoImpact != null && _traits != null && _traits.HasTrait(PlayerTraitKind.RhinoImpact))
+            {
+                bool ready = _rhinoImpact.IsReady;
+                float charge = ready ? 1f : _rhinoImpact.Distance / _traits.Data.ImpactChargeDistance;
+                Color color = ready ? Color.Lerp(_rhinoChargeColor, Color.white, .35f) : _rhinoChargeColor;
+                var chargeTrack = new Rect(full.x, PlayerBarArea.yMin - gap - height, full.width, height);
+                if (DrawPlayerGauge(chargeTrack, border, charge, color))
+                {
+                    // 데스롤 교대 안내는 충전 게이지까지 피해서 위에 표시합니다.
+                    Rect area = PlayerBarArea;
+                    area.yMin = chargeTrack.yMin;
+                    PlayerBarArea = area;
+                }
+            }
+
+            if (_satiety == null || !_satiety.isActiveAndEnabled) return;
+            float maximumSatiety = _satiety.Maximum;
+            if (maximumSatiety <= 0f) return;
+            // 체력바 틀 그림의 아래 투명 여백만큼 겹치고, 두 막대의 채움 너비를 맞춥니다.
+            float join = hasFrameArt ? hpFrame.height * .08f : 0f;
+            float sideBorder = hasFrameArt ? border : 0f;
+            var satietyTrack = new Rect(full.x - sideBorder, hpFrame.yMax - join, full.width + 2f * sideBorder, height + join);
+            DrawPlayerGauge(satietyTrack, border, _satiety.Current / maximumSatiety, _satietyBarColor);
+        }
+
+        bool DrawPlayerGauge(Rect track, float border, float ratio, Color color)
+        {
+            if (DebugGui.InCoveredArea(track)) return false;
+            DebugGui.Box(track, new Color(.095f, .065f, .04f, .93f));
+            var fill = new Rect(track.x + border, track.y + border, track.width - 2f * border, track.height - 2f * border);
+            DrawFill(fill, 0f, ratio, color);
+            return true;
         }
 
         bool DrawBarFrame(Vector2 center, Vector2 size, out Rect full)
