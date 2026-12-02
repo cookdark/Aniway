@@ -83,7 +83,7 @@ namespace AniWay
             var lob = LoadOrCreate<LobAttackData>(AttackFolder, "Attack_TurtleWaterLob", a =>
             {
                 ResetToDefaults(a);
-                Common(a, "물방울 포격", Element.Water, damage: 4, telegraph: 0.8f, recovery: 0.4f, cooldown: 3.2f, minRange: 2.5f, maxRange: 8f);
+                Common(a, "물방울 포격", Element.Water, damage: 4, telegraph: 0.8f, recovery: 0.4f, cooldown: 3.2f, minRange: 0f, maxRange: 8f);
                 a.FlightTime = 0.7f;
                 a.MaxDistance = 8f;
                 a.LandRadius = 1.2f;
