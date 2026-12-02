@@ -19,7 +19,7 @@ MonoBehaviour:
   Recovery: 0.4
   Cooldown: 3.2
   MaxRange: 8
-  MinRange: 2.5
+  MinRange: 0
   Prefab: {fileID: 3056776689974951855, guid: e5fea37c9508844bd8fdcd56c78301de, type: 3}
   FlightTime: 0.7
   MaxDistance: 8
