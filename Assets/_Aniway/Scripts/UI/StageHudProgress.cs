@@ -42,14 +42,11 @@ namespace AniWay
         private PlayerInputReader _input;
         private PlayerPartyController _party;
         private PlayerFarewellController _farewell;
-        private PauseMenuHost _pauseHost;
         private TMP_Text _contamination;
         private int _lastZoneCount = -1, _lastPenalty = -1;
         private bool _wasContaminated;
         public float ElapsedSeconds { get; private set; }
-
-        // 한 프레임에 더하는 판 시간의 최대값. 창이 뒤로 갔다 돌아온 첫 프레임처럼 한 프레임이 길어도 이만큼만 센다
-        private const float MaxFrameSeconds = 0.25f;
+        private const float MaxFrameSeconds = 0.25f;   // 한 프레임에 더하는 판 시간의 최대값: 창을 뒤로 뒀다 돌아온 첫 프레임처럼 길어도 이만큼만 센다
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal void AddDeveloperMinute() => ElapsedSeconds += 60f;
@@ -60,7 +57,6 @@ namespace AniWay
             _input = _player.GetComponent<PlayerInputReader>();
             _party = _player.GetComponent<PlayerPartyController>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
-            _pauseHost = _player.GetComponent<PauseMenuHost>();
             CreateContaminationLabel();
         }
 
@@ -69,9 +65,7 @@ namespace AniWay
         private void LateUpdate()
         {
             int room = _flow.RoomInStage;
-            // ESC 창이 열려 있으면 게임 시간 값과 상관없이 멈춘다(게임 시간 0에 더해 두는 두 번째 장치)
-            bool paused = _pauseHost != null && _pauseHost.Menu != null && _pauseHost.Menu.IsOpen;
-            if (!_flow.IsRunComplete && !_party.IsGameOver && !paused && (Time.timeScale > 0f || _farewell.IsSelecting || _flow.IsChoosingBuff))
+            if (!_flow.IsRunComplete && !_party.IsGameOver && (Time.timeScale > 0f || _farewell.IsSelecting || _flow.IsChoosingBuff))
                 ElapsedSeconds += Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds);
 
             int stage = _flow.StageNumber;
