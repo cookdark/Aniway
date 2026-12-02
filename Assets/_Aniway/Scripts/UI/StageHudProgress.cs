@@ -46,6 +46,7 @@ namespace AniWay
         private int _lastZoneCount = -1, _lastPenalty = -1;
         private bool _wasContaminated;
         public float ElapsedSeconds { get; private set; }
+        private const float MaxFrameSeconds = 0.25f;   // 한 프레임에 더하는 판 시간의 최대값: 창을 뒤로 뒀다 돌아온 첫 프레임처럼 길어도 이만큼만 센다
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal void AddDeveloperMinute() => ElapsedSeconds += 60f;
@@ -65,7 +66,7 @@ namespace AniWay
         {
             int room = _flow.RoomInStage;
             if (!_flow.IsRunComplete && !_party.IsGameOver && (Time.timeScale > 0f || _farewell.IsSelecting || _flow.IsChoosingBuff))
-                ElapsedSeconds += Time.unscaledDeltaTime;
+                ElapsedSeconds += Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds);
 
             int stage = _flow.StageNumber;
             int mapIndex = room;
