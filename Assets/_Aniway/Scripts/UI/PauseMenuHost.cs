@@ -10,6 +10,9 @@ namespace AniWay
         [Tooltip("일시정지 창 프리팹(자기 캔버스가 있다)")]
         [SerializeField] private PauseMenu _menuPrefab;
 
+        /// <summary>만든 일시정지 창(판 시간이 '열려 있나'를 묻는다). 만들기 전이나 프리팹이 비어 있으면 null.</summary>
+        public PauseMenu Menu { get; private set; }
+
         private void Start()
         {
             if (_menuPrefab == null)
@@ -18,6 +21,7 @@ namespace AniWay
                 return;
             }
             PauseMenu menu = Instantiate(_menuPrefab);
+            Menu = menu;
             menu.Connect(gameObject);
             var gameOver = menu.GetComponent<GameOverWindow>();
             if (gameOver != null) gameOver.Connect(gameObject);
