@@ -6,6 +6,10 @@ namespace AniWay
 {
     internal sealed partial class FieldGuideWindow
     {
+        private const float RunPortraitCenter = 119.5f;
+        private const float RunPortraitFloor = 220f;
+        private const float RunPortraitScale = 3.5f;
+
         private void DrawRun()
         {
             bool hasRun = _player != null;
@@ -24,13 +28,13 @@ namespace AniWay
             {
                 PlayerAnimalState state = party != null ? party.GetState(i) : null;
                 AnimalCardData member = state != null ? _art.Card(state.Data.AnimalId) : null;
-                RunCard(180 + 244 * i, state?.Data.DisplayName, Portrait(member), state?.Status);
+                RunCard(180 + 244 * i, state?.Data.DisplayName, member, state?.Status);
 
                 EnemyData configured = waves != null && i < waves.Foes.Count && waves.Foes[i] != null ? waves.Foes[i].Data : null;
                 PlayerAnimalData chosen = hasRun && i < RunSetup.Foes.Count ? RunSetup.Foes[i] : null;
                 AnimalCardData foe = configured != null ? _art.Card(configured) : chosen != null ? _art.Card(chosen.AnimalId) : null;
                 RunCard(1002 + 244 * i, foe?.Animal.DisplayName ?? configured?.DisplayName ?? chosen?.DisplayName,
-                    Portrait(foe, true), null, corrupted: true);
+                    foe, null, corrupted: true);
             }
 
             Panel(new Rect(147, 723, 1626, 91));
@@ -41,13 +45,14 @@ namespace AniWay
             DrawRunRewards(hasRun);
         }
 
-        private void RunCard(float x, string name, Sprite portrait, PlayerAnimalStatus? status, bool corrupted = false)
+        private void RunCard(float x, string name, AnimalCardData animal, PlayerAnimalStatus? status, bool corrupted = false)
         {
             Transform card = Art(_body, "Run Card", new Rect(x, 351, 239, 327), _art.Menu.CardNormal, sliced: true).transform;
             Art(card, "Backplate", new Rect(15, 16, 209, 225), _art.Image("PartyBackdrop"),
                 tint: corrupted ? new Color32(187, 163, 191, 255) : Color.white);
+            Sprite portrait = corrupted ? Portrait(animal, true) : _art.RunPortrait(animal);
             if (portrait != null)
-                Art(card, "Portrait", new Rect(22, 21, 195, 205), portrait, true,
+                Art(card, "Portrait", RunPortraitBounds(portrait, animal.Animal.AnimalId, corrupted), portrait,
                     tint: status == PlayerAnimalStatus.Defeated ? new Color32(154, 138, 135, 255) : Color.white);
             else Label(card, "?", new Rect(11, 11, 217, 230), 102, Soft, TextAlignmentOptions.Center);
             if (status == PlayerAnimalStatus.Defeated)
@@ -68,6 +73,31 @@ namespace AniWay
             var badge = Plate(card, "Departure badge", new Rect(42, 135, 155, 57));
             Label(badge.transform, returned ? "귀향" : "포식", new Rect(0, 0, 155, 57),
                 36, color, TextAlignmentOptions.Center);
+        }
+
+        private static Rect RunPortraitBounds(Sprite portrait, string animalId, bool corrupted)
+        {
+            Vector2 size = portrait.rect.size;
+            float floor = RunPortraitFloor;
+            if (corrupted)
+            {
+                // Fit the tight guide portraits inside the dimensions of the original idle art.
+                Vector2 idleSize = animalId switch
+                {
+                    "Fox" => new(45, 47),
+                    "Roadrunner" => new(43, 47),
+                    "Cobra" => new(38, 48),
+                    "Turtle" => new(47, 36),
+                    "Rhino" => new(48, 40),
+                    "Platypus" => new(48, 26),
+                    _ => new(48, 48)
+                };
+                size *= Mathf.Min(idleSize.x / size.x, idleSize.y / size.y);
+            }
+            else floor += 2f * RunPortraitScale; // The party frames have two transparent pixels under their feet.
+
+            size *= RunPortraitScale;
+            return new Rect(RunPortraitCenter - size.x * .5f, floor - size.y, size.x, size.y);
         }
 
         private void RunStat(float x, float width, string caption, string value, Color color)
@@ -107,14 +137,14 @@ namespace AniWay
 
             Panel(new Rect(147, 829, 1626, 138));
             Label(_body, "획득 보상", new Rect(175, 847, 200, 94), 35, Gold);
-            RewardGroup(376, "습성", hasRun, traits);
-            RewardGroup(717, "스킬", hasRun, skills);
+            RewardGroup(376, "습성", hasRun, traits, unframed: true);
+            RewardGroup(717, "스킬", hasRun, skills, unframed: true);
             RewardGroup(1058, "축복", hasRun, null, acquiredBlessings, heldBlessings);
             RewardGroup(1399, "버프", hasRun, buffs);
         }
 
         private void RewardGroup(float x, string title, bool hasRun, List<(Sprite icon, string name, string description)> rewards,
-            int acquired = 0, int held = 0)
+            int acquired = 0, int held = 0, bool unframed = false)
         {
             Art(_body, "Divider", new Rect(x, 851, 1, 93), null, tint: Bronze);
             Label(_body, title, new Rect(x + 8, 842, 324, 43), 27, Cream, TextAlignmentOptions.Center);
@@ -126,7 +156,7 @@ namespace AniWay
             }
             if (rewards == null)
             {
-                RewardIcon(x + 76, 883, 47, _art.Hud.BlessingOn, "축복");
+                RewardIcon(x + 76, 883, 47, _art.Menu.FarewellBlessing, "축복");
                 Label(_body, $"보유 {held} · 획득 {acquired}", new Rect(x + 133, 883, 198, 47), 24, Mint, bold: false);
                 return;
             }
@@ -134,14 +164,20 @@ namespace AniWay
             float size = Mathf.Min(47, 292f / rewards.Count - 6f);
             float left = x + 169 - ((size + 6) * rewards.Count - 6) * .5f;
             for (int i = 0; i < rewards.Count; i++)
-                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name, rewards[i].description);
+                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name, rewards[i].description, unframed);
         }
 
-        private void RewardIcon(float x, float y, float size, Sprite icon, string text, string description = null)
+        private void RewardIcon(float x, float y, float size, Sprite icon, string text, string description = null, bool unframed = false)
         {
-            var tile = Plate(_body, text, new Rect(x, y, size, size));
+            var area = new Rect(x, y, size, size);
+            var tile = unframed ? Art(_body, text, area, null, tint: Color.clear) : Plate(_body, text, area);
             tile.raycastTarget = true;
-            if (icon != null) Art(tile.transform, "Icon", new Rect(3, 3, size - 6, size - 6), icon, true);
+            var iconBounds = new Rect(3, 3, size - 6, size - 6);
+            if (icon != null)
+            {
+                if (unframed) UnframedIcon(tile.transform, iconBounds, icon);
+                else Art(tile.transform, "Icon", iconBounds, icon, true);
+            }
             else Label(tile.transform, "?", new Rect(0, 0, size, size), 24, Soft, TextAlignmentOptions.Center);
             if (string.IsNullOrWhiteSpace(description))
                 Tooltip(tile.rectTransform, _body, text, 180, 42, true);

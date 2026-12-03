@@ -150,16 +150,12 @@ namespace AniWay
             _playerOnly.SetActive(true);
             _enemyOnly.SetActive(false);
             _basicLine.gameObject.SetActive(false);
-            var (basic, skill) = data.Animal.AnimalId == "Platypus"
-                ? (entry.Second, entry.First)
-                : (entry.First, entry.Second);
-
             _skillLabel.text = "기본공격";
-            _skillName.text = basic.Name;
-            _skillLine.text = basic.Description;
+            _skillName.text = entry.Basic.Name;
+            _skillLine.text = entry.Basic.Description;
             _traitLabel.text = "스킬";
-            _traitName.text = skill.Name;
-            _traitLine.text = skill.Description;
+            _traitName.text = entry.Skill.Name;
+            _traitLine.text = entry.Skill.Description;
             SetAttackColumns(true);
         }
 

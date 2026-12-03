@@ -20,8 +20,8 @@ MonoBehaviour:
   SkillName: "\uB300\uC9C0 \uB3CC\uC9C4"
   SkillIcon: {fileID: 21300000, guid: 14b944dabbb9c4bf198bf39ad225ddee, type: 3}
   SkillRound: {fileID: 21300000, guid: dedab07ed746a458cbd6c7625c80c4f9, type: 3}
-  SkillLine: "\uC801\uC744 \uB6AB\uACE0 \uB3CC\uC9C4\uD558\uBA70 \uC18D\uBC15, \uBA48\uCD94\uBA74
-    \uB0B4\uB824\uCC0D\uAE30"
+  SkillLine: "\uAD00\uD1B5 \uB3CC\uC9C4 \uC911 \uC18D\uBC15, \uBA48\uCD94\uBA74 \uB0B4\uB824\uCC0D\uAE30.
+    \uBCBD \uCDA9\uB3CC \uC2DC \uD53C\uD574\xB7\uBC94\uC704 \uC99D\uAC00"
   TraitName: "\uD0C4\uB825 \uACF5\uACA9"
   TraitIcon: {fileID: 21300000, guid: 9daf76530224049f9ab32e2c8731c124, type: 3}
   TraitLine: "\uC774\uB3D9\uC73C\uB85C \uCDA9\uC804 \uD6C4 \uAE30\uBCF8 \uACF5\uACA9 \uC801\uC911 \uC2DC \uCDA9\uACA9\uD30C"

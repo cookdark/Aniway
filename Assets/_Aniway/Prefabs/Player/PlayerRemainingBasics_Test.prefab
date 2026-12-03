@@ -1935,6 +1935,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.RemainingSkillPreview
   _area: {fileID: 2918526452147054018}
   _shieldRing: {fileID: 2518850299760669166}
+  _turtleBurstFx:
+    Prefab: {fileID: 609674189242570780, guid: 6bdcd41bb2ba5fada5a590276af11605, type: 3}
+    Scale: 1
 --- !u!114 &1800923753903952554
 MonoBehaviour:
   m_ObjectHideFlags: 0

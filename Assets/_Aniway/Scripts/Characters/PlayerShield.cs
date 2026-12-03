@@ -22,12 +22,16 @@ namespace AniWay
                 return total;
             }
         }
-        internal bool HasShieldFrom(UnityEngine.Object source)
+        internal bool HasShieldFrom(UnityEngine.Object source) => TryGetExpiration(source, out _);
+
+        internal bool TryGetExpiration(UnityEngine.Object source, out float expiresAt)
         {
-            RemoveExpired(Time.time);
+            float now = Time.time;
+            RemoveExpired(now);
+            expiresAt = now;
             foreach (var layer in _layers)
-                if (ReferenceEquals(layer.Source, source)) return true;
-            return false;
+                if (ReferenceEquals(layer.Source, source)) expiresAt = Mathf.Max(expiresAt, layer.ExpiresAt);
+            return expiresAt > now;
         }
 
         public void Grant(int amount, float duration, UnityEngine.Object source, bool decays = false)

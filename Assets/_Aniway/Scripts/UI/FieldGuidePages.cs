@@ -9,6 +9,21 @@ namespace AniWay
     {
         private Material _enemyPreviewMaterial;
 
+        // Top offset and height in each source strip, in catalog order.
+        private static readonly Vector2[] AnimalPortraitCrops =
+        {
+            new(7, 181), new(8, 181), new(51, 127), new(5, 181), new(29, 154), new(0, 200)
+        };
+        private static readonly Vector2[] EnemyPortraitCrops =
+        {
+            new(65, 121), new(58, 127), new(57, 128), new(24, 162), new(87, 99), new(5, 188)
+        };
+        private static readonly Vector2[] ElitePortraitCrops =
+        {
+            new(65, 127), new(54, 138), new(52, 140), new(20, 172), new(8, 186), new(5, 188)
+        };
+        private static readonly Vector2[] BossPortraitCrops = { new(41, 94), new(4, 143), new(42, 100) };
+
         private void OnDestroy()
         {
             if (_enemyPreviewMaterial != null) Destroy(_enemyPreviewMaterial);
@@ -17,33 +32,70 @@ namespace AniWay
         private void DrawAnimals()
         {
             Split();
-            int count = _art.Animals.Length;
-            for (int i = 0; i < count; i++)
-            {
-                int row = i;
-                ChooseRow(_art.Animals[i].Animal.DisplayName, null, Portrait(_art.Animals[i]),
-                    new Rect(171, 284 + 106 * i, 351, 94), _animal == i, () => { _animal = row; DrawPage(); });
-            }
+            DrawRoster(enemies: false);
 
-            AnimalCardData card = _art.Animals[_animal];
+            int index = CatalogIndex(_animal);
+            AnimalCardData card = _art.Animals[index];
             var element = _art.Palette.Find(card.Animal.Element);
             Color color = element?.Color ?? Gold;
             string elementName = element?.DisplayName ?? StageHudParty.ElementName(card.Animal.Element);
             Heading(card.Animal.DisplayName, elementName, color, 110, element?.Icon);
-            Banner(new Rect(608, 350, 1125, 210), _art.Illustration("Animals", _animal, count));
+            Transform banner = Plate(_body, "Illustration Border", new Rect(608, 350, 1125, 211)).transform;
+            FramedPortrait(banner, new Rect(2, 2, 1121, 207), _art.Illustration("Animals", index, _art.Animals.Length),
+                AnimalPortraitCrops[index]);
             Detail(578, "속성", elementName, FieldGuideEntries.ElementDescription(card.Animal.Element), element?.Icon, color);
-            Detail(697, "스킬", card.SkillName, card.SkillLine, card.SkillIcon, color);
-            Detail(816, "습성", card.TraitName, card.TraitLine, card.TraitIcon, color);
+            Detail(697, "스킬", card.SkillName, card.SkillLine, card.SkillIcon, color, unframed: true);
+            Detail(816, "습성", card.TraitName, card.TraitLine, card.TraitIcon, color, unframed: true);
         }
 
-        private void Detail(float y, string label, string title, string description, Sprite icon, Color color)
+        private static int CatalogIndex(int row) => row < 2 ? 1 - row : row;
+
+        private void DrawRoster(bool enemies)
+        {
+            int selected = enemies ? _enemy : _animal;
+            float top = enemies ? 347 : 289;
+            float step = enemies ? 96 : 106;
+            for (int i = 0; i < _art.Animals.Length; i++)
+            {
+                int row = i;
+                AnimalCardData card = _art.Animals[CatalogIndex(row)];
+                ChooseRow(card.Animal.DisplayName, null, Portrait(card, enemies),
+                    new Rect(171, top + step * row, 351, 84), selected == row, () =>
+                    {
+                        if (enemies) _enemy = row;
+                        else _animal = row;
+                        DrawPage();
+                    });
+            }
+        }
+
+        private static void FramedPortrait(Transform parent, Rect area, Sprite sprite, Vector2 verticalCrop, float? centerX = null)
+        {
+            Rect source = sprite.rect;
+            float height = verticalCrop.y;
+            float width = height * area.width / area.height;
+            float x = Mathf.Clamp((centerX ?? source.width * .5f) - width * .5f, 0, source.width - width);
+            CroppedArt(parent, "Illustration", area, sprite, new Rect(x / source.width,
+                1f - (verticalCrop.x + height) / source.height, width / source.width, height / source.height));
+        }
+
+        private static void UnframedIcon(Transform parent, Rect bounds, Sprite icon)
+        {
+            // The border is baked into the original farewell artwork.
+            if (icon != null) CroppedArt(parent, "Icon", bounds, icon, new Rect(.15f, .15f, .7f, .7f));
+        }
+
+        private void Detail(float y, string label, string title, string description, Sprite icon, Color color, bool unframed = false)
         {
             Transform row = Plate(_body, label, new Rect(608, y, 1125, 108)).transform;
-            Art(row, "Icon", new Rect(19, 26, 56, 56), icon, true);
+            var iconBounds = new Rect(19, 26, 56, 56);
+            if (unframed) UnframedIcon(row, iconBounds, icon);
+            else Art(row, "Icon", iconBounds, icon, true);
             Label(row, label, new Rect(90, 0, 170, 108), 31, Cream);
             Art(row, "Divider", new Rect(282, 16, 1, 76), null, tint: Bronze);
             Label(row, title, new Rect(310, 10, 774, 39), 31, color);
-            Label(row, description, new Rect(311, 47, 782, 44), 27, Soft, bold: false);
+            Label(row, description, new Rect(311, 47, 782, 55), 27, Soft, bold: false)
+                .textWrappingMode = TextWrappingModes.Normal;
         }
 
         private void DrawEnemies()
@@ -51,26 +103,28 @@ namespace AniWay
             Split();
             EnemyFilter(false, 171);
             EnemyFilter(true, 350);
-            int count = _art.Animals.Length;
-            for (int i = 0; i < count; i++)
-            {
-                int row = i;
-                ChooseRow(_art.Animals[i].Animal.DisplayName, null, Portrait(_art.Animals[i], true),
-                    new Rect(171, 347 + 96 * i, 351, 84), _enemy == i, () => { _enemy = row; DrawPage(); });
-            }
+            DrawRoster(enemies: true);
 
-            Heading(_art.Animals[_enemy].Animal.DisplayName, _elite ? "엘리트" : "일반", _elite ? Purple : Gold, _elite ? 114 : 94);
-            EnemyData enemy = _art.Enemies[_enemy];
-            FieldGuideEntries.Foe entry = FieldGuideEntries.Foes[_enemy];
-            EnemyAttackData first = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.First.Name);
-            EnemyAttackData second = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.Second.Name);
-            Sprite firstFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, first));
-            Sprite secondFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, second));
-            EnemyPreview(_art.Illustration(_elite ? "Elites" : "Enemies", _enemy, count), firstFx, secondFx, second);
+            int index = CatalogIndex(_enemy);
+            Heading(_art.Animals[index].Animal.DisplayName, _elite ? "엘리트" : "일반", _elite ? Purple : Gold, _elite ? 114 : 94);
+            EnemyData enemy = _art.Enemies[index];
+            FieldGuideEntries.Foe entry = FieldGuideEntries.Foes[index];
+            EnemyAttackData basic = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.Basic.Name);
+            EnemyAttackData skill = Array.Find(enemy.Attacks, attack => attack != null && attack.AttackName == entry.Skill.Name);
+            Sprite basicFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, basic));
+            Sprite skillFx = AttackFrame(EnemyAttackFx.PreviewSlot(enemy, skill));
+            bool eliteBasic = _elite && entry.EliteUpgradesBasic;
+            bool eliteSkill = _elite && !entry.EliteUpgradesBasic;
+            Transform panel = Plate(_body, "Enemy effects", new Rect(608, 350, 1125, 211)).transform;
+            EnemyPortrait(panel, new Rect(2, 2, 433, 207), index, _elite);
+            Art(panel, "Preview divider", new Rect(435, 20, 1, 171), null, tint: Bronze);
+            AttackPreview(panel, new Rect(445, 20, 326, 171), basicFx, basic, eliteBasic);
+            Art(panel, "Attack divider", new Rect(780, 20, 1, 171), null, tint: Bronze);
+            AttackPreview(panel, new Rect(790, 20, 326, 171), skillFx, skill, eliteSkill);
             Label(_body, "공격 패턴", new Rect(612, 568, 700, 47), 33, Gold);
             Rule(_body, 612, 617, 1118);
-            Attack(632, entry.First, firstFx, Cream);
-            Attack(732, _elite ? entry.Elite : entry.Second, secondFx, _elite ? Purple : Cream);
+            Attack(632, eliteBasic ? entry.Elite : entry.Basic, basicFx, eliteBasic ? Purple : Cream);
+            Attack(732, eliteSkill ? entry.Elite : entry.Skill, skillFx, eliteSkill ? Purple : Cream);
             LineItem(new Rect(608, 832, 1125, 99), "대응 팁", entry.Tip, Gold);
         }
 
@@ -80,41 +134,43 @@ namespace AniWay
             return prefab != null ? prefab.FrameAt(prefab.Duration * .5f) : null;
         }
 
-        private void EnemyPreview(Sprite portrait, Sprite first, Sprite second, EnemyAttackData secondAttack)
+        private void EnemyPortrait(Transform parent, Rect bounds, int index, bool elite)
         {
-            Transform panel = Plate(_body, "Enemy effects", new Rect(608, 350, 1125, 211)).transform;
-            CroppedArt(panel, "Enemy portrait", new Rect(2, 2, 433, 207), portrait, new Rect(0, 0, .388f, 1));
-            Art(panel, "Preview divider", new Rect(435, 20, 1, 171), null, tint: Bronze);
-            AttackArt(panel, new Rect(466, 20, 255, 171), first);
-            Art(panel, "Attack divider", new Rect(744, 37, 1, 137), null, tint: Bronze);
+            Sprite portrait = _art.Illustration(elite ? "Elites" : "Enemies", index, _art.Animals.Length);
+            FramedPortrait(parent, bounds, portrait, (elite ? ElitePortraitCrops : EnemyPortraitCrops)[index], 232);
+        }
 
-            if (secondAttack is ProjectileAttackData projectile && projectile.Count > 1)
+        private void AttackPreview(Transform panel, Rect area, Sprite frame, EnemyAttackData attack, bool enhanced)
+        {
+            if (attack is ProjectileAttackData projectile && projectile.Count > 1)
             {
-                EliteRules rules = _elite ? EliteRules.Load() : null;
+                EliteRules rules = enhanced ? EliteRules.Load() : null;
                 int shots = rules != null ? rules.SpreadCount : projectile.Count;
                 float spread = rules != null ? rules.SpreadDegrees : projectile.SpreadDegrees;
                 for (int i = 0; i < shots; i++)
                 {
                     float offset = shots > 1 ? i / (shots - 1f) * 2f - 1f : 0f;
-                    var shot = AttackArt(panel, new Rect(892 - 40 * Mathf.Abs(offset), 78 + 59 * offset, 91, 55), second);
+                    var shot = AttackArt(panel, new Rect(area.center.x - 45.5f - 40 * Mathf.Abs(offset),
+                        area.center.y - 27.5f + 53 * offset, 91, 55), frame);
                     shot.rectTransform.pivot = new Vector2(.5f, .5f);
                     shot.rectTransform.anchoredPosition += new Vector2(45.5f, -27.5f);
                     shot.rectTransform.localRotation = Quaternion.Euler(0, 0, -offset * spread * .5f);
                 }
             }
-            else if (_elite && secondAttack is ChargeAttackData)
+            else if (enhanced && attack is ChargeAttackData)
             {
-                AttackArt(panel, new Rect(774, 31, 161, 147), second);
-                AttackArt(panel, new Rect(936, 31, 161, 147), second);
+                float half = area.width * .5f;
+                AttackArt(panel, new Rect(area.x, area.y + 12, half, area.height - 24), frame);
+                AttackArt(panel, new Rect(area.x + half, area.y + 12, half, area.height - 24), frame);
             }
-            else if (_elite && secondAttack is LineAttackData)
+            else if (enhanced && attack is LineAttackData)
             {
                 EliteRules rules = EliteRules.Load();
                 FxSlot ground = rules.CobraPoisonGround?.Prefab != null ? rules.CobraPoisonGround : rules.PoisonPuddle;
-                AttackArt(panel, new Rect(771, 24, 326, 102), second);
-                AttackArt(panel, new Rect(771, 110, 326, 72), AttackFrame(ground));
+                AttackArt(panel, new Rect(area.x, area.y + 4, area.width, 102), frame);
+                AttackArt(panel, new Rect(area.x, area.y + 90, area.width, 72), AttackFrame(ground));
             }
-            else AttackArt(panel, new Rect(770, 19, 328, 173), second);
+            else AttackArt(panel, area, frame);
         }
 
         private Image AttackArt(Transform parent, Rect bounds, Sprite frame)
@@ -151,36 +207,47 @@ namespace AniWay
         {
             Split();
             FieldGuideEntries.Terrain[] entries = FieldGuideEntries.Terrains;
-            // The first two strips are the swamp and desert views of one entry.
-            int illustrationCount = entries.Length + 1;
-            const int swampPoolEntry = 1;
+            // The first two strips are contamination views; the elite example is a standalone image.
+            const int illustrationCount = 5;
+            bool eliteEntry = _terrain == FieldGuideEntries.EliteMob;
+            bool contamination = _terrain == FieldGuideEntries.Contamination;
             Sprite swampPool = _art.Image("SwampPool");
+            Sprite eliteExample = _art.Image("EliteExample");
             for (int i = 0; i < entries.Length; i++)
             {
                 int row = i;
-                Sprite thumbnail = i == swampPoolEntry ? swampPool
-                    : _art.Illustration("TerrainThumbs", i == 0 ? 0 : i + 1, illustrationCount);
+                Sprite thumbnail = i switch
+                {
+                    FieldGuideEntries.EliteMob => eliteExample,
+                    FieldGuideEntries.SwampPool => swampPool,
+                    _ => _art.Illustration("TerrainThumbs", i, illustrationCount)
+                };
                 ChooseRow(entries[i].Name, entries[i].Region, thumbnail,
                     new Rect(171, 281 + i * 132, 351, 113), _terrain == i, () => { _terrain = row; DrawPage(); });
             }
 
             FieldGuideEntries.Terrain entry = entries[_terrain];
-            Color color = _terrain == 0 ? Purple : _terrain == 1 ? Mint : Gold;
-            Heading(entry.Name, entry.Region, color, _terrain == 0 ? 177 : 240);
-            if (_terrain == 0)
+            Color color = contamination || eliteEntry ? Purple : _terrain == FieldGuideEntries.SwampPool ? Mint : Gold;
+            Heading(entry.Name, entry.Region, color, contamination || eliteEntry ? 177 : 240);
+            if (contamination)
             {
                 ContaminationView(608, 0, "2스테이지 · 늪지대", Mint, .24f, illustrationCount);
                 ContaminationView(1178, 1, "3스테이지 · 사막", Gold, .15f, illustrationCount);
             }
-            else if (_terrain == swampPoolEntry)
+            else if (eliteEntry)
+            {
+                Transform panel = Plate(_body, "Elite illustration", new Rect(1010.5f, 350, 320, 311)).transform;
+                Art(panel, "Elite monster example", new Rect(3, 3, 314, 305), eliteExample, true);
+            }
+            else if (_terrain == FieldGuideEntries.SwampPool)
             {
                 Plate(_body, "Illustration Border", new Rect(608, 350, 1125, 311));
                 CroppedArt(_body, "Swamp pool", new Rect(832, 352, 677, 307), swampPool, new Rect(0, .10f, 1, .64f));
             }
-            else Banner(new Rect(608, 350, 1125, 311), _art.Illustration("Terrain", _terrain + 1, illustrationCount));
-            LineItem(new Rect(608, 676, 1125, 58), "등장 지형", entry.Location, color);
-            LineItem(new Rect(608, 740, 1125, 58), "발생 조건", entry.Condition, Gold);
-            LineItem(new Rect(608, 804, 1125, 58), "효과", entry.Effect, Gold);
+            else Banner(new Rect(608, 350, 1125, 311), _art.Illustration("Terrain", _terrain, illustrationCount));
+            LineItem(new Rect(608, 676, 1125, 58), eliteEntry ? "등장 지역" : "등장 지형", entry.Location, color);
+            LineItem(new Rect(608, 740, 1125, 58), eliteEntry ? "등장 조건" : "발생 조건", entry.Condition, Gold);
+            LineItem(new Rect(608, 804, 1125, 58), eliteEntry ? "특징" : "효과", entry.Effect, Gold);
             LineItem(new Rect(608, 868, 1125, 58), "대응 팁", entry.Tip, Gold);
         }
 
@@ -208,7 +275,9 @@ namespace AniWay
             {
                 float x = 176 + i * 530;
                 Plate(_body, names[i], new Rect(x, 277, 508, 285));
-                Banner(new Rect(x + 12, 289, 484, 163), _art.Illustration("Bosses", i, names.Length));
+                Transform banner = Plate(_body, "Illustration Border", new Rect(x + 12, 289, 484, 163)).transform;
+                FramedPortrait(banner, new Rect(2, 2, 480, 159), _art.Illustration("Bosses", i, names.Length),
+                    BossPortraitCrops[i]);
                 Label(_body, names[i], new Rect(x, 458, 508, 56), 41, Cream, TextAlignmentOptions.Center);
                 Pill(FieldGuideEntries.BossRegions[i], x + 134, 511, 240, i == 0 ? new Color32(185, 220, 233, 255) : i == 1 ? Mint : Gold);
             }

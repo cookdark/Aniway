@@ -36,6 +36,14 @@ namespace AniWay
         /// <summary>그림 한 장의 가로(m, 배율 1). 이펙트를 원하는 크기로 맞출 때 쓴다.</summary>
         internal float Width => _frames.Length > 0 && _frames[0] != null ? _frames[0].bounds.size.x : 1f;
 
+        internal static FrameFx SpawnInRadius(FxSlot slot, Vector2 at, float radius, float angle = 0f,
+            Material materialOverride = null)
+        {
+            if (slot?.Prefab == null || radius <= 0f) return null;
+            return Spawn(slot, at, angle, scaleMultiplier: 2f * radius / slot.Prefab.Width,
+                materialOverride: materialOverride);
+        }
+
         internal void Fit(Vector2 size)
         {
             if (_frames.Length == 0 || _frames[0] == null) return;

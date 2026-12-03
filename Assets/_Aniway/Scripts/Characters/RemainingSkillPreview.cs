@@ -5,6 +5,7 @@ namespace AniWay
     public sealed class RemainingSkillPreview : MonoBehaviour
     {
         [SerializeField] private LineRenderer _area, _shieldRing;
+        [SerializeField] private FxSlot _turtleBurstFx = new FxSlot();
         private PlayerShield _shield;
         private TurtleShieldSkill _turtle;
         private PlayerMovement _movement;
@@ -14,10 +15,12 @@ namespace AniWay
         private float _hideAt;
         private bool _hasTurtleShieldArt;
         private AnimalFxData _palette;
+        private Material _skillPaletteMaterial;
         private void Awake()
         {
             _shield = GetComponent<PlayerShield>();
             _palette = AnimalFxData.Load();
+            _skillPaletteMaterial = Resources.Load<Material>("InheritedSkillPalette");
             _hasTurtleShieldArt = _palette?.TurtleShieldCreate?.Prefab != null;
             _turtle = GetComponent<TurtleShieldSkill>();
             _movement = GetComponent<PlayerMovement>();
@@ -42,7 +45,18 @@ namespace AniWay
         }
         private void ShowBurst()
         {
-            Element element = _burst.LastCastElement != Element.None ? _burst.LastCastElement : Element.Water;
+            Element castElement = _burst.LastCastElement;
+            Material tint = castElement != Element.None ? _skillPaletteMaterial : null;
+            FrameFx visual = FrameFx.SpawnInRadius(_turtleBurstFx, _burst.LastCenter, _burst.LastRadius,
+                materialOverride: tint);
+            if (visual != null)
+            {
+                if (tint != null)
+                    visual.ApplySkillPalette(AnimalFxData.InheritedSkillPalette(castElement), new Vector2(.46f, 1f));
+                return;
+            }
+
+            Element element = castElement != Element.None ? castElement : Element.Water;
             Color color = _palette != null ? _palette.DashColor(element) : new Color(0.4f, 0.7f, 1f);
             Show(_burst.LastCenter, _burst.LastRadius, color, _burst.LastPreviewDuration);
         }
