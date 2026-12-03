@@ -26,5 +26,4 @@ MonoBehaviour:
   ImpactChargeDistance: 6
   ImpactRadius: 1.5
   ImpactDamage: 8
-  ImpactPreviewDuration: 0.2
   OpeningDamage: 5

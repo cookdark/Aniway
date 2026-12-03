@@ -25,7 +25,6 @@ namespace AniWay
         [SerializeField] Color _playerBarColor = new Color(.37f, .92f, .40f);
         [SerializeField] Color _shieldBarColor = new Color(.88f, .94f, 1f);
         [SerializeField] Color _satietyBarColor = new Color(1f, .77f, .19f);
-        [SerializeField] Color _rhinoChargeColor = new Color(1f, .48f, .18f);
         [Header("피해 숫자 (초기값)")]
         [SerializeField] int _fontSize = 26;                                     // 1080p 기준 픽셀
         [SerializeField] float _numberSeconds = 0.9f;                            // 보이는 시간
@@ -66,7 +65,7 @@ namespace AniWay
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
 
-        /// <summary>플레이어 HP 바 틀과 위쪽 습성 게이지의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
+        /// <summary>플레이어 HP 바 틀의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
         /// 머리 위 안내 글자(데스롤 교대)가 이 위에 놓인다</summary>
         internal static Rect PlayerBarArea { get; private set; }
 
@@ -78,8 +77,6 @@ namespace AniWay
         PlayerShield _playerShield;
         PlayerPartyController _party;
         PlayerSatiety _satiety;
-        PlayerTraits _traits;
-        RhinoImpactTrait _rhinoImpact;
         Texture2D _warningEdge, _recoveryEdge;
         RawImage _recoveryWash;
         float _recoveryStarted = float.NegativeInfinity;
@@ -94,8 +91,6 @@ namespace AniWay
             _playerShield = _player.GetComponent<PlayerShield>();
             _party = _player.GetComponent<PlayerPartyController>();
             _satiety = _player.GetComponent<PlayerSatiety>();
-            _traits = _player.GetComponent<PlayerTraits>();
-            _rhinoImpact = _player.GetComponent<RhinoImpactTrait>();
             _warningEdge = CreateWarningEdge();
             if (_party != null) _party.HpRestored += OnHpRestored;
             _player.HpDamaged += OnPlayerDamaged;
@@ -239,23 +234,7 @@ namespace AniWay
             DrawFill(full, hp / capacity, shield / capacity, _shieldBarColor);
 
             float border = Mathf.Max(1f, DebugGui.Scale);
-            float gap = 2f * border;
             float height = Mathf.Max(4f * border, size.y * .5f);
-            if (_rhinoImpact != null && _traits != null && _traits.HasTrait(PlayerTraitKind.RhinoImpact))
-            {
-                bool ready = _rhinoImpact.IsReady;
-                float charge = ready ? 1f : _rhinoImpact.Distance / _traits.Data.ImpactChargeDistance;
-                Color color = ready ? Color.Lerp(_rhinoChargeColor, Color.white, .35f) : _rhinoChargeColor;
-                var chargeTrack = new Rect(full.x, PlayerBarArea.yMin - gap - height, full.width, height);
-                if (DrawPlayerGauge(chargeTrack, border, charge, color))
-                {
-                    // 데스롤 교대 안내는 충전 게이지까지 피해서 위에 표시합니다.
-                    Rect area = PlayerBarArea;
-                    area.yMin = chargeTrack.yMin;
-                    PlayerBarArea = area;
-                }
-            }
-
             if (_satiety == null || !_satiety.isActiveAndEnabled) return;
             float maximumSatiety = _satiety.Maximum;
             if (maximumSatiety <= 0f) return;
@@ -266,13 +245,12 @@ namespace AniWay
             DrawPlayerGauge(satietyTrack, border, _satiety.Current / maximumSatiety, _satietyBarColor);
         }
 
-        bool DrawPlayerGauge(Rect track, float border, float ratio, Color color)
+        void DrawPlayerGauge(Rect track, float border, float ratio, Color color)
         {
-            if (DebugGui.InCoveredArea(track)) return false;
+            if (DebugGui.InCoveredArea(track)) return;
             DebugGui.Box(track, new Color(.095f, .065f, .04f, .93f));
             var fill = new Rect(track.x + border, track.y + border, track.width - 2f * border, track.height - 2f * border);
             DrawFill(fill, 0f, ratio, color);
-            return true;
         }
 
         bool DrawBarFrame(Vector2 center, Vector2 size, out Rect full)

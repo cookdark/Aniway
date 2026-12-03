@@ -27,6 +27,8 @@ namespace AniWay
         private Page _page;
         private int _enemy, _animal, _terrain;
         private bool _elite;
+        private PlayerInputReader _blockedInput;
+        private float? _gameplayTimeScale;
 
         internal bool IsOpen => gameObject.activeSelf;
 
@@ -73,7 +75,7 @@ namespace AniWay
             return guide;
         }
 
-        internal void Open()
+        internal void Open(bool pauseGameplay = false)
         {
             if (IsOpen) return;
             if (_viewport == null) Build();
@@ -82,6 +84,14 @@ namespace AniWay
             Resize();
             EventSystem.current?.SetSelectedGameObject(null);
             Show(Page.Run);
+
+            if (pauseGameplay)
+            {
+                _gameplayTimeScale = Time.timeScale;
+                Time.timeScale = 0f;
+                _blockedInput = _player.GetComponent<PlayerInputReader>();
+                if (_blockedInput != null) _blockedInput.SetGameplayBlocked(this, true);
+            }
         }
 
         internal void Close()
@@ -89,6 +99,14 @@ namespace AniWay
             if (!IsOpen) return;
             EventSystem.current?.SetSelectedGameObject(null);
             gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            if (_blockedInput != null) _blockedInput.SetGameplayBlocked(this, false);
+            _blockedInput = null;
+            if (_gameplayTimeScale.HasValue && Time.timeScale == 0f) Time.timeScale = _gameplayTimeScale.Value;
+            _gameplayTimeScale = null;
         }
 
         private void Update()

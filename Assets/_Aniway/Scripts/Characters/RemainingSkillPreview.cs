@@ -11,8 +11,6 @@ namespace AniWay
         private RhinoChargeSkill _rhino;
         private PlatypusPulseSkill _pulse;
         private TurtleShieldBurst _burst;
-        private RhinoImpactTrait _impact;
-        private PlayerTraits _traits;
         private float _hideAt;
         private bool _hasTurtleShieldArt;
         private AnimalFxData _palette;
@@ -27,15 +25,12 @@ namespace AniWay
             _rhino = GetComponent<RhinoChargeSkill>();
             _pulse = GetComponent<PlatypusPulseSkill>();
             _burst = GetComponent<TurtleShieldBurst>();
-            _impact = GetComponent<RhinoImpactTrait>();
-            _traits = GetComponent<PlayerTraits>();
         }
         private void OnEnable()
         {
             _rhino.Slammed += ShowSlam;
             _pulse.Performed += ShowPulse;
             if (_burst != null) _burst.BurstPerformed += ShowBurst;
-            if (_impact != null) _impact.ImpactTriggered += ShowImpact;
             Hide();
         }
         private void OnDisable()
@@ -43,7 +38,6 @@ namespace AniWay
             if (_rhino != null) _rhino.Slammed -= ShowSlam;
             if (_pulse != null) _pulse.Performed -= ShowPulse;
             if (_burst != null) _burst.BurstPerformed -= ShowBurst;
-            if (_impact != null) _impact.ImpactTriggered -= ShowImpact;
             Hide();
         }
         private void ShowBurst()
@@ -52,8 +46,6 @@ namespace AniWay
             Color color = _palette != null ? _palette.DashColor(element) : new Color(0.4f, 0.7f, 1f);
             Show(_burst.LastCenter, _burst.LastRadius, color, _burst.LastPreviewDuration);
         }
-        private void ShowImpact() => Show(_impact.LastImpactPosition, _traits.Data.ImpactRadius,
-            new Color(0.95f, 0.7f, 0.4f), _traits.Data.ImpactPreviewDuration);
         private void ShowSlam() => Show(_rhino.LastSlamPosition, _rhino.LastSlamRadius, _rhino.AreaColor(Element.Earth, new Color(0.85f, 0.65f, 0.35f)), _rhino.Data.PreviewDuration);
         private void ShowPulse() => Show(_pulse.LastCenter, _pulse.LastRadius, _pulse.AreaColor(Element.Electric, new Color(1f, 0.9f, 0.2f)), _pulse.Data.PreviewDuration);
         private void Show(Vector2 center, float radius, Color color, float duration)

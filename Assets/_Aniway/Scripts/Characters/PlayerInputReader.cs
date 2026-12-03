@@ -8,6 +8,8 @@ namespace AniWay
     [DisallowMultipleComponent]
     public sealed class PlayerInputReader : MonoBehaviour
     {
+        internal const string HelpAction = "Player/Help";
+
         [SerializeField] private InputActionAsset _inputActions;
 
         internal bool GalleryControlled { get; set; }
@@ -17,7 +19,7 @@ namespace AniWay
         public bool GameplayBlocked => _gameplayBlockers.Count > 0 || (_party != null && _party.IsSwapPaused);
         private readonly Dictionary<MonoBehaviour, Rect> _pointerBlockAreas = new Dictionary<MonoBehaviour, Rect>();
         private bool _pointerCaptured;
-        private bool _mouseAttack, _mouseSkill;
+        private bool _mouseAttack, _mouseSkill, _helpUsesPrimaryClick;
         private InputActionAsset _runtimeActions;
         private InputAction _moveAction;
         private InputAction _aimAction;
@@ -29,6 +31,7 @@ namespace AniWay
         private InputAction _purifyAction;
         private InputAction _eatFoodAction;
         private InputAction _summaryAction;
+        private InputAction _helpAction;
         private readonly InputAction[] _swapActions = new InputAction[3];
 
         public Vector2 MoveInput { get; private set; }
@@ -47,6 +50,11 @@ namespace AniWay
 
         // 화면 안내용 키 이름(예: "Player/Dash" → "Shift"). 입력 설정의 바인딩을 읽어서 키를 바꾸면 안내 글자도 따라간다.
         public string KeyName(string actionName) => HudKeyLabel.ShortName(HudKeyLabel.BindingPath(_runtimeActions != null ? _runtimeActions : _inputActions, actionName));
+
+        // 기본 클릭은 메뉴 버튼이 사용하므로, 플레이 중 버튼을 뗄 때만 도움말 단축키로 처리합니다.
+        internal bool HelpShortcutTriggered(bool allowPrimaryClick) => _helpUsesPrimaryClick
+            ? allowPrimaryClick && _helpAction?.WasReleasedThisFrame() == true
+            : _helpAction?.WasPressedThisFrame() == true;
 
         private void Awake() => _party = GetComponent<PlayerPartyController>();
 
@@ -98,6 +106,7 @@ namespace AniWay
             _purifyAction = _runtimeActions.FindAction("Player/Purify");
             _eatFoodAction = _runtimeActions.FindAction("Player/EatFood");
             _summaryAction = _runtimeActions.FindAction("Player/Summary");
+            _helpAction = _runtimeActions.FindAction(HelpAction);
             for (int i = 0; i < _swapActions.Length; i++)
             {
                 _swapActions[i] = _runtimeActions.FindAction($"Player/Swap{i + 1}", true);
@@ -113,6 +122,7 @@ namespace AniWay
             PlayerKeyBindings.ApplyTo(_runtimeActions);
             _mouseAttack = HudKeyLabel.IsMouse(HudKeyLabel.BindingPath(_runtimeActions, "Player/Attack"));
             _mouseSkill = HudKeyLabel.IsMouse(HudKeyLabel.BindingPath(_runtimeActions, "Player/Skill"));
+            _helpUsesPrimaryClick = HudKeyLabel.BindingPath(_runtimeActions, HelpAction) == "<Mouse>/leftButton";
             _pointerCaptured = false;
         }
 
