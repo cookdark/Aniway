@@ -324,7 +324,11 @@ namespace AniWay
         }
 
         // 스킬 → 둥근 스킬 그림. 스킬 이름표(SkillId)가 동물 이름표로 시작한다(FoxFireLeap → Fox) → 그 동물의 카드 데이터
-        private Sprite SkillIcon(PlayerSkillBehaviour skill) => CardOfSkill(skill)?.SkillRound;
+        private Sprite SkillIcon(PlayerSkillBehaviour skill)
+        {
+            AnimalCardData card = CardOfSkill(skill);
+            return card != null ? card.SkillRound : null;   // ScriptableObject라 ?. 대신 null 비교(팀 규칙)
+        }
 
         private AnimalCardData CardOfSkill(PlayerSkillBehaviour skill)
         {
