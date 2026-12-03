@@ -6,14 +6,18 @@ namespace AniWay
     [DisallowMultipleComponent, RequireComponent(typeof(PlayerBuffs))]
     public sealed class PlayerStageBuffEffects : MonoBehaviour
     {
-        [SerializeField] private LineRenderer _outline;
+        [SerializeField] private FxSlot _followThroughFx = new FxSlot();
+        [SerializeField] private FxSlot _shieldPulseFx = new FxSlot();
+        [SerializeField] private FxSlot _venomBurstFx = new FxSlot();
         private PlayerBuffs _buffs;
         private PlayerShield _shield;
         private PlayerMovement _movement;
         private PlayerStatCalculator _stats;
+        private PlayerPartyController _party;
+        private Material _skillPaletteMaterial;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         private LayerMask _enemyLayers;
-        private float _nextVenomAt, _hideAt;
+        private float _nextVenomAt;
         private int _focusHits;
         private float _focusUntil;
         private IDamageable _focusTarget;
@@ -31,6 +35,8 @@ namespace AniWay
             _shield = GetComponent<PlayerShield>();
             _movement = GetComponent<PlayerMovement>();
             _stats = GetComponent<PlayerStatCalculator>();
+            _party = GetComponent<PlayerPartyController>();
+            _skillPaletteMaterial = Resources.Load<Material>("InheritedSkillPalette");
             _enemyLayers = LayerMask.GetMask("Enemy");
         }
 
@@ -42,12 +48,6 @@ namespace AniWay
         private void OnDisable()
         {
             if (_shield != null) _shield.Granted -= OnShieldGranted;
-            if (_outline != null) _outline.enabled = false;
-        }
-
-        private void Update()
-        {
-            if (_outline != null && _outline.enabled && Time.time >= _hideAt) _outline.enabled = false;
         }
 
         internal void Clear()
@@ -55,7 +55,6 @@ namespace AniWay
             _focusTarget = null;
             _focusHits = 0;
             _nextVenomAt = 0f;
-            if (_outline != null) _outline.enabled = false;
         }
 
         internal float FocusBonus(IDamageable target)
@@ -134,10 +133,15 @@ namespace AniWay
         {
             var buff = _buffs.Find(BuffStat.FollowThrough);
             if (buff == null) return;
+            Element element = _party?.CurrentState?.Data?.Element ?? Element.None;
             float half = buff.Angle * .5f;
             HitScan.Sector(origin, direction, buff.Radius, half, _enemyLayers, _targets);
             Deal(buff, Mathf.RoundToInt(basicDamage * buff.Amount), Element.None);
-            Draw(origin, direction, buff.Radius, half, new Color(1f, .75f, .35f));
+            Material palette = element != Element.None ? _skillPaletteMaterial : null;
+            FrameFx visual = FrameFx.SpawnInRadius(_followThroughFx, origin, buff.Radius,
+                Vector2.SignedAngle(Vector2.right, direction), palette);
+            if (visual != null && palette != null)
+                visual.ApplySkillPalette(AnimalFxData.InheritedSkillPalette(element), new Vector2(.15f, 1f));
         }
 
         internal bool CanBurstVenom(IDamageable target)
@@ -153,21 +157,21 @@ namespace AniWay
             var buff = _buffs.Find(BuffStat.VenomBurst);
             if (buff == null || Time.time < _nextVenomAt) return;
             _nextVenomAt = Time.time + buff.Cooldown;
-            Pulse(buff, origin, Element.Poison, new Color(.35f, .9f, .38f));
+            Pulse(buff, origin, Element.Poison, _venomBurstFx);
         }
 
         private void OnShieldGranted(Object source)
         {
             var buff = _buffs.Find(BuffStat.ShieldPulse);
             if (buff != null && source is PlayerSkillBehaviour)
-                Pulse(buff, _movement.Position, Element.Water, new Color(.3f, .8f, 1f));
+                Pulse(buff, _movement.Position, Element.Water, _shieldPulseFx);
         }
 
-        private void Pulse(BuffData buff, Vector2 origin, Element element, Color color)
+        private void Pulse(BuffData buff, Vector2 origin, Element element, FxSlot fx)
         {
             HitScan.Circle(origin, buff.Radius, _enemyLayers, _targets);
             Deal(buff, buff.BonusDamage, element);
-            Draw(origin, Vector2.right, buff.Radius, 180f, color);
+            FrameFx.SpawnInRadius(fx, origin, buff.Radius);
         }
 
         // 추가 공격은 기본 공격 기록을 만들지 않으므로 다른 버프나 습성을 다시 부르지 않습니다.
@@ -177,22 +181,6 @@ namespace AniWay
             var hit = new DamageInfo { Amount = damage, AttackName = buff.DisplayName, Element = element, Source = gameObject };
             foreach (IDamageable target in _targets)
                 if (target.IsAlive) target.TakeDamage(hit);
-        }
-
-        private void Draw(Vector2 origin, Vector2 direction, float radius, float halfAngle, Color color)
-        {
-            if (_outline == null) return;
-            const int segments = 32;
-            bool circle = halfAngle >= 180f;
-            _outline.loop = true;
-            _outline.startColor = _outline.endColor = color;
-            _outline.positionCount = circle ? segments : segments + 2;
-            int start = circle ? 0 : 1;
-            if (!circle) _outline.SetPosition(0, origin);
-            for (int i = 0; i < (circle ? segments : segments + 1); i++)
-                _outline.SetPosition(start + i, origin + MathUtil.Rotate(direction, Mathf.Lerp(-halfAngle, halfAngle, i / (float)segments)) * radius);
-            _hideAt = Time.time + .18f;
-            _outline.enabled = true;
         }
     }
 }

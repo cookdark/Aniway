@@ -12,17 +12,17 @@ namespace AniWay
         // Top offset and height in each source strip, in catalog order.
         private static readonly Vector2[] AnimalPortraitCrops =
         {
-            new(7, 181), new(8, 181), new(51, 127), new(5, 181), new(29, 154), new(20, 165)
+            new(7, 181), new(8, 181), new(51, 127), new(5, 181), new(29, 154), new(0, 200)
         };
         private static readonly Vector2[] EnemyPortraitCrops =
         {
-            new(65, 121), new(58, 127), new(57, 128), new(24, 162), new(87, 99), new(60, 124)
+            new(65, 121), new(58, 127), new(57, 128), new(24, 162), new(87, 99), new(5, 188)
         };
         private static readonly Vector2[] ElitePortraitCrops =
         {
-            new(65, 127), new(54, 138), new(52, 140), new(20, 172), new(8, 186), new(56, 136)
+            new(65, 127), new(54, 138), new(52, 140), new(20, 172), new(8, 186), new(5, 188)
         };
-        private static readonly Vector2[] BossPortraitCrops = { new(32, 112), new(4, 143), new(31, 113) };
+        private static readonly Vector2[] BossPortraitCrops = { new(41, 94), new(4, 143), new(42, 100) };
 
         private void OnDestroy()
         {
@@ -207,17 +207,18 @@ namespace AniWay
         {
             Split();
             FieldGuideEntries.Terrain[] entries = FieldGuideEntries.Terrains;
-            // The first two strips are contamination views. Elite mobs use the enemy illustrations.
+            // The first two strips are contamination views; the elite example is a standalone image.
             const int illustrationCount = 5;
             bool eliteEntry = _terrain == FieldGuideEntries.EliteMob;
             bool contamination = _terrain == FieldGuideEntries.Contamination;
             Sprite swampPool = _art.Image("SwampPool");
+            Sprite eliteExample = _art.Image("EliteExample");
             for (int i = 0; i < entries.Length; i++)
             {
                 int row = i;
                 Sprite thumbnail = i switch
                 {
-                    FieldGuideEntries.EliteMob => Portrait(_art.Card("Roadrunner"), true),
+                    FieldGuideEntries.EliteMob => eliteExample,
                     FieldGuideEntries.SwampPool => swampPool,
                     _ => _art.Illustration("TerrainThumbs", i, illustrationCount)
                 };
@@ -235,8 +236,8 @@ namespace AniWay
             }
             else if (eliteEntry)
             {
-                EliteMobView(608, "Roadrunner");
-                EliteMobView(1178, "Cobra");
+                Transform panel = Plate(_body, "Elite illustration", new Rect(1010.5f, 350, 320, 311)).transform;
+                Art(panel, "Elite monster example", new Rect(3, 3, 314, 305), eliteExample, true);
             }
             else if (_terrain == FieldGuideEntries.SwampPool)
             {
@@ -248,16 +249,6 @@ namespace AniWay
             LineItem(new Rect(608, 740, 1125, 58), eliteEntry ? "등장 조건" : "발생 조건", entry.Condition, Gold);
             LineItem(new Rect(608, 804, 1125, 58), eliteEntry ? "특징" : "효과", entry.Effect, Gold);
             LineItem(new Rect(608, 868, 1125, 58), "대응 팁", entry.Tip, Gold);
-        }
-
-        private void EliteMobView(float x, string animalId)
-        {
-            int index = Array.IndexOf(_art.Animals, _art.Card(animalId));
-            if (index < 0) return;
-            string name = _art.Animals[index].Animal.DisplayName;
-            Transform card = Plate(_body, name, new Rect(x, 350, 555, 311)).transform;
-            EnemyPortrait(card, new Rect(3, 3, 549, 256), index, true);
-            Label(card, name, new Rect(0, 263, 555, 45), 27, Purple, TextAlignmentOptions.Center);
         }
 
         private void ContaminationView(float x, int index, string name, Color color, float cropX, int count)

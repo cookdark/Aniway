@@ -63,6 +63,15 @@ namespace AniWay
         }
 
         internal AnimalCardData Card(string id) => System.Array.Find(Animals, animal => animal.Animal.AnimalId == id);
+
+        internal Sprite RunPortrait(AnimalCardData card)
+        {
+            int index = System.Array.IndexOf(Animals, card);
+            return card != null && index >= 0
+                ? Illustration("RunPortraits", index, Animals.Length)
+                : null;
+        }
+
         internal AnimalCardData Card(EnemyData enemy)
         {
             int index = System.Array.IndexOf(Enemies, enemy);
