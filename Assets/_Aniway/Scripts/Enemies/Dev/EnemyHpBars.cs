@@ -65,6 +65,8 @@ namespace AniWay
 
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
+        // 동물마다 지금까지 본 몸 그림 꼭대기(그림 자체 좌표 — 찌그러짐 연출의 크기 변화는 안 들어감)
+        readonly Dictionary<PlayerAnimalData, float> _artTops = new Dictionary<PlayerAnimalData, float>();
 
         /// <summary>플레이어 HP 바 틀과 위쪽 습성 게이지의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
         /// 머리 위 안내 글자(데스롤 교대)가 이 위에 놓인다</summary>
@@ -217,8 +219,21 @@ namespace AniWay
 
             SpriteRenderer bodyArt = _party != null ? _party.BodyRenderer : null;
             float top = _playerBody != null ? _playerBody.bounds.max.y : at.y + .5f;
-            if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, bodyArt.bounds.max.y);
+            if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, SteadyArtTop(animal, bodyArt));
             return new Vector2(at.x, top + _barAboveHead);
+        }
+
+        // 몸 그림 꼭대기(월드 y). 걷는 그림은 프레임마다 높이가 달라 그대로 쓰면 바가 떨린다
+        // → 동물마다 지금까지 본 가장 높은 꼭대기를 기억해 두고 내려가지 않게 쓴다.
+        float SteadyArtTop(PlayerAnimalData animal, SpriteRenderer art)
+        {
+            float local = art.sprite.bounds.max.y;
+            if (animal != null)
+            {
+                if (_artTops.TryGetValue(animal, out float seen) && seen > local) local = seen;
+                else _artTops[animal] = local;
+            }
+            return art.transform.TransformPoint(new Vector3(0f, local, 0f)).y;
         }
 
         void DrawPlayerBar(Camera cam, float ppm)
