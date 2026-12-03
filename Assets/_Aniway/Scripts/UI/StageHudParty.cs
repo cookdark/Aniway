@@ -290,7 +290,7 @@ namespace AniWay
 
         internal static string SkillName(PlayerSkillBehaviour skill) => skill switch
         {
-            FoxLeapSkill => "여우불 도약",
+            FoxLeapSkill => "도약",
             WindGatherSkill => "돌풍 모으기",
             CobraShotSkill => "독니 사격",
             TurtleShieldSkill => "자기보호",

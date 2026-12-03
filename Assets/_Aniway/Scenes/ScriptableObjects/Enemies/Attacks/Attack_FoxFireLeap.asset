@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c95c6e2bebf34425789630f2f822fb4f, type: 3}
   m_Name: Attack_FoxFireLeap
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.LeapAttackData
-  AttackName: "\uC5EC\uC6B0\uBD88 \uB3C4\uC57D"
+  AttackName: "\uB3C4\uC57D"
   Damage: 6
   Element: 1
   Telegraph: 0.8

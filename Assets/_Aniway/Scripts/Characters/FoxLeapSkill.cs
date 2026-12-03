@@ -39,7 +39,7 @@ namespace AniWay
             _stats = GetComponent<PlayerStatCalculator>();
             if (_leapData == null || _targetLayers.value == 0)
             {
-                Debug.LogError("FoxLeapSkill: 여우불 도약 데이터와 Enemy 대상 층을 연결해 주세요.", this);
+                Debug.LogError("FoxLeapSkill: 도약 데이터와 Enemy 대상 층을 연결해 주세요.", this);
                 enabled = false;
             }
         }

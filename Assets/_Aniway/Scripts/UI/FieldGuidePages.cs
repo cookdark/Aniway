@@ -219,7 +219,7 @@ namespace AniWay
             Mechanic(659, "오염 기둥과 정화", "보스가 약해져 격앙에 들어가면 오염 기둥 3개가 나타납니다.\n기둥을 모두 정화하면 보스가 기절하고, 본체를 정화할 수 있습니다.",
                 _art.Pillar, Purple);
             Mechanic(747, "격앙과 피해 감소", "격앙 상태에서는 보스가 받는 피해가 감소합니다.", _art.Defense, Gold);
-            Mechanic(835, "경직 게이지", "속박·마비·넉백 등으로 경직 게이지를 깎을 수 있습니다.\n게이지가 모두 닳으면 보스가 잠시 경직됩니다.", null, Gold);
+            Mechanic(835, "경직 게이지", "기본 공격과 속박·마비·넉백으로 경직 게이지를 깎습니다.\n모두 닳으면 보스가 2초 동안 경직되고, 다음 게이지는 더 깁니다.", null, Gold);
         }
 
         private void Mechanic(float y, string title, string text, Sprite icon, Color color)
