@@ -23,10 +23,17 @@ namespace AniWay
 
         internal readonly struct Foe
         {
-            internal readonly Pattern First, Second, Elite;
+            internal readonly Pattern Basic, Skill, Elite;
+            internal readonly bool EliteUpgradesBasic;
             internal readonly string Tip;
-            internal Foe(Pattern first, Pattern second, Pattern elite, string tip)
-            { First = first; Second = second; Elite = elite; Tip = tip; }
+            internal Foe(Pattern basic, Pattern skill, Pattern elite, string tip, bool eliteUpgradesBasic = false)
+            {
+                Basic = basic;
+                Skill = skill;
+                Elite = elite;
+                Tip = tip;
+                EliteUpgradesBasic = eliteUpgradesBasic;
+            }
         }
 
         internal static readonly Foe[] Foes =
@@ -51,10 +58,10 @@ namespace AniWay
                 new("돌진", "예고 직선을 따라 돌진합니다. 벽에 부딪히면 멈춥니다."),
                 new("2연속 돌진", "첫 돌진 뒤 짧게 다시 예고하고 한 번 더 돌진합니다."),
                 "돌진을 옆으로 피하고, 벽에 부딪힌 뒤 생기는 빈틈을 노리세요."),
-            new(new("방전 파동", "가까이 접근한 상대에게 몸 주변으로 전기 파동을 냅니다."),
-                new("3갈래 산탄", "중거리에서 정면으로 세 갈래 탄을 날립니다."),
+            new(new("3갈래 산탄", "중거리에서 정면으로 세 갈래 탄을 날립니다."),
+                new("방전 파동", "가까이 접근한 상대에게 몸 주변으로 전기 파동을 냅니다."),
                 new("5갈래 산탄", "더 넓은 부채꼴로 다섯 갈래 탄을 날립니다."),
-                "방전 범위 밖에서 공격하고, 산탄 방향이 고정되면 옆으로 비키세요.")
+                "방전 범위 밖에서 공격하고, 산탄 방향이 고정되면 옆으로 비키세요.", eliteUpgradesBasic: true)
         };
 
         internal readonly struct Terrain
@@ -68,10 +75,15 @@ namespace AniWay
         private const string ContaminationEffect = "구역에 들어가면 이동 속도와 직접 공격 피해가 감소합니다.";
         private const string ContaminationTip = "보스를 정화하면 생성되는 오염 구역 수를 줄일 수 있습니다.";
 
+        internal const int Contamination = 0, EliteMob = 1, SwampPool = 2;
+
         internal static readonly Terrain[] Terrains =
         {
             new("오염 구역", "2·3스테이지", "2스테이지 늪지대와 3스테이지 사막의 방 안 지면",
                 ContaminationCondition, ContaminationEffect, ContaminationTip),
+            new("엘리트 잡몹", "2·3스테이지", "2스테이지 늪지대와 3스테이지 사막의 전투 구역",
+                "일반 잡몹과 함께 전투에 등장합니다.", "일반 잡몹보다 강화된 공격 패턴을 사용합니다.",
+                "적 탭에서 엘리트를 선택하면 동물별 공격 패턴을 볼 수 있습니다."),
             new("늪지대 웅덩이", "2스테이지 · 늪지대", "늪지대의 길과 방 둘레 물가",
                 "늪의 땅 타일 가장자리와 통로 사이에 배치됩니다.", "걸어서 건널 수 없는 장애물입니다.",
                 "대시나 여우불 도약으로 웅덩이를 넘어 마른 땅에 착지하세요."),

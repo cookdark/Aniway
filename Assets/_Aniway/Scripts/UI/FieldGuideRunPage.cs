@@ -107,14 +107,14 @@ namespace AniWay
 
             Panel(new Rect(147, 829, 1626, 138));
             Label(_body, "획득 보상", new Rect(175, 847, 200, 94), 35, Gold);
-            RewardGroup(376, "습성", hasRun, traits);
-            RewardGroup(717, "스킬", hasRun, skills);
+            RewardGroup(376, "습성", hasRun, traits, unframed: true);
+            RewardGroup(717, "스킬", hasRun, skills, unframed: true);
             RewardGroup(1058, "축복", hasRun, null, acquiredBlessings, heldBlessings);
             RewardGroup(1399, "버프", hasRun, buffs);
         }
 
         private void RewardGroup(float x, string title, bool hasRun, List<(Sprite icon, string name)> rewards,
-            int acquired = 0, int held = 0)
+            int acquired = 0, int held = 0, bool unframed = false)
         {
             Art(_body, "Divider", new Rect(x, 851, 1, 93), null, tint: Bronze);
             Label(_body, title, new Rect(x + 8, 842, 324, 43), 27, Cream, TextAlignmentOptions.Center);
@@ -126,7 +126,7 @@ namespace AniWay
             }
             if (rewards == null)
             {
-                RewardIcon(x + 76, 883, 47, _art.Hud.BlessingOn, "축복");
+                RewardIcon(x + 76, 883, 47, _art.Menu.FarewellBlessing, "축복");
                 Label(_body, $"보유 {held} · 획득 {acquired}", new Rect(x + 133, 883, 198, 47), 24, Mint, bold: false);
                 return;
             }
@@ -134,14 +134,20 @@ namespace AniWay
             float size = Mathf.Min(47, 292f / rewards.Count - 6f);
             float left = x + 169 - ((size + 6) * rewards.Count - 6) * .5f;
             for (int i = 0; i < rewards.Count; i++)
-                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name);
+                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name, unframed);
         }
 
-        private void RewardIcon(float x, float y, float size, Sprite icon, string text)
+        private void RewardIcon(float x, float y, float size, Sprite icon, string text, bool unframed = false)
         {
-            var tile = Plate(_body, text, new Rect(x, y, size, size));
+            var area = new Rect(x, y, size, size);
+            var tile = unframed ? Art(_body, text, area, null, tint: Color.clear) : Plate(_body, text, area);
             tile.raycastTarget = true;
-            if (icon != null) Art(tile.transform, "Icon", new Rect(3, 3, size - 6, size - 6), icon, true);
+            var iconBounds = new Rect(3, 3, size - 6, size - 6);
+            if (icon != null)
+            {
+                if (unframed) UnframedIcon(tile.transform, iconBounds, icon);
+                else Art(tile.transform, "Icon", iconBounds, icon, true);
+            }
             else Label(tile.transform, "?", new Rect(0, 0, size, size), 24, Soft, TextAlignmentOptions.Center);
             Tooltip(tile.rectTransform, _body, text, 180, 42, true);
         }
