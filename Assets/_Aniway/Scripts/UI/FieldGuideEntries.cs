@@ -7,11 +7,34 @@ namespace AniWay
         internal static string ElementDescription(Element element) => element switch
         {
             Element.Fire => "화상 · 일정 시간 지속 피해, 다시 걸면 지속 시간 갱신",
-            Element.Wind => "넉백 · 적을 밀어 벽 충돌 시 추가 피해 / 보스 경직 게이지 증가",
+            Element.Wind => "넉백 · 적을 밀어 벽 충돌 시 추가 피해 / 보스 경직 게이지를 깎음",
             Element.Poison => "중독 · 다시 걸면 중첩, 중첩이 쌓일수록 지속 피해 증가",
             Element.Water => "젖음 · 일정 시간 적의 이동 속도 감소, 다시 걸면 지속 시간 갱신",
-            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지 증가",
-            Element.Electric => "마비 · 적의 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지 증가",
+            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지를 깎음",
+            Element.Electric => "마비 · 적의 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지를 깎음",
+            _ => ""
+        };
+
+        // 파티 칸 속성 툴팁에 붙이는 한 줄. 효과 이름은 아래 DevourDescription과 같은 문구에서 가져온다(한 곳만 고치게).
+        internal static string DevourLine(Element element, int poisonStacks)
+        {
+            string description = DevourDescription(element, poisonStacks);
+            if (description.Length == 0) return "";
+            string effect = description.Split(" · ")[0];
+            return element == Element.Electric
+                ? $"포식 스킬 사용 시: 공격 예고 중인 적만 {effect}(피해 없음)"
+                : $"포식 스킬 사용 시: 맞은 적마다 {effect}(피해 없음)";
+        }
+
+        // 포식 스킬에 더해지는 지금 동물 속성의 효과(PlayerSkillHitContext). 바람은 넉백이 아니라 끌어당김, 전기는 예고 중인 적만.
+        internal static string DevourDescription(Element element, int poisonStacks) => element switch
+        {
+            Element.Fire => "화상 · 일정 시간 지속 피해",
+            Element.Wind => "끌어당김 · 맞은 적을 플레이어 쪽으로 끌어옴 / 보스 경직 게이지를 깎음",
+            Element.Poison => $"중독 {poisonStacks}중첩 · 중첩이 쌓일수록 지속 피해 증가",
+            Element.Water => "젖음 · 일정 시간 적의 이동 속도 감소",
+            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지를 깎음",
+            Element.Electric => "마비 · 공격 예고 중인 적만, 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지를 깎음",
             _ => ""
         };
 

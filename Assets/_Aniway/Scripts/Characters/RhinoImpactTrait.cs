@@ -20,8 +20,10 @@ namespace AniWay
         private float ChargeDistance => Mathf.Max(0.01f, _traits.Data.ImpactChargeDistance);
         // 물리 갱신 사이에 이미 움직인 거리도 기본 공격이 읽는 시점과 동일하게 반영한다.
         private float MeasuredDistance => _distance + _movement.PendingControlledDistance;
-        public float ChargeRatio => _traits?.Data != null ? Mathf.Clamp01(MeasuredDistance / ChargeDistance) : 0f;
-        public bool IsReady => _traits?.Data != null && MeasuredDistance >= ChargeDistance;
+        // PlayerTraits는 MonoBehaviour라 ?. 대신 null 비교(팀 규칙)
+        private bool HasData => _traits != null && _traits.Data != null;
+        public float ChargeRatio => HasData ? Mathf.Clamp01(MeasuredDistance / ChargeDistance) : 0f;
+        public bool IsReady => HasData && MeasuredDistance >= ChargeDistance;
         public event Action<Vector2, Element> ImpactTriggered;
         public event Action<IDamageable, Vector2, Element, bool> ImpactHit;
 

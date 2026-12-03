@@ -93,8 +93,14 @@ namespace AniWay
             SpriteRenderer body = null;
             if (target is Component component && component != null)
             {
-                body = component.GetComponentInParent<EnemyBrain>()?.BodySprite;
-                if (body == null) body = component.GetComponentInParent<BossBrain>()?.BodySprite;
+                // 적·보스 부품은 MonoBehaviour라 ?. 대신 null 비교(팀 규칙)
+                EnemyBrain enemy = component.GetComponentInParent<EnemyBrain>();
+                if (enemy != null) body = enemy.BodySprite;
+                if (body == null)
+                {
+                    BossBrain boss = component.GetComponentInParent<BossBrain>();
+                    if (boss != null) body = boss.BodySprite;
+                }
                 if (body == null) body = component.GetComponentInChildren<SpriteRenderer>();
             }
             float width = isTriggerTarget ? 1.25f : 0.62f;
