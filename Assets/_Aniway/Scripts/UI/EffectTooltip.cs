@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    internal sealed class EffectTooltip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
+    internal sealed class EffectTooltip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         Func<(string title, string description)> _content;
         TMP_FontAsset _font;
@@ -15,15 +15,12 @@ namespace AniWay
         const float Padding = 14f;
         const float ScreenInset = 10f;
         const float DividerGap = 6f;
-        const float PointerGapPixels = 24f;
-        const float RepositionBufferPixels = 16f;
+        const float IconGap = 8f;   // 아이콘과 상자 사이(캔버스 단위)
 
         TMP_Text _heading, _text;
         RectTransform _divider;
         float _measuredCanvasWidth;
-        Vector2 _pointer;
-        Camera _camera;
-        bool _hovered;
+        bool _hovered, _placed;
         string _title, _description;
 
         internal static void Bind(Graphic target, TMP_FontAsset font, Func<(string title, string description)> content)
@@ -99,15 +96,14 @@ namespace AniWay
                 $"쓰러질 만큼 피해를 받으면 축복 1개를 써서 버팀\n{recovery}\n{blessings.ProtectionDuration:0.##}초간 무적");
         }
 
+        // 마우스가 들어올 때 한 번 아이콘 기준으로 자리를 잡는다(커서를 따라다니지 않는다).
         public void OnPointerEnter(PointerEventData eventData)
         {
             _hovered = true;
-            _pointer = eventData.position;
-            _camera = eventData.enterEventCamera;
+            _placed = false;
             Refresh();
         }
 
-        public void OnPointerMove(PointerEventData eventData) => _pointer = eventData.position;
         public void OnPointerExit(PointerEventData eventData) => Hide();
         void OnDisable() => Hide();
 
@@ -141,29 +137,19 @@ namespace AniWay
             }
 
             Rect bounds = _canvas.rect;
-            if (contentChanged || !Mathf.Approximately(bounds.width, _measuredCanvasWidth))
-                Layout(bounds.width);
-
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, _pointer, _camera, out var at))
+            bool resized = contentChanged || !Mathf.Approximately(bounds.width, _measuredCanvasWidth);
+            if (resized) Layout(bounds.width);
+            // 자리는 들어올 때와 상자 크기가 바뀔 때만 다시 잡는다
+            if (!_placed || resized)
             {
-                _panel.gameObject.SetActive(false);
-                return;
+                if (!PlaceNearIcon(bounds))
+                {
+                    _panel.gameObject.SetActive(false);
+                    return;
+                }
+                _placed = true;
             }
 
-            float scale = Mathf.Max(0.01f, _rootCanvas.scaleFactor);
-            float gap = PointerGapPixels / scale;
-            Vector2 size = _panel.sizeDelta;
-            if (_panel.gameObject.activeSelf && CanKeepPosition(bounds, at, size, gap)) return;
-
-            // Give the pointer room to move before the panel needs to change position again.
-            if (!TryPlacePanel(bounds, at, size, gap + RepositionBufferPixels / scale, out var position) &&
-                !TryPlacePanel(bounds, at, size, gap, out position))
-            {
-                _panel.gameObject.SetActive(false);
-                return;
-            }
-
-            _panel.anchoredPosition = position;
             if (!_panel.gameObject.activeSelf)
             {
                 _panel.SetAsLastSibling();
@@ -171,43 +157,36 @@ namespace AniWay
             }
         }
 
-        bool CanKeepPosition(Rect bounds, Vector2 pointer, Vector2 size, float gap)
+        // 아이콘 위 → 아래 → 오른쪽 → 왼쪽 순으로 화면 안에 들어가는 자리. 다 안 되면 화면 안에서 아이콘 위쪽에 겹쳐 둔다.
+        // 상자는 마우스를 받지 않아서(raycastTarget 끔) 아이콘을 덮어도 마우스가 빠진 것으로 보지 않는다.
+        bool PlaceNearIcon(Rect bounds)
         {
-            Vector2 topLeft = _panel.anchoredPosition;
-            float right = topLeft.x + size.x;
-            float bottom = topLeft.y - size.y;
-            if (topLeft.x < bounds.xMin + ScreenInset || right > bounds.xMax - ScreenInset ||
-                bottom < bounds.yMin + ScreenInset || topLeft.y > bounds.yMax - ScreenInset)
-                return false;
+            Rect icon = IconRect();
+            Vector2 size = _panel.sizeDelta;
+            float minX = bounds.xMin + ScreenInset, maxX = bounds.xMax - ScreenInset;
+            float minY = bounds.yMin + ScreenInset, maxY = bounds.yMax - ScreenInset;
+            if (maxX - minX < size.x || maxY - minY < size.y) return false;
 
-            return pointer.x <= topLeft.x - gap || pointer.x >= right + gap ||
-                pointer.y <= bottom - gap || pointer.y >= topLeft.y + gap;
+            float centeredLeft = Mathf.Clamp(icon.center.x - size.x * .5f, minX, maxX - size.x);
+            float sideTop = Mathf.Clamp(icon.center.y + size.y * .5f, minY + size.y, maxY);
+            Vector2 topLeft;   // 상자의 왼쪽 위(피벗 0,1)
+            if (icon.yMax + IconGap + size.y <= maxY) topLeft = new Vector2(centeredLeft, icon.yMax + IconGap + size.y);
+            else if (icon.yMin - IconGap - size.y >= minY) topLeft = new Vector2(centeredLeft, icon.yMin - IconGap);
+            else if (icon.xMax + IconGap + size.x <= maxX) topLeft = new Vector2(icon.xMax + IconGap, sideTop);
+            else if (icon.xMin - IconGap - size.x >= minX) topLeft = new Vector2(icon.xMin - IconGap - size.x, sideTop);
+            else topLeft = new Vector2(centeredLeft, Mathf.Clamp(icon.yMax + IconGap + size.y, minY + size.y, maxY));
+            _panel.anchoredPosition = topLeft;
+            return true;
         }
 
-        static bool TryPlacePanel(Rect bounds, Vector2 pointer, Vector2 size, float gap, out Vector2 position)
+        // 툴팁이 붙은 그림(BindArea면 덮는 칸 = 원래 칸)의 네 모서리를 상자가 있는 캔버스 좌표로
+        Rect IconRect()
         {
-            float minX = bounds.xMin + ScreenInset;
-            float maxX = bounds.xMax - ScreenInset - size.x;
-            float minY = bounds.yMin + ScreenInset + size.y;
-            float maxY = bounds.yMax - ScreenInset;
-            position = default;
-            if (minX > maxX || minY > maxY) return false;
-
-            float right = Mathf.Max(minX, pointer.x + gap);
-            float left = Mathf.Min(maxX, pointer.x - gap - size.x);
-            float top = Mathf.Clamp(pointer.y - gap, minY, maxY);
-            if (right <= maxX) position = new Vector2(right, top);
-            else if (left >= minX) position = new Vector2(left, top);
-            else
-            {
-                float below = Mathf.Min(maxY, pointer.y - gap);
-                float above = Mathf.Max(minY, pointer.y + gap + size.y);
-                float x = Mathf.Clamp(pointer.x + gap, minX, maxX);
-                if (below >= minY) position = new Vector2(x, below);
-                else if (above <= maxY) position = new Vector2(x, above);
-                else return false;
-            }
-            return true;
+            var corners = new Vector3[4];
+            ((RectTransform)transform).GetWorldCorners(corners);
+            Vector2 a = _canvas.InverseTransformPoint(corners[0]);
+            Vector2 c = _canvas.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, c.x), Mathf.Min(a.y, c.y), Mathf.Max(a.x, c.x), Mathf.Max(a.y, c.y));
         }
 
         void Layout(float canvasWidth)
