@@ -75,7 +75,70 @@ namespace AniWay
             _traits = _player.GetComponent<PlayerTraits>();
             _rhino = _player.GetComponent<RhinoImpactTrait>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
+            BindTooltips();
             if (_player.GetComponent<DeathRollSwapHint>() == null) _player.AddComponent<DeathRollSwapHint>();   // 데스롤 때 머리 위 '교대로 탈출' 안내
+        }
+
+        private void BindTooltips()
+        {
+            TMP_FontAsset font = _status.font;
+            if (_blessingPlate != null)
+                EffectTooltip.BindArea(_blessingPlate, font,
+                    () => EffectTooltip.BlessingInfo(_blessingPool, _party.CurrentState));
+
+            for (int i = 0; i < _buffIcons.Length; i++)
+            {
+                int slot = i;
+                EffectTooltip.BindArea((RectTransform)_buffIcons[i].transform.parent, font, () =>
+                {
+                    if (_buffs == null || slot >= _buffs.Owned.Count) return default;
+                    BuffData buff = _buffs.Owned[slot];
+                    return (buff.DisplayName, buff.Description);
+                });
+            }
+            for (int i = 0; i < _habitIcons.Length; i++)
+            {
+                int slot = i;
+                EffectTooltip.BindArea((RectTransform)_habitIcons[i].transform.parent, font, () => HabitInfo(slot));
+            }
+
+            EffectTooltip.Bind(_statusIcon, font, () =>
+            {
+                AnimalCardData card = CardOf(_party.CurrentState?.Data);
+                return card == null ? default : (card.TraitName, card.TraitLine);
+            });
+            EffectTooltip.Bind(_skillElement, font,
+                () => EffectTooltip.ElementInfo(_party.CurrentState?.Data.Element ?? Element.None, _palette));
+            EffectTooltip.BindArea((RectTransform)_mainSkill.transform, font, () => SkillInfo(_skills.SelectedSkill));
+            for (int i = 0; i < _nextSkills.Length; i++)
+            {
+                int offset = i + 1;
+                EffectTooltip.BindArea((RectTransform)_nextSkills[i].transform, font, () =>
+                {
+                    int count = _skills.SkillCount;
+                    int selected = _skills.SelectedIndex;
+                    return selected >= 0 && count > offset ? SkillInfo(_skills.GetSkillAt((selected + offset) % count)) : default;
+                });
+            }
+        }
+
+        private (string, string) HabitInfo(int slot)
+        {
+            foreach (PlayerFarewellRecord record in _farewell.History)
+            {
+                if (record.Method != PlayerAnimalStatus.Returned) continue;
+                if (slot-- != 0) continue;
+                AnimalCardData card = CardById(record.AnimalId);
+                return card == null ? default : (card.TraitName, card.TraitLine);
+            }
+            return default;
+        }
+
+        private (string, string) SkillInfo(PlayerSkillBehaviour skill)
+        {
+            AnimalCardData card = CardOfSkill(skill);
+            if (card == null) return default;
+            return (card.SkillName, $"{card.SkillLine}\n포만감 {_skills.GetSatietyCost(skill):0.#} · 재사용 {_skills.GetCooldownDuration(skill.SkillId):0.#}초");
         }
 
         private void OnEnable()
@@ -133,6 +196,7 @@ namespace AniWay
                 PlayerAnimalState state = _party.GetState(i);
                 bool current = _party.CurrentSlotIndex == i;
                 _slots[i].Show(i, state, CardOf(state != null ? state.Data : null), current, current ? 0f : swapWait);
+                _slots[i].SetTooltipElement(state?.Data.Element ?? Element.None, _palette);
                 _slots[i].Rect.anchoredPosition = new Vector2(x, _rowCorner.y);
                 x += _slots[i].Rect.sizeDelta.x + _slotGap;
             }
@@ -258,11 +322,14 @@ namespace AniWay
         }
 
         // 스킬 → 둥근 스킬 그림. 스킬 이름표(SkillId)가 동물 이름표로 시작한다(FoxFireLeap → Fox) → 그 동물의 카드 데이터
-        private Sprite SkillIcon(PlayerSkillBehaviour skill)
+        private Sprite SkillIcon(PlayerSkillBehaviour skill) => CardOfSkill(skill)?.SkillRound;
+
+        private AnimalCardData CardOfSkill(PlayerSkillBehaviour skill)
         {
-            if (skill == null) return null;
+            if (skill == null || string.IsNullOrEmpty(skill.SkillId)) return null;
             foreach (AnimalCardData card in _animals)
-                if (card != null && card.Animal != null && skill.SkillId.StartsWith(card.Animal.AnimalId)) return card.SkillRound;
+                if (card != null && card.Animal != null && skill.SkillId.StartsWith(card.Animal.AnimalId, System.StringComparison.Ordinal))
+                    return card;
             return null;
         }
 

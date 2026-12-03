@@ -42,7 +42,19 @@ namespace AniWay
         private bool _blessing;
         private HudHealSparkles _healSparkles;
 
+        Element _tooltipElement;
+        ElementPalette _tooltipPalette;
+
         public RectTransform Rect => (RectTransform)transform;
+
+        void Awake() => EffectTooltip.Bind(_element, _name.font,
+            () => EffectTooltip.ElementInfo(_tooltipElement, _tooltipPalette));
+
+        internal void SetTooltipElement(Element element, ElementPalette palette)
+        {
+            _tooltipElement = element;
+            _tooltipPalette = palette;
+        }
 
         internal void PlayBlessing(PlayerAnimalState state) => PlayRecovery(state, state.Hp, blessing: true);
 

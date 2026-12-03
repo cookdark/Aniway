@@ -13,8 +13,14 @@ namespace AniWay
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _iconName;
 
+        private AnimalCardData _card;
+
+        private void Awake() => EffectTooltip.Bind(_icon, _iconName.font, () => _card == null ? default
+            : _isConsume ? (_card.SkillName, _card.SkillLine) : (_card.TraitName, _card.TraitLine));
+
         public void Show(AnimalCardData card, bool selected)
         {
+            _card = card;
             bool showSelection = selected && card != null;
             GetComponent<CanvasGroup>().alpha = showSelection ? 1f : 0.72f;
             _selectedLook.SetActive(showSelection);
