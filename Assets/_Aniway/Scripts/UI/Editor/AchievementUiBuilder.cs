@@ -35,7 +35,7 @@ namespace AniWay
             (AchievementId.Unbroken, "끊어지지 않은 여정", "동물의 전투 불능 없이 엔딩에 도달하기", 1),
             (AchievementId.Flawless, "상처 없는 승리", "보스전 한 번을 직접 피격 없이 클리어하기\n보호막으로 막아도 피격으로 셉니다.", 1),
             (AchievementId.FastReturn, "발 빠른 귀향", $"{AchievementCatalog.FastReturnMinutes}분 이내에 엔딩에 도달하기", 1),
-            (AchievementId.FoxLeap, "불꽃이 닿는 곳", "여우불 도약 한 번으로 적 3마리 이상 적중시키기", 1),
+            (AchievementId.FoxLeap, "불꽃이 닿는 곳", "도약 한 번으로 적 3마리 이상 적중시키기", 1),
             (AchievementId.RhinoSlam, "대지의 울림", "대지 돌진의 내려찍기 한 번으로 적 3마리 이상 적중시키기", 1),
             (AchievementId.WindGather, "휘몰아치는 바람", "돌풍 모으기 한 번으로 잡몹 4마리 이상 끌어모으기", 1),
             (AchievementId.DetectionPulse, "예고된 빈틈", "감지 파동 한 번으로 잡몹 2마리 이상의 공격 예고를 취소하기", 1),

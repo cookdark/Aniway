@@ -99,7 +99,7 @@ namespace AniWay
 
             bool first = _targets.Count == 0;
             if (_targets.Add(target))
-                _owner.ApplyHit(first, _poisonStacks, _impactCharge, target, impactPosition);
+                _owner.ApplyHit(first, _poisonStacks, _impactCharge, target, impactPosition, direct);
             return true;
         }
     }

@@ -6,12 +6,35 @@ namespace AniWay
 
         internal static string ElementDescription(Element element) => element switch
         {
-            Element.Fire => "화상으로 적에게 지속 피해를 줍니다.",
-            Element.Wind => "넉백으로 적을 밀어냅니다.",
-            Element.Poison => "중독이 중첩되며 지속 피해를 줍니다.",
-            Element.Water => "젖음으로 적의 이동 속도를 낮춥니다.",
-            Element.Earth => "속박으로 적의 이동을 막습니다.",
-            Element.Electric => "마비로 적의 행동을 멈춥니다.",
+            Element.Fire => "화상 · 일정 시간 지속 피해, 다시 걸면 지속 시간 갱신",
+            Element.Wind => "넉백 · 적을 밀어 벽 충돌 시 추가 피해 / 보스 경직 게이지를 깎음",
+            Element.Poison => "중독 · 다시 걸면 중첩, 중첩이 쌓일수록 지속 피해 증가",
+            Element.Water => "젖음 · 일정 시간 적의 이동 속도 감소, 다시 걸면 지속 시간 갱신",
+            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지를 깎음",
+            Element.Electric => "마비 · 적의 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지를 깎음",
+            _ => ""
+        };
+
+        // 파티 칸 속성 툴팁에 붙이는 한 줄. 효과 이름은 아래 DevourDescription과 같은 문구에서 가져온다(한 곳만 고치게).
+        internal static string DevourLine(Element element, int poisonStacks)
+        {
+            string description = DevourDescription(element, poisonStacks);
+            if (description.Length == 0) return "";
+            string effect = description.Split(" · ")[0];
+            return element == Element.Electric
+                ? $"포식 스킬 사용 시: 공격 예고 중인 적만 {effect}(피해 없음)"
+                : $"포식 스킬 사용 시: 맞은 적마다 {effect}(피해 없음)";
+        }
+
+        // 포식 스킬에 더해지는 지금 동물 속성의 효과(PlayerSkillHitContext). 바람은 넉백이 아니라 끌어당김, 전기는 예고 중인 적만.
+        internal static string DevourDescription(Element element, int poisonStacks) => element switch
+        {
+            Element.Fire => "화상 · 일정 시간 지속 피해",
+            Element.Wind => "끌어당김 · 맞은 적을 플레이어 쪽으로 끌어옴 / 보스 경직 게이지를 깎음",
+            Element.Poison => $"중독 {poisonStacks}중첩 · 중첩이 쌓일수록 지속 피해 증가",
+            Element.Water => "젖음 · 일정 시간 적의 이동 속도 감소",
+            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지를 깎음",
+            Element.Electric => "마비 · 공격 예고 중인 적만, 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지를 깎음",
             _ => ""
         };
 
@@ -39,8 +62,8 @@ namespace AniWay
         internal static readonly Foe[] Foes =
         {
             new(new("할퀴기", "정면의 가까운 범위를 부채꼴로 할큅니다."),
-                new("여우불 도약", "예고 지점으로 뛰어들어 착지 원을 공격합니다."),
-                new("여우불 도약 · 불 장판", "도약한 자리에 잠시 불 장판을 남깁니다."),
+                new("도약", "예고 지점으로 뛰어들어 착지 원을 공격합니다."),
+                new("도약 · 불 장판", "도약한 자리에 잠시 불 장판을 남깁니다."),
                 "착지 원을 벗어난 뒤 짧은 빈틈에 반격하세요."),
             new(new("쪼기", "바로 앞의 좁은 범위를 빠르게 쪼아 공격합니다."),
                 new("칼바람 질주", "예고한 직선을 따라 빠르게 달려듭니다."),
@@ -86,7 +109,7 @@ namespace AniWay
                 "적 탭에서 엘리트를 선택하면 동물별 공격 패턴을 볼 수 있습니다."),
             new("늪지대 웅덩이", "2스테이지 · 늪지대", "늪지대의 길과 방 둘레 물가",
                 "늪의 땅 타일 가장자리와 통로 사이에 배치됩니다.", "걸어서 건널 수 없는 장애물입니다.",
-                "대시나 여우불 도약으로 웅덩이를 넘어 마른 땅에 착지하세요."),
+                "대시나 도약으로 웅덩이를 넘어 마른 땅에 착지하세요."),
             new("진흙장판", "2스테이지 · 늪지대", "늪지대의 오염된 악어 보스 방",
                 "악어가 던진 진흙 덩어리가 바닥에 떨어지면 생깁니다.", "위에 서 있으면 이동 속도가 25% 감소합니다.",
                 "매복 예고로 장판이 깜빡이면 폭발 범위에서 벗어나세요."),

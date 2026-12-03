@@ -42,7 +42,24 @@ namespace AniWay
         private bool _blessing;
         private HudHealSparkles _healSparkles;
 
+        Element _tooltipElement;
+        ElementPalette _tooltipPalette;
+        bool _tooltipDevour;
+        int _tooltipPoisonStacks = 1;
+
         public RectTransform Rect => (RectTransform)transform;
+
+        void Awake() => EffectTooltip.Bind(_element, _name.font,
+            () => EffectTooltip.PartyElementInfo(_tooltipElement, _tooltipPalette, _tooltipDevour, _tooltipPoisonStacks));
+
+        // withDevour: 이 동물이 조작 중일 때 포식 스킬에 붙는 효과 한 줄을 보일지(작별로 떠난 칸은 끔)
+        internal void SetTooltipElement(Element element, ElementPalette palette, bool withDevour = false, int poisonStacks = 1)
+        {
+            _tooltipElement = element;
+            _tooltipPalette = palette;
+            _tooltipDevour = withDevour;
+            _tooltipPoisonStacks = poisonStacks;
+        }
 
         internal void PlayBlessing(PlayerAnimalState state) => PlayRecovery(state, state.Hp, blessing: true);
 

@@ -52,11 +52,11 @@ namespace AniWay
         }
 
         internal void ApplyHit(bool first, int poisonStacks, int? impactCharge,
-            IDamageable target, Vector2 impactPosition)
+            IDamageable target, Vector2 impactPosition, bool direct)
         {
             if (_poison != null && poisonStacks > 0) _poison.Apply(target, poisonStacks);
             if (first && impactCharge.HasValue && _impact != null)
-                _impact.TryProc(impactCharge.Value, impactPosition);
+                _impact.TryProc(impactCharge.Value, direct ? target : null, impactPosition);
         }
 
         internal void ApplyOpeningHit(IDamageable target)

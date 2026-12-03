@@ -60,10 +60,10 @@ namespace AniWay
         {
             _furthestRoom = Mathf.Max(_furthestRoom, roomIndex);
             StageLabExit exit = room.Exit;
-            bool laterStageStart = stage > 1 && roomIndex % StageLabFlow.RoomsPerStage == 0;
+            bool stageStart = roomIndex % StageLabFlow.RoomsPerStage == 0;
             // 보스 출구에서는 통과 전에 같은 위치에서 보상과 작별을 시작합니다.
             bool canAdvance = room.IsBossHandled || (exit != null && exit.IsOpen &&
-                (laterStageStart || (room.Waves != null && room.Waves.IsCleared)));
+                (stageStart || (room.Waves != null && room.Waves.IsCleared)));
             if (!canShow || !canAdvance || exit == null || roomIndex < _furthestRoom)
             {
                 Hide();

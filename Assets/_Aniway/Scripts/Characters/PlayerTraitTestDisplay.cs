@@ -29,7 +29,7 @@ namespace AniWay
             if (_traits.HasTrait(PlayerTraitKind.RhinoImpact))
                 text += _impact.IsReady
                     ? (DebugGui.English ? "  Impact: ready" : "  탄력 공격: 준비 완료")
-                    : (DebugGui.English ? $"  Impact: {_impact.Distance:0.0}m" : $"  탄력 공격: {_impact.Distance:0.0}m");
+                    : (DebugGui.English ? $"  Impact: {_impact.ChargeRatio:0%}" : $"  탄력 공격: {_impact.ChargeRatio:0%}");
             if (_traits.HasTrait(PlayerTraitKind.PlatypusOpening))
                 text += DebugGui.English ? "  Opening: bonus on telegraph" : "  빈틈 감지: 예고 중인 적에게 추가 피해";
             if (text.Length == 0) return;

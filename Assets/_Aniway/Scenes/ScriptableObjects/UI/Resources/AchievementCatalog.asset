@@ -134,7 +134,7 @@ MonoBehaviour:
     LockedIcon: {fileID: 21300000, guid: 4fa432b41cb103a4fb8a1a7ebffb9db3, type: 3}
   - Id: 18
     Title: "\uBD88\uAF43\uC774 \uB2FF\uB294 \uACF3"
-    Condition: "\uC5EC\uC6B0\uBD88 \uB3C4\uC57D \uD55C \uBC88\uC73C\uB85C \uC801
+    Condition: "\uB3C4\uC57D \uD55C \uBC88\uC73C\uB85C \uC801
       3\uB9C8\uB9AC \uC774\uC0C1 \uC801\uC911\uC2DC\uD0A4\uAE30"
     Goal: 1
     ColorIcon: {fileID: 21300000, guid: 274241bcbf6ede04d8b98e1ddfdf32a6, type: 3}

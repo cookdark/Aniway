@@ -41,6 +41,7 @@ namespace AniWay
             ("기본 공격", "Player/Attack", ""), ("스킬 사용", "Player/Skill", ""), ("대시", "Player/Dash", ""),
             ("스킬 순환", "Player/CycleSkill", ""), ("정화", "Player/Purify", ""), ("음식 먹기", "Player/EatFood", ""),
             ("교대 1", "Player/Swap1", ""), ("교대 2", "Player/Swap2", ""), ("교대 3", "Player/Swap3", ""),
+            ("도움말", "Player/Help", ""),
         };
 
         /// <summary>탭 하나의 내용 판: 정수 자리의 빈 칸 + 자식 그림 'Art'(그림 원래 크기). 그림이 없으면 상자 + 금색 테두리.</summary>

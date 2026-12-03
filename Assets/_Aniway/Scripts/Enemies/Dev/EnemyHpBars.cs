@@ -25,7 +25,6 @@ namespace AniWay
         [SerializeField] Color _playerBarColor = new Color(.37f, .92f, .40f);
         [SerializeField] Color _shieldBarColor = new Color(.88f, .94f, 1f);
         [SerializeField] Color _satietyBarColor = new Color(1f, .77f, .19f);
-        [SerializeField] Color _rhinoChargeColor = new Color(1f, .48f, .18f);
         [Header("피해 숫자 (초기값)")]
         [SerializeField] int _fontSize = 26;                                     // 1080p 기준 픽셀
         [SerializeField] float _numberSeconds = 0.9f;                            // 보이는 시간
@@ -65,8 +64,10 @@ namespace AniWay
 
         readonly List<Watched> _watched = new List<Watched>();
         readonly List<Popup> _popups = new List<Popup>();
+        // 동물마다 지금까지 본 몸 그림 꼭대기(그림 자체 좌표 — 찌그러짐 연출의 크기 변화는 안 들어감)
+        readonly Dictionary<PlayerAnimalData, float> _artTops = new Dictionary<PlayerAnimalData, float>();
 
-        /// <summary>플레이어 HP 바 틀과 위쪽 습성 게이지의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
+        /// <summary>플레이어 HP 바 틀의 자리(IMGUI 좌표). 안 그렸으면 Rect.zero.
         /// 머리 위 안내 글자(데스롤 교대)가 이 위에 놓인다</summary>
         internal static Rect PlayerBarArea { get; private set; }
 
@@ -78,8 +79,6 @@ namespace AniWay
         PlayerShield _playerShield;
         PlayerPartyController _party;
         PlayerSatiety _satiety;
-        PlayerTraits _traits;
-        RhinoImpactTrait _rhinoImpact;
         Texture2D _warningEdge, _recoveryEdge;
         RawImage _recoveryWash;
         float _recoveryStarted = float.NegativeInfinity;
@@ -94,8 +93,6 @@ namespace AniWay
             _playerShield = _player.GetComponent<PlayerShield>();
             _party = _player.GetComponent<PlayerPartyController>();
             _satiety = _player.GetComponent<PlayerSatiety>();
-            _traits = _player.GetComponent<PlayerTraits>();
-            _rhinoImpact = _player.GetComponent<RhinoImpactTrait>();
             _warningEdge = CreateWarningEdge();
             if (_party != null) _party.HpRestored += OnHpRestored;
             _player.HpDamaged += OnPlayerDamaged;
@@ -188,7 +185,7 @@ namespace AniWay
         // 바탕(검정) → 남은 HP(빨강, 35% 미만이면 정화 가능 색) → 35% 눈금(흰 선) 순서로 겹쳐 그린다
         void DrawBar(Camera cam, float ppm, Watched w)
         {
-            Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
+            Vector2 center = DebugGui.ToGui(cam, BarAnchor(w.Brain) + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
             float elite = EliteEnemy.BarScaleOf(w.Brain);
             if (!DrawBarFrame(center, _barSize * ppm * elite, out Rect full)) return;
             if (elite > 1f) DebugGui.TextAt(new Vector2(full.center.x, full.center.y - full.height - 9f * DebugGui.Scale), DebugGui.English ? "ELITE" : "엘리트", EliteEnemy.MarkColor, 13);
@@ -207,18 +204,36 @@ namespace AniWay
             }
         }
 
+        // 바 위치는 그리는 시점의 transform(그림·루트)으로만 잡는다. 몸은 보간(Interpolate)이라 그림·카메라는 보간된 transform을 따라가는데,
+        // 콜라이더 bounds·Rigidbody2D.position 같은 물리 위치는 물리 한 걸음(초당 50번)씩 앞서 있어 섞으면 바가 흔들린다.
         Vector2 PlayerBarPosition()
         {
-            Vector2 at = _player.transform.position;
+            Vector2 at = _player.transform.position;   // Rigidbody2D가 붙은 루트 — 보간된 위치
             PlayerAnimalData animal = _party != null ? _party.CurrentState?.Data : null;
             // 발에서 잰 높이를 쓰면 스프라이트 프레임의 여백과 자세에 체력바가 끌려가지 않습니다.
             if (animal != null && animal.HealthBarHeadHeight > 0f)
                 return at + Vector2.up * (animal.HealthBarHeadHeight + _barAboveHead);
 
             SpriteRenderer bodyArt = _party != null ? _party.BodyRenderer : null;
-            float top = _playerBody != null ? _playerBody.bounds.max.y : at.y + .5f;
-            if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, bodyArt.bounds.max.y);
+            float top = bodyArt != null && bodyArt.sprite != null ? SteadyArtTop(animal, bodyArt) : at.y + .5f;
             return new Vector2(at.x, top + _barAboveHead);
+        }
+
+        // 적 바의 기준점: 루트 transform(Rigidbody2D가 붙은 곳 — 보간된 위치). Brain.Position(Rigidbody2D.position, 물리 위치)은 쓰지 않는다.
+        // 몸 그림은 도약 연출(EnemyBrain.SetVisualHeight) 때 위로 떠서, 그림 위치를 쓰면 바가 따라 출렁인다. HeadHeight는 그림이 제자리(localPosition 0)일 때의 높이다.
+        internal static Vector2 BarAnchor(EnemyBrain brain) => brain.transform.position;
+
+        // 몸 그림 꼭대기(월드 y). 걷는 그림은 프레임마다 높이가 달라 그대로 쓰면 바가 떨린다
+        // → 동물마다 지금까지 본 가장 높은 꼭대기를 기억해 두고 내려가지 않게 쓴다.
+        float SteadyArtTop(PlayerAnimalData animal, SpriteRenderer art)
+        {
+            float local = art.sprite.bounds.max.y;
+            if (animal != null)
+            {
+                if (_artTops.TryGetValue(animal, out float seen) && seen > local) local = seen;
+                else _artTops[animal] = local;
+            }
+            return art.transform.TransformPoint(new Vector3(0f, local, 0f)).y;
         }
 
         void DrawPlayerBar(Camera cam, float ppm)
@@ -239,23 +254,7 @@ namespace AniWay
             DrawFill(full, hp / capacity, shield / capacity, _shieldBarColor);
 
             float border = Mathf.Max(1f, DebugGui.Scale);
-            float gap = 2f * border;
             float height = Mathf.Max(4f * border, size.y * .5f);
-            if (_rhinoImpact != null && _traits != null && _traits.HasTrait(PlayerTraitKind.RhinoImpact))
-            {
-                bool ready = _rhinoImpact.IsReady;
-                float charge = ready ? 1f : _rhinoImpact.Distance / _traits.Data.ImpactChargeDistance;
-                Color color = ready ? Color.Lerp(_rhinoChargeColor, Color.white, .35f) : _rhinoChargeColor;
-                var chargeTrack = new Rect(full.x, PlayerBarArea.yMin - gap - height, full.width, height);
-                if (DrawPlayerGauge(chargeTrack, border, charge, color))
-                {
-                    // 데스롤 교대 안내는 충전 게이지까지 피해서 위에 표시합니다.
-                    Rect area = PlayerBarArea;
-                    area.yMin = chargeTrack.yMin;
-                    PlayerBarArea = area;
-                }
-            }
-
             if (_satiety == null || !_satiety.isActiveAndEnabled) return;
             float maximumSatiety = _satiety.Maximum;
             if (maximumSatiety <= 0f) return;
@@ -266,13 +265,12 @@ namespace AniWay
             DrawPlayerGauge(satietyTrack, border, _satiety.Current / maximumSatiety, _satietyBarColor);
         }
 
-        bool DrawPlayerGauge(Rect track, float border, float ratio, Color color)
+        void DrawPlayerGauge(Rect track, float border, float ratio, Color color)
         {
-            if (DebugGui.InCoveredArea(track)) return false;
+            if (DebugGui.InCoveredArea(track)) return;
             DebugGui.Box(track, new Color(.095f, .065f, .04f, .93f));
             var fill = new Rect(track.x + border, track.y + border, track.width - 2f * border, track.height - 2f * border);
             DrawFill(fill, 0f, ratio, color);
-            return true;
         }
 
         bool DrawBarFrame(Vector2 center, Vector2 size, out Rect full)
