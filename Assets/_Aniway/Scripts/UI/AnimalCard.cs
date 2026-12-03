@@ -25,6 +25,8 @@ namespace AniWay
         Sprite _normalFrame;
         Color _normalName;
         Vector2 _portraitAt;
+        ElementPalette _tooltipPalette;
+        Element _tooltipElement;
         [SerializeField] TMP_Text _name;
         [Tooltip("'HP 100 · 이동 ×1.0 · 불' 줄. 적 카드는 속성만")]
         [SerializeField] TMP_Text _stats;
@@ -65,6 +67,8 @@ namespace AniWay
             var button = GetComponent<Button>();
             CacheAppearance(button);
             button.onClick.AddListener(() => Clicked?.Invoke(this));
+            if (_elementIcon != null)
+                EffectTooltip.Bind(_elementIcon, _stats.font, () => EffectTooltip.ElementInfo(_tooltipElement, _tooltipPalette));
         }
 
         void CacheAppearance(Button button)
@@ -105,6 +109,8 @@ namespace AniWay
 
         void ShowPlayerDetails(AnimalCardData data, ElementPalette palette)
         {
+            _tooltipPalette = palette;
+            _tooltipElement = data.Animal.Element;
             _playerOnly.SetActive(true);
             _enemyOnly.SetActive(false);
             _basicLine.gameObject.SetActive(true);
@@ -122,6 +128,8 @@ namespace AniWay
 
         void ShowEnemySelectionDetails(AnimalCardData data, ElementPalette palette, FieldGuideAssets fieldGuide)
         {
+            _tooltipPalette = palette;
+            _tooltipElement = data.Animal.Element;
             if (fieldGuide == null || !fieldGuide.TryGetEnemy(data.Animal.AnimalId, out var enemy, out var entry))
             {
                 _playerOnly.SetActive(false);
@@ -136,6 +144,7 @@ namespace AniWay
             float hpMultiplier = enemy.Difficulty != null ? enemy.Difficulty.HpMultiplier : 1f;
             int hp = Mathf.Max(1, Mathf.RoundToInt(enemy.MaxHp * hpMultiplier));
             _stats.text = $"HP {hp} · 이동 ×{MoveRatio(enemy.MoveSpeed)}{ElementText(enemy.Element, palette, " · ")}";
+            _tooltipElement = enemy.Element;
             PlaceIcon(IconOf(enemy.Element, palette));
 
             _playerOnly.SetActive(true);
@@ -158,6 +167,8 @@ namespace AniWay
         public void ShowAsEnemy(AnimalCardData data, ElementPalette palette)
         {
             ShowCommon(data, palette, true);
+            _tooltipPalette = palette;
+            _tooltipElement = data.Animal.Element;
             _stats.text = ElementText(data.Animal.Element, palette, "");   // 적 HP는 동물 HP와 다르므로 속성만
             PlaceIcon(IconOf(data.Animal.Element, palette));
             _enemyStyle.text = data.EnemyStyle;

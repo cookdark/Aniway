@@ -49,7 +49,7 @@ namespace AniWay
             if (cam == null) return;
             foreach (var brain in EnemyBrain.All)
             {
-                Vector2 at = brain.Position + Vector2.up * (DebugGui.HeadHeight(brain) + _aboveHead);
+                Vector2 at = EnemyHpBars.BarAnchor(brain) + Vector2.up * (DebugGui.HeadHeight(brain) + _aboveHead);   // 그림과 같은 보간된 위치
                 DebugGui.TextAt(DebugGui.ToGui(cam, at), Describe(brain), Colors[(int)brain.Current], _fontSize);
             }
         }

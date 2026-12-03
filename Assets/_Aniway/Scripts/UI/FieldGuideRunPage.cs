@@ -79,9 +79,9 @@ namespace AniWay
 
         private void DrawRunRewards(bool hasRun)
         {
-            var traits = new List<(Sprite icon, string name)>();
-            var skills = new List<(Sprite icon, string name)>();
-            var buffs = new List<(Sprite icon, string name)>();
+            var traits = new List<(Sprite icon, string name, string description)>();
+            var skills = new List<(Sprite icon, string name, string description)>();
+            var buffs = new List<(Sprite icon, string name, string description)>();
             int acquiredBlessings = 0, heldBlessings = 0;
 
             if (hasRun && _player.TryGetComponent(out PlayerFarewellController farewell))
@@ -92,17 +92,17 @@ namespace AniWay
                     if (entry.Method == PlayerAnimalStatus.Returned)
                     {
                         acquiredBlessings++;
-                        if (card != null) traits.Add((card.TraitIcon, card.TraitName));
+                        if (card != null) traits.Add((card.TraitIcon, card.TraitName, card.TraitLine));
                     }
                     else if (entry.Method == PlayerAnimalStatus.Consumed && card != null)
-                        skills.Add((card.SkillIcon, card.SkillName));
+                        skills.Add((card.SkillIcon, card.SkillName, card.SkillLine));
                 }
             }
             if (hasRun && _player.TryGetComponent(out PlayerBlessings blessings)) heldBlessings = blessings.Count;
             if (hasRun && _player.TryGetComponent(out PlayerBuffs playerBuffs))
             {
                 foreach (BuffData buff in playerBuffs.Owned)
-                    buffs.Add((buff.Icon, buff.DisplayName));
+                    buffs.Add((buff.Icon, buff.DisplayName, buff.Description));
             }
 
             Panel(new Rect(147, 829, 1626, 138));
@@ -113,7 +113,7 @@ namespace AniWay
             RewardGroup(1399, "버프", hasRun, buffs);
         }
 
-        private void RewardGroup(float x, string title, bool hasRun, List<(Sprite icon, string name)> rewards,
+        private void RewardGroup(float x, string title, bool hasRun, List<(Sprite icon, string name, string description)> rewards,
             int acquired = 0, int held = 0)
         {
             Art(_body, "Divider", new Rect(x, 851, 1, 93), null, tint: Bronze);
@@ -134,16 +134,18 @@ namespace AniWay
             float size = Mathf.Min(47, 292f / rewards.Count - 6f);
             float left = x + 169 - ((size + 6) * rewards.Count - 6) * .5f;
             for (int i = 0; i < rewards.Count; i++)
-                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name);
+                RewardIcon(left + i * (size + 6), 885, size, rewards[i].icon, rewards[i].name, rewards[i].description);
         }
 
-        private void RewardIcon(float x, float y, float size, Sprite icon, string text)
+        private void RewardIcon(float x, float y, float size, Sprite icon, string text, string description = null)
         {
             var tile = Plate(_body, text, new Rect(x, y, size, size));
             tile.raycastTarget = true;
             if (icon != null) Art(tile.transform, "Icon", new Rect(3, 3, size - 6, size - 6), icon, true);
             else Label(tile.transform, "?", new Rect(0, 0, size, size), 24, Soft, TextAlignmentOptions.Center);
-            Tooltip(tile.rectTransform, _body, text, 180, 42, true);
+            if (string.IsNullOrWhiteSpace(description))
+                Tooltip(tile.rectTransform, _body, text, 180, 42, true);
+            else EffectTooltip.Bind(tile, _art.Font, () => (text, description));
         }
     }
 }
