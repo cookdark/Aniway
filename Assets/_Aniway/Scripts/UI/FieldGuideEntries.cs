@@ -15,6 +15,17 @@ namespace AniWay
             _ => ""
         };
 
+        // 파티 칸 속성 툴팁에 붙이는 한 줄. 효과 이름은 아래 DevourDescription과 같은 문구에서 가져온다(한 곳만 고치게).
+        internal static string DevourLine(Element element, int poisonStacks)
+        {
+            string description = DevourDescription(element, poisonStacks);
+            if (description.Length == 0) return "";
+            string effect = description.Split(" · ")[0];
+            return element == Element.Electric
+                ? $"포식 스킬 사용 시: 공격 예고 중인 적만 {effect}(피해 없음)"
+                : $"포식 스킬 사용 시: 맞은 적마다 {effect}(피해 없음)";
+        }
+
         // 포식 스킬에 더해지는 지금 동물 속성의 효과(PlayerSkillHitContext). 바람은 넉백이 아니라 끌어당김, 전기는 예고 중인 적만.
         internal static string DevourDescription(Element element, int poisonStacks) => element switch
         {

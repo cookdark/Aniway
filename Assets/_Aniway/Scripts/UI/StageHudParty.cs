@@ -208,7 +208,8 @@ namespace AniWay
                 PlayerAnimalState state = _party.GetState(i);
                 bool current = _party.CurrentSlotIndex == i;
                 _slots[i].Show(i, state, CardOf(state != null ? state.Data : null), current, current ? 0f : swapWait);
-                _slots[i].SetTooltipElement(state?.Data.Element ?? Element.None, _palette);
+                bool departed = state != null && (state.Status == PlayerAnimalStatus.Consumed || state.Status == PlayerAnimalStatus.Returned);
+                _slots[i].SetTooltipElement(state?.Data.Element ?? Element.None, _palette, state != null && !departed, _skills.ConsumedPoisonStacks);
                 _slots[i].Rect.anchoredPosition = new Vector2(x, _rowCorner.y);
                 x += _slots[i].Rect.sizeDelta.x + _slotGap;
             }

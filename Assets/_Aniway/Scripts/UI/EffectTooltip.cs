@@ -63,6 +63,15 @@ namespace AniWay
             return entry == null ? default : (entry.DisplayName, FieldGuideEntries.ElementDescription(element));
         }
 
+        // 파티 칸 속성: 속성 설명 아래에 '포식 스킬 사용 시' 한 줄(그 동물이 조작 중일 때 포식 스킬에 붙는 효과)
+        internal static (string, string) PartyElementInfo(Element element, ElementPalette palette, bool withDevour, int poisonStacks)
+        {
+            var (name, description) = ElementInfo(element, palette);
+            if (!withDevour || string.IsNullOrEmpty(description)) return (name, description);
+            string line = FieldGuideEntries.DevourLine(element, poisonStacks);
+            return line.Length == 0 ? (name, description) : (name, $"{description}\n{line}");
+        }
+
         // 포식 스킬에 붙는 추가 효과. 피해는 더하지 않고 맞은 적마다 한 번 건다.
         internal static (string, string) DevourInfo(Element element, ElementPalette palette, int poisonStacks)
         {
