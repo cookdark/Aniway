@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1a08918b41da9449a7a2735f945ae19, type: 3}
   m_Name: RhinoAttack_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerMeleeAttackData
-  Damage: 14
+  Damage: 18
   Element: 3
   AttackName: "\uCF54\uBFD4\uC18C \uAE30\uBCF8 \uACF5\uACA9"
   AttackInterval: 0.8

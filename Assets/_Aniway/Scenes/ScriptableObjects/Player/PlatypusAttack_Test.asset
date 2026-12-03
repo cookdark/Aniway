@@ -20,7 +20,7 @@ MonoBehaviour:
   Speed: 9
   Radius: 0.1
   ProjectileCount: 3
-  SpreadAngle: 45
+  SpreadAngle: 30
   SplashRadius: 0
   SplashPreviewDuration: 0.12
   ProjectileColor: {r: 1, g: 0.9, b: 0.25, a: 1}

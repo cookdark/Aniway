@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0c2af15e6b64bd087448ea6d0b0904c, type: 3}
   m_Name: TurtleAttack_Test
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.PlayerRangedAttackData
-  Damage: 12
+  Damage: 15
   Element: 2
   AttackName: "\uAC70\uBD81\uC774 \uAE30\uBCF8 \uBB3C\uBC29\uC6B8"
   AttackInterval: 0.7
