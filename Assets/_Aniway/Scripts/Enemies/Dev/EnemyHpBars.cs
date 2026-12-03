@@ -190,7 +190,7 @@ namespace AniWay
         // 바탕(검정) → 남은 HP(빨강, 35% 미만이면 정화 가능 색) → 35% 눈금(흰 선) 순서로 겹쳐 그린다
         void DrawBar(Camera cam, float ppm, Watched w)
         {
-            Vector2 center = DebugGui.ToGui(cam, w.Brain.Position + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
+            Vector2 center = DebugGui.ToGui(cam, BarAnchor(w.Brain) + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
             float elite = EliteEnemy.BarScaleOf(w.Brain);
             if (!DrawBarFrame(center, _barSize * ppm * elite, out Rect full)) return;
             if (elite > 1f) DebugGui.TextAt(new Vector2(full.center.x, full.center.y - full.height - 9f * DebugGui.Scale), DebugGui.English ? "ELITE" : "엘리트", EliteEnemy.MarkColor, 13);
@@ -209,18 +209,28 @@ namespace AniWay
             }
         }
 
+        // 바 위치는 그리는 시점의 transform(그림·루트)으로만 잡는다. 몸은 보간(Interpolate)이라 그림·카메라는 보간된 transform을 따라가는데,
+        // 콜라이더 bounds·Rigidbody2D.position 같은 물리 위치는 물리 한 걸음(초당 50번)씩 앞서 있어 섞으면 바가 흔들린다.
         Vector2 PlayerBarPosition()
         {
-            Vector2 at = _player.transform.position;
+            Vector2 at = _player.transform.position;   // Rigidbody2D가 붙은 루트 — 보간된 위치
             PlayerAnimalData animal = _party != null ? _party.CurrentState?.Data : null;
             // 발에서 잰 높이를 쓰면 스프라이트 프레임의 여백과 자세에 체력바가 끌려가지 않습니다.
             if (animal != null && animal.HealthBarHeadHeight > 0f)
                 return at + Vector2.up * (animal.HealthBarHeadHeight + _barAboveHead);
 
             SpriteRenderer bodyArt = _party != null ? _party.BodyRenderer : null;
-            float top = _playerBody != null ? _playerBody.bounds.max.y : at.y + .5f;
-            if (bodyArt != null && bodyArt.sprite != null) top = Mathf.Max(top, SteadyArtTop(animal, bodyArt));
+            float top = bodyArt != null && bodyArt.sprite != null ? SteadyArtTop(animal, bodyArt) : at.y + .5f;
             return new Vector2(at.x, top + _barAboveHead);
+        }
+
+        // 적 바의 기준점: x는 루트, y는 몸 그림의 transform(둘 다 보간된 위치). HeadHeight가 그림 위치에서 잰 높이라 y를 그림에 맞춘다.
+        // Brain.Position은 Rigidbody2D.position(물리 위치)이라 쓰지 않는다.
+        internal static Vector2 BarAnchor(EnemyBrain brain)
+        {
+            SpriteRenderer art = brain.BodySprite;
+            Vector2 root = brain.transform.position;
+            return art != null ? new Vector2(root.x, art.transform.position.y) : root;
         }
 
         // 몸 그림 꼭대기(월드 y). 걷는 그림은 프레임마다 높이가 달라 그대로 쓰면 바가 떨린다
