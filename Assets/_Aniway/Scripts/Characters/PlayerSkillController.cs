@@ -27,6 +27,8 @@ namespace AniWay
         public int SelectedIndex => _availableSkills.IndexOf(_skillBehaviour);
         public PlayerSkillBehaviour GetSkillAt(int index) =>
             index >= 0 && index < _availableSkills.Count ? _availableSkills[index] : null;
+        // 포식 스킬의 독 추가 효과 중첩 수(HUD 툴팁이 읽음). 실제 적용은 아래 TryUseSelectedSkill의 PlayerSkillHitContext와 같은 값.
+        internal int ConsumedPoisonStacks => _farewellData != null ? Mathf.Max(1, _farewellData.ConsumedPoisonStacks) : 1;
         public bool IsConsumedSkill(PlayerSkillBehaviour skill) =>
             _party != null && _party.CurrentSlot != null && skill != null && skill != _party.CurrentSlot.Skill;
         private readonly Dictionary<string, float> _nextUseTimes = new Dictionary<string, float>();

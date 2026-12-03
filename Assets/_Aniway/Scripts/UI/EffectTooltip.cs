@@ -63,6 +63,15 @@ namespace AniWay
             return entry == null ? default : (entry.DisplayName, FieldGuideEntries.ElementDescription(element));
         }
 
+        // 포식 스킬에 붙는 추가 효과. 피해는 더하지 않고 맞은 적마다 한 번 건다.
+        internal static (string, string) DevourInfo(Element element, ElementPalette palette, int poisonStacks)
+        {
+            var entry = palette != null ? palette.Find(element) : null;
+            string effect = FieldGuideEntries.DevourDescription(element, poisonStacks);
+            return entry == null || effect.Length == 0 ? default
+                : (entry.DisplayName, $"포식 스킬 추가 효과 · 피해 없이 맞은 적마다 한 번\n{effect}");
+        }
+
         internal static (string, string) BlessingInfo(PlayerBlessings blessings, PlayerAnimalState animal)
         {
             if (blessings == null || blessings.Maximum <= 0) return default;

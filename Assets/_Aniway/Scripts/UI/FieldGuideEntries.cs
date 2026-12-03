@@ -15,6 +15,18 @@ namespace AniWay
             _ => ""
         };
 
+        // 포식 스킬에 더해지는 지금 동물 속성의 효과(PlayerSkillHitContext). 바람은 넉백이 아니라 끌어당김, 전기는 예고 중인 적만.
+        internal static string DevourDescription(Element element, int poisonStacks) => element switch
+        {
+            Element.Fire => "화상 · 일정 시간 지속 피해",
+            Element.Wind => "끌어당김 · 맞은 적을 플레이어 쪽으로 끌어옴 / 보스 경직 게이지를 깎음",
+            Element.Poison => $"중독 {poisonStacks}중첩 · 중첩이 쌓일수록 지속 피해 증가",
+            Element.Water => "젖음 · 일정 시간 적의 이동 속도 감소",
+            Element.Earth => "속박 · 적을 제자리에 묶어 이동 제한 / 보스 경직 게이지를 깎음",
+            Element.Electric => "마비 · 공격 예고 중인 적만, 공격을 끊고 잠시 행동 정지 / 보스 경직 게이지를 깎음",
+            _ => ""
+        };
+
         internal readonly struct Pattern
         {
             internal readonly string Name, Description;

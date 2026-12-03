@@ -107,8 +107,7 @@ namespace AniWay
                 AnimalCardData card = CardOf(_party.CurrentState?.Data);
                 return card == null ? default : (card.TraitName, card.TraitLine);
             });
-            EffectTooltip.Bind(_skillElement, font,
-                () => EffectTooltip.ElementInfo(_party.CurrentState?.Data.Element ?? Element.None, _palette));
+            EffectTooltip.Bind(_skillElement, font, SkillElementInfo);
             EffectTooltip.BindArea((RectTransform)_mainSkill.transform, font, () => SkillInfo(_skills.SelectedSkill));
             for (int i = 0; i < _nextSkills.Length; i++)
             {
@@ -120,6 +119,16 @@ namespace AniWay
                     return selected >= 0 && count > offset ? SkillInfo(_skills.GetSkillAt((selected + offset) % count)) : default;
                 });
             }
+        }
+
+        // 스킬 속성 칸: 고른 스킬이 포식 스킬이면 지금 동물 속성이 '포식 추가 효과'로 붙으므로 그 설명을, 고유 스킬이면 속성 설명을 보인다.
+        private (string, string) SkillElementInfo()
+        {
+            Element element = _party.CurrentState?.Data.Element ?? Element.None;
+            PlayerSkillBehaviour skill = _skills.SelectedSkill;
+            return skill != null && _skills.IsConsumedSkill(skill)
+                ? EffectTooltip.DevourInfo(element, _palette, _skills.ConsumedPoisonStacks)
+                : EffectTooltip.ElementInfo(element, _palette);
         }
 
         private (string, string) HabitInfo(int slot)
