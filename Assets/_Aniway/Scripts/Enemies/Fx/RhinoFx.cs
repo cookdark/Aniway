@@ -3,12 +3,11 @@ using UnityEngine;
 namespace AniWay
 {
     /// <summary>코뿔소 이펙트: 기본 공격 → 공격 방향의 흙 베기 / 대지 돌진 준비 → 발밑 먼지, 돌진 중 → 지나간 자리의 흙먼지,
-    /// 내려찍기 → 바닥 균열과 바위 / 습성 탄력 공격 → 충격파. 돌진은 다른 동물이 물려받아 써도 같은 부품의 알림이 오므로 같이 보인다.</summary>
+    /// 내려찍기 → 바닥 균열과 바위. 돌진은 다른 동물이 물려받아 써도 같은 부품의 알림이 오므로 같이 보인다.</summary>
     public sealed class RhinoFx : AnimalFxPart
     {
         PlayerMeleeAttack _attack;
         RhinoChargeSkill _charge;
-        RhinoImpactTrait _impact;
         PlayerMovement _movement;
         PlayerSkillController _skills;
         bool _charging;
@@ -18,7 +17,6 @@ namespace AniWay
         {
             _attack = AttackOf(player, "Rhino") as PlayerMeleeAttack;
             _charge = player.GetComponent<RhinoChargeSkill>();
-            _impact = player.GetComponent<RhinoImpactTrait>();
             _movement = player.GetComponent<PlayerMovement>();
             _skills = player.GetComponent<PlayerSkillController>();
             if (_attack != null) _attack.AttackPerformed += OnSlash;
@@ -29,7 +27,6 @@ namespace AniWay
                 _movement.MotionEnded += OnMotionEnded;
             }
             if (_charge != null) _charge.Slammed += OnSlam;
-            if (_impact != null) _impact.ImpactTriggered += OnImpact;
         }
 
         protected override void OnUnwatch()
@@ -42,7 +39,6 @@ namespace AniWay
                 _movement.MotionEnded -= OnMotionEnded;
             }
             if (_charge != null) _charge.Slammed -= OnSlam;
-            if (_impact != null) _impact.ImpactTriggered -= OnImpact;
             _charging = false;
         }
 
@@ -83,7 +79,5 @@ namespace AniWay
         }
 
         void OnSlam() => SpawnSkillFx(_charge.CastElement, Fx.RhinoSlam, _charge.LastSlamPosition);
-
-        void OnImpact() => FrameFx.Spawn(Fx.RhinoElastic, _impact.LastImpactPosition);
     }
 }

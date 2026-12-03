@@ -17,10 +17,13 @@ namespace AniWay
         private float _distance;
         private int _chargeVersion;
 
-        public bool IsReady => _traits.Data != null && _distance >= _traits.Data.ImpactChargeDistance;
-        public float Distance => _distance;
-        public Vector2 LastImpactPosition { get; private set; }
-        public event Action ImpactTriggered;
+        private float ChargeDistance => Mathf.Max(0.01f, _traits.Data.ImpactChargeDistance);
+        // 물리 갱신 사이에 이미 움직인 거리도 기본 공격이 읽는 시점과 동일하게 반영한다.
+        private float MeasuredDistance => _distance + _movement.PendingControlledDistance;
+        public float ChargeRatio => _traits?.Data != null ? Mathf.Clamp01(MeasuredDistance / ChargeDistance) : 0f;
+        public bool IsReady => _traits?.Data != null && MeasuredDistance >= ChargeDistance;
+        public event Action<Vector2, Element> ImpactTriggered;
+        public event Action<IDamageable, Vector2, Element, bool> ImpactHit;
 
         private void Awake()
         {
@@ -46,21 +49,22 @@ namespace AniWay
         private void Charge(float distance)
         {
             if (!_traits.HasTrait(PlayerTraitKind.RhinoImpact)) return;
-            _distance = Mathf.Min(_traits.Data.ImpactChargeDistance, _distance + distance);
+            _distance = Mathf.Min(ChargeDistance, _distance + distance);
         }
 
-        // 공격을 시작할 때 준비된 충전만 쓸 수 있습니다. 이전 탄은 새 충전을 가져가지 못합니다.
+        // 발사 시점에 완충된 공격만 발동할 수 있고, 같은 충전은 한 번만 소모된다.
         internal int? CaptureReadyCharge()
         {
             _movement.SampleControlledMovement();
             return IsReady ? _chargeVersion : null;
         }
 
-        public void TryProc(int version, Vector2 center)
+        public void TryProc(int version, IDamageable triggerTarget, Vector2 center)
         {
-            if (version != _chargeVersion || !IsReady || !_traits.HasTrait(PlayerTraitKind.RhinoImpact)) return;
+            if (version != _chargeVersion || !_traits.HasTrait(PlayerTraitKind.RhinoImpact) || !IsReady) return;
+            _movement.SampleControlledMovement();
             ResetCharge();
-            LastImpactPosition = center;
+            Element visualElement = _party.CurrentState.Data.Element;
             HitScan.Circle(center, _traits.Data.ImpactRadius, _targetLayers, _targets);
             var info = new DamageInfo
             {
@@ -69,13 +73,18 @@ namespace AniWay
                 AttackName = "탄력 공격",
                 Source = gameObject
             };
-            // 추가 피해는 기본 공격 기록을 거치지 않으므로 다른 습성을 발동시키지 않습니다.
+            // 충격파 피해에는 기본 공격 적중 효과를 적용하지 않습니다.
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object obj && obj == null) continue;
-                if (target.IsAlive) target.TakeDamage(info);
+                if (!target.IsAlive) continue;
+                Vector2 position = target.Position;
+                var health = target as EnemyHealth;
+                int previousHp = health != null ? health.Hp : 0;
+                if (!target.TakeDamage(info) || (health != null && health.Hp >= previousHp)) continue;
+                ImpactHit?.Invoke(target, position, visualElement, ReferenceEquals(target, triggerTarget));
             }
-            ImpactTriggered?.Invoke();
+            ImpactTriggered?.Invoke(center, visualElement);
         }
 
         private void OnSwapped(int previous, int current, bool automatic) => ResetCharge();

@@ -30,6 +30,7 @@ namespace AniWay
         internal RoomWaves StageWaves => _rooms[(StageNumber - 1) * RoomsPerStage + 1].Waves;
         private readonly bool[] _buffDone = new bool[StageCount - 1];
         private int _roomIndex;
+        private bool _swampTipShown;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private int _developerDestination;
 #endif
@@ -237,6 +238,9 @@ namespace AniWay
             _roomIndex = 0;
             for (int i = 1; i < _rooms.Length && position.x >= _rooms[i].transform.position.x - 0.5f; i++)
                 _roomIndex = i;
+
+            if (!_swampTipShown && StageNumber == 2 && RoomInStage == 0 && _party.IsReady && !_party.IsGameOver)
+                _swampTipShown = ControlsGuide.TryShowSwampTip(_player.GetComponent<PlayerInputReader>());
 
             RefreshContamination();
             bool showGuide = _party.IsReady && !_party.IsGameOver && !IsRunComplete && !IsChoosingBuff &&

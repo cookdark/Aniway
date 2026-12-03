@@ -64,14 +64,35 @@ namespace AniWay
 
         private void Update()
         {
-            if (_pauseAction == null || _pauseAction.action == null || !_pauseAction.action.WasPressedThisFrame()) return;
+            if (SceneFader.IsBusy) return;
+            bool pausePressed = _pauseAction != null && _pauseAction.action?.WasPressedThisFrame() == true;
+            bool guideOpen = _guide != null && _guide.IsOpen;
+            bool helpPressed = _input != null && _input.HelpShortcutTriggered(allowPrimaryClick: !IsOpen && !guideOpen);
+            if (guideOpen)
+            {
+                if (pausePressed || helpPressed) _guide.Close();
+                return;
+            }
+
+            if (helpPressed && _guide != null)
+            {
+                if (IsOpen)
+                {
+                    if (!SubmenuIsOpen) _guide.Open();
+                }
+                else if (CanOpen() && (_input == null || !_input.GameplayBlocked)) _guide.Open(pauseGameplay: true);
+                return;
+            }
+
+            if (!pausePressed) return;
             if (!IsOpen)
             {
                 if (CanOpen()) Open();
             }
-            else if (_guide != null && _guide.IsOpen) _guide.Close();
-            else if (!_settingsWindow.gameObject.activeSelf && !AchievementUi.IsOpen && !SceneFader.IsBusy) Close();
+            else if (!SubmenuIsOpen) Close();
         }
+
+        private bool SubmenuIsOpen => _settingsWindow.gameObject.activeSelf || AchievementUi.IsOpen;
 
         // 다른 창이 시간을 멈춰 두었거나(버프·작별), 게임 오버이거나, 화면 전환 중이면 열지 않는다
         private bool CanOpen() =>
@@ -91,8 +112,8 @@ namespace AniWay
 
         private void Close()
         {
+            if (_guide != null) _guide.Close();
             if (!IsOpen) return;
-            _guide?.Close();
             IsOpen = false;
             _window.SetActive(false);
             if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;

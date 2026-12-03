@@ -57,7 +57,6 @@ namespace AniWay
         private PlayerFarewellController _farewell;
         private PlayerInvulnerability _protection;
         private PlayerTraits _traits;
-        private RhinoImpactTrait _rhino;
         private RoadrunnerBasicAttack _roadrunner;
 
         private void Awake()
@@ -73,7 +72,6 @@ namespace AniWay
             _farewell = _player.GetComponent<PlayerFarewellController>();
             _protection = _player.GetComponent<PlayerInvulnerability>();
             _traits = _player.GetComponent<PlayerTraits>();
-            _rhino = _player.GetComponent<RhinoImpactTrait>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
             BindTooltips();
             if (_player.GetComponent<DeathRollSwapHint>() == null) _player.AddComponent<DeathRollSwapHint>();   // 데스롤 때 머리 위 '교대로 탈출' 안내
@@ -259,8 +257,7 @@ namespace AniWay
             if (_traits.HasTrait(PlayerTraitKind.FoxFire)) text.Append("여우불   ");
             if (_traits.HasTrait(PlayerTraitKind.TurtlePurification))
                 text.Append($"정화 효율 +{_traits.PurificationSpeedMultiplier - 1f:0%}   ");
-            if (_traits.HasTrait(PlayerTraitKind.RhinoImpact) && _rhino != null)
-                text.Append(_rhino.IsReady ? "탄력 공격 준비   " : $"탄력 공격 {_rhino.Distance:0.0}m   ");
+            if (_traits.HasTrait(PlayerTraitKind.RhinoImpact)) text.Append("탄력 공격   ");
             if (_traits.HasTrait(PlayerTraitKind.WindStep)) text.Append("대시 2연속   ");
             if (_traits.HasTrait(PlayerTraitKind.PoisonFangs)) text.Append("맹독 송곳니   ");
             if (_traits.HasTrait(PlayerTraitKind.PlatypusOpening)) text.Append("빈틈 감지   ");
