@@ -219,14 +219,9 @@ namespace AniWay
             return new Vector2(at.x, top + _barAboveHead);
         }
 
-        // 적 바의 기준점: x는 루트, y는 몸 그림의 transform(둘 다 보간된 위치). HeadHeight가 그림 위치에서 잰 높이라 y를 그림에 맞춘다.
-        // Brain.Position은 Rigidbody2D.position(물리 위치)이라 쓰지 않는다.
-        internal static Vector2 BarAnchor(EnemyBrain brain)
-        {
-            SpriteRenderer art = brain.BodySprite;
-            Vector2 root = brain.transform.position;
-            return art != null ? new Vector2(root.x, art.transform.position.y) : root;
-        }
+        // 적 바의 기준점: 루트 transform(Rigidbody2D가 붙은 곳 — 보간된 위치). Brain.Position(Rigidbody2D.position, 물리 위치)은 쓰지 않는다.
+        // 몸 그림은 도약 연출(EnemyBrain.SetVisualHeight) 때 위로 떠서, 그림 위치를 쓰면 바가 따라 출렁인다. HeadHeight는 그림이 제자리(localPosition 0)일 때의 높이다.
+        internal static Vector2 BarAnchor(EnemyBrain brain) => brain.transform.position;
 
         // 몸 그림 꼭대기(월드 y). 걷는 그림은 프레임마다 높이가 달라 그대로 쓰면 바가 떨린다
         // → 동물마다 지금까지 본 가장 높은 꼭대기를 기억해 두고 내려가지 않게 쓴다.
