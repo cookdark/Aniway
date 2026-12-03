@@ -49,6 +49,7 @@ namespace AniWay
         private PlayerPartyController _party;
         private PlayerDash _dash;
         private PlayerSkillController _skills;
+        private PlayerStatCalculator _stats;
         private PlayerBossEffects _bossEffects;
         private PlayerSatiety _satiety;
         private PlayerFoodPouch _pouch;
@@ -64,6 +65,7 @@ namespace AniWay
             _party = _player.GetComponent<PlayerPartyController>();
             _dash = _player.GetComponent<PlayerDash>();
             _skills = _player.GetComponent<PlayerSkillController>();
+            _stats = _player.GetComponent<PlayerStatCalculator>();
             _bossEffects = _player.GetComponent<PlayerBossEffects>();
             _satiety = _player.GetComponent<PlayerSatiety>();
             _pouch = _player.GetComponent<PlayerFoodPouch>();
@@ -136,7 +138,10 @@ namespace AniWay
         {
             AnimalCardData card = CardOfSkill(skill);
             if (card == null) return default;
-            return (card.SkillName, $"{card.SkillLine}\n포만감 {_skills.GetSatietyCost(skill):0.#} · 재사용 {_skills.GetCooldownDuration(skill.SkillId):0.#}초");
+            // 지금 쓰면 걸리는 재사용 대기 — 스킬을 쓸 때(PlayerSkillController.TryUseSelectedSkill)와 같은 계산(버프 반영).
+            // GetCooldownDuration은 마지막으로 쓴 때 기록한 값이라 한 번도 안 쓴 스킬은 0이 나왔다.
+            float cooldown = _stats != null ? _stats.CalculateSkillCooldown(skill.Cooldown) : skill.Cooldown;
+            return (card.SkillName, $"{card.SkillLine}\n포만감 {_skills.GetSatietyCost(skill):0.#} · 재사용 {cooldown:0.#}초");
         }
 
         private void OnEnable()
