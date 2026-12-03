@@ -12,6 +12,9 @@ namespace AniWay
 
         public int Count { get; private set; }
         public int Maximum => _data != null ? _data.MaxBlessings : 0;
+        internal int RecoveryHp => _data != null ? _data.BlessingHp : 0;
+        internal float ProtectionDuration => _data != null ? _data.BlessingInvulnerability : 0f;
+
         public event Action Changed;
         public event Action Triggered;
 
@@ -30,8 +33,8 @@ namespace AniWay
                 !animal.IsPlayable || damage < animal.Hp) return false;
 
             Count--;
-            animal.SurviveWithHp(_data.BlessingHp);
-            _protection.GrantProtection(_data.BlessingInvulnerability);
+            animal.SurviveWithHp(RecoveryHp);
+            _protection.GrantProtection(ProtectionDuration);
             Changed?.Invoke();
             Triggered?.Invoke();
             return true;

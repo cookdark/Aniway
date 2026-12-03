@@ -35,6 +35,14 @@ namespace AniWay
             _consume.onClick.AddListener(() => SelectMethod(PlayerAnimalStatus.Consumed));
             _homecoming.onClick.AddListener(() => SelectMethod(PlayerAnimalStatus.Returned));
             _confirm.onClick.AddListener(Confirm);
+
+            Transform blessingIcon = _homecoming.transform.Find("Blessing");
+            if (blessingIcon != null && blessingIcon.TryGetComponent(out Image icon))
+            {
+                PlayerBlessings blessings = _farewell.GetComponent<PlayerBlessings>();
+                EffectTooltip.Bind(icon, _message.font,
+                    () => EffectTooltip.BlessingInfo(blessings, _party.CurrentState));
+            }
         }
 
         private void OnEnable()
