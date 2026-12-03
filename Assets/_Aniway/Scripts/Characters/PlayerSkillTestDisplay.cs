@@ -12,7 +12,7 @@ namespace AniWay
         {
             if (Event.current.type != EventType.Repaint || _skills.SelectedSkill == null) return;
             var skill = _skills.SelectedSkill;
-            string name = skill is FoxLeapSkill ? "여우불 도약" : skill is WindGatherSkill ? "돌풍 모으기" : skill is CobraShotSkill ? "독니 사격" :
+            string name = skill is FoxLeapSkill ? "도약" : skill is WindGatherSkill ? "돌풍 모으기" : skill is CobraShotSkill ? "독니 사격" :
                 skill is TurtleShieldSkill ? "자기보호" : skill is RhinoChargeSkill ? "대지 돌진" :
                 skill is PlatypusPulseSkill ? "감지 파동" : skill.SkillId;
             string busy = skill is RhinoChargeSkill charge && charge.IsCharging ? "돌진 중" : "준비 중";
@@ -33,7 +33,7 @@ namespace AniWay
         }
 
         private static string Name(PlayerSkillBehaviour skill) =>
-            skill is FoxLeapSkill ? "여우불 도약" : skill is WindGatherSkill ? "돌풍 모으기" :
+            skill is FoxLeapSkill ? "도약" : skill is WindGatherSkill ? "돌풍 모으기" :
             skill is CobraShotSkill ? "독니 사격" : skill is TurtleShieldSkill ? "자기보호" :
             skill is RhinoChargeSkill ? "대지 돌진" : skill is PlatypusPulseSkill ? "감지 파동" : skill.SkillId;
     }

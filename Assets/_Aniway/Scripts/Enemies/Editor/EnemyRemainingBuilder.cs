@@ -88,7 +88,7 @@ namespace AniWay
             var leap = LoadOrCreate<LeapAttackData>(AttackFolder, "Attack_FoxFireLeap", a =>
             {
                 ResetToDefaults(a);
-                Common(a, "여우불 도약", Element.Fire, damage: 6, telegraph: 0.8f, recovery: 0.8f, cooldown: 6f, minRange: 3f, maxRange: 6f);
+                Common(a, "도약", Element.Fire, damage: 6, telegraph: 0.8f, recovery: 0.8f, cooldown: 6f, minRange: 3f, maxRange: 6f);
                 a.LandRadius = 1.6f;
                 a.MaxDistance = 6f;   // 초기값: 사거리 끝까지 뛰어갈 수 있게 같은 값으로
             });

@@ -18,7 +18,7 @@ namespace AniWay
         [Tooltip("명세서의 250%를 2.5로 저장합니다.")]
         public float DamageMultiplier = 2.5f;
         public Element Element = Element.Fire;
-        public string AttackName = "여우불 도약";
+        public string AttackName = "도약";
 
         [Min(0f)]
         [Tooltip("몸체와 별개로 그림만 들어 올리는 임시 연출 높이입니다.")]
