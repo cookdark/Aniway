@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pattern_Crocodile_Mud
   m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossAreaPattern
   PatternName: "\uC9C4\uD759 \uB369\uC5B4\uB9AC"
-  Telegraph: 0.75
+  Telegraph: 0.45
   Active: 0.2
   ReuseSeconds: 6
   Recover: 0.6

@@ -135,13 +135,5 @@ MonoBehaviour:
   - {fileID: 6282117482923841650, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
   - {fileID: -2702799111311623501, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
   - {fileID: 8859759806272771724, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 674742386922072641, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 2331670655044978103, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 7328071047410253479, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: -5409592918704989813, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 2835177715622272119, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 4233034518546968938, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: 5156079293214956949, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
-  - {fileID: -785608124, guid: 2ecfa6c3729a34ce1bbc3b2d3ab18d2d, type: 3}
   _fps: 16.7
   _loop: 1

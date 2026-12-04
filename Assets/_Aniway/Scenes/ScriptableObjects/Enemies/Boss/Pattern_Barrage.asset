@@ -25,6 +25,7 @@ MonoBehaviour:
   AngularSpeed: 50
   Interval: 0.3
   TelegraphRadius: 0.8
+  _enragedDeviceSpacing: 6
   MinPlayerDistance: 4
   JitterRadius: 1
   WallClearance: 1

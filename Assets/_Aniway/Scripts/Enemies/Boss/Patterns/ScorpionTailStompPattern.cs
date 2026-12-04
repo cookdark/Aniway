@@ -18,7 +18,7 @@ namespace AniWay
         [Min(0.1f)] public float LightRadius = 1.05f;
         [Min(0.1f)] public float HeavyRadius = 2.05f;
         [Min(0.4f)] public float SecondWarning = 0.64f;
-        [Min(0.4f)] public float HeavyWarning = 1.02f;
+        [Min(0.4f)] public float HeavyWarning = 1.05f;
 
         internal override bool KeepsFullRecovery => true;
 
