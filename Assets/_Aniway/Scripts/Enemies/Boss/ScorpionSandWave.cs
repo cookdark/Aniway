@@ -17,11 +17,10 @@ namespace AniWay
         System.Random _random;
         readonly List<IDamageable> _contacts = new();
         readonly HashSet<IDamageable> _touched = new();
-        readonly List<Vector2> _open = new();
+
         Rect _floor;
         Vector2 _origin, _direction;
         float _length, _span, _distance, _until;
-        bool _avoidLast = true;
 
         void Awake() => _boss = GetComponent<BossBrain>();
 
@@ -49,7 +48,7 @@ namespace AniWay
                 Bounds b = _boss.Room.GetComponent<BoxCollider2D>().bounds;
                 _floor = new Rect(b.min, b.size);
             }
-            _length = Mathf.Min(_floor.width, _floor.height) * _settings.LengthFraction;
+
             _random = new System.Random(_boss.Settings.Seed + 137);
             _view = ScorpionSandWaveView.Create(_boss.Room.transform, _settings.GrainSprite, _settings.RidgeSprite, _settings.FrontArt);
         }
@@ -100,19 +99,15 @@ namespace AniWay
 
         void BeginWarning()
         {
-            _open.Clear();
-            if (_boss.IsEnraged)
-                for (int i = 0; i < _boss.PillarCount; i++)
-                    if (_boss.PillarProgress(i) < 1f) _open.Add(_boss.Room.PillarSpots[i]);
-
-            // 높이가 비슷한 기둥 둘만 남아 가로로 나눌 수 없으면 세로 경로를 고릅니다.
             bool horizontal = true;
-            if (!TryLane(horizontal, out float lane))
+            float lane = _floor.center.y;
+            _length = _boss.IsEnraged ? _floor.height : Mathf.Min(_floor.width, _floor.height) * _settings.LengthFraction;
+            // 격앙하면 한쪽 벽에서 반대편까지 방의 세로 폭 전체를 쓸고 갑니다.
+            if (!_boss.IsEnraged && !TryLane(horizontal, out lane))
             {
                 horizontal = false;
                 if (!TryLane(horizontal, out lane)) { Wait(NextGap()); return; }
             }
-            if (_open.Count == 1) _avoidLast = !_avoidLast;
             bool forward = _random.Next(2) == 0;
             _direction = horizontal ? Vector2.right : Vector2.up;
             if (!forward) _direction = -_direction;
@@ -131,26 +126,12 @@ namespace AniWay
             float margin = _length * 0.5f + _settings.EndClearance;
             float min = (horizontal ? _floor.yMin : _floor.xMin) + margin;
             float max = (horizontal ? _floor.yMax : _floor.xMax) - margin;
-            int valid = 0;
             lane = 0f;
             if (max < min) return false;
             int steps = Mathf.Max(1, Mathf.CeilToInt((max - min) * 4f));
             for (int i = 0; i <= steps; i++)
-            {
-                float center = Mathf.Lerp(min, max, i / (float)steps);
-                int threatened = 0, safe = 0;
-                foreach (Vector2 spot in _open)
-                {
-                    float outside = Mathf.Abs((horizontal ? spot.y : spot.x) - center) - _length * 0.5f;
-                    if (outside <= -0.4f) threatened++;
-                    if (outside >= _settings.SafeApproach) safe++;
-                }
-                if (_open.Count > 1 && (threatened == 0 || safe == 0)) continue;
-                if (_open.Count == 1 && (_avoidLast ? safe == 0 : threatened == 0)) continue;
-                // 유효한 후보마다 같은 확률을 줍니다. 정화 입력과 플레이어 위치는 쓰지 않습니다.
-                if (_random.Next(++valid) == 0) lane = center;
-            }
-            return valid > 0;
+                if (_random.Next(i + 1) == 0) lane = Mathf.Lerp(min, max, i / (float)steps);
+            return true;
         }
 
         void Cross()
@@ -177,7 +158,7 @@ namespace AniWay
 
         void RestartAfterPillars()
         {
-            _avoidLast = true;
+
             if (_view != null) Wait(NextGap());
         }
 

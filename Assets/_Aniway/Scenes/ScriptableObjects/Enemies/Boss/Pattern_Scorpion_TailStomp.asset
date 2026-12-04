@@ -34,4 +34,4 @@ MonoBehaviour:
   LightRadius: 1.25
   HeavyRadius: 2.4
   SecondWarning: 0.52
-  HeavyWarning: 0.76
+  HeavyWarning: 1.05

@@ -10,11 +10,24 @@ namespace AniWay
         readonly List<EnemyHealth> _minions = new List<EnemyHealth>();
         readonly List<EnemyProjectile> _projectiles = new List<EnemyProjectile>();
 
-        public BarrageDevice Device;
+        readonly List<BarrageDevice> _devices = new List<BarrageDevice>();
         /// <summary>이 시각이 지나야 다시 소환할 수 있다.</summary>
         public float NextSummonAt;
 
-        public bool DeviceRunning => Device != null;
+        public bool DeviceRunning
+        {
+            get
+            {
+                _devices.RemoveAll(device => device == null);
+                return _devices.Count > 0;
+            }
+        }
+
+        internal void AddDevice(BarrageDevice device)
+        {
+            _devices.Add(device);
+            Add(device.gameObject);
+        }
 
         public int AliveMinions
         {
@@ -62,7 +75,7 @@ namespace AniWay
             _minions.Clear();
             foreach (EnemyProjectile projectile in _projectiles) ProjectilePool.Release(projectile);
             _projectiles.Clear();
-            Device = null;
+            _devices.Clear();
         }
     }
 }

@@ -17,6 +17,6 @@ namespace AniWay
         [Range(0.15f, 0.45f)] public float LengthFraction = 0.32f;
         [Min(0.1f)] public float Thickness = 0.48f;
         [Min(0.5f)] public float EndClearance = 1.4f;
-        [Min(0.5f)] public float SafeApproach = 2f;
+
     }
 }

@@ -28,7 +28,8 @@ MonoBehaviour:
   MinimumDistance: 0
   MaximumDistance: 2.8
   StillSeconds: 0
-  StepChance: 0.7
+  StepOnlyEnraged: 1
+  StepChance: 1
   StepDistance: 1.9
   StepSeconds: 0.12
   Burrow: 0

@@ -17,6 +17,8 @@ namespace AniWay
         [Min(0f), Tooltip("보스가 등장한 뒤 이 시간이 지나야 패턴을 고를 수 있습니다.")]
         public float MinimumSecondsAfterSpawn;
         [Header("부채꼴 공격 전진")]
+        [Tooltip("격앙 중에만 예고 마지막에 전진합니다.")]
+        public bool StepOnlyEnraged;
         [Range(0f, 1f)] public float StepChance;
         [Min(0f)] public float StepDistance;
         [Min(0f)] public float StepSeconds;
@@ -77,7 +79,8 @@ namespace AniWay
             if (Shape == Area.Sector)
             {
                 Vector2 origin = boss.Position;
-                if (StepChance > 0f && StepDistance > 0f && StepSeconds > 0f && boss.Rng.NextDouble() < StepChance)
+                if ((!StepOnlyEnraged || boss.IsEnraged) && StepChance > 0f && StepDistance > 0f && StepSeconds > 0f &&
+                    (StepChance >= 1f || boss.Rng.NextDouble() < StepChance))
                 {
                     // 예고 중 플레이어가 비킬 수 있으므로 실제 전진할 때 플레이어 충돌을 확인합니다.
                     Vector2 destination = boss.FindStepEnd(origin, origin + cast.Dir * StepDistance, includeTargets: false);
