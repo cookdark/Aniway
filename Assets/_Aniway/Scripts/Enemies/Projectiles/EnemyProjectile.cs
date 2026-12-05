@@ -8,7 +8,8 @@ namespace AniWay
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyProjectile : MonoBehaviour
     {
-        ProjectileShot _shot;        // 쏠 때 받은 값. 쏜 쪽이 먼저 사라져도 끝까지 날아간다
+        ProjectileShot _shot;
+        BossHazards _bossHazards;     // 이번 발사가 끝나면 목록에서도 빼서 재사용된 탄에 영향을 주지 않습니다.
         bool _flying;
         Rigidbody2D _rb;
         Vector2 _dir;
@@ -18,9 +19,9 @@ namespace AniWay
         bool _baseVisualEnabled;
         float _radius;               // 벽을 찾을 때 쓸어 보는 원의 반지름 = 탄 몸 크기
 
-        /// <summary>모든 탄의 쏜 순간 / 끝난 순간(맞음·벽·사거리, 끝난 자리). 연출만 듣는다(보스 주사기·탄막 그림).</summary>
+        /// <summary>탄의 시작과 종료를 연출에 알립니다. 강제로 회수하면 종료 위치가 없습니다.</summary>
         internal static event System.Action<EnemyProjectile> AnyLaunched;
-        internal static event System.Action<EnemyProjectile, Vector2> AnyFinished;
+        internal static event System.Action<EnemyProjectile, Vector2?> AnyFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { AnyLaunched = null; AnyFinished = null; }
@@ -61,6 +62,12 @@ namespace AniWay
             _rb.position = start;
             transform.position = start;
             transform.rotation = Quaternion.Euler(0f, 0f, MathUtil.AngleOf(_dir));
+            if (shot.Source != null)
+            {
+                if (shot.Source.TryGetComponent(out BossBrain boss)) _bossHazards = boss.Hazards;
+                else if (shot.Source.TryGetComponent(out EnemyBrain enemy)) _bossHazards = enemy.SummonerHazards;
+            }
+            _bossHazards?.AddProjectile(this);
             AnyLaunched?.Invoke(this);
             if (shot.FlightArt?.Prefab != null)
             {
@@ -133,8 +140,20 @@ namespace AniWay
                 PlayerBossEffects.Hit(target, damage, _shot.BossEffect, _shot.BossEffectSeconds, 0f);
             else
                 target.TakeDamage(damage);
+            if (!_flying) return;
             HitTarget = true;
             Finish(contact);
+        }
+
+        void OnDisable()
+        {
+            _bossHazards?.RemoveProjectile(this);
+            _bossHazards = null;
+            if (!_flying) return;
+            _flying = false;
+            if (_attackArt != null && _attackArt.IsFollowing(transform)) _attackArt.Stop();
+            _attackArt = null;
+            AnyFinished?.Invoke(this, null);
         }
 
         void Finish(Vector2? contact = null)

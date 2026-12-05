@@ -32,9 +32,7 @@ namespace AniWay
             shot.Target = boss.Target;
             shot.BossEffect = BossPlayerEffect.Poison;
             shot.BossEffectSeconds = PoisonSeconds;
-            var projectile = ProjectilePool.Get(Projectile);
-            projectile.Launch(shot, boss.Position + cast.Dir * Muzzle, cast.Dir);
-            boss.Hazards.AddProjectile(projectile);
+            ProjectilePool.Get(Projectile).Launch(shot, boss.Position + cast.Dir * Muzzle, cast.Dir);
         }
     }
 }

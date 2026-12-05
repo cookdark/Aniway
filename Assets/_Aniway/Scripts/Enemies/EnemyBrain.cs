@@ -53,6 +53,8 @@ namespace AniWay
         /// <summary>예고·공격 중인 공격의 이름(없으면 빈 글자).</summary>
         public string CurrentAttackName => _currentAttack != null ? _currentAttack.AttackName : "";
         public Transform Target { get; private set; }
+        // 소환한 보스가 클리어될 때 비행 중인 탄도 회수할 수 있게 연결합니다.
+        internal BossHazards SummonerHazards { get; set; }
         public LayerMask TargetLayers => _targetLayers;
         public LayerMask WallLayers => _wallLayers;
         public LayerMask GroundObstacleLayers => _wallLayers.value | SwampTerrain.Mask;

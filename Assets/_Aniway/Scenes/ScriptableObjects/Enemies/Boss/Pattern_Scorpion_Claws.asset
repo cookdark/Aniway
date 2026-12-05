@@ -19,7 +19,8 @@ MonoBehaviour:
   Recover: 0.48
   Weight: 3
   PreferNear: 1
-  HiddenRange: 2.5
+  HiddenRange: 1.25
+  MaxRange: 2.1
   LeftArt:
     Prefab: {fileID: 609674189242570780, guid: a70ac8166e9459bc9d0628b0d41a0dae, type: 3}
     Scale: 1

@@ -48,14 +48,14 @@ namespace AniWay
         }
 
         // 탄이 끝나면(맞음·벽·사거리) 그림을 바로 끄고, 주사기면 끝난 자리에 맞음 그림을 날아온 방향으로
-        void OnShotFinished(EnemyProjectile shot, Vector2 at)
+        void OnShotFinished(EnemyProjectile shot, Vector2? at)
         {
             if (_shotArt.TryGetValue(shot, out FrameFx art))
             {
                 StopIfFollowing(art, shot.transform);
                 _shotArt.Remove(shot);
             }
-            if (IsShotOf(shot, Syringe)) FrameFx.Spawn(_data.SyringeHit, at, shot.transform.eulerAngles.z);
+            if (at.HasValue && IsShotOf(shot, Syringe)) FrameFx.Spawn(_data.SyringeHit, at.Value, shot.transform.eulerAngles.z);
         }
 
         // 가스통: 날아가는 그림을 떨어질 때까지 한 번 넘기고 마지막 장에 멈춘다. 그림은 오른쪽으로 날아가게 그려져 있어 왼쪽으로 던지면 뒤집는다
