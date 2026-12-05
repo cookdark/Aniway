@@ -21,4 +21,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5763b88541b19f8408f81c72d23047a4, type: 2}
   - {fileID: 11400000, guid: c58ed255460730d4aa2c0a1e89eb25c0, type: 2}
   Stat: 2
-  Amount: 0.15
+  Amount: 0.2
