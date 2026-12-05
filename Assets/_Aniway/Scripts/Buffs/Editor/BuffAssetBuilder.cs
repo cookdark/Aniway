@@ -16,7 +16,7 @@ namespace AniWay
         {
             ("Buff_SturdyBody", "튼튼한 체질", "최대 HP 증가", BuffStat.MaxHp, 0.2f),
             ("Buff_SharpAttack", "날카로운 공격", "기본 공격 피해 증가", BuffStat.BasicDamage, 0.2f),
-            ("Buff_QuickHands", "빠른 손놀림", "기본 공격 속도 증가", BuffStat.AttackSpeed, 0.15f),
+            ("Buff_QuickHands", "빠른 손놀림", "기본 공격 속도 증가", BuffStat.AttackSpeed, 0.2f),
             ("Buff_StrongAbility", "강한 능력", "스킬의 직접 피해·보호막량 증가", BuffStat.SkillPower, 0.2f),
             ("Buff_QuickReuse", "빠른 재사용", "스킬 재사용 대기 감소", BuffStat.SkillCooldown, 0.15f),
             ("Buff_EfficientUse", "효율적인 소모", "스킬 포만감 비용 감소", BuffStat.SkillCost, 0.2f),
