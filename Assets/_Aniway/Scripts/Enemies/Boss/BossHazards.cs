@@ -58,23 +58,34 @@ namespace AniWay
                 target.TakeDamage(hit);
         }
 
-        public void AddProjectile(EnemyProjectile projectile)
-        {
-            if (!_projectiles.Contains(projectile)) _projectiles.Add(projectile);
-        }
+        internal void AddProjectile(EnemyProjectile projectile) => _projectiles.Add(projectile);
+        internal void RemoveProjectile(EnemyProjectile projectile) => _projectiles.Remove(projectile);
         public void AddMinion(EnemyHealth minion) => _minions.Add(minion);
 
         /// <summary>모두 없앤다. 드론은 쓰러짐 처리 없이 지우므로 음식이 떨어지지 않는다(Removed 알림으로 파괴 연출만 나온다).</summary>
         public void ClearAll()
         {
             foreach (GameObject thing in _things)
-                if (thing != null) Object.Destroy(thing);
+            {
+                if (thing == null) continue;
+                thing.SetActive(false);  // 파괴 대기 중인 포탑이나 장판도 이번 프레임부터 멈춥니다.
+                Object.Destroy(thing);
+            }
             _things.Clear();
             foreach (EnemyHealth minion in _minions)
-                if (minion != null) minion.RemoveQuietly();
+            {
+                if (minion == null) continue;
+                minion.RemoveQuietly();
+                minion.gameObject.SetActive(false);
+            }
             _minions.Clear();
-            foreach (EnemyProjectile projectile in _projectiles) ProjectilePool.Release(projectile);
-            _projectiles.Clear();
+            while (_projectiles.Count > 0)
+            {
+                int last = _projectiles.Count - 1;
+                EnemyProjectile projectile = _projectiles[last];
+                _projectiles.RemoveAt(last);
+                ProjectilePool.Release(projectile);
+            }
             _devices.Clear();
         }
     }

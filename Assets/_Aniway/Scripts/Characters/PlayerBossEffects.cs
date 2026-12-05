@@ -19,6 +19,7 @@ namespace AniWay
         private const float RollBleedInterval = .5f;
         private float _rollBleedNextAt;
         private int _rollBleedDamage;
+        private GameObject _rollSource;
         private readonly List<BossGroundZone> _mudZones = new List<BossGroundZone>();
         private readonly float[] _poisonUntil = new float[RunSetup.PartySize];
         private readonly float[] _poisonNext = new float[RunSetup.PartySize];
@@ -91,10 +92,22 @@ namespace AniWay
 
         private void OnSwap(int oldIndex, int newIndex, bool automatic)
         {
-            _rollUntil = 0f;
-            _rollBleedDamage = 0;
+            ClearDeathRoll();
             _silenceUntil = 0f;
             _rootUntil = 0f;
+        }
+
+        internal void ClearDeathRollFrom(GameObject source)
+        {
+            if (_rollSource == source) ClearDeathRoll();
+        }
+
+        private void ClearDeathRoll()
+        {
+            _rollUntil = 0f;
+            _rollBleedNextAt = 0f;
+            _rollBleedDamage = 0;
+            _rollSource = null;
         }
 
         // tick: 장판처럼 시간마다 주는 피해면 true → 맞음이 아니라 정화를 끊지 않는다(PlayerHealth.TakeTickDamage)
@@ -109,10 +122,10 @@ namespace AniWay
                 : applyOnZeroDamage && !health.IsInvulnerable;
             if (accepted && effect != BossPlayerEffect.None && status != null &&
                 slot == status._party.CurrentSlotIndex && health.IsAlive)
-                status.Apply(effect, seconds, secondary, deathRollBleedDamage);
+                status.Apply(effect, seconds, secondary, deathRollBleedDamage, damage.Source);
         }
 
-        private void Apply(BossPlayerEffect effect, float seconds, float secondary, int deathRollBleedDamage)
+        private void Apply(BossPlayerEffect effect, float seconds, float secondary, int deathRollBleedDamage, GameObject source)
         {
             float until = Time.time + Mathf.Max(0f, seconds);
             switch (effect)
@@ -129,6 +142,7 @@ namespace AniWay
                         _rollBleedDamage = deathRollBleedDamage;
                     }
                     _rollUntil = Mathf.Max(_rollUntil, until);
+                    _rollSource = source;
                     break;
                 case BossPlayerEffect.Launch:
                     if (until > _launchUntil)
@@ -187,7 +201,7 @@ namespace AniWay
                 _rollBleedNextAt += RollBleedInterval;
                 _health.TakeTickDamage(new DamageInfo { Amount = _rollBleedDamage, AttackName = "출혈" });
             }
-            if (Time.time >= _rollUntil) _rollBleedDamage = 0;
+            if (_rollUntil > 0f && Time.time >= _rollUntil) ClearDeathRoll();
         }
 
         public void AppendStatus(StringBuilder text)

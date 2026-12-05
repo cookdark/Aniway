@@ -174,11 +174,11 @@ namespace AniWay
             _stings[shot] = art;
         }
 
-        void OnStingFinished(EnemyProjectile shot, Vector2 at)
+        void OnStingFinished(EnemyProjectile shot, Vector2? at)
         {
             if (!_stings.Remove(shot, out FrameFx art)) return;
             StopIfFollowing(art, shot.transform);
-            if (shot.HitTarget) FrameFx.Spawn(_data.PoisonSplash, at);
+            if (shot.HitTarget && at.HasValue) FrameFx.Spawn(_data.PoisonSplash, at.Value);
         }
 
         bool IsSting(EnemyProjectile shot) => _data.Sting != null &&

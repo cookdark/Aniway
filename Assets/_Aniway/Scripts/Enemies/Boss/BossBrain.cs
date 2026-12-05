@@ -146,7 +146,12 @@ namespace AniWay
             }
             // 몸의 반지름과 재질은 잡몹과 같이 데이터 값을 쓴다. 콜라이더는 끄지 않는다(정화 판정이 쓴다)
             if (_body is CircleCollider2D circle) circle.radius = _data.BodyRadius;
-            if (_body != null) _body.sharedMaterial = _data.MoveRules.BodyMaterial;
+            if (_body != null)
+            {
+                _body.sharedMaterial = _data.MoveRules.BodyMaterial;
+                // 몸 충돌은 유지하고, 플레이어가 주는 밀림만 받지 않습니다.
+                _body.forceReceiveLayers = _body.forceReceiveLayers.value & ~_targetLayers.value;
+            }
             Rng = new System.Random(_settings.Seed);
             _mover = new BossMover(_settings, _data, GroundObstacleLayers, Rng);
             _chooser = new BossPatternChooser(Rng);
@@ -549,6 +554,8 @@ namespace AniWay
         {
             InterruptAll();
             _hazards.ClearAll();
+            if (Target != null && Target.TryGetComponent(out PlayerBossEffects effects))
+                effects.ClearDeathRollFrom(gameObject);
             _pillars.Clear();
             if (_body != null) _body.enabled = false;              // 쓰러진 몸이 길을 막지 않게
             Current = State.Dead;
@@ -566,6 +573,7 @@ namespace AniWay
         {
             var health = minion.GetComponent<EnemyHealth>();
             health.OnDied.AddListener(() => MinionKilled?.Invoke());
+            minion.SummonerHazards = _hazards;
             _hazards.AddMinion(health);
         }
 
