@@ -20,6 +20,9 @@ namespace AniWay
         public static bool IsBusy => _instance != null && _instance._busy;
 
         bool _busy;
+        Coroutine _displayCheck;
+        Vector2Int _requestedSize;
+        FullScreenMode _requestedMode;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => _instance = null;
@@ -41,6 +44,54 @@ namespace AniWay
         {
             if (_instance == this) GameSettings.Apply(GameSettings.Load(_data), _data);
         }
+
+        internal static void ApplyDisplay(Vector2Int size, FullScreenMode mode)
+        {
+            if (_instance == null)
+            {
+                if (!DisplayMatches(size, mode)) Screen.SetResolution(size.x, size.y, mode);
+                return;
+            }
+            _instance.RequestDisplay(size, mode);
+        }
+
+        private void RequestDisplay(Vector2Int size, FullScreenMode mode)
+        {
+            if (_displayCheck != null)
+            {
+                if (size == _requestedSize && mode == _requestedMode) return;
+                StopCoroutine(_displayCheck);
+            }
+            else if (DisplayMatches(size, mode)) return;
+
+            _requestedSize = size;
+            _requestedMode = mode;
+            Screen.SetResolution(size.x, size.y, mode);
+            _displayCheck = StartCoroutine(VerifyDisplay(size, mode));
+        }
+
+        private IEnumerator VerifyDisplay(Vector2Int size, FullScreenMode mode)
+        {
+            // Unity가 프레임 끝에 전환하고 Windows가 창 크기를 다시 맞춘다. 잠시 안정될 시간을 준다.
+            var interval = new WaitForSecondsRealtime(0.15f);
+            int matchedChecks = 0;
+            const int maxChecks = 6;
+            for (int check = 1; check <= maxChecks; check++)
+            {
+                yield return interval;
+                if (DisplayMatches(size, mode))
+                {
+                    if (++matchedChecks == 2) break;
+                    continue;
+                }
+                matchedChecks = 0;
+                if (check < maxChecks) Screen.SetResolution(size.x, size.y, mode);
+            }
+            _displayCheck = null;
+        }
+
+        private static bool DisplayMatches(Vector2Int size, FullScreenMode mode) =>
+            Screen.width == size.x && Screen.height == size.y && Screen.fullScreenMode == mode;
 
         /// <summary>같은 씬 안에서 화면을 바꾼다(타이틀 ↔ 동물 선택). 어두울 때 change를 부른다.</summary>
         public static void Switch(Action change)

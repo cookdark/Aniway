@@ -187,9 +187,8 @@ namespace AniWay
         // 바탕(검정) → 남은 HP(빨강, 35% 미만이면 정화 가능 색) → 35% 눈금(흰 선) 순서로 겹쳐 그린다
         void DrawBar(Camera cam, float ppm, Watched w)
         {
-            Vector2 center = DebugGui.ToGui(cam, BarAnchor(w.Brain) + Vector2.up * (DebugGui.HeadHeight(w.Brain) + _barAboveHead));
             float elite = EliteEnemy.BarScaleOf(w.Brain);
-            if (!DrawBarFrame(center, _barSize * ppm * elite, out Rect full)) return;
+            if (!DrawBarFrame(EnemyBarRect(cam, ppm, w.Brain, elite), out Rect full)) return;
             if (elite > 1f) DebugGui.TextAt(new Vector2(full.center.x, full.center.y - full.height - 9f * DebugGui.Scale), DebugGui.English ? "ELITE" : "엘리트", EliteEnemy.MarkColor, 13);
             DrawFill(full, 0f, w.Ratio, w.Weakened ? _purifiableColor : _barColor);
 
@@ -225,6 +224,28 @@ namespace AniWay
         // 몸 그림은 도약 연출(EnemyBrain.SetVisualHeight) 때 위로 떠서, 그림 위치를 쓰면 바가 따라 출렁인다. HeadHeight는 그림이 제자리(localPosition 0)일 때의 높이다.
         internal static Vector2 BarAnchor(EnemyBrain brain) => brain.transform.position;
 
+        internal bool OverlapsEnemyBar(Camera cam, Rect screenArea)
+        {
+            if (!isActiveAndEnabled || DebugGui.Hidden) return false;
+            var area = new Rect(screenArea.x, Screen.height - screenArea.yMax, screenArea.width, screenArea.height);
+            float ppm = DebugGui.PixelsPerMeter(cam);
+            foreach (Watched watched in _watched)
+            {
+                EnemyBrain brain = watched.Brain;
+                if (brain == null) continue;
+                Rect frame = BarFrame(EnemyBarRect(cam, ppm, brain, EliteEnemy.BarScaleOf(brain)));
+                if (area.Overlaps(frame) && !DebugGui.InCoveredArea(frame)) return true;
+            }
+            return false;
+        }
+
+        Rect EnemyBarRect(Camera cam, float ppm, EnemyBrain brain, float elite)
+        {
+            Vector2 center = DebugGui.ToGui(cam, BarAnchor(brain) + Vector2.up * (DebugGui.HeadHeight(brain) + _barAboveHead));
+            Vector2 size = _barSize * ppm * elite;
+            return new Rect(center - size * .5f, size);
+        }
+
         // 몸 그림 꼭대기(월드 y). 걷는 그림은 프레임마다 높이가 달라 그대로 쓰면 바가 떨린다
         // → 동물마다 지금까지 본 가장 높은 꼭대기를 기억해 두고 내려가지 않게 쓴다.
         float SteadyArtTop(PlayerAnimalData animal, SpriteRenderer art)
@@ -242,10 +263,10 @@ namespace AniWay
         {
             Vector2 center = DebugGui.ToGui(cam, PlayerBarPosition());
             Vector2 size = _barSize * ppm;
-            if (!DrawBarFrame(center, size, out Rect full)) return;
             var bar = new Rect(center - size * .5f, size);
+            if (!DrawBarFrame(bar, out Rect full)) return;
             bool hasFrameArt = _frame != null && _fill != null;
-            Rect hpFrame = hasFrameArt ? FrameRect(bar, center.y) : bar;
+            Rect hpFrame = BarFrame(bar);
             PlayerBarArea = hpFrame;
 
             int hp = _player.Hp, maxHp = _player.MaxHp;
@@ -275,17 +296,19 @@ namespace AniWay
             DrawFill(fill, 0f, ratio, color);
         }
 
-        bool DrawBarFrame(Vector2 center, Vector2 size, out Rect full)
+        Rect BarFrame(Rect bar) => _frame != null && _fill != null ? FrameRect(bar, bar.center.y) : bar;
+
+        bool DrawBarFrame(Rect bar, out Rect full)
         {
-            full = new Rect(center - size * .5f, size);
+            full = bar;
             bool art = _frame != null && _fill != null;
-            Rect frame = art ? FrameRect(full, center.y) : full;
+            Rect frame = BarFrame(bar);
             if (DebugGui.InCoveredArea(frame)) return false;
             if (art)
             {
                 GUI.DrawTexture(frame, _frame);
                 full.height = frame.height * .556f;
-                full.y = center.y - full.height * .5f + frame.height * .003f;
+                full.y = bar.center.y - full.height * .5f + frame.height * .003f;
             }
             else DebugGui.Box(full, new Color(0f, 0f, 0f, .65f));
             return true;

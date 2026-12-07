@@ -53,9 +53,7 @@ namespace AniWay
             }
             Vector2Int size = data.Resolutions[ClampResolution(values.Resolution, data)];
             FullScreenMode mode = values.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
-            // 같은 값이면 다시 부르지 않는다(화면이 한 번 깜빡이는 것을 막는다)
-            if (Screen.width == size.x && Screen.height == size.y && Screen.fullScreenMode == mode) return;
-            Screen.SetResolution(size.x, size.y, mode);
+            SceneFader.ApplyDisplay(size, mode);
         }
 
         public static int ClampResolution(int index, MenuData data) => Mathf.Clamp(index, 0, data.Resolutions.Length - 1);
