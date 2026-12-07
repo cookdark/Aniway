@@ -117,6 +117,7 @@ namespace AniWay
 
         void OnDisable()
         {
+            PlayerBarArea = Rect.zero;
             EnemyHealth.AnyDamageReported -= OnDamageReported;
             if (_player != null)
             {
@@ -170,12 +171,13 @@ namespace AniWay
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || DebugGui.Hidden) return;
+            if (Event.current.type != EventType.Repaint) return;
+            PlayerBarArea = Rect.zero;
+            if (DebugGui.Hidden) return;
             var cam = Camera.main;
             if (cam == null) return;
             DrawWarningEdge();
             float ppm = DebugGui.PixelsPerMeter(cam);
-            PlayerBarArea = Rect.zero;
             if (_player != null && _player.IsAlive) DrawPlayerBar(cam, ppm);
             foreach (var w in _watched)
                 if (w.Brain != null) DrawBar(cam, ppm, w);

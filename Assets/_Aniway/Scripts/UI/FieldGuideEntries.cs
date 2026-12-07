@@ -22,8 +22,8 @@ namespace AniWay
             if (description.Length == 0) return "";
             string effect = description.Split(" · ")[0];
             return element == Element.Electric
-                ? $"포식 스킬 사용 시: 공격 예고 중인 적만 {effect}(피해 없음)"
-                : $"포식 스킬 사용 시: 맞은 적마다 {effect}(피해 없음)";
+                ? $"포식 스킬 사용 시: 공격 예고 중인 적만 {effect}"
+                : $"포식 스킬 사용 시: 맞은 적마다 {effect}";
         }
 
         // 포식 스킬에 더해지는 지금 동물 속성의 효과(PlayerSkillHitContext). 바람은 넉백이 아니라 끌어당김, 전기는 예고 중인 적만.
