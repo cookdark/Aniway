@@ -38,6 +38,7 @@ namespace AniWay
         [SerializeField] private TMP_Text[] _edgeCounts = new TMP_Text[0];
         // 카메라 여유·반투명(HudScreenBands·HudOcclusionFade)이 읽는 위쪽 판: 보스 체력바 · 기둥 칸 · 웨이브 띠 순서
         internal GameObject[] TopPanels => new[] { _bossPanel, _pillarPanel, _wavePanel };
+        internal GameObject WavePanel => _wavePanel;
 
         private readonly int[] _offscreen = new int[4];
         private readonly Queue<string> _bannerQueue = new Queue<string>();

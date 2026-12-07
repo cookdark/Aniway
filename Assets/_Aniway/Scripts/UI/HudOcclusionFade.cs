@@ -5,10 +5,12 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>안전장치: 플레이어나 보스가 화면 끝 UI 칸 뒤에 들어가면 그 칸을 반투명(40%)하게 한다.
+    /// <summary>플레이어나 보스가 화면 끝 UI 칸 뒤에 들어가면 그 칸을 반투명(40%)하게 한다.
+    /// 웨이브 판은 잡몹의 몸이나 머리 위 HP 막대가 겹쳐도 흐려진다.
     /// 구역 7개 — 보스 체력바 · 기둥 칸 · 웨이브 띠 · 왼쪽 위 여정 칸 · 오른쪽 위 방 순서 표시 · 파티 칸 · 스킬 칸(큰 원·대시·습성·다음 스킬).
     /// 매 프레임 몸 그림의 화면 사각형과 구역 사각형이 겹치는지 보고, 겹친 구역 안의 그림·글자(Graphic)만 0.15초 동안 흐리게 바꾼다.
     /// 프리팹은 고치지 않는다(그림의 CanvasRenderer 투명도만 곱한다). 게임이 시작되면 스스로 하나 생기고 씬마다 HUD를 찾는다.</summary>
+    [DefaultExecutionOrder(230)] // 카메라와 전투 HUD가 이번 프레임의 위치를 정한 뒤에 잰다.
     public sealed class HudOcclusionFade : MonoBehaviour
     {
         const string ObjectName = "HudOcclusionFade (UI 반투명 · 자동 생성)";
@@ -25,6 +27,8 @@ namespace AniWay
         static readonly Vector3[] Corners = new Vector3[4];
         PlayerPartyController _player;
         StageLabFlow _flow;
+        EnemyHpBars _enemyHpBars;
+        int _waveZone = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => _instance = null;
@@ -48,14 +52,20 @@ namespace AniWay
             _zones.Clear();
             _alpha.Clear();
             _graphics = new Graphic[0];
+            _waveZone = -1;
             var combat = FindAnyObjectByType<StageHudCombat>();
             var party = FindAnyObjectByType<StageHudParty>();
             var progress = FindAnyObjectByType<StageHudProgress>();
             _player = FindAnyObjectByType<PlayerPartyController>();
             _flow = FindAnyObjectByType<StageLabFlow>();
+            _enemyHpBars = FindAnyObjectByType<EnemyHpBars>();
             if (combat == null || party == null) return;
             foreach (GameObject panel in combat.TopPanels)   // 보스 체력바 · 기둥 칸 · 웨이브 띠
-                if (panel != null) AddZone((RectTransform)panel.transform);
+            {
+                if (panel == null) continue;
+                if (panel == combat.WavePanel) _waveZone = _zones.Count;
+                AddZone((RectTransform)panel.transform);
+            }
             if (progress != null)
                 foreach (RectTransform corner in progress.CornerPanels) AddZone(corner);   // 여정 칸 · 방 순서 표시
             AddZone(party.PartyRects);
@@ -87,7 +97,8 @@ namespace AniWay
             {
                 Rect zone = ZoneRect(_zones[i]);
                 _zoneRects.Add(zone);
-                bool covered = zone.width > 0f && (Hits(zone, player) || Hits(zone, boss));
+                bool covered = zone.width > 0f && (Hits(zone, player) || Hits(zone, boss) ||
+                    (i == _waveZone && WaveOverlapsEnemy(cam, zone)));
                 _alpha[i] = Mathf.MoveTowards(_alpha[i], covered ? CoveredAlpha : 1f, step);
             }
             ApplyAlpha();
@@ -108,6 +119,13 @@ namespace AniWay
         }
 
         static bool Hits(Rect zone, Rect body) => body.width > 0f && zone.Overlaps(body);
+
+        bool WaveOverlapsEnemy(Camera cam, Rect zone)
+        {
+            foreach (EnemyBrain enemy in EnemyBrain.All)
+                if (enemy != null && Hits(zone, BodyRect(cam, enemy.BodySprite))) return true;
+            return _enemyHpBars != null && _enemyHpBars.OverlapsEnemyBar(cam, zone);
+        }
 
         // UI 칸 하나의 화면 사각형(픽셀). 캔버스 카메라를 미리 알아 두어 칸마다 캔버스를 찾지 않는다
         Rect ScreenRect(RectTransform rect)
