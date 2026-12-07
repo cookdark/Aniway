@@ -83,17 +83,10 @@ namespace AniWay
             if (blessings == null || blessings.Maximum <= 0) return default;
 
             int recoveryHp = blessings.RecoveryHp;
-            string recovery = $"HP {recoveryHp}까지 회복";
-            if (animal != null)
-            {
-                int maxHp = animal.MaxHp;
-                recoveryHp = Mathf.Clamp(recoveryHp, 1, maxHp);
-                float percent = 100f * recoveryHp / maxHp;
-                recovery = $"HP {recoveryHp}까지 회복 (현재 동물 최대 HP의 {percent:0.#}%)";
-            }
+            if (animal != null) recoveryHp = Mathf.Clamp(recoveryHp, 1, animal.MaxHp);
 
             return ($"축복 {blessings.Count}/{blessings.Maximum}",
-                $"쓰러질 만큼 피해를 받으면 축복 1개를 써서 버팀\n{recovery}\n{blessings.ProtectionDuration:0.##}초간 무적");
+                $"쓰러질 만큼 피해를 받으면 축복 1개를 써서 버팀\nHP {recoveryHp}까지 회복\n{blessings.ProtectionDuration:0.##}초간 무적");
         }
 
         // 마우스가 들어올 때 한 번 아이콘 기준으로 자리를 잡는다(커서를 따라다니지 않는다).

@@ -28,6 +28,8 @@ namespace AniWay
         [Min(0f)] public float KeepSlack = 0.4f;
         [Tooltip("켜면 플레이어가 장애물에 가려 있을 때 거리를 지키지 않고 길을 따라 계속 다가가고, 옆걸음도 플레이어가 보이는 쪽으로만 한다(근접 보스용)")]
         public bool ChaseUntilVisible;
+        [Tooltip("전갈이 집게와 독침 사이에서 고를 패턴이 없을 때 접근을 시작할 때까지의 시간(초). 0이면 사용하지 않습니다.")]
+        [Min(0f)] public float ScorpionCloseInDelay;
 
         [Header("패턴 고르기")]
         public BossPatternData[] Patterns = new BossPatternData[0];
