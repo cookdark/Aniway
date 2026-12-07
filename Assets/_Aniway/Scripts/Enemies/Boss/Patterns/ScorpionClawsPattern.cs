@@ -15,12 +15,10 @@ namespace AniWay
         [Range(1f, 90f)] public float HalfAngle = 47f;
         [Min(0.4f)] public float SecondWarning = 0.62f;
 
-        public override bool CanUse(BossBrain boss)
-        {
-            float startRange = Radius + 0.45f;
-            if (MaxRange >= 0f) startRange = Mathf.Min(startRange, MaxRange);
-            return Vector2.Distance(boss.Position, boss.TargetPosition) <= startRange;
-        }
+        internal float StartRange => MaxRange >= 0f ? Mathf.Min(Radius + 0.45f, MaxRange) : Radius + 0.45f;
+
+        public override bool CanUse(BossBrain boss) =>
+            Vector2.Distance(boss.Position, boss.TargetPosition) <= StartRange;
 
         public override BossCast ShowTelegraph(BossBrain boss)
         {

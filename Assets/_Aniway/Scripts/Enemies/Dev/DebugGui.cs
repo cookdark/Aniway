@@ -21,9 +21,9 @@ namespace AniWay
             _headTops.Clear();
         }
 
-        /// <summary>창(일시정지·버프·작별, 일시정지에서 연 설정)이 떠 있거나 화면을 덮는 판(Tab 요약)이 떠 있으면 true → 머리 위 막대·피해 숫자·안내 글자를 그리지 않는다.
-        /// IMGUI는 모든 캔버스보다 나중에 그려져서, 그리면 창 위에 겹친다. 창은 시간을 멈추므로 시간이 멈췄는지로, Tab 요약은 시간이 흐르므로 Covered로 판단한다.</summary>
-        public static bool Hidden => Time.timeScale == 0f || Covered;
+        /// <summary>메뉴·Tab 요약·화면 전환 중이면 머리 위 막대·피해 숫자·화면 가장자리 효과를 숨긴다.
+        /// IMGUI는 캔버스보다 나중에 그려지므로, 씬을 불러오기 전에 게임 시간이 다시 흐르더라도 전환이 끝날 때까지 숨긴다.</summary>
+        public static bool Hidden => Time.timeScale == 0f || Covered || SceneFader.IsBusy;
 
         /// <summary>시간은 흐르지만 화면을 덮는 판(HUD의 Tab 요약)이 떠 있는 동안 true. 판을 여닫는 코드가 켜고 끈다.</summary>
         public static bool Covered { get; set; }

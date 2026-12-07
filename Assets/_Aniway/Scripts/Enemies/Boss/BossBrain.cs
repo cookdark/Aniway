@@ -50,6 +50,10 @@ namespace AniWay
         bool _tailPoseActive;
         ScorpionAttackPose _sequencePose;
         float _fullRecoveryUntil;
+        ScorpionClawsPattern _closeInClaws;
+        ScorpionStingFanPattern _closeInStingFan;
+        float? _closeInAt;
+        bool _closingIn;
 
         internal Vector2 RenderedFacing
         {
@@ -155,6 +159,14 @@ namespace AniWay
             Rng = new System.Random(_settings.Seed);
             _mover = new BossMover(_settings, _data, GroundObstacleLayers, Rng);
             _chooser = new BossPatternChooser(Rng);
+            if (_settings.ScorpionCloseInDelay > 0f)
+            {
+                foreach (BossPatternData pattern in _settings.Patterns)
+                {
+                    if (pattern is ScorpionClawsPattern claws) _closeInClaws = claws;
+                    if (pattern is ScorpionStingFanPattern stingFan) _closeInStingFan = stingFan;
+                }
+            }
             foreach (AttackTelegraph telegraph in _telegraphs)
                 if (telegraph != null) telegraph.SetAnimalWarning(_data.Element, bossPreview: true);
         }
@@ -197,9 +209,33 @@ namespace AniWay
         void FixedUpdate()
         {
             bool walking = Current == State.Move && Target != null;
-            Vector2 v = walking ? _mover.Velocity(Position, Target.position, _data.MoveSpeed * _status.MoveSpeedMultiplier) : Vector2.zero;
+            Vector2 v = walking
+                ? _mover.Velocity(Position, TargetPosition, _data.MoveSpeed * _status.MoveSpeedMultiplier, CloseInRange())
+                : Vector2.zero;
             RigidbodyUtil.SetVelocity(_rb, v);
             WatchStuck(walking && v.sqrMagnitude > 0f);
+        }
+
+        float? CloseInRange()
+        {
+            if (!_closeInAt.HasValue) return null;
+            float distance = Vector2.Distance(Position, TargetPosition);
+            float clawsRange = _closeInClaws.StartRange;
+            if (distance >= _closeInStingFan.MinimumDistance || (!_closingIn && distance <= clawsRange))
+            {
+                ResetCloseIn();
+                return null;
+            }
+            if (Time.time < _closeInAt.Value) return null;
+            // 접근을 시작하면 집게 사거리에 막 들어왔을 때 다시 옆걸음으로 돌아가지 않습니다.
+            _closingIn = true;
+            return Mathf.Max(0f, clawsRange - 0.1f);
+        }
+
+        void ResetCloseIn()
+        {
+            _closeInAt = null;
+            _closingIn = false;
         }
 
         void WatchStuck(bool walking)
@@ -265,11 +301,25 @@ namespace AniWay
             while (true)
             {
                 Current = State.Move;
+                float moveStartedAt = Time.time;
                 float t = (float)Rng.NextDouble();
                 yield return new WaitForSeconds(Mathf.Lerp(_settings.MoveMin, _settings.MoveMax, t) * Haste);
-                if (Target == null) continue;
-                BossPatternData pattern = _chooser.Pick(this, Vector2.Distance(Position, Target.position));
-                if (pattern == null) continue;
+                if (Target == null)
+                {
+                    ResetCloseIn();
+                    continue;
+                }
+                float distance = Vector2.Distance(Position, TargetPosition);
+                BossPatternData pattern = _chooser.Pick(this, distance);
+                if (pattern == null)
+                {
+                    // 집게와 독침 사이에서 고를 공격이 없으면, 이번 이동을 시작한 시각부터 기다린 뒤 접근합니다.
+                    if (!_closeInAt.HasValue && _closeInClaws != null && _closeInStingFan != null &&
+                        distance > _closeInClaws.StartRange && distance < _closeInStingFan.MinimumDistance)
+                        _closeInAt = moveStartedAt + _settings.ScorpionCloseInDelay;
+                    continue;
+                }
+                ResetCloseIn();
                 yield return PatternRoutine(pattern);
                 if (_pendingStagger <= 0f) continue;
                 float wait = _pendingStagger;
@@ -631,6 +681,7 @@ namespace AniWay
         void InterruptAll()
         {
             StopAllCoroutines();
+            ResetCloseIn();
             _stepping = false;
             ResetTailPose();
             if (_sequencePose != null) _sequencePose.Clear();

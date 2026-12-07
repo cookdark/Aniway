@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AniWay
 {
-    /// <summary>HUD 아래쪽: 파티 칸 3개(조작 중 칸은 크게, 나머지는 옆으로 밀림) · 축복 판 · 음식 판 · 버프 아이콘 줄 · 상태 한 줄(습성 충전·무적),
+    /// <summary>HUD 아래쪽: 파티 칸 3개(조작 중 칸은 크게, 나머지는 옆으로 밀림) · 축복 판 · 음식 판 · 버프 아이콘 줄 · 현재 동물 습성 아이콘,
     /// 오른쪽 아래 습성 칸 2개(귀향으로 얻은 습성) · 대시 원 · 큰 스킬 원(테두리 = 지금 동물 속성) · 보조 스킬 원 2개(앞 = Q로 다음에 고를 스킬, 뒤 = 그다음, 흐리게).
     /// 매 프레임 끝에 플레이어 부품들을 읽어 그린다(읽기만 하고 게임은 바꾸지 않는다).</summary>
     [DefaultExecutionOrder(220)]
@@ -22,8 +22,10 @@ namespace AniWay
         [SerializeField] private Vector2 _rowCorner = new Vector2(16f, 36.8f);
         [SerializeField] private float _slotGap = 15f;
         [Header("음식·축복·버프·상태")]
-        [SerializeField] private TMP_Text _food, _status;
-        [Tooltip("상태 한 줄 앞의 지금 동물 습성 아이콘(습성이라는 표시)")]
+        [SerializeField] private TMP_Text _food;
+        [Tooltip("기존 상태 글자. 화면에서는 숨기고 툴팁 글꼴을 읽는 데 사용합니다.")]
+        [SerializeField] private TMP_Text _status;
+        [Tooltip("현재 조작하는 동물의 습성 아이콘")]
         [SerializeField] private Image _statusIcon;
         [SerializeField] private Image[] _blessingDots = new Image[0];
         [SerializeField] private float _blessingDotSpacing = 20.8f;
@@ -56,7 +58,6 @@ namespace AniWay
         private PlayerBlessings _blessingPool;
         private PlayerBuffs _buffs;
         private PlayerFarewellController _farewell;
-        private PlayerInvulnerability _protection;
         private PlayerTraits _traits;
         private RoadrunnerBasicAttack _roadrunner;
 
@@ -72,9 +73,9 @@ namespace AniWay
             _blessingPool = _player.GetComponent<PlayerBlessings>();
             _buffs = _player.GetComponent<PlayerBuffs>();
             _farewell = _player.GetComponent<PlayerFarewellController>();
-            _protection = _player.GetComponent<PlayerInvulnerability>();
             _traits = _player.GetComponent<PlayerTraits>();
             _roadrunner = _player.GetComponent<RoadrunnerBasicAttack>();
+            _status.gameObject.SetActive(false);
             BindTooltips();
             if (_player.GetComponent<DeathRollSwapHint>() == null) _player.AddComponent<DeathRollSwapHint>();   // 데스롤 때 머리 위 '교대로 탈출' 안내
         }
@@ -185,11 +186,9 @@ namespace AniWay
             _food.text = $"음식 {_pouch.Count}/{_pouch.Capacity}";
             ShowBlessings();
             ShowBuffs();
-            string traits = TraitText(), status = StatusText();
-            _status.text = traits.Length > 0 && status.Length > 0 ? $"{traits}   {status}" : traits + status;
             AnimalCardData card = CardOf(_party.CurrentState != null ? _party.CurrentState.Data : null);
             _statusIcon.sprite = card != null ? card.TraitIcon : null;
-            _statusIcon.enabled = _statusIcon.sprite != null && _status.text.Length > 0;
+            _statusIcon.enabled = _statusIcon.sprite != null;
             ShowHabits();
             int maxCharges = _dash.MaxCharges;
             string charges = maxCharges > 1 ? $"{_dash.AvailableCharges}/{maxCharges}" : "";
@@ -252,18 +251,6 @@ namespace AniWay
             foreach (AnimalCardData card in _animals)
                 if (card != null && card.Animal == animal) return card;
             return null;
-        }
-
-        private string StatusText()
-        {
-            var text = new StringBuilder();
-            if (_bossEffects != null) _bossEffects.AppendStatus(text);
-            if (_protection.IsInvulnerable)
-            {
-                float remaining = _protection.ProtectionRemaining;
-                text.Append(remaining > 0f ? $"무적 {remaining:0.0}초" : "무적");
-            }
-            return text.ToString().TrimEnd();
         }
 
         private string TraitText()
