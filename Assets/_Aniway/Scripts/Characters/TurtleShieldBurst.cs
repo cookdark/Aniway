@@ -52,7 +52,7 @@ namespace AniWay
             }
         }
 
-        // 거북이가 직접 쓰면 거북이 속성인 젖음을, 포식으로 다른 동물이 쓰면 그 동물의 속성만 맞은 적마다 한 번 붙입니다(여우면 화상만).
+        // 자기보호 폭발은 젖음을 기본으로 주고, 포식으로 사용하면 시전 동물의 속성도 더합니다.
         private void Burst(TurtleShieldBurstCast cast)
         {
             LastCenter = _movement != null ? _movement.AttackOrigin : (Vector2)transform.position;
@@ -63,11 +63,9 @@ namespace AniWay
             foreach (IDamageable target in _targets)
             {
                 if (target is not Component component || component == null || !target.IsAlive) continue;
-                if (cast.HitContext != null && cast.CastElement != Element.None)
-                {
-                    cast.HitContext.Apply(target, LastCenter, PlayerSkillHitContext.IsTelegraphing(target));
-                    continue;
-                }
+                // 포식 속성이 물이면 같은 젖음을 두 번 요청하지 않습니다.
+                if (cast.CastElement != Element.Water)
+                    cast.HitContext?.Apply(target, LastCenter, PlayerSkillHitContext.IsTelegraphing(target));
                 component.GetComponentInParent<IStatusReceiver>()?.ApplyStatus(new StatusRequest
                 {
                     Effect = StatusEffect.Wet,
