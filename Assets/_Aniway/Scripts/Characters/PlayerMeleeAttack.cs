@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace AniWay
 {
-    [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerMovement))]
     public sealed class PlayerMeleeAttack : PlayerAttackBehaviour
     {
@@ -13,6 +12,9 @@ namespace AniWay
 
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerTraits _traits;
+        private PlayerStageBuffEffects _buffEffects;
+        private PlayerStatCalculator _stats;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
 
         public PlayerMeleeAttackData Data => _attackData;
@@ -24,8 +26,11 @@ namespace AniWay
 
         private void Awake()
         {
+            _buffEffects = GetComponent<PlayerStageBuffEffects>();
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
+            _traits = GetComponent<PlayerTraits>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_attackData == null || _targetLayers.value == 0)
             {
                 Debug.LogError("PlayerMeleeAttack: 근접 공격 데이터와 Enemy 대상 층을 연결해 주세요.", this);
@@ -41,7 +46,7 @@ namespace AniWay
                 return false;
             }
 
-            LastAttackPosition = _movement.Position;
+            LastAttackPosition = _movement.AttackOrigin;
             LastAttackDirection = direction.normalized;
 
             // 공통 검색이 같은 IDamageable을 한 번만 넣으므로 콜라이더 수와 관계없이 한 번 때립니다.
@@ -49,19 +54,22 @@ namespace AniWay
                 Mathf.Clamp(_attackData.ArcAngle, 1f, 360f) * 0.5f, _targetLayers, _targets);
             var info = new DamageInfo
             {
-                Amount = Mathf.Max(0, _attackData.Damage),
+                Amount = _stats.CalculateBasicDamage(_attackData.Damage),
                 Element = _attackData.Element,
                 AttackName = _attackData.AttackName,
                 Source = gameObject,
+                IsBasicAttack = true,
             };
+            PlayerBasicAttackContext context = PlayerBasicAttackContext.Begin(_traits, _buffEffects, _attackData.Damage);
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || target == (IDamageable)_health) continue;
-                target.TakeDamage(info);
+                PlayerBasicAttackContext.ApplyDamage(context, target, info);
             }
 
-            // 속성 정보만 전달하며 기본 공격으로 상태 효과를 요청하지 않습니다.
+            // 기본 공격 자체는 상태 효과를 만들지 않고, 명시된 습성만 별도로 적용합니다.
+            context?.FinishMelee(LastAttackPosition, LastAttackDirection, info.Amount);
             AttackPerformed?.Invoke();
             return true;
         }

@@ -5,16 +5,16 @@ using UnityEngine.Rendering.Universal;
 
 namespace AniWay
 {
-    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 3종(거북이·코뿔소·오리너구리)과 시험 보스의 데이터·프리팹, 시험 씬 Test_EnemyTypes를 한 번에 만든다.
+    /// <summary>메뉴 AniWay → 적 시험 씬 만들기. 적 6종과 시험 보스의 데이터·프리팹, 시험 씬 Test_EnemyTypes를 한 번에 만든다(씬에 놓는 것은 거북이·코뿔소·오리너구리, 나머지는 F1).
     /// 시험 방: 바닥 24 × 14m + 둘레 벽 + 가운데 기둥 3개 + ㄱ자 벽. 게임 카메라(F10 방 전체 보기)와 Game 창 시험 화면 표시(안내·상태 글자 F8·HP 바와 피해 숫자·거리 지도 F9)도 놓는다.
     /// 다시 눌러도 같은 결과: 씬·프리팹은 같은 경로에 덮어쓰고(.meta의 GUID 유지), 데이터는 없을 때만 만든다(인스펙터에서 바꾼 값 유지).
     /// 에디터 전용(Editor 폴더 — 게임 빌드에 안 들어간다). 새 씬은 Build Settings에 넣지 않는다(공용 설정 파일을 건드리지 않으려고).</summary>
     static class EnemyTestSceneBuilder
     {
-        public const string SceneFolder = "Assets/_Aniway/Scenes/Test/Enemies";
-        const string ScenePath = SceneFolder + "/Test_EnemyTypes.unity";
-        const string CirclePath = "Assets/_Aniway/Art/Enemies/Circle.png";
-        const string SquarePath = "Assets/_Aniway/Art/Enemies/Square.png";
+        const string SceneFolder = "Assets/_Aniway/Scenes/Test/Enemies";
+        public const string ScenePath = SceneFolder + "/Test_EnemyTypes.unity";
+        public const string CirclePath = "Assets/_Aniway/Art/Enemies/Circle.png";
+        public const string SquarePath = "Assets/_Aniway/Art/Enemies/Square.png";
         const string Title = "적 시험 씬 만들기";
 
         // 방: 걷는 바닥 24 × 14m(이전 프로토타입 전투 방의 안쪽 크기) + 둘레 벽 두께 1m. 가운데는 (0, 0)
@@ -23,18 +23,14 @@ namespace AniWay
         static Vector2 RoomOuterSize => new Vector2(FloorWidth + WallThickness * 2f, FloorHeight + WallThickness * 2f);   // 26 × 16m
 
         /// <summary>플레이어가 시작하는 자리: ㄱ자 벽 안쪽. 적이 벽을 돌아오는 것을 바로 볼 수 있다.</summary>
-        public static readonly Vector2 PlayerStart = new Vector2(-6f, 1f);
+        static readonly Vector2 PlayerStart = new Vector2(-6f, 1f);
 
         [MenuItem("AniWay/적 시험 씬 만들기")]
-        static void Build() => BuildScene(Title, ScenePath, BuildTestPlayer, false,
-            "WASD 이동 · Space 대시 · R 되살리기 · F1 생성(⇧ 넘기기) · F2 마비 · F3 삭제 · F4 피해 10 · F5 정화 · F6 상태 효과 고르기 · F7 걸기(⇧ 약한) · F8 상태 글자 · F9 거리 지도 · F10 방 전체 보기");
-
-        /// <summary>시험 씬 하나를 처음부터 만들어 저장한다. 두 메뉴(적 시험 씬 · 적+플레이어 연결 씬)가 같이 쓰고, 플레이어 자리에 놓는 것(placePlayer)만 다르다.</summary>
-        public static void BuildScene(string title, string scenePath, System.Action<Sprite> placePlayer, bool playerLinked, string keys)
+        static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                EditorUtility.DisplayDialog(title, "플레이를 멈춘 뒤에 다시 눌러 주세요.", "확인");
+                EditorUtility.DisplayDialog(Title, "플레이를 멈춘 뒤에 다시 눌러 주세요.", "확인");
                 return;
             }
             // 저장 안 한 씬이 있으면 먼저 저장할지 묻는다. '취소'를 누르면 아무것도 하지 않는다
@@ -55,35 +51,37 @@ namespace AniWay
                 var waterDrop = EnemyTestPrefabBuilder.BuildWaterDrop(circle, square);
                 var rules = EnemyTestDataBuilder.BuildStatusRules();
                 var data = EnemyTestDataBuilder.BuildAll(pellet, waterDrop);
+                // 잡몹은 애니메이션 프리팹이면 다시 만들지 않는다(동물 그림 담당의 애니메이션·몸 상자를 지우지 않게)
                 var enemies = new[]
                 {
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), 0.45f, circle, square, rules),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), 0.5f, circle, square, rules),
-                    EnemyTestPrefabBuilder.BuildEnemy("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), 0.35f, circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Turtle", data[0], new Color(0.3f, 0.6f, 1f), circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Rhino", data[1], new Color(0.62f, 0.45f, 0.3f), circle, square, rules),
+                    EnemyTestPrefabBuilder.BuildEnemyUnlessAnimated("Enemy_Platypus", data[2], new Color(1f, 0.85f, 0.25f), circle, square, rules),
                 };
                 // 시험 보스(초기값): 경직 게이지·자기 속성 면역 확인용. 씬에는 놓지 않고 F1 목록 맨 끝에 둔다(시연 녹화 때 방을 깨끗하게)
-                var boss = EnemyTestPrefabBuilder.BuildEnemy("Enemy_TestBoss", data[3], new Color(1f, 0.35f, 0.25f), 0.8f, circle, square, rules);
+                var boss = EnemyTestPrefabBuilder.BuildEnemy("Enemy_TestBoss", data[3], new Color(1f, 0.35f, 0.25f), circle, square, rules);
+                var remaining = EnemyRemainingBuilder.BuildPrefabs(pellet, circle, square, rules);
 
                 BuildCamera();
                 BuildLight();
                 BuildRoom(square);
                 var grid = BuildNavGrid();
-                placePlayer(circle);
-                BuildSpawner(new[] { enemies[0], enemies[1], enemies[2], boss });
-                BuildDisplays(grid, rules, playerLinked);
+                BuildTestPlayer(circle);
+                BuildSpawner(new[] { enemies[0], enemies[1], enemies[2], remaining[0], remaining[1], remaining[2], boss });
+                BuildDisplays(grid, rules);
                 Place(enemies[0], new Vector2(8f, 3.5f));
                 Place(enemies[1], new Vector2(8f, -3.5f));
                 Place(enemies[2], new Vector2(5f, 0f));
 
                 EnemyTestPrefabBuilder.EnsureFolder(SceneFolder);
-                if (!EditorSceneManager.SaveScene(scene, scenePath))
-                    throw new System.InvalidOperationException("씬을 저장하지 못했다: " + scenePath);
-                Debug.Log($"[{title}] 완료: {scenePath} — ▶ 플레이 → Game 창 클릭 → {keys} (Mac은 fn과 같이)");
+                if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                    throw new System.InvalidOperationException("씬을 저장하지 못했다: " + ScenePath);
+                Debug.Log($"[{Title}] 완료: {ScenePath} — ▶ 플레이 → Game 창 클릭 → WASD 이동 · Space 대시 · R 되살리기 · F1 생성(⇧ 넘기기) · F2 마비 · F3 삭제 · F4 피해 10 · F5 정화 · F6 상태 효과 고르기 · F7 걸기(⇧ 약한) · F8 상태 글자 · F9 거리 지도 · F10 방 전체 보기 (Mac은 fn과 같이)");
             }
             catch (System.Exception e)
             {
                 Debug.LogException(e);
-                EditorUtility.DisplayDialog(title, "만들지 못했습니다: " + e.Message + "\nConsole을 확인해 주세요.", "확인");
+                EditorUtility.DisplayDialog(Title, "만들지 못했습니다: " + e.Message + "\nConsole을 확인해 주세요.", "확인");
             }
         }
 
@@ -178,7 +176,12 @@ namespace AniWay
 
         static void BuildSpawner(EnemyBrain[] prefabs)
         {
-            var spawner = new GameObject("EnemySpawner").AddComponent<EnemyTestSpawner>();
+            SetSpawnerList(new GameObject("EnemySpawner").AddComponent<EnemyTestSpawner>(), prefabs);
+        }
+
+        /// <summary>F1이 돌아가며 만들 적 목록을 넣는다.</summary>
+        public static void SetSpawnerList(EnemyTestSpawner spawner, EnemyBrain[] prefabs)
+        {
             var so = new SerializedObject(spawner);
             var list = so.FindProperty("_enemyPrefabs");
             list.arraySize = prefabs.Length;
@@ -187,12 +190,10 @@ namespace AniWay
         }
 
         // Game 창 시험 화면 표시(녹화용) 한 오브젝트: 오른쪽 위 안내 · 머리 위 상태 글자(F8) · HP 바와 피해 숫자 · 거리 지도(F9)
-        static void BuildDisplays(NavGrid grid, StatusRules rules, bool playerLinked)
+        static void BuildDisplays(NavGrid grid, StatusRules rules)
         {
             var go = new GameObject("TestDisplay");
-            var caption = new SerializedObject(go.AddComponent<TestSceneCaption>());
-            caption.FindProperty("_playerLinked").boolValue = playerLinked;
-            caption.ApplyModifiedPropertiesWithoutUndo();
+            go.AddComponent<TestSceneCaption>();
             go.AddComponent<EnemyStateLabels>();
             var bars = new SerializedObject(go.AddComponent<EnemyHpBars>());
             bars.FindProperty("_rules").objectReferenceValue = rules;

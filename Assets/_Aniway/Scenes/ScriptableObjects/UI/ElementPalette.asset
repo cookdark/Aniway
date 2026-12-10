@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61376ebd3ee3940f5a6306e6b6d680e1, type: 3}
+  m_Name: ElementPalette
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ElementPalette
+  Entries:
+  - Element: 1
+    DisplayName: "\uBD88"
+    Color: {r: 0.93, g: 0.38, b: 0.22, a: 1}
+    Icon: {fileID: 21300000, guid: d204d9bd72b114f2dbcc7d10d3e3e670, type: 3}
+  - Element: 2
+    DisplayName: "\uBB3C"
+    Color: {r: 0.28, g: 0.62, b: 0.95, a: 1}
+    Icon: {fileID: 21300000, guid: 41ed7ad1818394710b13be5c10c60f34, type: 3}
+  - Element: 3
+    DisplayName: "\uB545"
+    Color: {r: 0.68, g: 0.48, b: 0.26, a: 1}
+    Icon: {fileID: 21300000, guid: cc1f738eb60404989b4e1342a31d28d4, type: 3}
+  - Element: 4
+    DisplayName: "\uBC14\uB78C"
+    Color: {r: 0.45, g: 0.86, b: 0.62, a: 1}
+    Icon: {fileID: 21300000, guid: d5b0ba0c394194326981528a0e064055, type: 3}
+  - Element: 5
+    DisplayName: "\uC804\uAE30"
+    Color: {r: 0.97, g: 0.85, b: 0.25, a: 1}
+    Icon: {fileID: 21300000, guid: afc24265b251b4ba6ac0227ce92a58f3, type: 3}
+  - Element: 6
+    DisplayName: "\uB3C5"
+    Color: {r: 0.5568628, g: 0.96862745, b: 0, a: 1}
+    Icon: {fileID: 21300000, guid: 3b5c8ca212b4446b3bd31fdc1be88085, type: 3}
+  CorruptedTint: {r: 0.55, g: 0.62, b: 0.5, a: 1}

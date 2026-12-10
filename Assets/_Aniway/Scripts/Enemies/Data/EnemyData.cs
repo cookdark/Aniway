@@ -15,6 +15,16 @@ namespace AniWay
         [Tooltip("보스: 속박·마비·넉백 대신 경직 게이지를 채우고, 자기 속성의 상태 효과에 면역이다(SFR-008). 약해짐 비틀거림(D17)과 난이도 피해 배율은 쓰지 않는다")]
         public bool IsBoss = false;
 
+        [Header("몸")]
+        [Tooltip("몸 반지름(m). 몸 콜라이더·거리 지도 등급·곧장 가기·돌진 확인·넉백 벽 확인이 모두 이 값 하나를 쓴다. 그림 크기가 바뀌면 이 숫자만 고친다")]
+        public float BodyRadius;
+        [Tooltip("벽을 다루는 수치 — 모든 적이 같은 에셋을 가리킨다")]
+        public EnemyMoveRules MoveRules;
+
+        [Header("보상")]
+        [Tooltip("처치·정화될 때 음식 1개를 떨어뜨린다")]
+        public bool DropsFood = true;
+
         [Header("움직임")]
         [Tooltip("대상이 이 거리보다 가까우면 더 다가가지 않는다")]
         public float StopDistance = 1.2f;

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: 056858154cbe48649deb1e09d6eee4c1
+    type: 3
+  m_Name: water_coasts_0039_R180_FlipX
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SwampOrientedAnimatedTile
+  m_AnimatedSprites:
+  - fileID: 21300039
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300154
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300269
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300384
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300499
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  - fileID: 21300614
+    guid: 1b5d94d92ef6401dac148eea0b07b298
+    type: 3
+  m_MinSpeed: 1
+  m_MaxSpeed: 1
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
+  _quarterTurns: 2
+  _mirrorX: 1

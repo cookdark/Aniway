@@ -1,0 +1,473 @@
+fileFormatVersion: 2
+guid: 863c02d45754d4e9a9b3179a3e0110a6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3773573919762504124
+    second: LandingBurst_0
+  - first:
+      213: 559957406976546036
+    second: LandingBurst_1
+  - first:
+      213: 1625795341488357585
+    second: LandingBurst_2
+  - first:
+      213: 8611955818207970322
+    second: LandingBurst_3
+  - first:
+      213: 5897211009810417815
+    second: LandingBurst_4
+  - first:
+      213: 7910341675734342472
+    second: LandingBurst_5
+  - first:
+      213: -477789172330479506
+    second: LandingBurst_6
+  - first:
+      213: 7611014895184750060
+    second: LandingBurst_7
+  - first:
+      213: -1193778047142318563
+    second: LandingBurst_8
+  - first:
+      213: 6938588462234860819
+    second: LandingBurst_9
+  - first:
+      213: -2677095096885986579
+    second: LandingBurst_10
+  - first:
+      213: 5901008701801775666
+    second: LandingBurst_11
+  - first:
+      213: 3694805281329356311
+    second: LandingBurst_12
+  - first:
+      213: 1679189972990222542
+    second: LandingBurst_13
+  - first:
+      213: -9041700071823189756
+    second: LandingBurst_14
+  - first:
+      213: -2220496709745599768
+    second: LandingBurst_15
+  - first:
+      213: -6570644412370924860
+    second: LandingBurst_16
+  - first:
+      213: 1511658594557660112
+    second: LandingBurst_17
+  - first:
+      213: 6217873101526818566
+    second: LandingBurst_18
+  - first:
+      213: 4054336973057396510
+    second: LandingBurst_19
+  - first:
+      213: 5310348096266191597
+    second: LandingBurst_20
+  - first:
+      213: -8817129976724440507
+    second: LandingBurst_21
+  - first:
+      213: 2861148902559488275
+    second: LandingBurst_22
+  - first:
+      213: 4387089378977506480
+    second: LandingBurst_23
+  - first:
+      213: 7545642370069284085
+    second: LandingBurst_24
+  - first:
+      213: -3195583533286727604
+    second: LandingBurst_25
+  - first:
+      213: 2713962336560315438
+    second: LandingBurst_26
+  - first:
+      213: 1463866370039659716
+    second: LandingBurst_27
+  - first:
+      213: -9097482747427253611
+    second: LandingBurst_28
+  - first:
+      213: -8250805723460899026
+    second: LandingBurst_29
+  - first:
+      213: 1348554312993948350
+    second: LandingBurst_30
+  - first:
+      213: 6165122819681343392
+    second: LandingBurst_31
+  - first:
+      213: 3086364279980071382
+    second: LandingBurst_32
+  - first:
+      213: 3180072295271371818
+    second: LandingBurst_33
+  - first:
+      213: 3203026489461849757
+    second: LandingBurst_34
+  - first:
+      213: -7219105427619824562
+    second: LandingBurst_35
+  - first:
+      213: -7373296940484341054
+    second: LandingBurst_36
+  - first:
+      213: -22920765249159274
+    second: LandingBurst_37
+  - first:
+      213: -8500542343840672910
+    second: LandingBurst_38
+  - first:
+      213: 901351052021950595
+    second: LandingBurst_39
+  - first:
+      213: -5680483592343080484
+    second: LandingBurst_40
+  - first:
+      213: 3895881804994439130
+    second: LandingBurst_41
+  - first:
+      213: 5588148554527546026
+    second: LandingBurst_42
+  - first:
+      213: -1199503213860895307
+    second: LandingBurst_43
+  - first:
+      213: 4067014006652690363
+    second: LandingBurst_44
+  - first:
+      213: 1613194940732710675
+    second: LandingBurst_45
+  - first:
+      213: -5593953424801547931
+    second: LandingBurst_46
+  - first:
+      213: -2740785988487605257
+    second: LandingBurst_47
+  - first:
+      213: 6590903657348607294
+    second: LandingBurst_48
+  - first:
+      213: -1909500594814928435
+    second: LandingBurst_49
+  - first:
+      213: 298121093882389470
+    second: LandingBurst_50
+  - first:
+      213: 3559397708264554508
+    second: LandingBurst_51
+  - first:
+      213: 2541299984208893944
+    second: LandingBurst_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LandingBurst_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9a0e9d3ef3a444e7a7685aaf5c45290
+      internalID: -447224596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_01
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a6c0a2e7010d42788f4028bcfb0a571
+      internalID: -2049964977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_02
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f31acaa0e6a444d598f59b099b874d9
+      internalID: 2105916459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_03
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96941c9ef107a485fae914ad54a75c3c
+      internalID: -1772393524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_04
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8226158c2f98a4ba1a9840a8fcf531b9
+      internalID: 1030278584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_05
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36f55930746be4a35a5b84e64df7199e
+      internalID: -1047188107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_06
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66ebe38ed5ce04e50ac9771869389e8f
+      internalID: 1089367709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LandingBurst_07
+      rect:
+        serializedVersion: 2
+        x: 1239
+        y: 0
+        width: 177
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b83aa72b48b434ed98a893b48f0805b1
+      internalID: 780867382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bbf65a976093741b3a2e8fee1e3dd485
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LandingBurst_00: -447224596
+      LandingBurst_01: -2049964977
+      LandingBurst_02: 2105916459
+      LandingBurst_03: -1772393524
+      LandingBurst_04: 1030278584
+      LandingBurst_05: -1047188107
+      LandingBurst_06: 1089367709
+      LandingBurst_07: 780867382
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b43a34b64c3448bb9ed91afc79ad88, type: 3}
+  m_Name: Buff_LongThreat
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BuffData
+  DisplayName: "\uBA3C \uAC70\uB9AC\uC758 \uC704\uD611"
+  Effect: "\uBA3C \uAC70\uB9AC \uAE30\uBCF8 \uD22C\uC0AC\uCCB4"
+  Target: "\uD30C\uD2F0 \uC804\uCCB4"
+  Icon: {fileID: 21300000, guid: 618139e7c356a7a4793bbaef8052529c, type: 3}
+  Category: 1
+  Recommended:
+  - {fileID: 11400000, guid: 543999c99798b19438dc38bca54cff8b, type: 2}
+  - {fileID: 11400000, guid: 6b7c021ff4b8dc4429f36e3c5f670a1f, type: 2}
+  - {fileID: 11400000, guid: c58ed255460730d4aa2c0a1e89eb25c0, type: 2}
+  Stat: 21
+  Amount: 0.25
+  BonusDamage: 0
+  Radius: 3
+  Angle: 0
+  Cooldown: 0

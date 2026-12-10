@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Elite_Roadrunner
+  m_Controller: {fileID: 9100000, guid: 34ce46de1d4d40b68b537de8c42218fb, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 6215b9c1a2e448a1b38f1d2333218fc8, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 31c06329d366525396d685302f6761bc, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: bfbb3be3655c484c82d3a9ce065db9ba, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 05d0ff14d333aa30e701e8cfc03d9a86, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: c4fa983af7894edc800efe5136e6ae1d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1423986dced39a30e7a2cee6873e2c61, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 7c0eba1769424ea1a1ebd1fe05dfbf89, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 96e1e9efaca4f31e8ef4f686e46170b6, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 8a7562d283ea503c98bee94097ccf7c1, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 336f1e6ec13a5159a6ef35e5d13ab96f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 974b08cddc9558b2b2a8571c1d2d856c, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c6c9211f738b565ba904cb74cada26d2, type: 2}

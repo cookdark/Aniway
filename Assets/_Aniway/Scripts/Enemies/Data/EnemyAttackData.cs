@@ -8,7 +8,7 @@ namespace AniWay
     /// 적의 상태 머신(EnemyBrain)은 공격이 무슨 종류인지 모르고 '예고 → Perform → 회복'만 반복한다.</summary>
     public abstract class EnemyAttackData : ScriptableObject
     {
-        /// <summary>모든 적 공격은 예고가 0.4초 이상이어야 한다(제안 규칙 — 명세서에 없어 팀 확인 필요). OnValidate가 강제한다.</summary>
+        /// <summary>모든 적 공격은 예고가 0.4초 이상이어야 한다(명세서 v1.2 SFR-019 공통 규칙). OnValidate가 강제한다.</summary>
         public const float MinTelegraph = 0.4f;
 
         [Header("공통")]
@@ -41,9 +41,21 @@ namespace AniWay
         /// 포물선 포격처럼 벽을 넘어가는 공격만 자식 클래스에서 true로 바꾼다.</summary>
         public virtual bool IgnoresWalls => false;
 
+        /// <summary>이 자리에서 대상을 실제로 맞힐 수 있나 — 공격을 시작하기 전에 본다. 기본은 가는 선 하나(근접·직선·파동).
+        /// 굵기가 있는 투사체·돌진은 굵은 확인으로, 도약은 착지 자리까지 자식 클래스에서 더 본다.</summary>
+        public virtual bool CanReach(EnemyBrain owner, Vector2 aimPoint) => IgnoresWalls || !owner.WallBetween(aimPoint);
+
         /// <summary>몸이 움직이는 공격(돌진·도약)인가. 속박 중에는 고르지 않고, 하는 동안에는 넉백을 받지 않는다(D14 — 슈퍼아머).
         /// 이미 하는 중에 속박이 걸리면 끝까지 하고, 남은 속박 시간만큼 그 뒤에 못 움직인다.</summary>
         public virtual bool MovesBody => false;
+
+        /// <summary>공격이 나간 뒤 실제로 맞기까지의 시간(초). 예고 안쪽이 예고 시간 + 이 시간 동안 차올라 맞는 순간에 한 번 꽉 찬다.
+        /// 대부분 0(나가는 순간 맞음). 포물선 탄은 날아가는 시간, 거북이 껍질은 껍질에 숨어 있는 시간, 도약은 뛰는 시간</summary>
+        internal virtual float HitDelay => 0f;
+
+        /// <summary>예고를 지우지 않고 실제로 맞는 순간까지 남기나(도약: 예고한 착지 원에서 맞는다 — 그 원이 착지할 때까지 차오른다).
+        /// 아니면 예고 시간이 끝날 때 지운다. 남기는 공격은 Perform에서 맞을 때 지운다</summary>
+        internal virtual bool KeepsTelegraphUntilHit => false;
 
         /// <summary>예고를 그린다. aimDir·aimPoint는 예고가 시작될 때 고정한 조준(플레이어가 피할 수 있게 그 뒤로는 바뀌지 않는다).</summary>
         public abstract void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint);

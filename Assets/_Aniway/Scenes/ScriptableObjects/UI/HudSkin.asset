@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5caeee6f351bc4490818ae309764ca87, type: 3}
+  m_Name: HudSkin
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.HudSkin
+  JourneyPanel: {fileID: 21300000, guid: 8faa6559b9f8b49cd92b6ad31b386e07, type: 3}
+  JourneyEmpty: {fileID: 21300000, guid: 263c23b6410324ad193825caec3206f7, type: 3}
+  JourneyEmptyCurrent: {fileID: 21300000, guid: 84e17c525da784d6293fc3612db188c5, type: 3}
+  JourneySeed: {fileID: 21300000, guid: b2d6de9d484a24466a331a4a0c1b7e15, type: 3}
+  JourneySeedCurrent: {fileID: 21300000, guid: cdbddf5ccebe6430d89daa3543bdc267, type: 3}
+  JourneyGem: {fileID: 21300000, guid: e5473a0e9483740bc93dd06274109888, type: 3}
+  JourneyGemCurrent: {fileID: 21300000, guid: afa87592032c7402090a73a25ed6a998, type: 3}
+  ProgressPlate: {fileID: 21300000, guid: 03e95e750f394497d8ddca6621a22a2f, type: 3}
+  ProgressBar: {fileID: 21300000, guid: aa829d90934ca4d5f8f75af179bd05bd, type: 3}
+  RoomStart: {fileID: 21300000, guid: 8d26784f7187a459e91026f2aa6b9ed9, type: 3}
+  RoomStartCurrent: {fileID: 21300000, guid: 610540a0325614e5e94f6677812f907b, type: 3}
+  RoomBattle: {fileID: 21300000, guid: b76932213c48b4eb0afee4e815c40b03, type: 3}
+  RoomBattleCurrent: {fileID: 21300000, guid: 3658c12a10a4747449b4dbf47c99db53, type: 3}
+  RoomEvent: {fileID: 21300000, guid: 73158f72382994b79aa77453b095edd6, type: 3}
+  RoomEventCurrent: {fileID: 21300000, guid: 88e52038e548047d7bc7ac3c26e0dde5, type: 3}
+  RoomBoss: {fileID: 21300000, guid: 6012f7a97c7564039b43a2488be6d15b, type: 3}
+  RoomBossCurrent: {fileID: 21300000, guid: 2640e5c3cce054d28a3410aceb0161ea, type: 3}
+  TimePlate: {fileID: 21300000, guid: b54b80e4288584a07aaef4b92b0058de, type: 3}
+  WavePanel: {fileID: 21300000, guid: 565e34d43b74e4558a46eb163f4c98a5, type: 3}
+  BossFrame: {fileID: 21300000, guid: 53f4a0eed32d7498db0b841c7eb686c1, type: 3}
+  BossFill: {fileID: 21300000, guid: 0d95889023e4d4a9880f34945a340195, type: 3}
+  BossMarker: {fileID: 21300000, guid: 29be05f3d4a984ec3b4ed6c1f0e54b08, type: 3}
+  PillarPanel: {fileID: 21300000, guid: 8dbce7ee105aa4d54a5102e69d2329bc, type: 3}
+  PillarOff: {fileID: 21300000, guid: 9fbd69d726d64464e9cf49c7bbed9014, type: 3}
+  Pillar25: {fileID: 21300000, guid: fc70e4671b7094108955ffdbcbec154a, type: 3}
+  Pillar50: {fileID: 21300000, guid: 1ab668558b0924663911e997623bf359, type: 3}
+  Pillar75: {fileID: 21300000, guid: 42d292f409724429f971c2ee996961a8, type: 3}
+  PillarOn: {fileID: 21300000, guid: b7686013f0eec4b97aa96eee1b385894, type: 3}
+  Banner: {fileID: 21300000, guid: bb0e7b668e7b2482ba06b564558acad5, type: 3}
+  Arrow: {fileID: 21300000, guid: 18b85f52fcff445a59f5699f65b20153, type: 3}
+  SlotActive: {fileID: 21300000, guid: 6e689c4bc589c464690312c7827df38c, type: 3}
+  SlotNormal: {fileID: 21300000, guid: 086f4b0d634ae4fd694954199e516e32, type: 3}
+  SlotNumber: {fileID: 21300000, guid: 0e5a2b5bc586a4ddeb05814ea9af4094, type: 3}
+  SlotHpBar: {fileID: 21300000, guid: 4ea83f3f15c6d4f99a999c0b79a8d84d, type: 3}
+  SlotHungerBar: {fileID: 21300000, guid: 921a6a5c13a01484a85a523eca6b0193, type: 3}
+  SlotType: {fileID: 21300000, guid: 1066af8a182814676a03ce351539126a, type: 3}
+  ElementFire: {fileID: 21300000, guid: efc0822c918db4a27bc8fcb0aca9ffaf, type: 3}
+  ElementWater: {fileID: 21300000, guid: 638e40cc8cddb4448bcfa500a43fe888, type: 3}
+  ElementEarth: {fileID: 21300000, guid: 4c7f2fccdd734452baa9e6549bc7f335, type: 3}
+  ElementWind: {fileID: 21300000, guid: 2f48fdb31f0a540feb27a3be701a62a4, type: 3}
+  ElementElectric: {fileID: 21300000, guid: 46e941613adb942a69cb9910f8cd94fd, type: 3}
+  ElementPoison: {fileID: 21300000, guid: 1001a0000148f403098de2256d19f924, type: 3}
+  FoodPlate: {fileID: 21300000, guid: a7f8d99420b634d5fbf6229949161b14, type: 3}
+  FoodIcon: {fileID: 21300000, guid: d9f6761c8b9c3134385384d039694f76, type: 3}
+  FoodKey: {fileID: 21300000, guid: e572873e0325f44d181428306fe12243, type: 3}
+  BlessingPlate: {fileID: 21300000, guid: d99ab72e1b61e4556b04275110866566, type: 3}
+  BlessingOn: {fileID: 21300000, guid: 8e79f669014aa477199468d0b99ba4d0, type: 3}
+  BlessingOff: {fileID: 21300000, guid: 80a911fad98304cb1801e18e5394c3ea, type: 3}
+  BuffFrame: {fileID: 21300000, guid: 25d7ba5dd211f41acbbb6e09dafc16b8, type: 3}
+  HabitSlot: {fileID: 21300000, guid: ac6a5660424fe4f3787850fa975360b1, type: 3}
+  Dash: {fileID: 21300000, guid: bfa90496a4b554835aaaafe8a93308fe, type: 3}
+  SkillRing: {fileID: 21300000, guid: 5c99d1957e5ee4fd4bbc9d6f62947116, type: 3}
+  SkillRingEmpty: {fileID: 21300000, guid: f737bf788ced546189ff480a5db72fdd, type: 3}
+  SkillRingFire: {fileID: 21300000, guid: 39fdccbcd985b7e4dbc42febb8a95dd6, type: 3}
+  SkillRingWater: {fileID: 21300000, guid: 96eed9a25c364074aaf8e44ec6dd426a, type: 3}
+  SkillRingWind: {fileID: 21300000, guid: 9f5f11d25e0ad1f4688e8876e283ca89, type: 3}
+  SkillRingEarth: {fileID: 21300000, guid: 546c17b6735f7b94fa9dc4c49de0172a, type: 3}
+  SkillRingPoison: {fileID: 21300000, guid: d5a2e7d952157554eb21098805cee133, type: 3}
+  SkillRingElectric: {fileID: 21300000, guid: 52f49cd4c64129548b712f4bac1552e8, type: 3}
+  RingSmall: {fileID: 21300000, guid: 1f31f170570464138aa96aa69e1c0e53, type: 3}
+  SkillLock: {fileID: 21300000, guid: 4062f69b1b02a48c4a5edc064d53a5bf, type: 3}
+  SkillNamePlate: {fileID: 21300000, guid: 2a0af5b96042a4087bd2c0a3d95eedbf, type: 3}
+  DashNamePlate: {fileID: 21300000, guid: 0322b2ff6b6ff4908a64eb309ea2860f, type: 3}
+  KeyBadgeWide: {fileID: 21300000, guid: 5b4ea2ff6fa8f441ba426f2b8290bbef, type: 3}
+  KeyBadgeSmall: {fileID: 21300000, guid: 459af812ba06d4a26a0662abd91fef13, type: 3}
+  KeyMouse: {fileID: 21300000, guid: 91cc9bb9176dc45229b7588fbf571894, type: 3}

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92ed7156d77994f9a9345adf39e91e34, type: 3}
+  m_Name: Lob_Crocodile_Mud
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.LobAttackData
+  AttackName: "\uC9C4\uD759 \uB369\uC5B4\uB9AC"
+  Damage: 0
+  Element: 6
+  Telegraph: 0.8
+  Recovery: 0.6
+  Cooldown: 0
+  MaxRange: 30
+  MinRange: 0
+  Prefab: {fileID: 1212054239862902210, guid: ea56e4315790e9b41ad971d8055d5dd7, type: 3}
+  FlightTime: 0.55
+  MaxDistance: 30
+  LandRadius: 2.1
+  Height: 2.2

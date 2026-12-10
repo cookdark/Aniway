@@ -1513,6 +1513,9 @@ MonoBehaviour:
   - {fileID: 7825820047379842067, guid: dc90d3953c6ff47d2b64c9cf4fdf0b03, type: 3}
   - {fileID: 2883372200082850174, guid: 5385a2e5bf19940f1a270ac39b71cf89, type: 3}
   - {fileID: 2846586287460457705, guid: 7c3fe7282dab0407985f87634eff1588, type: 3}
+  - {fileID: 7687828423087142173, guid: c4300bad9bd2e475aac39a5e03079668, type: 3}
+  - {fileID: 5814552366904506372, guid: 1c35eefc4115c4de796475caabc3e63c, type: 3}
+  - {fileID: 7174066328301751671, guid: 01cc957c153d246e38fb1f763071bda5, type: 3}
   - {fileID: 3448739034305960315, guid: ac27fa74f095a4590ada5f95c59d5325, type: 3}
   _enemyPrefab: {fileID: 0}
   _stunSeconds: 1

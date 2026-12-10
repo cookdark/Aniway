@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61183ff36c3fa47c088c920f2591a5d3, type: 3}
+  m_Name: Attack_DroneLaser
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ProjectileAttackData
+  AttackName: "\uB808\uC774\uC800"
+  Damage: 5
+  Element: 0
+  Telegraph: 0.6
+  Recovery: 0.4
+  Cooldown: 2.6
+  MaxRange: 10
+  MinRange: 0
+  Prefab: {fileID: 1854826086594502699, guid: 53950cdaa5e0b4c37ac7215908bbdf1e, type: 3}
+  Count: 1
+  SpreadDegrees: 30
+  Speed: 9
+  MaxDistance: 10
+  HomingDegreesPerSecond: 0
+  Interval: 0
+  ReachBodyFirst: 1
+  FlightArt:
+    Prefab: {fileID: 609674189242570780, guid: 25c11fa68e2e55719e9068c6b5c991ff, type: 3}
+    Scale: 1
+  ImpactArt:
+    Prefab: {fileID: 609674189242570780, guid: 2cb6f8a8a4d75b6f9ae84e7775da103f, type: 3}
+    Scale: 1

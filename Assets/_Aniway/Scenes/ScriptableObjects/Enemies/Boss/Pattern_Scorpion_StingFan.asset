@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c532d9a25a1d4f8aa486b709c347c4ae, type: 3}
+  m_Name: Pattern_Scorpion_StingFan
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ScorpionStingFanPattern
+  PatternName: 부채꼴 독침
+  Telegraph: 0.62
+  Active: 0.19
+  ReuseSeconds: 5.2
+  Recover: 0.62
+  Weight: 2
+  ShotPrefab: {fileID: 3077484353294484591, guid: b7528011f7b172144a736752dea8916f, type: 3}
+  FlightArt:
+    Prefab: {fileID: 609674189242570780, guid: badaee8255e15a3a8da76c9fb6e16bcc, type: 3}
+    Scale: 1
+  WindupArt:
+    Prefab: {fileID: 6766562010117600092, guid: da7fda874c7895144b7fc1d964797af1, type: 3}
+    Scale: 0.75
+  HitDamage: 11
+  ShotSpeed: 9.2
+  ShotRange: 14
+  TailBackOffset: 0.65
+  TailHeightOffset: 0.4
+  MinimumDistance: 3.2
+  LaneSpacing: 22
+  SecondRotation: 11
+  BetweenVolleys: 0.63

@@ -47,6 +47,12 @@ namespace AniWay
             if (_landingOutline.enabled && Time.time >= _hideTime) _landingOutline.enabled = false;
         }
 
+        public void Clear()
+        {
+            ResetVisual();
+            if (_landingOutline != null) _landingOutline.enabled = false;
+        }
+
         private void HideLanding()
         {
             _landingOutline.enabled = false;
@@ -68,6 +74,8 @@ namespace AniWay
                 float radians = 2f * Mathf.PI * i / CircleSegments;
                 _landingOutline.SetPosition(i, center + new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f) * _skill.LastLandingRadius);
             }
+            _landingOutline.startColor = _landingOutline.endColor =
+                _skill.AreaColor(Element.Fire, _landingOutline.startColor);
             _landingOutline.enabled = true;
             _hideTime = Time.time + Mathf.Max(0.01f, _skill.Data.LandingPreviewDuration);
         }

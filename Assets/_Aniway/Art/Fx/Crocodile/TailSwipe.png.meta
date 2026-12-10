@@ -1,0 +1,629 @@
+fileFormatVersion: 2
+guid: 85411ae63b44b2e44a7a7bf2eede50f1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3773115517052154948
+    second: TailSwipe_0
+  - first:
+      213: 1556851775920802039
+    second: TailSwipe_1
+  - first:
+      213: 3771562030635369145
+    second: TailSwipe_2
+  - first:
+      213: 7526485640600800320
+    second: TailSwipe_3
+  - first:
+      213: 1979926042378915067
+    second: TailSwipe_4
+  - first:
+      213: -6345545135578427691
+    second: TailSwipe_5
+  - first:
+      213: 3130264064172679762
+    second: TailSwipe_6
+  - first:
+      213: -83346964088493107
+    second: TailSwipe_7
+  - first:
+      213: -4417717716354467883
+    second: TailSwipe_8
+  - first:
+      213: 7270279443213034169
+    second: TailSwipe_9
+  - first:
+      213: 2334186439032427219
+    second: TailSwipe_10
+  - first:
+      213: 3540228425067896851
+    second: TailSwipe_11
+  - first:
+      213: -8082993821921567015
+    second: TailSwipe_12
+  - first:
+      213: -8959075350669071936
+    second: TailSwipe_13
+  - first:
+      213: 5553011022257236361
+    second: TailSwipe_14
+  - first:
+      213: 8725114832249588026
+    second: TailSwipe_15
+  - first:
+      213: -6139745952551635484
+    second: TailSwipe_16
+  - first:
+      213: 1532132296882473190
+    second: TailSwipe_17
+  - first:
+      213: -2295123324020417056
+    second: TailSwipe_18
+  - first:
+      213: 6439196548339339754
+    second: TailSwipe_19
+  - first:
+      213: 7001568857753471873
+    second: TailSwipe_20
+  - first:
+      213: 1908729796845733680
+    second: TailSwipe_21
+  - first:
+      213: 3250258301883808610
+    second: TailSwipe_22
+  - first:
+      213: 657418573852346196
+    second: TailSwipe_23
+  - first:
+      213: 5784731114189713990
+    second: TailSwipe_24
+  - first:
+      213: 3960467335095100378
+    second: TailSwipe_25
+  - first:
+      213: 1712047436850717369
+    second: TailSwipe_26
+  - first:
+      213: 8833657703910324950
+    second: TailSwipe_27
+  - first:
+      213: -7620904318213554733
+    second: TailSwipe_28
+  - first:
+      213: 2123976454775461736
+    second: TailSwipe_29
+  - first:
+      213: 4415340930772208516
+    second: TailSwipe_30
+  - first:
+      213: 3190209119150279076
+    second: TailSwipe_31
+  - first:
+      213: 9175475919915572282
+    second: TailSwipe_32
+  - first:
+      213: -5150348511782074796
+    second: TailSwipe_33
+  - first:
+      213: -6376922351660315223
+    second: TailSwipe_34
+  - first:
+      213: 973664153937586897
+    second: TailSwipe_35
+  - first:
+      213: 3262090816472961335
+    second: TailSwipe_36
+  - first:
+      213: 6845883480459527198
+    second: TailSwipe_37
+  - first:
+      213: -5013892914379397196
+    second: TailSwipe_38
+  - first:
+      213: -6926252114283591211
+    second: TailSwipe_39
+  - first:
+      213: -141311185024798020
+    second: TailSwipe_40
+  - first:
+      213: 3221749067674471671
+    second: TailSwipe_41
+  - first:
+      213: -9086210365243996241
+    second: TailSwipe_42
+  - first:
+      213: 1554669457426164905
+    second: TailSwipe_43
+  - first:
+      213: 8519934008834254088
+    second: TailSwipe_44
+  - first:
+      213: 5179782377886933716
+    second: TailSwipe_45
+  - first:
+      213: -6104252373249055418
+    second: TailSwipe_46
+  - first:
+      213: 4883398952167512995
+    second: TailSwipe_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TailSwipe_10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d2df020332b46020800000000000000
+      internalID: 2334186439032427219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 310a9e3eefa612130800000000000000
+      internalID: 3540228425067896851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9de10bac1ff63df80800000000000000
+      internalID: -8082993821921567015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9696f8f68faa380800000000000000
+      internalID: -8959075350669071936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_14
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989a8778a12401d40800000000000000
+      internalID: 5553011022257236361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_15
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a398ab856b5d51970800000000000000
+      internalID: 8725114832249588026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 752cfda7aee6f31479eac8584b63dd9a
+      internalID: -397943834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1ec4edfe1ee65b4895279fb37e0e66d
+      internalID: -603498226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37a5334e479d679439148232d567d62c
+      internalID: -595384167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab88f6aa87e80954d95c9b64bc0b29ca
+      internalID: 145676504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03b7766f8d04885408510937600f2071
+      internalID: 1921169518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f49b359c7c925a47b6aec8d9334e41b
+      internalID: 1041653104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_06
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02ac60a4502744b44919c9a4db7bc710
+      internalID: -496887348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_07
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91e80862c9cd31e438510ef7c75c1e02
+      internalID: -1473042510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_08
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77547392c25954345a4e11284f4f0559
+      internalID: 606820146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TailSwipe_09
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.32, y: 0.42}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dbd60fe26a21cf40a4e5be2d117b16e
+      internalID: -462518102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 33412d72e7d946c4c90eb1cfa36138be
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TailSwipe_00: -397943834
+      TailSwipe_01: -603498226
+      TailSwipe_02: -595384167
+      TailSwipe_03: 145676504
+      TailSwipe_04: 1921169518
+      TailSwipe_05: 1041653104
+      TailSwipe_06: -496887348
+      TailSwipe_07: -1473042510
+      TailSwipe_08: 606820146
+      TailSwipe_09: -462518102
+      TailSwipe_10: 2334186439032427219
+      TailSwipe_11: 3540228425067896851
+      TailSwipe_12: -8082993821921567015
+      TailSwipe_13: -8959075350669071936
+      TailSwipe_14: 5553011022257236361
+      TailSwipe_15: 8725114832249588026
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

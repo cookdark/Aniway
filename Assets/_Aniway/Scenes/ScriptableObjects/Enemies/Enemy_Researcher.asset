@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76cccc7d1577848fdb33593217d5f478, type: 3}
+  m_Name: Enemy_Researcher
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
+  DisplayName: "\uC5F0\uAD6C\uC6D0"
+  Element: 0
+  MaxHp: 1050
+  MoveSpeed: 2.2
+  IsBoss: 1
+  BodyRadius: 0.5
+  MoveRules: {fileID: 11400000, guid: c4ebd66dab7504ce6a33c7c9dd6ead96, type: 2}
+  DropsFood: 1
+  StopDistance: 1.2
+  RetreatDistance: 0
+  SpawnGrace: 0.5
+  MoveStartDelayMin: 0.15
+  MoveStartDelayMax: 0.5
+  FirstCooldownMax: 1.2
+  WeakenRatio: 0.35
+  WeakenStaggerSeconds: 1.5
+  WeakenedAttackSpeed: 0.7
+  Difficulty: {fileID: 0}
+  Attacks: []

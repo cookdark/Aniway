@@ -10,12 +10,14 @@ namespace AniWay
         private PlayerHealth _health;
         private PlayerDash _dash;
         private PlayerMovement _movement;
+        private PlayerInputReader _input;
 
         private void Awake()
         {
             _health = GetComponent<PlayerHealth>();
             _dash = GetComponent<PlayerDash>();
             _movement = GetComponent<PlayerMovement>();
+            _input = GetComponent<PlayerInputReader>();
         }
 
         private void OnGUI()
@@ -49,10 +51,10 @@ namespace AniWay
             float remaining = _dash.CooldownRemaining;
             string text = remaining > 0f
                 ? (english ? $"Dash in {remaining:0.0}s" : $"대시 {remaining:0.0}초 뒤")
-                : (english ? "Dash ready (Space)" : "대시 준비(Space)");
+                : (english ? $"Dash ready ({_input.KeyName("Player/Dash")})" : $"대시 준비({_input.KeyName("Player/Dash")})");
 
             // 도약 무적 중에도 대시 재사용 대기는 계속 표시합니다.
-            if (_movement != null && _movement.IsInvulnerable)
+            if (_movement != null && _health.IsInvulnerable)
                 text += english ? " · Invulnerable" : " · 무적";
             return text;
         }

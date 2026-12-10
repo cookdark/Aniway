@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b20e87741da4848a8972850aa8c9bdc9, type: 3}
+  m_Name: BossAttackFxData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossAttackFxData
+  Syringe: {fileID: 11400000, guid: bc8f88ab02bcf4af587526278c965188, type: 2}
+  SyringeFlight:
+    Prefab: {fileID: 3570778847024842256, guid: 9940cc295ce6f4032b982bb2daac3c89, type: 3}
+    Scale: 1
+  SyringeHit:
+    Prefab: {fileID: 2853106851411009815, guid: ec43cfe59d2cf4075a00de7c7208bc9b, type: 3}
+    Scale: 1
+  Barrage: {fileID: 11400000, guid: 881795347d2984f98be969af2fcbc840, type: 2}
+  BarrageCore:
+    Prefab: {fileID: 476689636571871297, guid: 16dfa0a4c494441d186fb5a7d5b62a42, type: 3}
+    Scale: 1
+  BarrageBullet:
+    Prefab: {fileID: 1955652492230884822, guid: 7759e1ff4445f4bc085aecf909b010de, type: 3}
+    Scale: 3
+  GasCan: {fileID: 11400000, guid: 1f219cdffceb047119e400990f033890, type: 2}
+  GasCanFlight:
+    Prefab: {fileID: 332568289139070989, guid: c45c8d67c7e9b4773b2237ce38ef4ad9, type: 3}
+    Scale: 1
+  GasCanBurst:
+    Prefab: {fileID: 2637228080425000441, guid: 5670bae3d438e409380f887a7c3299de, type: 3}
+    Scale: 1
+  GasAreaSpread:
+    Prefab: {fileID: 6683106526827352000, guid: 403f7092b724541db9a066354936ed3a, type: 3}
+    Scale: 1
+  GasAreaFade:
+    Prefab: {fileID: 7362583919527404446, guid: ee566e4fe071f48a98f9e037169b5af3, type: 3}
+    Scale: 1
+  GasAreaArtRadius: 2
+  GasCircleAlpha: 0.2

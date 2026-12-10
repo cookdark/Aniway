@@ -14,6 +14,19 @@ namespace AniWay
 
         static readonly List<IDamageable> _hits = new List<IDamageable>();
 
+        /// <summary>떨어진 순간 그 자리를 알린다(보스 가스통이 장판을 까는 데 쓴다).</summary>
+        public event System.Action<Vector2> Landed;
+
+        /// <summary>모든 포물선 탄의 던진 순간 / 떨어진 순간. 연출만 듣는다(보스 가스통 그림).</summary>
+        internal static event System.Action<LobProjectile> AnyThrown, AnyLanded;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { AnyThrown = null; AnyLanded = null; }
+
+        internal LobAttackData Data { get; private set; }   // 무엇을 던졌나(연출이 그림을 고를 때 본다)
+        internal Transform Drop => _drop;
+        internal Vector2 LandPoint => _land;
+
         // 던질 때 복사해 둔 값
         int _damage;
         Element _element;
@@ -23,8 +36,10 @@ namespace AniWay
         float _landRadius, _flightTime, _height, _thrownAt;
         bool _flying;
 
-        /// <summary>던진다. 이 순간의 값을 복사해 두고, 그 뒤로는 쏜 적도 공격 데이터도 다시 보지 않는다.</summary>
-        public void Launch(LobAttackData data, float damageMultiplier, LayerMask targetLayers, Vector2 start, Vector2 land)
+        /// <summary>던진다. 이 순간의 값을 복사해 두고, 그 뒤로는 쏜 적도 공격 데이터도 다시 보지 않는다.
+        /// fillElapsed: 던지기 예고가 이미 찬 시간. 떨어질 자리 원이 거기서 이어서 차올라 떨어지는 순간 한 번 꽉 찬다.</summary>
+        public void Launch(LobAttackData data, float damageMultiplier, LayerMask targetLayers, Vector2 start, Vector2 land,
+            bool showLandingMarker = true, float fillElapsed = 0f, Element warningElement = Element.None, bool bossPreview = false)
         {
             _damage = Mathf.RoundToInt(data.Damage * damageMultiplier);   // 난이도 피해 배율까지 던질 때 계산해 둔다
             _element = data.Element;
@@ -37,8 +52,15 @@ namespace AniWay
             _land = land;
             _thrownAt = Time.time;
             _flying = true;
-            _landMark.ShowCircle(land, _landRadius, followBody: false);
+            Data = data;
+            if (showLandingMarker)
+            {
+                _landMark.SetAnimalWarning(warningElement, bossPreview);
+                _landMark.ShowCircle(land, _landRadius, followBody: false);
+                _landMark.FillOver(fillElapsed + _flightTime, fillElapsed);   // 예고에서 찬 만큼 이어서, 떨어지는 순간 꽉 차게
+            }
             _drop.position = start;
+            AnyThrown?.Invoke(this);
         }
 
         void Update()
@@ -59,6 +81,16 @@ namespace AniWay
         void Land()
         {
             _flying = false;
+            if (_damage > 0) DealLandingDamage();
+            Landed?.Invoke(_land);
+            AnyLanded?.Invoke(this);
+            float fadeSeconds = _landMark != null ? _landMark.CompleteAnimalWarning() : 0f;
+            if (fadeSeconds > 0f) _drop.gameObject.SetActive(false);
+            Destroy(gameObject, fadeSeconds);
+        }
+
+        void DealLandingDamage()
+        {
             HitScan.Circle(_land, _landRadius, _targetLayers, _hits);
             for (int i = 0; i < _hits.Count; i++)
             {
@@ -70,7 +102,6 @@ namespace AniWay
                     Source = gameObject,                                   // 쏜 적 대신 이 탄 — 적은 이미 사라졌을 수 있다
                 });
             }
-            Destroy(gameObject);
         }
     }
 }

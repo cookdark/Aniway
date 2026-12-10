@@ -1,0 +1,49 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AniWay
+{
+    /// <summary>HUD 오른쪽 아래의 원 하나(큰 스킬 원 · 보조 스킬 원 · 대시 원): 그림 + 재사용 대기 부채꼴 + 남은 초 + (큰 원만) 잠김 그림·빈 테두리.
+    /// 재사용 대기: 그림 위에 같은 그림을 어둡게 덮고 '채우기(원형)'로 남은 비율만큼만 보인다 → 밝은 부분이 12시부터 시계 방향으로 넓어진다.
+    /// 스킬과 대시의 실제 전체 대기 시간을 받아 남은 비율을 표시한다.
+    /// 무엇을 보일지는 StageHudParty가 정해서 넘긴다.</summary>
+    public sealed class HudSkillSlotView : MonoBehaviour
+    {
+        [SerializeField] private Image _icon;
+        [Tooltip("재사용 대기 덮개(그림과 같은 그림을 어둡게, 채우기 방식 원형)")]
+        [SerializeField] private Image _cooldown;
+        [SerializeField] private TMP_Text _seconds;
+        [Tooltip("교대 직후 사용 제한 때 켜는 자물쇠 그림(큰 스킬 원만)")]
+        [SerializeField] private GameObject _lock;
+        [Tooltip("테두리 그림. 스킬이 없으면 빈 테두리 그림으로 바꾼다(큰 스킬 원만)")]
+        [SerializeField] private Image _ring;
+        [SerializeField] private Sprite _ringFull, _ringEmpty;
+        [SerializeField] private Color _lowSatietyIcon = new Color(0.45f, 0.45f, 0.45f, 1f);
+        [SerializeField] private Color _lowSatietyText = new Color(1f, 0.42f, 0.36f);
+        [SerializeField] private Color _secondsText = new Color(0.97f, 0.95f, 0.9f);
+
+        /// <summary>icon: 원 안 그림(없으면 빈 원). cooldown: 남은 재사용 대기(초). locked: 교대 직후 사용 제한. lowSatiety: 포만감이 모자라 못 쓴다.</summary>
+        public void Show(Sprite icon, float cooldown, bool locked, bool lowSatiety, Sprite ringArt = null,
+            float cooldownDuration = 0f, string readyLabel = "")
+        {
+            _icon.sprite = icon;
+            _icon.enabled = icon != null;
+            if (_ring != null)
+                _ring.sprite = icon != null ? (ringArt != null ? ringArt : _ringFull) : (_ringEmpty != null ? _ringEmpty : _ringFull);
+            if (_lock != null) _lock.SetActive(locked && icon != null);
+
+            bool cooling = icon != null && cooldown > 0f && cooldownDuration > 0f;
+            _cooldown.sprite = icon;
+            _cooldown.enabled = cooling;
+            if (cooling) _cooldown.fillAmount = Mathf.Clamp01(cooldown / cooldownDuration);
+
+            bool dim = lowSatiety && !cooling && !locked && icon != null;
+            _icon.color = dim ? _lowSatietyIcon : Color.white;
+            string seconds = cooling ? $"{cooldown:0.0}" : dim ? "포만감 부족" : "";
+            _seconds.text = locked ? "" : readyLabel.Length == 0 ? seconds :
+                seconds.Length == 0 ? readyLabel : $"{readyLabel}\n{seconds}초";
+            _seconds.color = dim ? _lowSatietyText : _secondsText;
+        }
+    }
+}

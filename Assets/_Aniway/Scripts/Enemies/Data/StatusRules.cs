@@ -22,11 +22,11 @@ namespace AniWay
 
         [Header("젖음 (물) — 시간 갱신")]
         public float WetSeconds = 3f;
-        [Tooltip("걷는 속도에 곱하는 값. 0.75 = 25% 감소")]
-        public float WetMoveMultiplier = 0.75f;
+        [ReductionPercent("걷는 속도")]   // 인스펙터가 지금 값으로 '몇 % 감소'를 계산해 보여 준다
+        public float WetMoveMultiplier = 0.3f;
 
         [Header("속박 (땅) — 이동만 막고 공격은 된다")]
-        public float RootSeconds = 1.2f;
+        public float RootSeconds = 2f;     // 약한 속박(교대 공격)은 WeakMultiplier를 곱한다(절반)
         [Tooltip("풀린 뒤 이 시간(초) 안에 다시 걸리면 지속에 RootRepeatMultiplier를 곱한다")]
         public float RootRepeatWindow = 3f;
         public float RootRepeatMultiplier = 0.5f;
@@ -37,7 +37,7 @@ namespace AniWay
         public float KnockbackWallDamageRatio = 0.8f;
 
         [Header("마비 (전기) — 이동·공격 불가, 하던 공격을 끊는다")]
-        public float ParalyzeSeconds = 0.8f;
+        public float ParalyzeSeconds = 1f;
         [Tooltip("풀린 뒤 이 시간(초) 동안 마비 면역")]
         public float ParalyzeImmunitySeconds = 2f;
 
@@ -49,15 +49,19 @@ namespace AniWay
         [Tooltip("약한 중독의 중첩 수(SFR-008: 1)")]
         public int WeakPoisonStacks = 1;
 
-        [Header("보스 경직 게이지 — 속박·마비·넉백 대신 채운다")]
+        [Header("보스 경직 게이지 — 기본 공격과 제어 효과로 소모")]
+        [Tooltip("플레이어 기본 공격이 맞을 때 깎이는 양")]
+        [Min(0f)] public float BasicAttackGauge = 0.2f;
         public float RootGauge = 30f;
         public float ParalyzeGauge = 40f;
         public float KnockbackGauge = 20f;
         [Tooltip("이만큼 차면 경직한다")]
         public float GaugeToStagger = 100f;
-        public float StaggerSeconds = 1.5f;
+        public float StaggerSeconds = 2f;
         [Tooltip("경직할 때마다 다음에 필요한 양에 곱한다(+50% → 1.5. 해석: 매번 1.5배)")]
         public float GaugeGrowth = 1.5f;
+        [Tooltip("경직 게이지가 초당 줄어드는 양. 0이면 줄지 않는다(명세서 미정 — 초기값)")]
+        public float GaugeDecayPerSecond = 0f;
 
         [Header("표시 — 초기값")]
         [Tooltip("몸 색에 효과 색을 섞는 정도(0이면 안 섞는다)")]
@@ -66,6 +70,6 @@ namespace AniWay
         public Color WetColor = new Color(0.3f, 0.6f, 1f);
         public Color RootColor = new Color(0.55f, 0.38f, 0.2f);
         public Color ParalyzeColor = new Color(1f, 0.95f, 0.25f);
-        public Color PoisonColor = new Color(0.6f, 0.25f, 0.85f);
+        public Color PoisonColor = new Color(0.35f, 0.9f, 0.38f);
     }
 }

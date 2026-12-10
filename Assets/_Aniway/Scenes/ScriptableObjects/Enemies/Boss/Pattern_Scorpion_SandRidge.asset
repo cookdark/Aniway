@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07b4db01fb4e4c34acc8330974211bb8, type: 3}
+  m_Name: Pattern_Scorpion_SandRidge
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ScorpionSandRidgePattern
+  PatternName: 모래 가르기
+  Telegraph: 0.67
+  Active: 0.46
+  ReuseSeconds: 5.8
+  Recover: 0.8
+  Weight: 2.3
+  PreferFar: 1
+  HiddenRange: 0
+  TravelArt:
+    Prefab: {fileID: 609674189242570780, guid: 915fe3271ce2583aa057dca54d3b4b8f, type: 3}
+    Scale: 1
+  EruptionArt:
+    Prefab: {fileID: 609674189242570780, guid: 1d77a79077e65d84990dd9fb9afef6ab, type: 3}
+    Scale: 1
+  TravelDamage: 14
+  EruptionDamage: 18
+  MinimumDistance: 4.8
+  MaximumTravel: 11.5
+  AimPastTarget: 1.3
+  LaneWidth: 2.6
+  EruptionWarning: 0.45

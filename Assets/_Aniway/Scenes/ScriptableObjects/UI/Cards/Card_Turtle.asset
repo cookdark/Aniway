@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d2d9f8761944cd29d152f91dc0adb0, type: 3}
+  m_Name: Card_Turtle
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
+  Animal: {fileID: 11400000, guid: 6b7c021ff4b8dc4429f36e3c5f670a1f, type: 2}
+  Portrait: {fileID: 21300000, guid: f2bf7a58ecdf6468ea75c5c35c1c560e, type: 3}
+  CorruptedPortrait: {fileID: 21300000, guid: cba58ad97b6ce89489ee57fe2e1fd6de, type: 3}
+  BasicAttackLine: "\uC911\uAC70\uB9AC \uBB3C\uBC29\uC6B8, \uB9DE\uC73C\uBA74 \uC791\uC740
+    \uBC94\uC704 \uD53C\uD574"
+  SkillName: "\uC790\uAE30\uBCF4\uD638"
+  SkillIcon: {fileID: 21300000, guid: 4c3dea6f873354d3ab77b1129f3c79de, type: 3}
+  SkillRound: {fileID: 21300000, guid: 8d473bdcd8cd44672aec3023a1e80631, type: 3}
+  SkillLine: "2\ucd08 \ub3d9\uc548 \uac10\uc18c\ud558\ub294 \ubcf4\ud638\ub9c9, \uc885\ub8cc \uc2dc \uc8fc\ubcc0 \uc801\uc5d0\uac8c \uc816\uc74c"
+  TraitName: "\uc815\ud654 \ud6a8\uc728"
+  TraitIcon: {fileID: 21300000, guid: 762f78604c229423b84a2e71d03934ae, type: 3}
+  TraitLine: "\uc7a1\ubab9\u00b7\ubcf4\uc2a4 \ubcf8\uccb4\u00b7\uae30\ub465 \uc815\ud654 \uc18d\ub3c4 25% \uc99d\uac00"
+  EnemyStyle: "\uBC84\uD2F0\uBA70 \uC911\uAC70\uB9AC \uD3EC\uACA9"

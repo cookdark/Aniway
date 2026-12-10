@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d85adeb3714a14df8a8f508abcd812e5, type: 3}
+  m_Name: Boss_Scorpion
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossData
+  IntroSeconds: 1.6
+  KeepMin: 2
+  KeepMax: 4
+  StrafeFlipMin: 1.2
+  StrafeFlipMax: 2.2
+  StrafeLookAhead: 0.6
+  MoveMin: 0.35
+  MoveMax: 0.65
+  KeepSlack: 0.4
+  ChaseUntilVisible: 1
+  ScorpionCloseInDelay: 1
+  Patterns:
+  - {fileID: 11400000, guid: 234e2e44fc6a4dec8ad002bc9ac0753b, type: 2}
+  - {fileID: 11400000, guid: 0421f476c2984fdbadbe86e65fd99422, type: 2}
+  - {fileID: 11400000, guid: 2f91cfdfabf348c08d97cb19c9f7a6a7, type: 2}
+  - {fileID: 11400000, guid: d95af6ac29a44b9f8efb9cb592e4e0a6, type: 2}
+  PriorityPattern: {fileID: 0}
+  AllowRepeatWhenAlone: 0
+  NearDistance: 3.5
+  FarDistance: 7
+  PreferMultiplier: 2
+  Seed: 43
+  TransitionSeconds: 1
+  EnragedSpeed: 1.3
+  EnragedReuseMultiplier: 0.75
+  TransitionClearsHazards: 1
+  EnragedDamageReduction: 0.5
+  StaggerCancelsPattern: 1
+  StaggerClearsHazards: 1
+  PillarPrefab: {fileID: 4742948066912967216, guid: 7deb90549ba944a0a4e714a1db1f9e96, type: 3}
+  PillarPurifySeconds: 5
+  PillarDecayPerSecond: 0.07
+  PillarRadius: 0.45
+  Purification: {fileID: 11400000, guid: 5fd41f6d31fe4e2ba29a71be369e6df6, type: 2}
+  SpotRules: {fileID: 11400000, guid: 8fc4e6904c6fa4b07babed57dd432313, type: 2}
+  Fx: {fileID: 11400000, guid: 742a737089c187a489a13948e355a942, type: 2}

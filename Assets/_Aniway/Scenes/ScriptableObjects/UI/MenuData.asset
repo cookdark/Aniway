@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f3d774fd0cf4c1a8de0d3952b5f3b9, type: 3}
+  m_Name: MenuData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.MenuData
+  FadeSeconds: 0.25
+  FirstScene: Stage01_Lab
+  TitleScene: Title
+  GameOverDelay: 1
+  Resolutions:
+  - {x: 1280, y: 720}
+  - {x: 1600, y: 900}
+  - {x: 1920, y: 1080}
+  DefaultResolution: 2
+  DefaultFullscreen: 1
+  Mixer: {fileID: 24100000, guid: 9c32bd78462fc4a5ea558583aaf0e2f9, type: 2}
+  MasterParameter: MasterVolume
+  SfxParameter: SfxVolume
+  BgmParameter: BgmVolume
+  DefaultMaster: 0.8
+  DefaultSfx: 0.8
+  DefaultBgm: 0.8
+  VolumeStep: 0.1
+  ClickSound: {fileID: 8300000, guid: 02915aaca69bd4fffaeb452ad2a3425e, type: 3}

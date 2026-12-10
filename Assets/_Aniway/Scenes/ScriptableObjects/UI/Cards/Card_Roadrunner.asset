@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d2d9f8761944cd29d152f91dc0adb0, type: 3}
+  m_Name: Card_Roadrunner
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
+  Animal: {fileID: 11400000, guid: 5763b88541b19f8408f81c72d23047a4, type: 2}
+  Portrait: {fileID: 21300000, guid: 7b2dcc0464bb14bcdb7bc278f927985e, type: 3}
+  CorruptedPortrait: {fileID: 21300000, guid: c00105a89d9a19a4bb49154c1fb4a7a8, type: 3}
+  BasicAttackLine: "\uC9E7\uACE0 \uBE60\uB978 \uADFC\uC811, 4\uBC88 \uB9DE\uD788\uBA74
+    \uB2E4\uC74C\uC774 \uCD5C\uC885\uD0C0"
+  SkillName: "\uB3CC\uD48D \uBAA8\uC73C\uAE30"
+  SkillIcon: {fileID: 21300000, guid: 3ee3865566b36477c804e8c414972199, type: 3}
+  SkillRound: {fileID: 21300000, guid: bc1c48bf40e2843a8a010ba81346f971, type: 3}
+  SkillLine: "\uC55E\uCABD \uC801\uC744 \uD55C\uACF3\uC5D0 \uBAA8\uC73C\uACE0 \uD53C\uD574"
+  TraitName: "\uB300\uC2DC 2\uC5F0\uC18D"
+  TraitIcon: {fileID: 21300000, guid: f268c9026383a45178303698efb38727, type: 3}
+  TraitLine: "3\uCD08 \uC548\uC5D0 \uB300\uC2DC \uD55C \uBC88 \uB354, \uB300\uC2DC \uB4A4 \uBE68\uB77C\uC9D0\u00B7\uC9C0\uB098\uAC04 \uC801 \uD53C\uD574"
+  EnemyStyle: "\uC9C8\uC8FC \uB3CC\uD30C(\uCE58\uACE0 \uBE60\uC9C0\uAE30)"

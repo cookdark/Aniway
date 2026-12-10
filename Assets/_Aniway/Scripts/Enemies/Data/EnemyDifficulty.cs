@@ -11,5 +11,7 @@ namespace AniWay
         public float HpMultiplier = 1f;
         [Tooltip("잡몹 공격 피해에 곱한다(반올림). 보스에는 곱하지 않는다")]
         public float DamageMultiplier = 1f;
+        [Tooltip("전투 방 웨이브마다 엘리트로 바꿀 마릿수(시험값). 보스 방 소환에는 쓰지 않는다")]
+        [Min(0)] public int EliteCountPerWave;
     }
 }

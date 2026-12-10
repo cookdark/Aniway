@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d2d9f8761944cd29d152f91dc0adb0, type: 3}
+  m_Name: Card_Rhino
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AnimalCardData
+  Animal: {fileID: 11400000, guid: 3ebb557bc6bd83549909e4940d9fdf4b, type: 2}
+  Portrait: {fileID: 21300000, guid: 456284b4d32cc4dda895cb8453e21c91, type: 3}
+  CorruptedPortrait: {fileID: 21300000, guid: dc7893412d6bd6a40a66794a4c46b193, type: 3}
+  BasicAttackLine: "\uB113\uC740 \uADFC\uC811 \uBD80\uCC44\uAF34, \uB290\uB9AC\uC9C0\uB9CC
+    \uAC15\uD568"
+  SkillName: "\uB300\uC9C0 \uB3CC\uC9C4"
+  SkillIcon: {fileID: 21300000, guid: 14b944dabbb9c4bf198bf39ad225ddee, type: 3}
+  SkillRound: {fileID: 21300000, guid: dedab07ed746a458cbd6c7625c80c4f9, type: 3}
+  SkillLine: "\uAD00\uD1B5 \uB3CC\uC9C4 \uC911 \uC18D\uBC15, \uBA48\uCD94\uBA74 \uB0B4\uB824\uCC0D\uAE30.
+    \uBCBD \uCDA9\uB3CC \uC2DC \uD53C\uD574\xB7\uBC94\uC704 \uC99D\uAC00"
+  TraitName: "\uD0C4\uB825 \uACF5\uACA9"
+  TraitIcon: {fileID: 21300000, guid: 9daf76530224049f9ab32e2c8731c124, type: 3}
+  TraitLine: "\uC774\uB3D9\uC73C\uB85C \uCDA9\uC804 \uD6C4 \uAE30\uBCF8 \uACF5\uACA9 \uC801\uC911 \uC2DC \uCDA9\uACA9\uD30C"
+  EnemyStyle: "\uADFC\uC811 \uC555\uBC15\xB7\uB3CC\uC9C4"

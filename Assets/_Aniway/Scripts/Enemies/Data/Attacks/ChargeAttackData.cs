@@ -22,6 +22,15 @@ namespace AniWay
         /// <summary>몸이 움직이는 공격 — 속박 중엔 고르지 않고, 달리는 동안은 넉백을 받지 않는다(D14).</summary>
         public override bool MovesBody => true;
 
+        /// <summary>플레이어까지 몸이 지나가는지 굵은 원으로 본다. 원의 앞이 플레이어에 닿는 곳까지만 본다 → 플레이어 뒤의 벽에는 지금처럼 박힌다.</summary>
+        public override bool CanReach(EnemyBrain owner, Vector2 aimPoint)
+        {
+            float radius = owner.Data.BodyRadius, margin = owner.Data.MoveRules.AttackPathMargin;
+            float length = Mathf.Max(0f, Vector2.Distance(owner.Position, aimPoint) - radius - margin);
+            Vector2 end = Vector2.MoveTowards(owner.Position, aimPoint, length);
+            return WallCheck.IsClear(owner.Position, end, radius, margin, owner.GroundObstacleLayers);
+        }
+
         public override void ShowTelegraph(AttackTelegraph telegraph, EnemyBrain owner, Vector2 aimDir, Vector2 aimPoint)
         {
             // 판정은 몸 둘레 원(HitRadius)이라 시작점 뒤와 끝점 앞으로도 그만큼 닿는다 → 예고를 앞뒤로 같은 만큼 늘려 범위를 맞춘다
@@ -33,6 +42,7 @@ namespace AniWay
             // 이번 돌진에서 이미 맞은 대상. 적 여러 마리가 동시에 돌진할 수 있으므로 돌진마다 따로 만든다(static이면 서로 섞인다)
             var already = new List<IDamageable>();
             float start = Time.time;
+            EnemyAttackFx.Charge(owner, aimDir, Duration);
             // 플레이어 코뿔소의 대지 돌진처럼 대상의 몸은 통과한다. 몸으로 밀어 버리면 피해만 주는 규칙이 깨진다
             if (owner.Target != null) owner.PassThrough(owner.Target.GetComponent<Collider2D>());
             owner.AttackVelocity = aimDir * Speed;          // 상태 머신의 FixedUpdate가 이 속도로 몸을 옮긴다
@@ -53,6 +63,7 @@ namespace AniWay
 
             owner.AttackVelocity = Vector2.zero;
             owner.RestoreBody();
+            if (hitWall) EnemyMoveLog.ChargeWallHit(owner.Data.DisplayName, AttackName, owner.Position);
             if (hitWall && WallStun > 0f) owner.RequestStun(WallStun);   // 공격이 끝난 뒤 상태 머신이 빈틈을 준다
         }
     }

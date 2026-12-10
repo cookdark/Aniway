@@ -1,0 +1,281 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 102}
+  - component: {fileID: 103}
+  m_Layer: 0
+  m_Name: Motion Effect Gallery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e43bd22d267844e4a6f104107ed13526, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.MotionEffectGallery
+  _playerPrefab: {fileID: 3946162835940759742, guid: 347f24fee11b11b4fab19dacc1034b61, type: 3}
+  _actors:
+  - Id: Fox
+    DisplayName: 여우
+    Category: 0
+    Element: 1
+    Clips:
+    - {fileID: 7400000, guid: 41654ec0fa1243ceb56f40fd7a1a194c, type: 2}
+    - {fileID: 7400000, guid: 01b8f3648d214588b84d812d6cff8e27, type: 2}
+    - {fileID: 7400000, guid: a82dc2a0ee544039bd1139472adb6f78, type: 2}
+    - {fileID: 7400000, guid: 3208083a870d4d1ebe1dd89a6a1bace0, type: 2}
+    - {fileID: 7400000, guid: 72710ba1171c41edb55658dbfbb55eb8, type: 2}
+    - {fileID: 7400000, guid: 66372216f4814d6d89370130c982d199, type: 2}
+    - {fileID: 7400000, guid: f237490ae6e54afbb9ce892baaf2374f, type: 2}
+    - {fileID: 7400000, guid: 93d694621040462aa577b9df287767d4, type: 2}
+    - {fileID: 7400000, guid: b8c0261a823b46c4935f66ade2200ba4, type: 2}
+    - {fileID: 7400000, guid: 22b1ca700da240a493f4b14ddd53d364, type: 2}
+    - {fileID: 7400000, guid: 97a03c1aae004f9f9e4508c14cf92523, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Turtle
+    DisplayName: 거북이
+    Category: 0
+    Element: 2
+    Clips:
+    - {fileID: 7400000, guid: 438e6778350b475b972d98d36dc353f4, type: 2}
+    - {fileID: 7400000, guid: 7234ae5ec89e43e5b02efe8784039c2b, type: 2}
+    - {fileID: 7400000, guid: 2e96d387386b59645814cd33545973c3, type: 2}
+    - {fileID: 7400000, guid: d119323af65441d3946b7f5a65cf0b34, type: 2}
+    - {fileID: 7400000, guid: bafe7947ba6c4e63abc07f4ffa67c6f3, type: 2}
+    - {fileID: 7400000, guid: 66c58ef99b264bbb93d3ee9be85f0b00, type: 2}
+    - {fileID: 7400000, guid: e73807442d024e81b4363cba711f52d9, type: 2}
+    - {fileID: 7400000, guid: 25497bfee4f040dda4c9e9c033a92af7, type: 2}
+    - {fileID: 7400000, guid: 6ff8c3d4bfb844c4ba38fc46907a9928, type: 2}
+    - {fileID: 7400000, guid: 1edbdbc506fa47a991b93a547502136f, type: 2}
+    - {fileID: 7400000, guid: 3bb089059ea4a1d4d86a1ad471a335da, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Rhino
+    DisplayName: 코뿔소
+    Category: 0
+    Element: 3
+    Clips:
+    - {fileID: 7400000, guid: a2d553b933bf40b98929d9e3ffdfa8fc, type: 2}
+    - {fileID: 7400000, guid: 4c38588d46c140ecbf82659d48221d5f, type: 2}
+    - {fileID: 7400000, guid: 6d8d15d3e07296b41a867414a47edd6a, type: 2}
+    - {fileID: 7400000, guid: 0b43c0a1594e4876aeb5ea953a28be2d, type: 2}
+    - {fileID: 7400000, guid: e8cdef94224448c59e74cd73b7b7861b, type: 2}
+    - {fileID: 7400000, guid: d42b809af31740d3a8e527c195ff2b8f, type: 2}
+    - {fileID: 7400000, guid: f460f2fb52824cb5991aecb005de8052, type: 2}
+    - {fileID: 7400000, guid: 022c2ffcea124b80ac27c031db6d90a9, type: 2}
+    - {fileID: 7400000, guid: 9931b97fb5ae463ea8efa12c673c9b52, type: 2}
+    - {fileID: 7400000, guid: eccb5cdee7af421b9b7be7bd89560d02, type: 2}
+    - {fileID: 7400000, guid: bd124fb3e5624cc4eb5fd1b1ccbd1d6c, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Roadrunner
+    DisplayName: 큰길달리기새
+    Category: 0
+    Element: 4
+    Clips:
+    - {fileID: 7400000, guid: c957ebbd662d40e2a3de748a47395fc0, type: 2}
+    - {fileID: 7400000, guid: 69215e0449ca4a2189255b29af5f923c, type: 2}
+    - {fileID: 7400000, guid: dad68e3983e640c280a845d31ab5d06d, type: 2}
+    - {fileID: 7400000, guid: 5a31972131290e546baa4eb6dff9d87f, type: 2}
+    - {fileID: 7400000, guid: 861fdd4b9d5e46e394b2adb81714eea8, type: 2}
+    - {fileID: 7400000, guid: 4b846c9d96ae4c1d8afd86ec232cac0e, type: 2}
+    - {fileID: 7400000, guid: a15ded1cf9e44936aef63363d43138b6, type: 2}
+    - {fileID: 7400000, guid: 757268f8f5f645a29316fd017b18ac6f, type: 2}
+    - {fileID: 7400000, guid: 0a7ff195363b4e3cba1b3ef0c85a0e82, type: 2}
+    - {fileID: 7400000, guid: de650aae9f8b4af681efc7411c33d2ac, type: 2}
+    - {fileID: 7400000, guid: 8e889c5d5ad94755b143748b29276879, type: 2}
+    - {fileID: 7400000, guid: 89287bc013364b8ba3d8a27f10f5022f, type: 2}
+    - {fileID: 7400000, guid: 012eac88f836862418794a70a60165e0, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Platypus
+    DisplayName: 오리너구리
+    Category: 0
+    Element: 5
+    Clips:
+    - {fileID: 7400000, guid: d562eaf749e5404e9e63062e0065e118, type: 2}
+    - {fileID: 7400000, guid: 6a611bca256b47b58aaf911d635cd137, type: 2}
+    - {fileID: 7400000, guid: adef3814d7969764ea4b56c66b2046a3, type: 2}
+    - {fileID: 7400000, guid: 87030df3083344efb5e32e01fb8b9b88, type: 2}
+    - {fileID: 7400000, guid: 26c58da7cbd6486c988c9a969746bdf6, type: 2}
+    - {fileID: 7400000, guid: bab6de348d0148b5ba27a900916d1fd7, type: 2}
+    - {fileID: 7400000, guid: 2fe767965bab4b43a3dad0c58adfd7a2, type: 2}
+    - {fileID: 7400000, guid: f3122dee318541b6a9730990b2b02e5b, type: 2}
+    - {fileID: 7400000, guid: 0b27177c384d4828a641ea56468f2971, type: 2}
+    - {fileID: 7400000, guid: 444ed2bf1c4b459faaa79c50140de7f0, type: 2}
+    - {fileID: 7400000, guid: 6b1684edec36a9349918fabd433a800c, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Cobra
+    DisplayName: 코브라
+    Category: 0
+    Element: 6
+    Clips:
+    - {fileID: 7400000, guid: c7d1edfc079a460e889d29740a3cf027, type: 2}
+    - {fileID: 7400000, guid: e7633c89b98043a8ba12f137c89eed5b, type: 2}
+    - {fileID: 7400000, guid: a939b640224247c6a1e163f4a891acae, type: 2}
+    - {fileID: 7400000, guid: 3792cc3784d144e3b96c55e4f820bf84, type: 2}
+    - {fileID: 7400000, guid: c0759e0f21db4c5799fca212d282e207, type: 2}
+    - {fileID: 7400000, guid: 36f0b704f9ce406c96692bf6dc8a35e3, type: 2}
+    - {fileID: 7400000, guid: e813954f381041a98134777fb22dbe50, type: 2}
+    - {fileID: 7400000, guid: cbfdf2586702450184bfedb6c55be69a, type: 2}
+    - {fileID: 7400000, guid: 614e397b253442a1be480ca344bd4e88, type: 2}
+    - {fileID: 7400000, guid: ca65bb5ecf804b619146145516fa11ed, type: 2}
+    - {fileID: 7400000, guid: 7ec2a9ee9c514a4cbd55320d4c0e9365, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Fox
+    DisplayName: 여우
+    Category: 1
+    Element: 1
+    Clips:
+    - {fileID: 7400000, guid: f4551e91c60443a6ae3533ec5112cbb3, type: 2}
+    - {fileID: 7400000, guid: 4b6f2cacd5f648ca85659e5a5a1c215d, type: 2}
+    - {fileID: 7400000, guid: 836a0a5dde1044d5ac3cbaaf91613fce, type: 2}
+    - {fileID: 7400000, guid: b6ca296a926641da8f8ad3a60e66c5e9, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Turtle
+    DisplayName: 거북이
+    Category: 1
+    Element: 2
+    Clips:
+    - {fileID: 7400000, guid: a271b2c3e19d4f26aac2305db9436516, type: 2}
+    - {fileID: 7400000, guid: 014c3d51ca674cc997564d8ac2176e3e, type: 2}
+    - {fileID: 7400000, guid: 1f6fb3af7b63495fb10179bd01bd0295, type: 2}
+    - {fileID: 7400000, guid: e431f5b57d714efdb21b608ed50daa90, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Rhino
+    DisplayName: 코뿔소
+    Category: 1
+    Element: 3
+    Clips:
+    - {fileID: 7400000, guid: 6043a256df0948f6812f6f216e6adf08, type: 2}
+    - {fileID: 7400000, guid: e20ccd9118ed4834a76bf1c5b4a2d345, type: 2}
+    - {fileID: 7400000, guid: d013454d0d70499593cd407a210a4ed3, type: 2}
+    - {fileID: 7400000, guid: f0affc316127425cadfb9800e2f28dfa, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Roadrunner
+    DisplayName: 큰길달리기새
+    Category: 1
+    Element: 4
+    Clips:
+    - {fileID: 7400000, guid: c4fa983af7894edc800efe5136e6ae1d, type: 2}
+    - {fileID: 7400000, guid: 6215b9c1a2e448a1b38f1d2333218fc8, type: 2}
+    - {fileID: 7400000, guid: 7c0eba1769424ea1a1ebd1fe05dfbf89, type: 2}
+    - {fileID: 7400000, guid: bfbb3be3655c484c82d3a9ce065db9ba, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Platypus
+    DisplayName: 오리너구리
+    Category: 1
+    Element: 5
+    Clips:
+    - {fileID: 7400000, guid: f4947fd50e784ba4857c61f0c2abe5c0, type: 2}
+    - {fileID: 7400000, guid: 535840983f63480ea9df49daa7eb87cf, type: 2}
+    - {fileID: 7400000, guid: a3f2ea6b7ae344b98584430648b402aa, type: 2}
+    - {fileID: 7400000, guid: 3b23438017294dc5a21741c47a5b80a8, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Cobra
+    DisplayName: 코브라
+    Category: 1
+    Element: 6
+    Clips:
+    - {fileID: 7400000, guid: d9717bdf3f054ca9bae8ac4006c91d26, type: 2}
+    - {fileID: 7400000, guid: b5a9bb7b06ec42ee8017eb1a7b1b0251, type: 2}
+    - {fileID: 7400000, guid: 0409b08c8a57472abc116e5e2e99ea44, type: 2}
+    - {fileID: 7400000, guid: 583286d109e74e03924f6258f01285ef, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 0}
+  - Id: Drone
+    DisplayName: 드론
+    Category: 1
+    Element: 0
+    Clips: []
+    StandIn: {fileID: 205235708, guid: 99d4688039d0ed041ba0ae2f9c3a2169, type: 3}
+    BossFx: {fileID: 0}
+  - Id: Researcher
+    DisplayName: 연구원
+    Category: 2
+    Element: 0
+    Clips:
+    - {fileID: 7400000, guid: e6a087b8a7ab43bd809e73a128ad1cf7, type: 2}
+    - {fileID: 7400000, guid: e86c9f154ea54c3f904a04359d3bf59c, type: 2}
+    - {fileID: 7400000, guid: abc1f4dfd06b4c6e81e4528a373bad2b, type: 2}
+    - {fileID: 7400000, guid: 2a8e19bed69f4d45a4335222e6ca5534, type: 2}
+    - {fileID: 7400000, guid: 38f030d16f1e4ca3a2072bb948f41c79, type: 2}
+    - {fileID: 7400000, guid: 65852587ddd142a59f4df5797b86f0b3, type: 2}
+    - {fileID: 7400000, guid: dd34bbb3d4eb436794be461920dc980d, type: 2}
+    - {fileID: 7400000, guid: 486d6786fb7d4a1eb0a94c10a54fea0a, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 11400000, guid: 77da7b53cce524120b3a4a668dbaaf55, type: 2}
+  - Id: Crocodile
+    DisplayName: 악어
+    Category: 2
+    Element: 0
+    Clips:
+    - {fileID: 7400000, guid: 8c11fdef403240208641dd6c367260a2, type: 2}
+    - {fileID: 7400000, guid: 469584b578cd46e0bf066f751b271cf2, type: 2}
+    - {fileID: 7400000, guid: 6992f9a048ad4e9ebfd760d5ad0ea436, type: 2}
+    - {fileID: 7400000, guid: a0fddb6cb01840329194b78fd84cf6c9, type: 2}
+    - {fileID: 7400000, guid: 6c34675ebc9c455faa2bca795429c6f9, type: 2}
+    - {fileID: 7400000, guid: cdb18f07f0084c52bc0c285deb1fd5e3, type: 2}
+    - {fileID: 7400000, guid: d438fe2addfa48c5930a1ac021ecf3bd, type: 2}
+    - {fileID: 7400000, guid: 11526165de69467d8dbb0ac2d55a55eb, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 11400000, guid: 7b4e47c012e6c864eab96ca538de9de2, type: 2}
+  - Id: Scorpion
+    DisplayName: 전갈
+    Category: 2
+    Element: 0
+    Clips:
+    - {fileID: 7400000, guid: 71efc291c1ea43229442dfcd4f27b933, type: 2}
+    - {fileID: 7400000, guid: ad1f3128f95f421b885fcbfeda164026, type: 2}
+    - {fileID: 7400000, guid: b104493d4b944f17bc3d251a44c05a8d, type: 2}
+    - {fileID: 7400000, guid: 6ae6145689424f6584aa84cc6130702d, type: 2}
+    - {fileID: 7400000, guid: 959b77c3a65742358ad1bbe0da0ef019, type: 2}
+    - {fileID: 7400000, guid: 1e2b3ba20e0147a2aaff037ec681d005, type: 2}
+    - {fileID: 7400000, guid: 4219d65e019646fba9e7e61a34eb1fd9, type: 2}
+    - {fileID: 7400000, guid: 74c8be7c89304915801243e3ac6ffdee, type: 2}
+    StandIn: {fileID: 0}
+    BossFx: {fileID: 11400000, guid: 742a737089c187a489a13948e355a942, type: 2}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 102}

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76cccc7d1577848fdb33593217d5f478, type: 3}
+  m_Name: Enemy_Roadrunner
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.EnemyData
+  DisplayName: "\uD070\uAE38\uB2EC\uB9AC\uAE30\uC0C8"
+  Element: 4
+  MaxHp: 60
+  MoveSpeed: 4.2
+  IsBoss: 0
+  BodyRadius: 0.3
+  MoveRules: {fileID: 11400000, guid: c4ebd66dab7504ce6a33c7c9dd6ead96, type: 2}
+  StopDistance: 3
+  RetreatDistance: 0
+  SpawnGrace: 0.5
+  MoveStartDelayMin: 0.15
+  MoveStartDelayMax: 0.5
+  FirstCooldownMax: 1.2
+  WeakenRatio: 0.35
+  WeakenStaggerSeconds: 1.5
+  WeakenedAttackSpeed: 0.7
+  Difficulty: {fileID: 11400000, guid: db61d7ac554c34f62bcb7202602b58eb, type: 2}
+  Attacks:
+  - {fileID: 11400000, guid: 8623df28c92a0435bbf64aa740abdd06, type: 2}
+  - {fileID: 11400000, guid: 9e818ed7706e04ce981f8cdf70e57892, type: 2}

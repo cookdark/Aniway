@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc8a446273e72894eadbfc3c8da70371, type: 3}
+  m_Name: AchievementCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.AchievementCatalog
+  TurtleEnemy: {fileID: 11400000, guid: 586c3238ed07341e58e809d41bd07969, type: 2}
+  Entries:
+  - Id: 1
+    Title: "\uCCAB \uBC88\uC9F8 \uD0C8\uCD9C"
+    Condition: "1\uC2A4\uD14C\uC774\uC9C0 \uBCF4\uC2A4\uB97C \uCC98\uCE58\uD558\uAC70\uB098
+      \uC815\uD654\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 942949018205d784fa512db418bcf531, type: 3}
+    LockedIcon: {fileID: 21300000, guid: ed58501caa20de948ae67778640a3a80, type: 3}
+  - Id: 2
+    Title: "\uAD6C\uD574 \uC900 \uC228"
+    Condition: "\uC7A1\uBAB9\uC744 \uCC98\uC74C\uC73C\uB85C \uC815\uD654\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 75bf2742b67d0a2498f7ac9b35115ce0, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 55c46e77dae1a6c4c9ec815fa8263ce9, type: 3}
+  - Id: 3
+    Title: "\uCCAB \uBC88\uC9F8 \uC528\uC557"
+    Condition: "\uBCF4\uC2A4\uB97C \uCC98\uC74C\uC73C\uB85C \uC815\uD654\uD558\uC5EC
+      \uC815\uD654\uC758 \uC528\uC557 \uC5BB\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 6a3a0691f342d024981756924f166206, type: 3}
+    LockedIcon: {fileID: 21300000, guid: fa7704f5c550f2a459507a369c8cbae5, type: 3}
+  - Id: 4
+    Title: "\uB0A8\uACA8\uC9C4 \uD798"
+    Condition: "\uD55C \uD310\uC5D0\uC11C \uB450 \uBC88\uC758 \uC791\uBCC4\uC744
+      \uBAA8\uB450 \uD3EC\uC2DD\uC73C\uB85C \uC120\uD0DD\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 819990ab0c70ded4096cb6eb8b503461, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 0e6fe46507814dc43adc81839db3f737, type: 3}
+  - Id: 5
+    Title: "\uB0A8\uACA8\uC9C4 \uB9C8\uC74C"
+    Condition: "\uD55C \uD310\uC5D0\uC11C \uB450 \uBC88\uC758 \uC791\uBCC4\uC744
+      \uBAA8\uB450 \uADC0\uD5A5\uC73C\uB85C \uC120\uD0DD\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 93216565acff70e4192734bd23e14b87, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 68c35eadd89a7004097d85c270d9d57c, type: 3}
+  - Id: 6
+    Title: "\uC5C7\uAC08\uB9B0 \uC120\uD0DD"
+    Condition: "\uD55C \uD310\uC5D0\uC11C \uD3EC\uC2DD\uACFC \uADC0\uD5A5\uC744 \uAC01\uAC01
+      \uD55C \uBC88 \uC120\uD0DD\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: e24509b063ea7b143b564dacc1f19e4b, type: 3}
+    LockedIcon: {fileID: 21300000, guid: f8e7eaf5ed80ebb429d8d50d848cdfbf, type: 3}
+  - Id: 7
+    Title: "\uB4F1 \uB4A4\uC758 \uC628\uAE30"
+    Condition: "\uADC0\uD5A5 \uCD95\uBCF5\uC73C\uB85C \uB3D9\uBB3C\uC758 \uC804\uD22C
+      \uBD88\uB2A5\uC744 \uB9C9\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: b605867da45649e459e3b13a6c860e69, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 672755d61b087a745a0ef7990528b1cf, type: 3}
+  - Id: 8
+    Title: "\uC5EC\uC12F \uBC88\uC758 \uC791\uBCC4"
+    Condition: "\uC5EC\uC12F \uB3D9\uBB3C\uC744 \uBAA8\uB450 \uD55C \uBC88 \uC774\uC0C1
+      \uC791\uBCC4 \uB300\uC0C1\uC73C\uB85C \uC120\uD0DD\uD558\uAE30"
+    Goal: 6
+    ColorIcon: {fileID: 21300000, guid: 2bc911083869d344c9d2d13f1e87ae01, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 67675871aee5a7142bce3ab2a5215566, type: 3}
+  - Id: 9
+    Title: "\uBCC0\uD654\uC758 \uB545"
+    Condition: "\uC815\uD654\uC758 \uC528\uC557 0\uAC1C\uB85C \u2018\uC0C8\uB85C
+      \uC9C0\uC740 \uC9D1\u2019 \uC5D4\uB529\uC5D0 \uB3C4\uB2EC\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: b22bc76b732c9274ca4635dec8037820, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 4ce170ac7b4cf0e4490e51a78bd2b5f0, type: 3}
+  - Id: 10
+    Title: "\uC11C\uB85C\uC758 \uC790\uB9AC"
+    Condition: "\uC815\uD654\uC758 \uC528\uC557 1~2\uAC1C\uB85C \u2018\uD568\uAED8
+      \uC0AC\uB294 \uC9D1\u2019 \uC5D4\uB529\uC5D0 \uB3C4\uB2EC\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 996e315c304b91d43aa594308a834a55, type: 3}
+    LockedIcon: {fileID: 21300000, guid: d5bc4b94b596f8e4f8bfb956f55e45e0, type: 3}
+  - Id: 11
+    Title: "\uC6D0\uB798\uC758 \uC232\uC73C\uB85C"
+    Condition: "\uC815\uD654\uC758 \uC528\uC557 3\uAC1C\uB85C \u2018\uB418\uCC3E\uC740
+      \uC9D1\u2019 \uC5D4\uB529\uC5D0 \uB3C4\uB2EC\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: beda2d3f1d94e4a4ab377183ae7184ae, type: 3}
+    LockedIcon: {fileID: 21300000, guid: c88da6dbc8e3bfb46bca661897f04a3b, type: 3}
+  - Id: 12
+    Title: "\uC138 \uAC08\uB798\uC758 \uAE38"
+    Condition: "\uC11C\uB85C \uB2E4\uB978 \uC5D4\uB529 3\uC885\uC5D0 \uBAA8\uB450
+      \uB3C4\uB2EC\uD558\uAE30"
+    Goal: 3
+    ColorIcon: {fileID: 21300000, guid: 3179d5cc5cf0ecf4cb3faec1a4d27b59, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 4071018571022a440a6e80a6fbf449b8, type: 3}
+  - Id: 13
+    Title: "\uB0A8\uAE40\uC5C6\uC774 \uAD6C\uD55C \uBC29"
+    Condition: "\uC804\uD22C\uBC29 \uD55C \uACF3\uC758 \uC7A1\uBAB9\uC744 \uBAA8\uB450
+      \uC815\uD654\uD558\uC5EC \uD074\uB9AC\uC5B4\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 349d883e063b08a46881b1b1bdb2e4ec, type: 3}
+    LockedIcon: {fileID: 21300000, guid: db8f11a31f9cafe41bfd2a6606d9ce6d, type: 3}
+  - Id: 14
+    Title: "\uC815\uD654\uB97C \uC120\uD0DD\uD55C \uD558\uB8E8"
+    Condition: "\uD55C \uD310\uC5D0\uC11C \uC7A1\uBAB9\uC744 30\uB9C8\uB9AC \uC774\uC0C1
+      \uC815\uD654\uD558\uAE30"
+    Goal: 30
+    ColorIcon: {fileID: 21300000, guid: 55b59faccd49af44e81d9d282867c2d6, type: 3}
+    LockedIcon: {fileID: 21300000, guid: c9832d6a7a2df3a44a618d828cec6694, type: 3}
+  - Id: 15
+    Title: "\uB04A\uC5B4\uC9C0\uC9C0 \uC54A\uC740 \uC5EC\uC815"
+    Condition: "\uB3D9\uBB3C\uC758 \uC804\uD22C \uBD88\uB2A5 \uC5C6\uC774 \uC5D4\uB529\uC5D0
+      \uB3C4\uB2EC\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 1d812302d50603e4ebbf5f35971d2166, type: 3}
+    LockedIcon: {fileID: 21300000, guid: c2d2ea658b8550743a4accc56814052c, type: 3}
+  - Id: 16
+    Title: "\uC0C1\uCC98 \uC5C6\uB294 \uC2B9\uB9AC"
+    Condition: "\uBCF4\uC2A4\uC804 \uD55C \uBC88\uC744 \uC9C1\uC811 \uD53C\uACA9
+      \uC5C6\uC774 \uD074\uB9AC\uC5B4\uD558\uAE30\n\uBCF4\uD638\uB9C9\uC73C\uB85C
+      \uB9C9\uC544\uB3C4 \uD53C\uACA9\uC73C\uB85C \uC149\uB2C8\uB2E4."
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 66e659fec54047d4fbace2e5cedace03, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 5804bd41e6f14f74c9bed386aa0f19a2, type: 3}
+  - Id: 17
+    Title: "\uBC1C \uBE60\uB978 \uADC0\uD5A5"
+    Condition: "15\ubd84 \uc774\ub0b4\uc5d0 \uc5d4\ub529\uc5d0 \ub3c4\ub2ec\ud558\uae30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: e569fc52f37cf70449d4e1878a81402f, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 4fa432b41cb103a4fb8a1a7ebffb9db3, type: 3}
+  - Id: 18
+    Title: "\uBD88\uAF43\uC774 \uB2FF\uB294 \uACF3"
+    Condition: "\uB3C4\uC57D \uD55C \uBC88\uC73C\uB85C \uC801
+      3\uB9C8\uB9AC \uC774\uC0C1 \uC801\uC911\uC2DC\uD0A4\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 274241bcbf6ede04d8b98e1ddfdf32a6, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 5612f7a7e79388d4180d0730ccc17785, type: 3}
+  - Id: 20
+    Title: "\uB300\uC9C0\uC758 \uC6B8\uB9BC"
+    Condition: "\uB300\uC9C0 \uB3CC\uC9C4\uC758 \uB0B4\uB824\uCC0D\uAE30 \uD55C \uBC88\uC73C\uB85C
+      \uC801 3\uB9C8\uB9AC \uC774\uC0C1 \uC801\uC911\uC2DC\uD0A4\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 20ef264d3eee9994b9e32e3ee374b2bd, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 062a3b8bc5c6d3646a54712db335d5cf, type: 3}
+  - Id: 21
+    Title: "\uD718\uBAB0\uC544\uCE58\uB294 \uBC14\uB78C"
+    Condition: "\uB3CC\uD48D \uBAA8\uC73C\uAE30 \uD55C \uBC88\uC73C\uB85C \uC7A1\uBAB9
+      4\uB9C8\uB9AC \uC774\uC0C1 \uB04C\uC5B4\uBAA8\uC73C\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 1b50fa91f4176f24f824a03e8b526463, type: 3}
+    LockedIcon: {fileID: 21300000, guid: d92b41092314e5b40a9e01dd862484d4, type: 3}
+  - Id: 22
+    Title: "\uC608\uACE0\uB41C \uBE48\uD2C8"
+    Condition: "\uAC10\uC9C0 \uD30C\uB3D9 \uD55C \uBC88\uC73C\uB85C \uC7A1\uBAB9
+      2\uB9C8\uB9AC \uC774\uC0C1\uC758 \uACF5\uACA9 \uC608\uACE0\uB97C \uCDE8\uC18C\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: e73abbc63dde0894ba1d434af6b4b516, type: 3}
+    LockedIcon: {fileID: 21300000, guid: 686d26acdb919c7449bc432b67ba2f9d, type: 3}
+  - Id: 23
+    Title: "\uD37C\uC838 \uAC00\uB294 \uB9F9\uB3C5"
+    Condition: "\uAECD\uC9C8\uC5D0 \uC228\uC740 \uAC70\uBD81\uC774\uC5D0\uAC8C \uC911\uB3C5
+      5\uC911\uCCA9 \uC801\uC6A9\uD558\uAE30"
+    Goal: 1
+    ColorIcon: {fileID: 21300000, guid: 8317ebe093cfd374e888c6b4a2afdc3e, type: 3}
+    LockedIcon: {fileID: 21300000, guid: f6b2695be7df6694381a2bf188b8d4ab, type: 3}

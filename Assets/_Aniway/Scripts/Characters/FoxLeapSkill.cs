@@ -13,7 +13,9 @@ namespace AniWay
 
         private PlayerMovement _movement;
         private PlayerHealth _health;
+        private PlayerStatCalculator _stats;
         private DamageInfo _lastDamageInfo;
+        private PlayerSkillHitContext _landingContext;
         private readonly List<IDamageable> _targets = new List<IDamageable>();
         public FoxLeapData Data => _leapData;
         public override string SkillId => "FoxFireLeap";
@@ -34,9 +36,10 @@ namespace AniWay
         {
             _movement = GetComponent<PlayerMovement>();
             _health = GetComponent<PlayerHealth>();
+            _stats = GetComponent<PlayerStatCalculator>();
             if (_leapData == null || _targetLayers.value == 0)
             {
-                Debug.LogError("FoxLeapSkill: 여우불 도약 데이터와 Enemy 대상 층을 연결해 주세요.", this);
+                Debug.LogError("FoxLeapSkill: 도약 데이터와 Enemy 대상 층을 연결해 주세요.", this);
                 enabled = false;
             }
         }
@@ -60,16 +63,17 @@ namespace AniWay
             if (!CanUse(targetPosition)) return false;
             Vector2 start = _movement.Position;
             Vector2 offset = Vector2.ClampMagnitude(targetPosition - start, _leapData.MaxDistance);
-            if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true)) return false;
+            if (!_movement.TryStartMotion(this, offset, offset.magnitude, _leapData.Duration, true, passThroughEnemies: true, passThroughSwamp: true)) return false;
 
-            LastTargetPosition = start + offset;
+            _landingContext = HitContext;
+            LastTargetPosition = start + offset.normalized * _movement.RemainingMotionDistance;
             LeapStartedAt = Time.time;
-            LastLeapDuration = _leapData.Duration;
+            LastLeapDuration = Mathf.Max(0.01f, _movement.RemainingMotionTime);
             LastLandingRadius = Mathf.Max(0f, _leapData.LandingRadius);
             // 도약을 시작할 때 이번 피해를 기록해, 도중에 데이터가 바뀌어도 같은 값을 씁니다.
             _lastDamageInfo = new DamageInfo
             {
-                Amount = Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier))),
+                Amount = _stats.CalculateSkillDamage(Mathf.Max(0, _leapData.BaseDamage) * Mathf.Max(0f, _leapData.DamageMultiplier)),
                 Element = _leapData.Element,
                 AttackName = _leapData.AttackName,
                 Source = gameObject,
@@ -91,13 +95,23 @@ namespace AniWay
         {
             // 정상 완료 콜백에서 한 번만 검사합니다. 원 표시 시간 동안 반복해서 때리지 않습니다.
             HitScan.Circle(LastLandingPosition, LastLandingRadius, _targetLayers, _targets);
+            int hits = 0;
             foreach (IDamageable target in _targets)
             {
                 if (target is UnityEngine.Object targetObject && targetObject == null) continue;
                 if (!target.IsAlive || ReferenceEquals(target, _health)) continue;
-                target.TakeDamage(_lastDamageInfo);
+                bool preparing = PlayerSkillHitContext.IsTelegraphing(target);
+                if (!PlayerSkillHitContext.Deal(_landingContext, target, _lastDamageInfo)) continue;
+                hits++;
+                if (target.IsAlive && _landingContext?.CastElement != Element.Fire && target is Component hit)
+                    hit.GetComponentInParent<IStatusReceiver>()?.ApplyStatus(new StatusRequest
+                    {
+                        Effect = StatusEffect.Burn,
+                        Source = gameObject,
+                    });
+                _landingContext?.Apply(target, LastLandingPosition, preparing);
             }
-            // 직접 피해만 연결합니다. 화상 등 상태 효과는 별도 계약으로 이후 연결합니다.
+            if (hits >= 3) AchievementRun.Record(gameObject, AchievementId.FoxLeap);
         }
 
         private void OnMotionEnded(MonoBehaviour owner)

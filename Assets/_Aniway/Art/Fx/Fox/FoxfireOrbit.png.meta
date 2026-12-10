@@ -1,0 +1,814 @@
+fileFormatVersion: 2
+guid: d067415c3ce2c42438d6f242d1d5906a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8545952217442339950
+    second: FoxfireOrbit_0
+  - first:
+      213: -8505007609921360390
+    second: FoxfireOrbit_1
+  - first:
+      213: -2301113499197527683
+    second: FoxfireOrbit_2
+  - first:
+      213: -3542356570615509868
+    second: FoxfireOrbit_3
+  - first:
+      213: -3083045384155878066
+    second: FoxfireOrbit_4
+  - first:
+      213: -8625441225590860873
+    second: FoxfireOrbit_5
+  - first:
+      213: -6889752595030415987
+    second: FoxfireOrbit_6
+  - first:
+      213: -4266763120481781969
+    second: FoxfireOrbit_7
+  - first:
+      213: -4316778765024729452
+    second: FoxfireOrbit_8
+  - first:
+      213: 2616866506601009509
+    second: FoxfireOrbit_9
+  - first:
+      213: -661454709819444153
+    second: FoxfireOrbit_10
+  - first:
+      213: 3459621116909906275
+    second: FoxfireOrbit_11
+  - first:
+      213: -8155330956377032196
+    second: FoxfireOrbit_12
+  - first:
+      213: 41805830066954816
+    second: FoxfireOrbit_13
+  - first:
+      213: -3579279748937192503
+    second: FoxfireOrbit_14
+  - first:
+      213: 7495889463392228381
+    second: FoxfireOrbit_15
+  - first:
+      213: 6402662569204333862
+    second: FoxfireOrbit_16
+  - first:
+      213: -4035929217626535764
+    second: FoxfireOrbit_17
+  - first:
+      213: 8143616837649024229
+    second: FoxfireOrbit_18
+  - first:
+      213: -4581352596941369199
+    second: FoxfireOrbit_19
+  - first:
+      213: 6376442107494142077
+    second: FoxfireOrbit_20
+  - first:
+      213: -6000789690716228918
+    second: FoxfireOrbit_21
+  - first:
+      213: 1915468883299683031
+    second: FoxfireOrbit_22
+  - first:
+      213: 1102795012763149558
+    second: FoxfireOrbit_23
+  - first:
+      213: -6539008952714387664
+    second: FoxfireOrbit_24
+  - first:
+      213: -2153180731757700504
+    second: FoxfireOrbit_25
+  - first:
+      213: -3842848952195148696
+    second: FoxfireOrbit_26
+  - first:
+      213: -5436225640563814159
+    second: FoxfireOrbit_27
+  - first:
+      213: 3160473785495256219
+    second: FoxfireOrbit_28
+  - first:
+      213: -3548446595733563118
+    second: FoxfireOrbit_29
+  - first:
+      213: 6688828814099780903
+    second: FoxfireOrbit_30
+  - first:
+      213: -2482589922395939947
+    second: FoxfireOrbit_31
+  - first:
+      213: 8399700037638462266
+    second: FoxfireOrbit_32
+  - first:
+      213: 3827171649522164946
+    second: FoxfireOrbit_33
+  - first:
+      213: -5321252410942756341
+    second: FoxfireOrbit_34
+  - first:
+      213: -7985046640070688931
+    second: FoxfireOrbit_35
+  - first:
+      213: 8524446576803610388
+    second: FoxfireOrbit_36
+  - first:
+      213: 9109967341273513651
+    second: FoxfireOrbit_37
+  - first:
+      213: -4463057224274807998
+    second: FoxfireOrbit_38
+  - first:
+      213: -5782762259506891911
+    second: FoxfireOrbit_39
+  - first:
+      213: 6962799950572208347
+    second: FoxfireOrbit_40
+  - first:
+      213: -203605910592391695
+    second: FoxfireOrbit_41
+  - first:
+      213: 8664929738791165117
+    second: FoxfireOrbit_42
+  - first:
+      213: 7927756831616868012
+    second: FoxfireOrbit_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FoxfireOrbit_10
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 744f33a227a02d6f0800000000000000
+      internalID: -661454709819444153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_11
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 369ead2731b030030800000000000000
+      internalID: 3459621116909906275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_12
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf9766734b172de80800000000000000
+      internalID: -8155330956377032196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_13
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0426ea25e26849000800000000000000
+      internalID: 41805830066954816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_14
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cb69dc3808d35ec0800000000000000
+      internalID: -3579279748937192503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_15
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d14561580cfb60860800000000000000
+      internalID: 7495889463392228381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_16
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62d3d161fa3dad850800000000000000
+      internalID: 6402662569204333862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_17
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca800c482cf7df7c0800000000000000
+      internalID: -4035929217626535764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_18
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e4c5fafd50f30170800000000000000
+      internalID: 8143616837649024229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_19
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1901f7c0614cb60c0800000000000000
+      internalID: -4581352596941369199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_20
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d70180c105cad7850800000000000000
+      internalID: 6376442107494142077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_21
+      rect:
+        serializedVersion: 2
+        x: 1596
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac27801e199e8bca0800000000000000
+      internalID: -6000789690716228918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_22
+      rect:
+        serializedVersion: 2
+        x: 1672
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7da446ffccc159a10800000000000000
+      internalID: 1915468883299683031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_23
+      rect:
+        serializedVersion: 2
+        x: 1748
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f4e1d3a83aed4f00800000000000000
+      internalID: 1102795012763149558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b1715cfc727d497785d7866c76a8569
+      internalID: -1020441932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_01
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55cd6159ea1b340f2b1a57261569097c
+      internalID: -539081316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_02
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5289633b44f3141d58986de57aefc438
+      internalID: -2045398733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_03
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b4c533c134ff474386355151355ec47
+      internalID: -884823589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_04
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8e7585562cfa453c90e4159e2bb1591
+      internalID: -1036143747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_05
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6322cb2f363d1442eb650e3efe54a23f
+      internalID: -1615591116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_06
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a46f2730b5b2b4d09a24aaa592467c19
+      internalID: 605390805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_07
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2fff8a8f86c44ca096eb0e3880f8c65
+      internalID: -575823335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_08
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a859b9bf404594b85bea0a67aac0cb80
+      internalID: -451725419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FoxfireOrbit_09
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 0
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e254953b458f47e28e14ba86e16a00e
+      internalID: 1142572821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 543a210386f83491f8761106e80777e9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FoxfireOrbit_00: -1020441932
+      FoxfireOrbit_01: -539081316
+      FoxfireOrbit_02: -2045398733
+      FoxfireOrbit_03: -884823589
+      FoxfireOrbit_04: -1036143747
+      FoxfireOrbit_05: -1615591116
+      FoxfireOrbit_06: 605390805
+      FoxfireOrbit_07: -575823335
+      FoxfireOrbit_08: -451725419
+      FoxfireOrbit_09: 1142572821
+      FoxfireOrbit_10: -661454709819444153
+      FoxfireOrbit_11: 3459621116909906275
+      FoxfireOrbit_12: -8155330956377032196
+      FoxfireOrbit_13: 41805830066954816
+      FoxfireOrbit_14: -3579279748937192503
+      FoxfireOrbit_15: 7495889463392228381
+      FoxfireOrbit_16: 6402662569204333862
+      FoxfireOrbit_17: -4035929217626535764
+      FoxfireOrbit_18: 8143616837649024229
+      FoxfireOrbit_19: -4581352596941369199
+      FoxfireOrbit_20: 6376442107494142077
+      FoxfireOrbit_21: -6000789690716228918
+      FoxfireOrbit_22: 1915468883299683031
+      FoxfireOrbit_23: 1102795012763149558
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

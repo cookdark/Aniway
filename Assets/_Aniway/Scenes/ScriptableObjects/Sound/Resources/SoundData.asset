@@ -1,0 +1,282 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28dd33b3381a74bf6869968f7025eadc, type: 3}
+  m_Name: SoundData
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.SoundData
+  SfxGroup: {fileID: -5612816441041927006, guid: 9c32bd78462fc4a5ea558583aaf0e2f9, type: 2}
+  BgmGroup: {fileID: 8864017997525612383, guid: 9c32bd78462fc4a5ea558583aaf0e2f9, type: 2}
+  MusicTitle: {fileID: 8300000, guid: 9d73a24e7bc4f4ae796d499954db857e, type: 3}
+  MusicLab: {fileID: 8300000, guid: 4bdbaab9660464603a71455a5416733c, type: 3}
+  MusicSwamp: {fileID: 8300000, guid: e5fd869dbdc75468f9dfa8ead71c7e89, type: 3}
+  MusicDesert: {fileID: 8300000, guid: d79d6e64722394cd3a48dd4ef2633398, type: 3}
+  MusicBoss: {fileID: 8300000, guid: 6d1d976fcb0b44f94a8c2f7461ba90f5, type: 3}
+  MusicEnding: {fileID: 8300000, guid: a3671d00c3879472ea9b666dbeb2aaa2, type: 3}
+  MusicVolume: 0.45
+  CrossfadeSeconds: 1
+  GameOverFadeSeconds: 1.5
+  HeavyHitDamage: 20
+  PurifyPulseInterval: 0.25
+  AttackFox:
+    Clip: {fileID: 8300000, guid: 75516b6199995431c890101106f7fa98, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  AttackRhino:
+    Clip: {fileID: 8300000, guid: b49f36131b8e94d3bbc238704a7d5536, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  AttackCobra:
+    Clip: {fileID: 8300000, guid: b781cbb11b8834a0788b548252724d15, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  AttackTurtle:
+    Clip: {fileID: 8300000, guid: 59c1027e79b0048c0ba57a8d255edb75, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  AttackRoadrunner:
+    Clip: {fileID: 8300000, guid: 40b03776908f9444b9b135ad081cbcd5, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  AttackPlatypus:
+    Clip: {fileID: 8300000, guid: a3b410be940764262937a8febe0daea8, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  Hit:
+    Clip: {fileID: 8300000, guid: 76972813b37b64931841edca11c70ae5, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  HitHeavy:
+    Clip: {fileID: 8300000, guid: a18dd53934f094801b5750f1f4d1cef8, type: 3}
+    Volume: 1
+    PitchJitter: 0.08
+    MinGap: 0.03
+  PlayerHurt:
+    Clip: {fileID: 8300000, guid: a260b33513fcf46d0ab0697da0e8a106, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  EnemyDie:
+    Clip: {fileID: 8300000, guid: de39d9de068874afa88a68f09bc22062, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Weaken:
+    Clip: {fileID: 8300000, guid: 27ebf902b79bd430cad4c479163b47c9, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  DotTick:
+    Clip: {fileID: 8300000, guid: 683e05792417d411286ec9fd0ff820d4, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.15
+  Dash:
+    Clip: {fileID: 8300000, guid: e88fb441ba8f34069834033642c0861c, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  WindStepDash:
+    Clip: {fileID: 8300000, guid: cbbd89a10bf174e5a82801c7dc3f18ab, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Swap:
+    Clip: {fileID: 8300000, guid: 21d9a1b39e20f41a2a27470bdc2b4ddd, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Telegraph:
+    Clip: {fileID: 8300000, guid: e55515f6ce5d14f0a9d6d9c5d9c5a47b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.1
+  Blocked:
+    Clip: {fileID: 8300000, guid: a1bc62d3e37fe4d3c8bc35ccbf911d77, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  BossGuarded:
+    Clip: {fileID: 8300000, guid: a1bc62d3e37fe4d3c8bc35ccbf911d77, type: 3}
+    Volume: 0.8
+    PitchJitter: 0.06
+    MinGap: 0.08
+  Pierce:
+    Clip: {fileID: 8300000, guid: 76fab025cc3694126a9c89c3b8c0ecef, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Cancel:
+    Clip: {fileID: 8300000, guid: e1a27b2cb86c54adfb88348ace0f219b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Bind:
+    Clip: {fileID: 8300000, guid: 24d3fe26d04104e18be00e8d54ef18eb, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  WallHit:
+    Clip: {fileID: 8300000, guid: 1c8d83d4771a44729a7daae3832519fd, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  FoxLeap:
+    Clip: {fileID: 8300000, guid: 86bc538e93cd84a33aee9c8742adb6c8, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  FoxLand:
+    Clip: {fileID: 8300000, guid: 0cf311e60f8c64902a6344dd85795311, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  RhinoCharge:
+    Clip: {fileID: 8300000, guid: ef990b4b111dc4b1a9694cacb4d5f887, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  RhinoSlam:
+    Clip: {fileID: 8300000, guid: b7961ebd0e6044d66b86ad9411ee09dc, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  WindGather:
+    Clip: {fileID: 8300000, guid: 4b4fa290ed293402ca13df045bff7415, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  PlatypusZap:
+    Clip: {fileID: 8300000, guid: d50cdcedceeac44cdb9fdd9ddbacb3de, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  CobraFang:
+    Clip: {fileID: 8300000, guid: 8f6258d667f8a43cdaaa43e242e66108, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  CobraPop:
+    Clip: {fileID: 8300000, guid: db0275f37294743a4a6f2411a71f7d9c, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  TurtleShield:
+    Clip: {fileID: 8300000, guid: eadca790009e642cfa5f30b1f2a6098f, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  ShieldHit:
+    Clip: {fileID: 8300000, guid: 80c081a75a6694ba0b1d9e2b8c105aed, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  ShieldBreak:
+    Clip: {fileID: 8300000, guid: 11029148c1a7440258e6e90e95dbf829, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  PurifyStart:
+    Clip: {fileID: 8300000, guid: cd04f53a03dfb491bbf4c3a98d08b0a1, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  PurifyPulse:
+    Clip: {fileID: 8300000, guid: d4200711dea424b3988c54da39e5acfc, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  PurifyCancel:
+    Clip: {fileID: 8300000, guid: 163c4d36806cb44b2b4790f41f8fc28f, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Purified:
+    Clip: {fileID: 8300000, guid: 204dceba9febd430ea66db1bbf8f77dc, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Eat:
+    Clip: {fileID: 8300000, guid: de73057bb1cf04c1393ce486af40e32a, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Pickup:
+    Clip: {fileID: 8300000, guid: 5c260ec1b4c8f4d7b9899af5c140f89c, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  DoorLock:
+    Clip: {fileID: 8300000, guid: 16e6ec9a2d4f84799a152f4e2512c999, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  DoorOpen:
+    Clip: {fileID: 8300000, guid: 1337ea1c7e01246329c5a725c4586300, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  StageStart:
+    Clip: {fileID: 8300000, guid: 961cb7cf638b74f6fba1f67483c1d881, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  BossIntro:
+    Clip: {fileID: 8300000, guid: a6d5158b69e9b4b80969cd7690dbcb42, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  BossBreak:
+    Clip: {fileID: 8300000, guid: dad4aaf27a1ed422cb29b5bde1b10dbe, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  BossDown:
+    Clip: {fileID: 8300000, guid: 37d2f359abf1244ae9707dc7645348f5, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  DroneSpawn:
+    Clip: {fileID: 8300000, guid: c55f50e7694df4819b9d7bc9e56ad441, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Explosion:
+    Clip: {fileID: 8300000, guid: a5bd828e7b7a245b3bcfbd773fb166c5, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Devour:
+    Clip: {fileID: 8300000, guid: 19e393d08198a481ca7dcf95024a2724, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Homecoming:
+    Clip: {fileID: 8300000, guid: 126d6fbba33234d138a9c450eff12488, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  Blessing:
+    Clip: {fileID: 8300000, guid: e4fa93a5e39d2493aaa4be6413942990, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03
+  GameOver:
+    Clip: {fileID: 8300000, guid: bb3aa057bd8b1403b9394507a2579813, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MinGap: 0.03

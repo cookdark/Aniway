@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61183ff36c3fa47c088c920f2591a5d3, type: 3}
+  m_Name: Attack_CobraFangShot
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.ProjectileAttackData
+  AttackName: "\uB3C5\uB2C8 \uC800\uACA9"
+  Damage: 6
+  Element: 6
+  Telegraph: 0.8
+  Recovery: 0.5
+  Cooldown: 2.8
+  MaxRange: 5.5
+  MinRange: 3
+  Prefab: {fileID: 7593678352473080874, guid: aaaea04b841c24901951a4a9269e91c0, type: 3}
+  Count: 1
+  SpreadDegrees: 30
+  Speed: 13
+  MaxDistance: 6.5
+  HomingDegreesPerSecond: 0
+  Interval: 0
+  ReachBodyFirst: 1

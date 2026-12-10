@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f0fab62e07fd4aaba4e7e283c4be523, type: 3}
+  m_Name: Pattern_Drones
+  m_EditorClassIdentifier: Assembly-CSharp::AniWay.BossSummonPattern
+  PatternName: "\uACBD\uBE44 \uB4DC\uB860"
+  Telegraph: 0.9
+  Active: 0.2
+  Recover: 0.6
+  Weight: 2
+  PreferNear: 0
+  PreferFar: 0
+  MinionPrefab: {fileID: 7050551258219464852, guid: fc136154395f74b748dba38e7299d1a1, type: 3}
+  Count: 2
+  Cooldown: 8
+  RingPrefab: {fileID: 8135877006761871925, guid: 95cd266749cbd4c72a5abddba6b821db, type: 3}
