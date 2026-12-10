@@ -101,7 +101,7 @@ docs/                  파트별 설명 문서
 |---|---|---|
 | 엔진 | Unity 6.3 LTS (6000.3.27f1), C# | 게임 전체 |
 | Unity 패키지 | Input System, URP(2D Renderer), uGUI + TextMeshPro, 2D Sprite, 2D Tilemap | 조작·키 재설정, 2D 화면·조명, UI·글자, 스프라이트 자르기, 실험실·늪·사막 타일맵 |
-| 생성형 AI (그림) | Google Vids · Gemini · ChatGPT 이미지 생성 | 캐릭터·보스 원본, 이펙트, 늪·사막 맵, 정화 기둥, 오프닝·엔딩 컷씬(영상·소리) |
+| 생성형 AI (그림) | Google Vids · Gemini · ChatGPT 이미지 생성 | 캐릭터·보스 원본, 이펙트, 실험실·늪·사막 맵, 정화 기둥, 오프닝·엔딩 컷씬(영상·소리) |
 | 생성형 AI (코드) | Codex, Claude Code | 플레이어 쪽 코드(Codex), 적·보스 보조 |
 | 디자인 도구 | Figma, 클립 스튜디오 | UI 112장(Figma), 캐릭터 움직임 일부(클립 스튜디오) |
 | 외부 에셋 | Craftpix 무료 타일 ([Craftpix 라이선스](https://craftpix.net/file-licenses/)) | 늪 맵 바닥·물 타일 |
